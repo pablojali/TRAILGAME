@@ -150,12 +150,10 @@ function getHead(sex, id) {
 // src/domain/athlete/shirtFiles.ts
 var SHIRT_FILES = [
   { file: "lvl3_men_shirt_02", label: "Green T-shirt" },
-  { file: "lvl2_men_shirt_02", label: "Brick red T-shirt" },
   { file: "lvl3_men_shirt_03", label: "Steel blue T-shirt" },
   { file: "lvl1_women_shirt_01", label: "Blue tank top" },
   { file: "lvl2_women_shirt_01", label: "Coral tank top" },
   { file: "lvl2_women_shirt_02", label: "Teal and grey tank top" },
-  { file: "lvl3_women_shirt_03", label: "Pink and white tank top" },
   { file: "lvl3_men_shirt", label: "New shirt" }
 ];
 

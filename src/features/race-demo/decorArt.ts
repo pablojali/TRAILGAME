@@ -76,7 +76,11 @@ export class DecorArt {
    */
   sprite(kind: DecorKind, variant: number, height = DECOR_MAX_HEIGHT): HTMLCanvasElement | null {
     const key = decorKey(kind, variant)
-    if (!key) return null
+    return key ? this.picture(key, height) : null
+  }
+
+  /** Any cut-out of the owner's (e.g. `scene/aid-tent`) the same way, or null while it loads or when there is none. */
+  picture(key: string, height = DECOR_MAX_HEIGHT): HTMLCanvasElement | null {
     let levels = this.ready.get(key)
     if (levels === undefined) {
       const image = this.art.image(key)

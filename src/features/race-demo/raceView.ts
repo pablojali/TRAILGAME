@@ -20,10 +20,10 @@ const TRAIL_HALF = 0.85
 const TRAIL_STEPS = 36
 /** Every this many metres a faint band crosses the trail, so the eye feels it moving. */
 const BAND_EVERY = 2.5
-/** Metres of ground one width of the owner's meadow texture covers. */
-const MEADOW_TILE = 3
-/** Metres one width of the owner's trail texture covers: a little more than the trail is wide. */
-const TRAIL_TILE = 2.4
+/** Metres of ground one width of the owner's meadow tile covers (the photo and its mirror image). */
+const MEADOW_TILE = 6
+/** Metres one width of the owner's trail tile covers: the photo spans a little more than the trail. */
+const TRAIL_TILE = 4.8
 /** The ground textures fade from full (nearer than this) to the plain colour (beyond the far one), metres. */
 const GROUND_FADE_NEAR = 25
 const GROUND_FADE_FAR = 70
@@ -422,7 +422,7 @@ export class RaceViewEngine {
       ctx.ellipse(p.x, p.y - h * 0.2, h, h * 0.35, 0, 0, Math.PI * 2)
       ctx.fill()
     } else {
-      const sprite = this.decorArt.sprite(item.kind, item.variant) ?? this.decorSprites.get(`${item.kind}-${item.variant}`)
+      const sprite = this.decorArt.sprite(item.kind, item.variant, h * this.pixelRatio) ?? this.decorSprites.get(`${item.kind}-${item.variant}`)
       if (sprite) {
         const w = (h * sprite.width) / sprite.height
         ctx.drawImage(sprite, p.x - w / 2, p.y - h, w, h)

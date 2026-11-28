@@ -72,6 +72,10 @@ Races › Motor.
   640 px tall, so large files cost no more to draw.
 - Height comes from the pool's sizes (pines 5–13 m, bushes 0.4–1 m, rocks 0.25–1.1 m); width comes
   from the picture's proportions.
+- Owner, 28 November 2026: 68 pines and 36 bushes (twice as many), pines at least 3 m from the
+  trail's centre, bushes 1.9 m and rocks 1.8 m, so none overlaps the trail or its runners; 8 pebbles
+  on the trail instead of 26. Each picture is kept at most 512 px tall and halved down to 24 px; the
+  halving just taller than the item on screen is drawn, so far pieces are smooth instead of grainy.
 - Pebbles on the trail stay coded.
 - In the game (28 November 2026): `pine-0`, `bush-0` and `rock-0`, the owner's golden-hour
   cut-outs.
@@ -81,9 +85,10 @@ transparency (owner, 28 November 2026). The engine lays them on the ground in pe
 screen row (or, near the camera, a strip of rows) at a time: the meadow over the whole ground, the
 trail over the trail, the texture's centre on the trail's centre. They slide with the distance run,
 so the ground runs at the camera, and fade into the meadow's average colour toward the horizon,
-where a photo would only flicker. One texture width is 3 m of meadow or 2.4 m of trail (the trail
-is 1.7 m wide). The engine shrinks them to at most 1024 px wide; a texture that tiles seamlessly
-hides the joins. For speed (owner, 28 November 2026: the textured ground took the demo to 48 fps)
+where a photo would only flicker. The trail is 1.7 m wide. The engine shrinks each photo to at most 768 px wide; a texture that tiles
+seamlessly hides the joins, and the engine lays each photo four times, mirrored across and along, so even a
+photo that does not tile repeats with no seam (one width of the mirrored tile: 6 m of meadow,
+4.8 m of trail). For speed (owner, 28 November 2026: the textured ground took the demo to 48 fps)
 the ground is drawn at half the screen's resolution and stretched, and each texture keeps halved
 copies (mipmaps) for the far rows, so the distance is a smooth blend instead of flickering pixels.
 A lighter file only helps loading; the drawing cost is the same once it is shrunk. The owner's first two were uploaded as `decor/grass-0` (meadow) and

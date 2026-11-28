@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { artUrl } from './assets'
 import { backLayers, drawnFrames, frameArt, strideFrames, topRow } from './backSprites'
-import { decorKey, opaqueBounds } from './decorArt'
+import { decorKey, levelFor, opaqueBounds } from './decorArt'
 import { whiteToAlpha } from './sceneArt'
 import { depthAlpha, FAR_Z, gapToZ, makeCamera, NEAR_Z, PLAYER_Z, project, RUNNER_HEIGHT } from './projection'
 import { advanceGait, frameIndex, runnerPose, STANDING, strideAt, strideHz } from './runnerRig'
@@ -255,6 +255,14 @@ describe('race back view: decor art', () => {
     data[(2 * 4 + 3) * 4 + 3] = 10
     expect(opaqueBounds(data, 4, 3)).toEqual({ x: 1, y: 0, width: 2, height: 2 })
     expect(opaqueBounds(new Uint8ClampedArray(16), 2, 2)).toBeNull()
+  })
+
+  it('draws a decor picture from the smallest halving still as tall as it is shown', () => {
+    const levels = [{ height: 512 }, { height: 256 }, { height: 128 }, { height: 64 }]
+    expect(levelFor(levels, 100)?.height).toBe(128)
+    expect(levelFor(levels, 128)?.height).toBe(128)
+    expect(levelFor(levels, 10)?.height).toBe(64)
+    expect(levelFor(levels, 900)?.height).toBe(512)
   })
 
   it('uses a drawn variant for every item of a kind, and the placeholder for kinds with no art', () => {

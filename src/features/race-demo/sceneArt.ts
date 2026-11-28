@@ -9,8 +9,8 @@ import { opaqueBounds } from './decorArt'
  * drawing.
  */
 
-/** The widest a ground texture is kept at. */
-const GROUND_MAX_WIDTH = 1024
+/** The widest a ground photo is kept at, before it is mirrored into a tile twice as wide. */
+const GROUND_MAX_WIDTH = 768
 /** The widest the hills are kept at. */
 const HILLS_MAX_WIDTH = 2048
 
@@ -52,12 +52,23 @@ export class SceneArt {
     this.art = art
   }
 
-  /** A ground texture (`meadow` or `trail`), or null while it loads or when there is none. */
+  /**
+   * A ground texture (`meadow` or `trail`), or null while it loads or when there is none. The photo
+   * is laid four times, mirrored across and along, so the tile repeats with no seam (owner,
+   * 28 November 2026: a photo's edge showed as a line across the ground).
+   */
   ground(name: 'meadow' | 'trail'): HTMLCanvasElement | null {
     return this.prepared(`ground/${name}`, (image) => {
       const scale = Math.min(1, GROUND_MAX_WIDTH / image.naturalWidth)
-      const out = canvas(Math.round(image.naturalWidth * scale), Math.round(image.naturalHeight * scale))
-      out?.getContext('2d')?.drawImage(image, 0, 0, out.width, out.height)
+      const w = Math.round(image.naturalWidth * scale)
+      const h = Math.round(image.naturalHeight * scale)
+      const out = canvas(w * 2, h * 2)
+      const ctx = out?.getContext('2d')
+      if (!out || !ctx) return null
+      for (const [mx, my] of [[1, 1], [-1, 1], [1, -1], [-1, -1]] as const) {
+        ctx.setTransform(mx, 0, 0, my, mx < 0 ? w * 2 : 0, my < 0 ? h * 2 : 0)
+        ctx.drawImage(image, 0, 0, w, h)
+      }
       return out
     })
   }

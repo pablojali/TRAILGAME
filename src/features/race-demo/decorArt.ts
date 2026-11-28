@@ -11,8 +11,23 @@ import type { DecorKind } from './world'
 /** Pixels more opaque than this count as the picture (the soft fringe of a cut-out does not). */
 const OPAQUE = 20
 
-/** The tallest a decor picture is kept at: enough for a pine near the camera on a large screen. */
-export const DECOR_MAX_HEIGHT = 640
+/**
+ * The tallest a decor picture is kept at (owner, 28 November 2026: a little less sharp, for speed
+ * with twice the pines and bushes).
+ */
+export const DECOR_MAX_HEIGHT = 512
+/** The smallest halving kept: a far pine needs no less. */
+const DECOR_MIN_HEIGHT = 24
+
+/** Of pictures halved from tallest to smallest, the smallest still at least `height` tall (the tallest if none is). */
+export function levelFor<T extends { height: number }>(levels: readonly T[], height: number): T | undefined {
+  let pick = levels[0]
+  for (const level of levels) {
+    if (level.height >= height) pick = level
+    else break
+  }
+  return pick
+}
 
 /** The box of a picture's opaque pixels; `data` is RGBA, `width` × `height`. Null when it is empty. */
 export function opaqueBounds(data: ArrayLike<number>, width: number, height: number): { x: number; y: number; width: number; height: number } | null {
@@ -47,25 +62,48 @@ export function decorKey(kind: DecorKind, variant: number, keys: (prefix: string
 
 /** The decor pictures, cut and shrunk once each. */
 export class DecorArt {
-  private readonly ready = new Map<string, HTMLCanvasElement | null>()
+  private readonly ready = new Map<string, HTMLCanvasElement[] | null>()
   private readonly art: ArtLibrary
 
   constructor(art: ArtLibrary) {
     this.art = art
   }
 
-  /** The picture for a decor item, or null while it loads or when the owner has not drawn its kind. */
-  sprite(kind: DecorKind, variant: number): HTMLCanvasElement | null {
+  /**
+   * The picture for a decor item drawn `height` pixels tall, or null while it loads or when the owner
+   * has not drawn its kind. Each picture is kept halved down to a small size, and the one just taller
+   * than asked is given, so a far bush is a smooth little picture instead of a grainy shrunk one.
+   */
+  sprite(kind: DecorKind, variant: number, height = DECOR_MAX_HEIGHT): HTMLCanvasElement | null {
     const key = decorKey(kind, variant)
     if (!key) return null
-    const known = this.ready.get(key)
-    if (known !== undefined) return known
-    const image = this.art.image(key)
-    if (!image || typeof document === 'undefined') return null
-    const sprite = prepare(image)
-    this.ready.set(key, sprite)
-    return sprite
+    let levels = this.ready.get(key)
+    if (levels === undefined) {
+      const image = this.art.image(key)
+      if (!image || typeof document === 'undefined') return null
+      const sprite = prepare(image)
+      levels = sprite ? halvings(sprite) : null
+      this.ready.set(key, levels)
+    }
+    return levels ? (levelFor(levels, height) ?? null) : null
   }
+}
+
+function halvings(sprite: HTMLCanvasElement): HTMLCanvasElement[] {
+  const levels = [sprite]
+  let last = sprite
+  while (last.height / 2 >= DECOR_MIN_HEIGHT) {
+    const half = document.createElement('canvas')
+    half.width = Math.max(1, Math.round(last.width / 2))
+    half.height = Math.max(1, Math.round(last.height / 2))
+    const ctx = half.getContext('2d')
+    if (!ctx) break
+    ctx.imageSmoothingQuality = 'high'
+    ctx.drawImage(last, 0, 0, half.width, half.height)
+    levels.push(half)
+    last = half
+  }
+  return levels
 }
 
 function prepare(image: HTMLImageElement): HTMLCanvasElement | null {

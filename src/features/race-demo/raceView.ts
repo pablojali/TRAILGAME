@@ -27,6 +27,8 @@ const TRAIL_TILE = 2.4
 /** The ground textures fade from full (nearer than this) to the plain colour (beyond the far one), metres. */
 const GROUND_FADE_NEAR = 25
 const GROUND_FADE_FAR = 70
+/** The ground textures are drawn at this share of the screen's resolution, then stretched. */
+const GROUND_RESOLUTION = 0.5
 /** The owner's hills are at most this share of the sky's height. */
 const HILLS_MAX_SHARE = 0.75
 
@@ -56,6 +58,9 @@ export class RaceViewEngine {
   private readonly sceneArt = new SceneArt(this.art)
   /** The owner has drawn the far hills: the coded ridges and far forest step aside. */
   private readonly hillsDrawn = artUrl('scene/mountains') !== undefined
+  /** The canvas the ground textures are drawn into, at GROUND_RESOLUTION. */
+  private groundLayer: HTMLCanvasElement | null = null
+  private readonly mips = new WeakMap<HTMLCanvasElement, { canvas: HTMLCanvasElement; pattern: CanvasPattern }[]>()
   private readonly groundMatrix = typeof DOMMatrix === 'undefined' ? null : new DOMMatrix()
   private readonly pool = new DecorPool()
   private readonly shown = new Map<string, ShownRunner>()
@@ -195,7 +200,8 @@ export class RaceViewEngine {
     // Under the owner's meadow, its own average colour, so the far ground it fades into matches.
     ctx.fillStyle = meadow ? this.sceneArt.tone('meadow') : ground
     ctx.fillRect(0, cam.horizonY, cam.width, cam.height - cam.horizonY + 40)
-    if (meadow) this.drawGroundTexture(ctx, cam, bend, meadow, MEADOW_TILE, null)
+    const trailTexture = this.sceneArt.ground('trail')
+    if (meadow || trailTexture) this.drawGround(ctx, cam, bend, meadow, trailTexture)
     // 2. Far forest: slow drift, more than the mountains.
     if (this.forest) ctx.drawImage(this.forest, -cam.width * 0.3 - bend * cam.width * 0.12, cam.horizonY - this.forest.height + 2)
 
@@ -243,6 +249,8 @@ export class RaceViewEngine {
   }
 
   private drawTrail(ctx: CanvasRenderingContext2D, cam: Camera, bend: number): void {
+    // The owner's trail texture is drawn with the ground (drawGround), and runs at the camera itself.
+    if (this.sceneArt.ground('trail')) return
     const near = NEAR_Z
     const ratio = FAR_Z / near
     ctx.beginPath()
@@ -264,12 +272,6 @@ export class RaceViewEngine {
     dirt.addColorStop(1, '#8a7052')
     ctx.fillStyle = dirt
     ctx.fill()
-    const texture = this.sceneArt.ground('trail')
-    if (texture) {
-      // The owner's trail: the texture laid on the trail, row by row; it runs at the camera itself.
-      this.drawGroundTexture(ctx, cam, bend, texture, TRAIL_TILE, TRAIL_HALF)
-      return
-    }
 
     // Faint bands across the trail at fixed places along the course: they run at the camera.
     const offset = BAND_EVERY - (this.odometer % BAND_EVERY)
@@ -290,12 +292,60 @@ export class RaceViewEngine {
    * centre); without, the whole ground. It fades into the plain ground colour toward the horizon,
    * where a photo would only flicker.
    */
+  /**
+   * The owner's meadow and trail textures, drawn at GROUND_RESOLUTION of the screen's size into a
+   * canvas of their own and stretched onto the screen: a photo of dirt and grass looks the same, and
+   * the ground costs a quarter of the pixels (owner, 28 November 2026: it took the demo to 48 fps).
+   */
+  private drawGround(ctx: CanvasRenderingContext2D, cam: Camera, bend: number, meadow: HTMLCanvasElement | null, trail: HTMLCanvasElement | null): void {
+    if (typeof document === 'undefined') return
+    const width = Math.ceil(cam.width * GROUND_RESOLUTION)
+    const height = Math.ceil((cam.height + 40) * GROUND_RESOLUTION)
+    let layer = this.groundLayer
+    if (!layer) layer = this.groundLayer = document.createElement('canvas')
+    if (layer.width !== width || layer.height !== height) {
+      layer.width = width
+      layer.height = height
+    }
+    const g = layer.getContext('2d')
+    if (!g) return
+    g.setTransform(1, 0, 0, 1, 0, 0)
+    g.clearRect(0, 0, width, height)
+    g.setTransform(GROUND_RESOLUTION, 0, 0, GROUND_RESOLUTION, 0, 0)
+    if (meadow) this.drawGroundTexture(g, cam, bend, meadow, MEADOW_TILE, null)
+    if (trail) this.drawGroundTexture(g, cam, bend, trail, TRAIL_TILE, TRAIL_HALF)
+    ctx.drawImage(layer, 0, 0, width / GROUND_RESOLUTION, height / GROUND_RESOLUTION)
+  }
+
+  /** A texture and its halvings, down to 64 px wide, each as a pattern of the ground's canvas. */
+  private mipsOf(ctx: CanvasRenderingContext2D, texture: HTMLCanvasElement): { canvas: HTMLCanvasElement; pattern: CanvasPattern }[] {
+    const known = this.mips.get(texture)
+    if (known) return known
+    const levels: { canvas: HTMLCanvasElement; pattern: CanvasPattern }[] = []
+    let source = texture
+    for (;;) {
+      const pattern = ctx.createPattern(source, 'repeat')
+      if (!pattern) break
+      levels.push({ canvas: source, pattern })
+      if (source.width <= 64 || typeof document === 'undefined') break
+      const half = document.createElement('canvas')
+      half.width = Math.max(1, Math.round(source.width / 2))
+      half.height = Math.max(1, Math.round(source.height / 2))
+      const h = half.getContext('2d')
+      if (!h) break
+      h.imageSmoothingQuality = 'high'
+      h.drawImage(source, 0, 0, half.width, half.height)
+      source = half
+    }
+    this.mips.set(texture, levels)
+    return levels
+  }
+
   private drawGroundTexture(ctx: CanvasRenderingContext2D, cam: Camera, bend: number, texture: HTMLCanvasElement, tile: number, half: number | null): void {
-    const pattern = ctx.createPattern(texture, 'repeat')
+    const levels = this.mipsOf(ctx, texture)
     const matrix = this.groundMatrix
-    if (!pattern || !matrix) return
+    if (levels.length === 0 || !matrix) return
     const texelsPerMetre = texture.width / tile
-    ctx.fillStyle = pattern
     const depthTimesFocal = cam.focal * cam.eyeHeight
     const top = Math.ceil(cam.horizonY + depthTimesFocal / GROUND_FADE_FAR)
     let y = top
@@ -305,7 +355,7 @@ export class RaceViewEngine {
       // Texels of the course per screen row here: far rows each show their own, near ones are drawn
       // in strips (the texture is magnified there), so the ground costs a few hundred fills a frame.
       const advance = ((z * z) / depthTimesFocal) * texelsPerMetre
-      const strip = Math.max(1, Math.min(24, Math.floor(1.5 / advance)))
+      const strip = Math.max(1 / GROUND_RESOLUTION, Math.min(24, Math.floor(1.5 / advance)))
       const scale = cam.focal / z
       const centre = cam.width / 2 + trailCenter(bend, z) * scale
       let left = 0
@@ -317,14 +367,20 @@ export class RaceViewEngine {
       if (right > left) {
         // Across: one metre is `scale` pixels on this row, the texture's centre on the trail's. Along:
         // the strip's first row shows the course at its depth, and the texture runs back from there.
-        const along = ((z + this.odometer) * texelsPerMetre) % texture.height
-        matrix.a = scale / texelsPerMetre
+        // The texture halved as many times as it is shrunk on this row (a mipmap), so the far ground
+        // is a smooth blend instead of a sparkle of stray pixels.
+        const shrink = Math.sqrt((texelsPerMetre / scale) * advance) / GROUND_RESOLUTION
+        const level = levels[Math.max(0, Math.min(levels.length - 1, Math.floor(Math.log2(Math.max(1, shrink)))))]!
+        const k = level.canvas.width / texture.width
+        const along = ((z + this.odometer) * texelsPerMetre * k) % level.canvas.height
+        matrix.a = scale / (texelsPerMetre * k)
         matrix.b = 0
         matrix.c = 0
-        matrix.d = -1 / advance
-        matrix.e = centre - (texture.width / 2) * matrix.a
-        matrix.f = y + along / advance
-        pattern.setTransform(matrix)
+        matrix.d = -1 / (advance * k)
+        matrix.e = centre - (level.canvas.width / 2) * matrix.a
+        matrix.f = y + along / (advance * k)
+        level.pattern.setTransform(matrix)
+        ctx.fillStyle = level.pattern
         ctx.globalAlpha = clamp01((GROUND_FADE_FAR - z) / (GROUND_FADE_FAR - GROUND_FADE_NEAR))
         ctx.fillRect(left, y, right - left, strip)
       }

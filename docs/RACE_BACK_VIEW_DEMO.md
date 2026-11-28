@@ -14,8 +14,8 @@ touch the game's races.
 
 **Debug panel (top left):**
 - **Speed:** the player's speed in m/s; 0 stops the runner.
-- **Runner size:** how much of the screen's height the player takes (60% by default, the owner's
-  choice of 24 November 2026), from the top of the head to the
+- **Runner size:** how much of the screen's height the player takes (50% by default, the owner's
+  choice of 28 November 2026; it was 60%), from the top of the head to the
   bottom edge, which cuts the legs at mid-thigh (owner, 24 November 2026: like the reference GIF, but
   smaller). The camera moves to match.
 - **Rivals:** the demo starts with eight, one for each sex and skin tone.
@@ -83,7 +83,10 @@ trail over the trail, the texture's centre on the trail's centre. They slide wit
 so the ground runs at the camera, and fade into the meadow's average colour toward the horizon,
 where a photo would only flicker. One texture width is 3 m of meadow or 2.4 m of trail (the trail
 is 1.7 m wide). The engine shrinks them to at most 1024 px wide; a texture that tiles seamlessly
-hides the joins. The owner's first two were uploaded as `decor/grass-0` (meadow) and
+hides the joins. For speed (owner, 28 November 2026: the textured ground took the demo to 48 fps)
+the ground is drawn at half the screen's resolution and stretched, and each texture keeps halved
+copies (mipmaps) for the far rows, so the distance is a smooth blend instead of flickering pixels.
+A lighter file only helps loading; the drawing cost is the same once it is shrunk. The owner's first two were uploaded as `decor/grass-0` (meadow) and
 `decor/grass-1` (dirt) and moved here by Claude.
 
 **`scene/mountains`:** the far hills, on the horizon. A picture without transparency is taken as

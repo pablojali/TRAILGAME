@@ -19,7 +19,8 @@ touch the game's races.
   choice of 28 November 2026; it was 60%), from the top of the head to the
   bottom edge, which cuts the legs at mid-thigh (owner, 24 November 2026: like the reference GIF, but
   smaller). The camera moves to match.
-- **Rivals:** the demo starts with eight, one for each sex and skin tone.
+- **Rivals:** the demo starts with eight, one for each sex and skin tone, or more when a sex has
+  more than four shirts or pairs of shoes, so every kit is on someone (`startingCast`).
 - **+ rival / − rival:** adds a rival (far ahead, or now and then coming from behind) or removes the
   selected one. Both fade in or out; nothing pops.
 - **Rival + Gap:** holds the selected rival at a gap. Negative means ahead, positive means behind.
@@ -191,7 +192,7 @@ in the names any more. Trail Studio uploads with `_back` at the end of the name
   shoes `lvl0` and `lvl2`, women's shoes `lvl0`, `lvl2` and `lvl3`, three frames each, used as
   uploaded.
 - The demo's player is tone 3 with the hair, the level 3 tank top and the first men's shoes. The
-  demo starts with the whole cast: eight rivals, one for each sex and skin tone, close ahead in a
+  demo starts with the whole cast: eight rivals (more when there are more kits than four per sex), one for each sex and skin tone, close ahead in a
   staggered line, bald until the hair is ready. Each rival wears the next shirt and the next pair of
   shoes of their sex (owner, 28 November 2026), so the cast shows every kit uploaded; a new kit in
   the art folder joins the round with no code change.

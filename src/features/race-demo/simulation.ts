@@ -18,7 +18,19 @@ export function kitsFor(folder: 'clothing' | 'footwear', sex: 'men' | 'women'): 
   const prefix = `runner/${folder}/`
   const names = [...new Set(artIn(prefix).map((key) => key.slice(prefix.length).replace(/_f\d+$/, '')))]
   const item = folder === 'clothing' ? 'shirt' : 'shoes'
-  return names.filter((name) => name.includes(`_${sex}_${item}`))
+  // By level, lvl2 before lvl10.
+  const level = (name: string) => Number(/^lvl(\d+)/.exec(name)?.[1] ?? 0)
+  return names.filter((name) => name.includes(`_${sex}_${item}`)).sort((a, b) => level(a) - level(b) || a.localeCompare(b))
+}
+
+/**
+ * How many rivals the demo starts with: eight (one for each sex and skin tone), or more when a sex
+ * has more shirts or shoes than four runners can wear, so every kit is on someone (owner,
+ * 28 November 2026). Men and women alternate, so it is twice the most kits of one sex.
+ */
+export function startingCast(): number {
+  const most = Math.max(...(['men', 'women'] as const).flatMap((sex) => [kitsFor('clothing', sex).length, kitsFor('footwear', sex).length]))
+  return Math.max(8, 2 * most)
 }
 
 /** The shoes of a sex: the first pair the owner uploaded, or a placeholder colour while there is none. */
@@ -93,14 +105,15 @@ export class RaceSimulation {
 
   /**
    * The demo starts with the whole cast (owner, 26 November 2026): one rival for each sex and skin
-   * tone, close ahead in a staggered line so all eight show at once, then free to come and go.
+   * tone (and for each kit, `startingCast`), close ahead in a staggered line within 40 m so all show
+   * at once, then free to come and go.
    */
-  constructor(seed = 11, rivals = 8) {
+  constructor(seed = 11, rivals = startingCast()) {
     this.random = seededRandom(seed)
     for (let i = 0; i < rivals; i++) {
       const id = this.add()
       const rival = this.rivals.find((r) => r.id === id)!
-      rival.gap = -(5 + i * 4.5)
+      rival.gap = -(5 + i * Math.min(4.5, 36 / Math.max(1, rivals - 1)))
     }
   }
 

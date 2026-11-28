@@ -5,7 +5,7 @@ import { decorKey, levelFor, opaqueBounds } from './decorArt'
 import { whiteToAlpha } from './sceneArt'
 import { depthAlpha, FAR_Z, gapToZ, makeCamera, NEAR_Z, PLAYER_Z, project, RUNNER_HEIGHT } from './projection'
 import { advanceGait, frameIndex, runnerPose, STANDING, strideAt, strideHz } from './runnerRig'
-import { GAP_MAX, GAP_MIN, kitsFor, PLAYER_APPEARANCE, RaceSimulation, SEGMENT_SECONDS, segmentRemaining, segmentSpeed } from './simulation'
+import { GAP_MAX, GAP_MIN, kitsFor, PLAYER_APPEARANCE, RaceSimulation, startingCast, SEGMENT_SECONDS, segmentRemaining, segmentSpeed } from './simulation'
 import type { RaceViewRunner } from './types'
 import { DecorPool, laneOf, syncRunners, type ShownRunner } from './world'
 
@@ -205,12 +205,18 @@ describe('race back view: simulated race', () => {
 
   it('starts with the whole cast: one rival for each sex and skin tone, all close ahead', () => {
     const runners = new RaceSimulation().state().runners
-    expect(runners).toHaveLength(8)
+    expect(runners).toHaveLength(startingCast())
+    expect(runners.length).toBeGreaterThanOrEqual(8)
     expect(new Set(runners.map((r) => `${r.appearance.sex}-${r.appearance.skin}`)).size).toBe(8)
     for (const r of runners) {
       expect(r.gapMetros).toBeLessThan(0)
       expect(r.gapMetros).toBeGreaterThan(-45)
     }
+  })
+
+  it('sorts kits by level, lvl2 before lvl10', () => {
+    const levels = kitsFor('footwear', 'women').map((name) => Number(/^lvl(\d+)/.exec(name)![1]))
+    expect(levels).toEqual([...levels].sort((a, b) => a - b))
   })
 
   it('dresses the starting cast in every shirt and every pair of shoes of each sex', () => {

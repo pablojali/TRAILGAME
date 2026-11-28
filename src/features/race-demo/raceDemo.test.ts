@@ -5,7 +5,7 @@ import { decorKey, levelFor, opaqueBounds } from './decorArt'
 import { whiteToAlpha } from './sceneArt'
 import { depthAlpha, FAR_Z, gapToZ, makeCamera, NEAR_Z, PLAYER_Z, project, RUNNER_HEIGHT } from './projection'
 import { advanceGait, frameIndex, runnerPose, STANDING, strideAt, strideHz } from './runnerRig'
-import { GAP_MAX, GAP_MIN, kitsFor, PLAYER_APPEARANCE, RaceSimulation } from './simulation'
+import { GAP_MAX, GAP_MIN, kitsFor, PLAYER_APPEARANCE, RaceSimulation, SEGMENT_SECONDS, segmentRemaining, segmentSpeed } from './simulation'
 import type { RaceViewRunner } from './types'
 import { DecorPool, laneOf, syncRunners, type ShownRunner } from './world'
 
@@ -286,5 +286,39 @@ describe('race back view: scene art', () => {
     expect(overWhite(4).every((v, c) => Math.abs(v - [20, 60, 30][c]!) <= 1)).toBe(true)
     expect(overWhite(8).every((v) => Math.abs(v - 191) <= 1)).toBe(true)
     expect(data[11]).toBe(64)
+  })
+})
+
+describe('race back view: a segment to the aid station', () => {
+  it('runs at the starting speed, then brakes evenly to a stop at the table after 6 seconds', () => {
+    expect(SEGMENT_SECONDS).toBe(6)
+    expect(segmentSpeed(3, 0)).toBe(3)
+    expect(segmentSpeed(3, 4)).toBe(3)
+    expect(segmentSpeed(3, 6)).toBe(0)
+    // The distance left is what the speed still covers: it falls as the runner runs.
+    let left = segmentRemaining(3, 0)
+    for (let t = 0; t < 6; t += 0.01) left -= segmentSpeed(3, t) * 0.01
+    expect(left).toBeCloseTo(0, 1)
+    expect(segmentRemaining(3, 6)).toBe(0)
+  })
+
+  it('shows the aid station ahead, stops beside it and leaves it at the old speed', () => {
+    const sim = new RaceSimulation(3, 2)
+    sim.speed = 3.5
+    expect(sim.state().aidStation).toBeNull()
+    sim.startSegment()
+    expect(sim.phase).toBe('segment')
+    const start = sim.state().aidStation!
+    expect(start.label).toBe('PA 1')
+    expect(start.ahead).toBeGreaterThan(15)
+    for (let i = 0; i < 6 * 60 + 5; i++) sim.step(1 / 60)
+    expect(sim.phase).toBe('aid-station')
+    expect(sim.speed).toBe(0)
+    expect(sim.state().aidStation!.ahead).toBe(0)
+    sim.leaveAidStation()
+    expect(sim.phase).toBe('running')
+    expect(sim.speed).toBe(3.5)
+    sim.startSegment()
+    expect(sim.state().aidStation!.label).toBe('PA 2')
   })
 })

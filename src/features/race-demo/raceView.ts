@@ -1,11 +1,12 @@
 import { ArtLibrary, artUrl, makeBackdrop, makeDecorSprites, makeForestBand } from './assets'
 import { backLayers, SpriteCache } from './backSprites'
+import { AID_CLEAR, drawAidStation } from './aidStation'
 import { DecorArt } from './decorArt'
 import { SceneArt } from './sceneArt'
 import { drawRunner } from './drawRunner'
 import { bendAt, clamp01, DEFAULT_FRAMING, depthAlpha, FAR_Z, gapToZ, makeCamera, NEAR_Z, project, trailCenter, type Camera, type Framing } from './projection'
 import { advanceGait, runnerPose, STANDING, type Pose } from './runnerRig'
-import type { RaceViewSource, RunnerAppearance } from './types'
+import type { RaceViewAidStation, RaceViewSource, RunnerAppearance } from './types'
 import { DecorPool, syncRunners, type Decor, type ShownRunner } from './world'
 
 /**
@@ -27,6 +28,8 @@ const TRAIL_TILE = 4.8
 /** The ground textures fade from full (nearer than this) to the plain colour (beyond the far one), metres. */
 const GROUND_FADE_NEAR = 25
 const GROUND_FADE_FAR = 70
+/** The runner stops this many metres short of the table front, so the whole aid station shows ahead. */
+const AID_STOP_SHORT = 1.6
 /** The ground textures are drawn at this share of the screen's resolution, then stretched. */
 const GROUND_RESOLUTION = 0.5
 /** The owner's hills are at most this share of the sky's height. */
@@ -36,6 +39,8 @@ interface Drawable {
   z: number
   decor: Decor | null
   runner: ShownRunner | null
+  /** The aid station (neither decor nor a runner). */
+  aid: boolean
 }
 
 export interface RaceViewOptions {
@@ -76,6 +81,7 @@ export class RaceViewEngine {
   private fpsSince = 0
   private pixelRatio = 1
   private playerAppearance: RunnerAppearance | null = null
+  private aidStation: RaceViewAidStation | null = null
   private framing: Framing
   private cssWidth = 1
   private cssHeight = 1
@@ -168,6 +174,7 @@ export class RaceViewEngine {
       advanceGait(runner.gait, Math.max(speed, 2.2), dt)
     }
     this.playerAppearance = state.player.appearance
+    this.aidStation = state.aidStation ?? null
   }
 
   private draw(): void {
@@ -211,17 +218,24 @@ export class RaceViewEngine {
     // 4. Scenery, rivals and the player, far to near.
     const list = this.drawables
     let n = 0
-    const put = (z: number, decor: Decor | null, runner: ShownRunner | null) => {
-      const slot = list[n] ?? (list[n] = { z: 0, decor: null, runner: null })
+    const put = (z: number, decor: Decor | null, runner: ShownRunner | null, aid = false) => {
+      const slot = list[n] ?? (list[n] = { z: 0, decor: null, runner: null, aid: false })
       slot.z = z
       slot.decor = decor
       slot.runner = runner
+      slot.aid = aid
       n++
     }
+    // The aid station's table front: the runner stops just short of it, beside the table.
+    const aidZ = this.aidStation ? cam.playerZ + this.aidStation.ahead + AID_STOP_SHORT : null
     for (const item of this.pool.items) {
       const z = item.at - this.odometer
+      // The aid station keeps its ground clear of trees, bushes and rocks.
+      if (aidZ !== null && item.kind !== 'pebble' && z > aidZ - AID_CLEAR.before && z < aidZ + AID_CLEAR.after && Math.abs(item.x) < 8) continue
       if (z > NEAR_Z && z < FAR_Z) put(z, item, null)
     }
+    // Sorted by the middle of the tent, so the runner stopping at the table is drawn over it.
+    if (aidZ !== null && aidZ < FAR_Z) put(aidZ + 1, null, null, true)
     for (const runner of this.shown.values()) {
       const z = gapToZ(runner.gap, cam.playerZ)
       if (z > NEAR_Z && z < FAR_Z) put(z, null, runner)
@@ -232,6 +246,10 @@ export class RaceViewEngine {
     for (const d of list) {
       if (d.decor) this.drawDecor(ctx, cam, bend, d.decor, d.z)
       else if (d.runner) this.drawRival(ctx, cam, bend, d.runner, d.z)
+      else if (d.aid && this.aidStation) {
+        const z = d.z - 1
+        drawAidStation({ ctx, cam, bend, z, trailHalf: TRAIL_HALF, label: this.aidStation.label, art: this.decorArt, pixelRatio: this.pixelRatio, alpha: depthAlpha(z, NEAR_Z * 1.01) })
+      }
       else if (this.playerAppearance) {
         const p = project(cam, trailCenter(bend, cam.playerZ), cam.playerZ)
         const appearance = this.playerAppearance

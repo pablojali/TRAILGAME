@@ -14,6 +14,7 @@ touch the game's races.
 
 **Debug panel (top left):**
 - **Speed:** the player's speed in m/s; 0 stops the runner.
+- **Run to the aid station (6 s):** plays a segment (see below); **Leave the aid station** runs on.
 - **Runner size:** how much of the screen's height the player takes (50% by default, the owner's
   choice of 28 November 2026; it was 60%), from the top of the head to the
   bottom edge, which cuts the legs at mid-thigh (owner, 24 November 2026: like the reference GIF, but
@@ -25,6 +26,25 @@ touch the game's races.
   **Let it run** releases it.
 - **fps:** frames per second, measured by the view.
 - **Hide:** folds the panel away.
+
+## Segments and aid stations
+
+Owner, 28 November 2026: in the game this view plays between two aid stations, in place of the
+race clips (`RaceClipPlayer`), with the rivals that are close at that point of the race. A segment
+lasts **6 seconds** (`SEGMENT_SECONDS`): the runner runs at its speed, then brakes evenly over the
+last 1.8 s (`BRAKE_SECONDS`) and stops beside the aid station's table, which the view then holds
+until the aid-station report takes over. The last segment will end at a finish arch instead.
+
+- **State:** `RaceViewState.aidStation` is `{ ahead, label }`: the metres from the player to the
+  stop beside the table, and the sign's text (`PA 1`). The demo's `RaceSimulation.startSegment()`
+  works it out from the speed; the real race will give the same thing.
+- **Drawing (`aidStation.ts`):** on the right of the trail a tent with a table and a volunteer, on
+  the left a sign with the label. The runner stops 1.6 m short of the table's front, so the whole
+  aid station shows ahead. Trees, bushes and rocks are kept 3 m before and 7 m after it.
+- **Art:** coded drawings until the owner's cut-outs exist (transparent, golden-hour light):
+  `scene/aid-tent` (tent with its table, from the front or slightly from the side; 2.5 m tall,
+  standing on the right of the trail), `scene/volunteer-1` (1.7 m), `scene/aid-flags` (the sign or
+  flags on the left, 2.2 m). Each is cut to its drawing like the decor, so margins do not matter.
 
 ## How it is built
 

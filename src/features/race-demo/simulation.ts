@@ -1,5 +1,5 @@
 import { artIn } from './assets'
-import type { RaceViewState, RunnerAppearance } from './types'
+import type { RaceViewAidStation, RaceViewState, RunnerAppearance } from './types'
 import { seededRandom } from './world'
 
 /**
@@ -52,6 +52,31 @@ interface SimRival {
  */
 export const PLAYER_APPEARANCE: RunnerAppearance = { sex: 'men', skin: 'tone-3', hair: 'lvl1_men_head_tone3', shirt: 'lvl3_men_shirt', shorts: 'black', shoes: shoesFor('men'), pack: null, bib: 7 }
 
+/**
+ * A segment between aid stations (owner, 28 November 2026): 6 seconds of running with the rivals
+ * close by, the last of them braking to a stop beside the aid station's table.
+ */
+export const SEGMENT_SECONDS = 6
+/** The braking at the end of a segment, seconds: the speed falls evenly to 0. */
+export const BRAKE_SECONDS = 1.8
+
+/** The player's speed `t` seconds into a segment begun at `speed`. */
+export function segmentSpeed(speed: number, t: number): number {
+  const brakeFrom = SEGMENT_SECONDS - BRAKE_SECONDS
+  if (t <= brakeFrom) return speed
+  if (t >= SEGMENT_SECONDS) return 0
+  return speed * (1 - (t - brakeFrom) / BRAKE_SECONDS)
+}
+
+/** Metres still to run `t` seconds into a segment begun at `speed`, to the stop at the table. */
+export function segmentRemaining(speed: number, t: number): number {
+  const brakeFrom = SEGMENT_SECONDS - BRAKE_SECONDS
+  const brake = (v: number) => (v * v * BRAKE_SECONDS) / (2 * speed)
+  if (t >= SEGMENT_SECONDS || speed <= 0) return 0
+  if (t <= brakeFrom) return speed * (brakeFrom - t) + (speed * BRAKE_SECONDS) / 2
+  return brake(segmentSpeed(speed, t))
+}
+
 /** Rival gaps stay between these: far ahead (beyond the horizon) and far behind (out of sight). */
 export const GAP_MIN = -170
 export const GAP_MAX = 40
@@ -59,6 +84,9 @@ const RIVAL_BASE_SPEED = 3.2
 
 export class RaceSimulation {
   speed = 3.2
+  /** The segment being run to an aid station, if any: how far into it, and the speed it began at. */
+  private segment: { t: number; speed: number; number: number } | null = null
+  private segments = 0
   private rivals: SimRival[] = []
   private next = 1
   private readonly random: () => number
@@ -129,7 +157,34 @@ export class RaceSimulation {
     if (gap !== null) rival.gap = Math.max(GAP_MIN, Math.min(GAP_MAX, gap))
   }
 
+  /** Runs a segment to the next aid station at the current speed (at least a jog). */
+  startSegment(): void {
+    this.segments++
+    this.segment = { t: 0, speed: Math.max(this.speed, 2.5), number: this.segments }
+  }
+
+  /** Leaves the aid station: back to running at the speed the segment began at. */
+  leaveAidStation(): void {
+    if (this.segment) this.speed = this.segment.speed
+    this.segment = null
+  }
+
+  /** Where the runner is: running freely, on a segment to an aid station, or stopped at one. */
+  get phase(): 'running' | 'segment' | 'aid-station' {
+    if (!this.segment) return 'running'
+    return this.segment.t >= SEGMENT_SECONDS ? 'aid-station' : 'segment'
+  }
+
+  private aidStation(): RaceViewAidStation | null {
+    if (!this.segment) return null
+    return { ahead: segmentRemaining(this.segment.speed, this.segment.t), label: `PA ${this.segment.number}` }
+  }
+
   step(dt: number): void {
+    if (this.segment) {
+      this.segment.t = Math.min(SEGMENT_SECONDS, this.segment.t + dt)
+      this.speed = segmentSpeed(this.segment.speed, this.segment.t)
+    }
     for (const rival of this.rivals) {
       if (rival.pinned) continue
       rival.pace = Math.max(-0.8, Math.min(0.8, rival.pace + (this.random() - 0.5) * 0.6 * dt))
@@ -150,6 +205,7 @@ export class RaceSimulation {
       speed: this.speed,
       runners: this.rivals.map((r) => ({ id: r.id, gapMetros: r.gap, appearance: r.appearance })),
       player: { appearance: PLAYER_APPEARANCE },
+      aidStation: this.aidStation(),
     }
   }
 }

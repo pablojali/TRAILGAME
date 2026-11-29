@@ -55,7 +55,8 @@ until the aid-station report takes over. The last segment will end at a finish a
   picture cut to its drawing): the valance across the roof's front and the front of the tablecloth,
   both plain black, with the sponsors in white. The engine draws a sponsor flat and lays it on the
   area in thin strips that follow its edges. The picture stands 3.2 m tall, its middle 1.3 m right of
-  the trail and 1.8 m on from the table's front; with it, no coded volunteer is drawn. If the picture
+  the trail and 1.8 m on from the table's front, mirrored so its table faces the trail (owner:
+  as drawn, it faced away; the sponsors still read the right way round); with it, no coded volunteer is drawn. If the picture
   changes, the areas must be measured again. The
   demo shows the placeholders "Main sponsor" and "2nd sponsor".
 

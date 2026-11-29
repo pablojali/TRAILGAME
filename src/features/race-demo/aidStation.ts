@@ -44,6 +44,17 @@ export const TENT_ART_ZONES: { main: Quad; second: Quad } = {
 export const TENT_ART_HEIGHT = 3.2
 /** Where the middle of the owner's tent picture stands: metres right of the trail's edge, and on from the table's front. */
 const TENT_ART_AT = { x: 1.3, z: 1.8 }
+/**
+ * The owner's tent picture is drawn mirrored on the right of the trail (owner, 29 November 2026: as
+ * drawn, its table faced away from the trail), so the table's front faces the runners.
+ */
+export const TENT_ART_MIRRORED = true
+
+/** A quad of the picture as it is drawn mirrored: left and right swap. */
+export function mirrorQuad(q: Quad): Quad {
+  const m = ([u, v]: Point): Point => [1 - u, v]
+  return { tl: m(q.tr), tr: m(q.tl), bl: m(q.br), br: m(q.bl) }
+}
 
 /** A sponsor's logo key: `scene/sponsors/` and its name in lower case, words joined by `-`. */
 export function sponsorKey(name: string): string {
@@ -85,14 +96,16 @@ export function drawAidStation(d: AidStationDraw): void {
   if (tentArt) {
     // The picture's middle a little nearer the trail than the coded tent's, and further on, so the
     // whole tent and its table show beside the runner stopped at the table.
-    const box = standing(ctx, tentArt, right(TENT_ART_AT.x, TENT_ART_AT.z), right(TENT_ART_AT.x, TENT_ART_AT.z, TENT_ART_HEIGHT))
+    const box = standing(ctx, tentArt, right(TENT_ART_AT.x, TENT_ART_AT.z), right(TENT_ART_AT.x, TENT_ART_AT.z, TENT_ART_HEIGHT), TENT_ART_MIRRORED)
     if (box) {
+      // The sponsors' areas follow the picture; the sponsors themselves read the right way round.
+      const zone = (q: Quad) => (TENT_ART_MIRRORED ? mirrorQuad(q) : q)
       const on = (q: Quad): ScreenQuad => {
         const at = ([u, v]: Point) => ({ x: box.x + u * box.width, y: box.y + v * box.height })
         return { tl: at(q.tl), tr: at(q.tr), bl: at(q.bl), br: at(q.br) }
       }
-      drawSponsorInQuad(d, d.sponsors?.main, on(TENT_ART_ZONES.main), '#ffffff')
-      drawSponsorInQuad(d, d.sponsors?.second, on(TENT_ART_ZONES.second), '#ffffff')
+      drawSponsorInQuad(d, d.sponsors?.main, on(zone(TENT_ART_ZONES.main)), '#ffffff')
+      drawSponsorInQuad(d, d.sponsors?.second, on(zone(TENT_ART_ZONES.second)), '#ffffff')
     }
   } else {
     drawTent(ctx, right)
@@ -186,12 +199,18 @@ function drawSponsor(d: AidStationDraw, name: string | null | undefined, area: {
 
 type At = (dx: number, dz: number, y?: number) => { x: number; y: number; scale: number }
 
-/** A cut-out standing with its foot at `foot` and its top at `head` (both on screen). */
-function standing(ctx: CanvasRenderingContext2D, picture: HTMLCanvasElement, foot: { x: number; y: number }, head: { y: number }): { x: number; y: number; width: number; height: number } | null {
+/** A cut-out standing with its foot at `foot` and its top at `head` (both on screen), mirrored if asked. */
+function standing(ctx: CanvasRenderingContext2D, picture: HTMLCanvasElement, foot: { x: number; y: number }, head: { y: number }, mirrored = false): { x: number; y: number; width: number; height: number } | null {
   const h = foot.y - head.y
   if (h < 1) return null
   const w = (h * picture.width) / picture.height
-  ctx.drawImage(picture, foot.x - w / 2, foot.y - h, w, h)
+  if (mirrored) {
+    ctx.save()
+    ctx.translate(foot.x, 0)
+    ctx.scale(-1, 1)
+    ctx.drawImage(picture, -w / 2, foot.y - h, w, h)
+    ctx.restore()
+  } else ctx.drawImage(picture, foot.x - w / 2, foot.y - h, w, h)
   return { x: foot.x - w / 2, y: foot.y - h, width: w, height: h }
 }
 

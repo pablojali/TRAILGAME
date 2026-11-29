@@ -198,10 +198,12 @@ in the names any more. Trail Studio uploads with `_back` at the end of the name
 - 28 November 2026, from Trail Studio: men's shirts `lvl1` and `lvl2`, women's shirt `lvl1`; men's
   shoes `lvl0` and `lvl2`, women's shoes `lvl0`, `lvl2` and `lvl3`, three frames each, used as
   uploaded.
-- `runner/accessories/lvl1_men_back`: the owner's hydration pack, one picture for every frame (the
-  trunk barely moves between frames; owner, 29 November 2026: one picture per sex, `lvl1_women_back`
-  for women). It is worn by every other rival of each sex, going round that sex's packs; a sex with
-  no pack of its own borrows the other's (`packKits`, `packAt`).
+- `runner/accessories/lvl{1,2,3}_{men,women}_back` (and `_f1`): the owner's hydration packs, one
+  picture per sex and level that fits all three poses (29 November 2026). A layer with only `_f1`
+  uses it in every frame, unmirrored, like a picture with no `_f`; one with fewer frames than the
+  body uses the nearest earlier frame. Two rivals of each sex in three wear a pack, going round that
+  sex's packs so each is on someone; a sex with no pack of its own borrows the other's (`packKits`,
+  `packAt`).
 - The demo's player is tone 3 with the hair, the level 3 tank top and the first men's shoes. The
   demo starts with the whole cast: eight rivals (more when there are more kits than four per sex), one for each sex and skin tone, close ahead in a
   staggered line, bald until the hair is ready. Each rival wears the next shirt and the next pair of

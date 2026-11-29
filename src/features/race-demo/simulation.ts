@@ -61,9 +61,13 @@ export function packKits(sex: 'men' | 'women'): string[] {
   return byLevel(own.length > 0 ? own : names)
 }
 
-/** Every other rival of each sex wears a pack, going round the packs drawn; none while there is none. */
+/**
+ * Two rivals of each sex in three wear a pack (every third runs without), going round that sex's
+ * packs, so with five rivals of a sex three packs are all on someone; none while there is none.
+ */
 export function packAt(packs: readonly string[], k: number): string | null {
-  return packs.length > 0 && k % 2 === 1 ? packs[Math.floor(k / 2) % packs.length]! : null
+  if (packs.length === 0 || k % 3 === 0) return null
+  return packs[(k - Math.floor(k / 3) - 1) % packs.length]!
 }
 
 interface SimRival {

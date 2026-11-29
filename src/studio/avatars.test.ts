@@ -28,3 +28,15 @@ describe('Trail Studio: heads in the game', () => {
     expect(groups[2]).toMatchObject({ sex: 'women', level: 2, design: '01' })
   })
 })
+
+describe('Trail Studio: choosing men or women when uploading (29 November 2026)', () => {
+  it('puts the chosen sex in the name, replacing or adding it', async () => {
+    const { withSex } = await import('./avatarFiles')
+    expect(withSex('lvl1_men_head_tone2_back.png', 'women')).toBe('lvl1_women_head_tone2_back.png')
+    expect(withSex('lvl1_shoes_back_f1.png', 'men')).toBe('lvl1_men_shoes_back_f1.png')
+    expect(withSex('body_tone2_f1.png', 'women')).toBe('women_body_tone2_f1.png')
+    expect(withSex('women_body_tone2_f1.png', 'men')).toBe('men_body_tone2_f1.png')
+    expect(withSex('cara.png', 'men')).toBe('men_cara.png')
+    expect(withSex('lvl1_men_shirt.png', null)).toBe('lvl1_men_shirt.png')
+  })
+})

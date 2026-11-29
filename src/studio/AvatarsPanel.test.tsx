@@ -125,3 +125,16 @@ describe('Trail Studio · Avatares: shoes seen from behind', () => {
     expect(Object.keys(ws!.uploads).some((path) => path.includes('incoming'))).toBe(false)
   })
 })
+
+describe('Trail Studio · Avatares: Hombre / Mujer', () => {
+  it('saves an upload for the chosen sex whatever its file name says', async () => {
+    URL.createObjectURL = vi.fn(() => 'blob:preview')
+    const user = userEvent.setup()
+    let ws: Workspace | null = null
+    render(<Harness onWs={(next) => (ws = next)} />)
+    await user.click(await screen.findByRole('radio', { name: 'Mujer' }))
+    const heads = screen.getByRole('region', { name: 'Heads' })
+    await user.upload(within(heads).getByLabelText(/Subir heads/i), new File(['x'], 'lvl1_men_head_tone2_back.png', { type: 'image/png' }))
+    expect(Object.keys(ws!.uploads)).toEqual(['assets/race/back-view/runner/heads/lvl1_women_head_tone2.png'])
+  })
+})

@@ -50,8 +50,13 @@ until the aid-station report takes over. The last segment will end at a finish a
   race in Trail Studio. The main sponsor goes on the tent's valance, the second on the table's
   cloth. A sponsor with a logo at `scene/sponsors/{name in lower case, words joined by -}` (e.g.
   `scene/sponsors/agua-andina`) shows the logo, fitted; otherwise its name in bold letters. On the
-  owner's tent picture the areas are fractions of the picture (`TENT_ART_ZONES`), measured once the
-  tent is drawn with those areas left plain; until then sponsors show only on the coded tent. The
+  owner's tent picture (29 November 2026: a black pop-up tent with its table, food and two
+  volunteers) the areas are four-cornered, in perspective (`TENT_ART_ZONES`, fractions of the
+  picture cut to its drawing): the valance across the roof's front and the front of the tablecloth,
+  both plain black, with the sponsors in white. The engine draws a sponsor flat and lays it on the
+  area in thin strips that follow its edges. The picture stands 3.2 m tall, its middle 1.3 m right of
+  the trail and 1.8 m on from the table's front; with it, no coded volunteer is drawn. If the picture
+  changes, the areas must be measured again. The
   demo shows the placeholders "Main sponsor" and "2nd sponsor".
 
 ## How it is built

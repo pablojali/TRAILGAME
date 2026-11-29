@@ -19,19 +19,31 @@ const LAYOUT = {
   sign: { x: -0.5, z: 3, height: 2.2 },
 } as const
 
-/**
- * Where the sponsors go on the owner's tent picture, as fractions of the picture (x, y from the top
- * left, width, height): flat areas the owner leaves blank. Null until the tent is drawn and measured;
- * then the sponsors are only drawn on the coded tent.
- */
-export const TENT_ART_ZONES: { main: Zone; second: Zone } | null = null
+/** A point on the tent picture, as fractions of the picture cut to its drawing (0,0 top left). */
+type Point = readonly [number, number]
 
-interface Zone {
-  x: number
-  y: number
-  width: number
-  height: number
+/** An area of the tent picture seen in perspective: its four corners. */
+export interface Quad {
+  tl: Point
+  tr: Point
+  bl: Point
+  br: Point
 }
+
+/**
+ * Where the sponsors go on the owner's tent picture (`scene/aid-tent`, 29 November 2026): the plain
+ * black valance across the roof's front for the main sponsor, the front of the black tablecloth for
+ * the second. Measured by Claude on the owner's picture, a little inside each area.
+ */
+export const TENT_ART_ZONES: { main: Quad; second: Quad } = {
+  main: { tl: [0.2914, 0.1913], tr: [0.966, 0.2659], bl: [0.2914, 0.2619], br: [0.966, 0.3134] },
+  second: { tl: [0.2721, 0.7015], tr: [0.9603, 0.6459], bl: [0.2721, 0.8915], br: [0.9603, 0.7775] },
+}
+
+/** How tall the owner's tent picture stands, metres: from the feet of its posts to the roof's peak. */
+export const TENT_ART_HEIGHT = 3.2
+/** Where the middle of the owner's tent picture stands: metres right of the trail's edge, and on from the table's front. */
+const TENT_ART_AT = { x: 1.3, z: 1.8 }
 
 /** A sponsor's logo key: `scene/sponsors/` and its name in lower case, words joined by `-`. */
 export function sponsorKey(name: string): string {
@@ -71,13 +83,16 @@ export function drawAidStation(d: AidStationDraw): void {
   drawSign(d, left)
   const tentArt = d.art.picture('scene/aid-tent', Math.abs(right(0, 0).y - right(0, 0, LAYOUT.tent.height).y) * d.pixelRatio)
   if (tentArt) {
-    // The owner's tent stands with its middle on the table's middle, at the tent's front.
-    const t = LAYOUT.tent
-    const box = standing(ctx, tentArt, right(t.x + t.width / 2, t.z + 0.6), right(t.x + t.width / 2, t.z + 0.6, t.height))
-    if (box && TENT_ART_ZONES) {
-      const area = (zone: Zone) => ({ x: box.x + zone.x * box.width, y: box.y + zone.y * box.height, width: zone.width * box.width, height: zone.height * box.height })
-      drawSponsor(d, d.sponsors?.main, area(TENT_ART_ZONES.main), '#ffffff')
-      drawSponsor(d, d.sponsors?.second, area(TENT_ART_ZONES.second), '#2b2b2b')
+    // The picture's middle a little nearer the trail than the coded tent's, and further on, so the
+    // whole tent and its table show beside the runner stopped at the table.
+    const box = standing(ctx, tentArt, right(TENT_ART_AT.x, TENT_ART_AT.z), right(TENT_ART_AT.x, TENT_ART_AT.z, TENT_ART_HEIGHT))
+    if (box) {
+      const on = (q: Quad): ScreenQuad => {
+        const at = ([u, v]: Point) => ({ x: box.x + u * box.width, y: box.y + v * box.height })
+        return { tl: at(q.tl), tr: at(q.tr), bl: at(q.bl), br: at(q.br) }
+      }
+      drawSponsorInQuad(d, d.sponsors?.main, on(TENT_ART_ZONES.main), '#ffffff')
+      drawSponsorInQuad(d, d.sponsors?.second, on(TENT_ART_ZONES.second), '#ffffff')
     }
   } else {
     drawTent(ctx, right)
@@ -89,8 +104,9 @@ export function drawAidStation(d: AidStationDraw): void {
   }
   const volunteer = d.art.picture('scene/volunteer-1', 256)
   const v = LAYOUT.volunteer
+  // The owner's tent comes with its volunteers; a volunteer of its own is drawn only with the coded tent.
   if (volunteer) standing(ctx, volunteer, right(v.x, v.z), right(v.x, v.z, v.height))
-  else drawVolunteer(ctx, right)
+  else if (!tentArt) drawVolunteer(ctx, right)
   if (!tentArt) {
     drawTable(ctx, right)
     // The second sponsor on the table's cloth.
@@ -100,6 +116,48 @@ export function drawAidStation(d: AidStationDraw): void {
     drawSponsor(d, d.sponsors?.second, { x: a.x, y: a.y, width: b.x - a.x, height: b.y - a.y }, '#2b2b2b')
   }
   ctx.restore()
+}
+
+interface ScreenQuad {
+  tl: { x: number; y: number }
+  tr: { x: number; y: number }
+  bl: { x: number; y: number }
+  br: { x: number; y: number }
+}
+
+/**
+ * A sponsor on an area seen in perspective: drawn flat on a canvas of the area's mean size, then laid
+ * on the area in thin vertical strips, each as tall as the area is at that point.
+ */
+function drawSponsorInQuad(d: AidStationDraw, name: string | null | undefined, q: ScreenQuad, colour: string): void {
+  if (!name || typeof document === 'undefined') return
+  const width = Math.round((Math.hypot(q.tr.x - q.tl.x, q.tr.y - q.tl.y) + Math.hypot(q.br.x - q.bl.x, q.br.y - q.bl.y)) / 2)
+  const height = Math.round((Math.hypot(q.bl.x - q.tl.x, q.bl.y - q.tl.y) + Math.hypot(q.br.x - q.tr.x, q.br.y - q.tr.y)) / 2)
+  if (width < 6 || height < 4) return
+  const scale = d.pixelRatio
+  const flat = document.createElement('canvas')
+  flat.width = Math.ceil(width * scale)
+  flat.height = Math.ceil(height * scale)
+  const f = flat.getContext('2d')
+  if (!f) return
+  f.scale(scale, scale)
+  drawSponsor({ ...d, ctx: f }, name, { x: 0, y: 0, width, height }, colour)
+  const strips = Math.max(1, Math.min(48, Math.round(width / 4)))
+  const lerp = (a: { x: number; y: number }, b: { x: number; y: number }, t: number) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t })
+  for (let i = 0; i < strips; i++) {
+    const t0 = i / strips
+    const t1 = (i + 1) / strips
+    const top = lerp(q.tl, q.tr, t0)
+    const bottom = lerp(q.bl, q.br, t0)
+    const topNext = lerp(q.tl, q.tr, t1)
+    const sx = t0 * flat.width
+    const sw = Math.max(1, (t1 - t0) * flat.width)
+    // Each strip leans with the area's left and right edges (a shear) and is as tall as it is there.
+    d.ctx.save()
+    d.ctx.transform((topNext.x - top.x) / sw, (topNext.y - top.y) / sw, (bottom.x - top.x) / flat.height, (bottom.y - top.y) / flat.height, top.x, top.y)
+    d.ctx.drawImage(flat, sx, 0, sw + 0.5, flat.height, 0, 0, sw + 0.5, flat.height)
+    d.ctx.restore()
+  }
 }
 
 /** A sponsor in an area of the screen: its logo, fitted and centred, or its name in bold letters. */

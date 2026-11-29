@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { artUrl } from './assets'
 import { backLayers, drawnFrames, frameArt, strideFrames, topRow } from './backSprites'
+import { sponsorKey } from './aidStation'
 import { decorKey, levelFor, opaqueBounds } from './decorArt'
 import { whiteToAlpha } from './sceneArt'
 import { depthAlpha, FAR_Z, gapToZ, makeCamera, NEAR_Z, PLAYER_Z, project, RUNNER_HEIGHT } from './projection'
@@ -338,8 +339,9 @@ describe('race back view: packs', () => {
   })
 
   it('dresses men and women of the starting cast in the owner\'s pack, over the shirt and under the hair', () => {
-    const packs = packKits()
-    expect(packs).toContain('lvl1_men_back')
+    expect(packKits('men')).toContain('lvl1_men_back')
+    // Each sex wears its own pack, or borrows the other's while it has none.
+    for (const sex of ['men', 'women'] as const) for (const pack of packKits(sex)) expect(pack.includes(`_${sex}_back`) || !packKits(sex).some((p) => p.includes(`_${sex}_back`))).toBe(true)
     const looks = new RaceSimulation().state().runners.map((r) => r.appearance)
     for (const sex of ['men', 'women'] as const) {
       const worn = looks.filter((l) => l.sex === sex && l.pack)
@@ -347,5 +349,18 @@ describe('race back view: packs', () => {
       const layers = backLayers(worn[0]!)!
       expect(layers.indexOf(`runner/accessories/${worn[0]!.pack}`)).toBeGreaterThan(layers.findIndex((l) => l.startsWith('runner/clothing/')))
     }
+  })
+})
+
+describe('race back view: sponsors at the aid station', () => {
+  it('finds a sponsor logo by the sponsor name, in lower case with dashes and no accents', () => {
+    expect(sponsorKey('Agua Andina')).toBe('scene/sponsors/agua-andina')
+    expect(sponsorKey('  Café  Montaña 2026! ')).toBe('scene/sponsors/cafe-montana-2026')
+  })
+
+  it('gives the aid station the race sponsors', () => {
+    const sim = new RaceSimulation(3, 1)
+    sim.startSegment()
+    expect(sim.state().aidStation?.sponsors).toEqual({ main: 'Main sponsor', second: '2nd sponsor' })
   })
 })

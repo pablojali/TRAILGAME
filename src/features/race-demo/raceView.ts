@@ -248,7 +248,7 @@ export class RaceViewEngine {
       else if (d.runner) this.drawRival(ctx, cam, bend, d.runner, d.z)
       else if (d.aid && this.aidStation) {
         const z = d.z - 1
-        drawAidStation({ ctx, cam, bend, z, trailHalf: TRAIL_HALF, label: this.aidStation.label, art: this.decorArt, pixelRatio: this.pixelRatio, alpha: depthAlpha(z, NEAR_Z * 1.01) })
+        drawAidStation({ ctx, cam, bend, z, trailHalf: TRAIL_HALF, label: this.aidStation.label, sponsors: this.aidStation.sponsors, art: this.decorArt, pixelRatio: this.pixelRatio, alpha: depthAlpha(z, NEAR_Z * 1.01) })
       }
       else if (this.playerAppearance) {
         const p = project(cam, trailCenter(bend, cam.playerZ), cam.playerZ)

@@ -48,14 +48,17 @@ function kitAt(list: readonly string[], k: number, fallback: string): string {
 const PACKS = [null, 'vest-black', 'vest-blue']
 
 /**
- * The packs with back-view art (`runner/accessories/lvl1_men_back`…), by level, of either sex: the
- * owner's first pack is a man's, tried on women too (owner, 28 November 2026).
+ * The packs with back-view art (`runner/accessories/lvl1_men_back`…) for a sex, by level: the
+ * owner draws one per sex (29 November 2026: the same picture does not sit right on both). While a
+ * sex has none of its own, it borrows the other sex's.
  */
-export function packKits(): string[] {
+export function packKits(sex: 'men' | 'women'): string[] {
   const prefix = 'runner/accessories/'
-  const names = [...new Set(artIn(prefix).map((key) => key.slice(prefix.length).replace(/_f\d+$/, '')))]
+  const names = [...new Set(artIn(prefix).map((key) => key.slice(prefix.length).replace(/_f\d+$/, '')))].filter((name) => name.includes('_back'))
   const level = (name: string) => Number(/^lvl(\d+)/.exec(name)?.[1] ?? 0)
-  return names.filter((name) => name.includes('_back')).sort((a, b) => level(a) - level(b) || a.localeCompare(b))
+  const byLevel = (list: string[]) => list.sort((a, b) => level(a) - level(b) || a.localeCompare(b))
+  const own = names.filter((name) => name.includes(`_${sex}_back`))
+  return byLevel(own.length > 0 ? own : names)
 }
 
 /** Every other rival of each sex wears a pack, going round the packs drawn; none while there is none. */
@@ -104,6 +107,9 @@ export function segmentRemaining(speed: number, t: number): number {
   if (t <= brakeFrom) return speed * (brakeFrom - t) + (speed * BRAKE_SECONDS) / 2
   return brake(segmentSpeed(speed, t))
 }
+
+/** The demo's sponsors: placeholders until Trail Studio sets each race's. */
+export const DEMO_SPONSORS = { main: 'Main sponsor', second: '2nd sponsor' }
 
 /** Rival gaps stay between these: far ahead (beyond the horizon) and far behind (out of sight). */
 export const GAP_MIN = -170
@@ -165,7 +171,7 @@ export class RaceSimulation {
         shorts: pick(SHORTS),
         shoes: kitAt(kitsFor('footwear', sex), k, 'orange'),
         // The placeholder pick keeps the demo's random draws as they were.
-        pack: ((placeholder) => (packKits().length > 0 ? packAt(packKits(), k) : placeholder))(pick(PACKS)),
+        pack: ((placeholder) => (packKits(sex).length > 0 ? packAt(packKits(sex), k) : placeholder))(pick(PACKS)),
         bib: 10 + n,
       },
     }
@@ -207,7 +213,7 @@ export class RaceSimulation {
 
   private aidStation(): RaceViewAidStation | null {
     if (!this.segment) return null
-    return { ahead: segmentRemaining(this.segment.speed, this.segment.t), label: `PA ${this.segment.number}` }
+    return { ahead: segmentRemaining(this.segment.speed, this.segment.t), label: `PA ${this.segment.number}`, sponsors: DEMO_SPONSORS }
   }
 
   step(dt: number): void {

@@ -1826,10 +1826,7 @@ function isCountryCode(value) {
 // src/domain/athlete/headFiles.ts
 var HEAD_FILES = [
   "lvl1_men_head_tone1",
-  "lvl1_men_head_tone3",
-  "lvl1_women_head_tone1",
-  "lvl3_women_head_tone1",
-  "lvl5_women_head_tone1"
+  "lvl1_men_head_tone3"
 ];
 
 // src/domain/athlete/heads.ts

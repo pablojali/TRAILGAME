@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import type { RepoFile } from './github'
-import { rows } from './csvDoc'
 import { BODY_FRAME, DECOR_SLOTS, ENGINE_ROOT, packBackPath, replacing, SCENE_SLOTS } from './engineArt'
 import type { Workspace } from './model'
 import { asUpload, layerPicture, withUploads } from './uploads'
@@ -17,15 +16,6 @@ export function MotorPanel({ token, ws, setWs }: { token: string; ws: Workspace;
   const scene = useFolder(token, `${ENGINE_ROOT}/scene`)
   const decor = useFolder(token, `${ENGINE_ROOT}/decor`)
   const packs = useFolder(token, `${ENGINE_ROOT}/runner/accessories`)
-  // Packs seen from behind (owner request, 26 November 2026): one picture per pack and sex.
-  const packSlots = rows(ws.docs.equipment)
-    .filter((row) => row.values.type === 'pack')
-    .flatMap((row) =>
-      (['men', 'women'] as const).flatMap((sex) => {
-        const path = packBackPath(row.values.avatar_layer ?? '', sex)
-        return path ? [{ id: path.slice(path.lastIndexOf('/') + 1, -'.png'.length), label: `${row.values.name || row.values.id} (${sex === 'men' ? 'hombre' : 'mujer'})` }] : []
-      }),
-    )
 
   async function addFrames(files: FileList) {
     setError('')
@@ -52,14 +42,23 @@ export function MotorPanel({ token, ws, setWs }: { token: string; ws: Workspace;
     setWs(withUploads(ws, { ...replacing(path, existing), [path]: await asUpload(file, `Race engine: ${label}`) }))
   }
 
-  async function addLayer(folder: string, existing: RepoFile[] | null, id: string, label: string, file: File) {
+  /** Packs seen from behind (28 November 2026): by name, one picture per frame, like shirts and shoes. */
+  async function addPacks(files: FileList) {
     setError('')
-    const path = `${ENGINE_ROOT}/${folder}/${id}.png`
-    try {
-      setWs(withUploads(ws, { ...replacing(path, existing), [path]: await layerPicture(path, file, `Race engine: ${label} seen from behind`) }))
-    } catch (e) {
-      setError(`${file.name}: ${(e as Error).message}`)
+    let changes: Record<string, ReturnType<typeof replacing>[string]> = {}
+    for (const file of Array.from(files)) {
+      const path = packBackPath(file.name)
+      if (!path) {
+        setError(`${file.name}: el nombre tiene que ser como lvl1_men_back_f1.png (men o women, nivel, fotograma f1, f2, f3), o lvl1_men_back.png si es una sola imagen.`)
+        continue
+      }
+      try {
+        changes = { ...changes, ...replacing(path, packs), [path]: await layerPicture(path, file, `Race engine: pack ${file.name} seen from behind`) }
+      } catch (e) {
+        setError(`${file.name}: ${(e as Error).message}`)
+      }
     }
+    if (Object.keys(changes).length) setWs(withUploads(ws, changes))
   }
 
   const pendingFrames = Object.entries(ws.uploads).filter(([path, upload]) => path.startsWith(`${ENGINE_ROOT}/runner/bodies/`) && upload.base64 !== null)
@@ -122,16 +121,29 @@ export function MotorPanel({ token, ws, setWs }: { token: string; ws: Workspace;
         <FileList title="En el juego" files={bodies} ws={ws} setWs={setWs} />
       </section>
 
-      <SlotSection
-        title="Mochilas de espaldas"
-        hint="Cada mochila de Equipamiento, por sexo, en el lienzo del corredor (1024 × 1536), en su sitio sobre la espalda. El nombre lo pone Studio."
-        folder="runner/accessories"
-        slots={packSlots}
-        files={packs}
-        ws={ws}
-        setWs={setWs}
-        onFile={(id, label, file) => void addLayer('runner/accessories', packs, id, label, file)}
-      />
+      <section className="editPane" aria-label="Mochilas de espaldas">
+        <div className="majorsBar">
+          <h3>Mochilas de espaldas</h3>
+          <label className="primary upload">
+            Subir mochilas
+            <input
+              type="file"
+              accept="image/png"
+              multiple
+              onChange={(e) => {
+                if (e.target.files?.length) void addPacks(e.target.files)
+                e.target.value = ''
+              }}
+            />
+          </label>
+        </div>
+        <p className="hint">
+          En el lienzo del corredor (1024 × 1536), en su sitio sobre la espalda. Un PNG por fotograma: <code>lvl1_men_back_f1.png</code>, <code>_f2</code>,{' '}
+          <code>_f3</code> (las poses 4 a 6 las hace el motor con espejo); si la mochila no se mueve, una sola imagen: <code>lvl1_men_back.png</code>. Una
+          mochila por sexo y nivel.
+        </p>
+        <FileList title="En el motor" files={packs} ws={ws} setWs={setWs} />
+      </section>
       <SlotSection
         title="Fondos"
         hint="Capas del paisaje, de atrás hacia delante. PNG; el bosque lejano con fondo transparente."

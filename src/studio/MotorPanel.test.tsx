@@ -62,13 +62,18 @@ describe('Trail Studio · Races › Motor', () => {
     expect(Object.keys(ws!.uploads)).toEqual(['assets/race/back-view/scene/mountains.png'])
   })
 
-  it('has a slot per pack and sex for the pack seen from behind, named after its avatar layer', async () => {
+  it('uploads the frames of a pack seen from behind by name, each to its own file, and refuses other names', async () => {
     URL.createObjectURL = vi.fn(() => 'blob:preview')
-    const user = userEvent.setup()
+    const user = userEvent.setup({ applyAccept: false })
     let ws: Workspace | null = null
     render(<Harness onWs={(next) => (ws = next)} />)
-    await user.upload(screen.getByLabelText('Subir Race vest (mujer)'), png('mochila.png'))
-    expect(Object.keys(ws!.uploads)).toEqual(['assets/race/back-view/runner/accessories/lvl1_women_back_01.png'])
-    expect(screen.queryByLabelText(/Subir Shoes/)).not.toBeInTheDocument()
+    const packs = screen.getByRole('region', { name: 'Mochilas de espaldas' })
+    await user.upload(within(packs).getByLabelText('Subir mochilas'), [png('lvl1_men_back_f1.png'), png('lvl1_men_back_f2.png'), png('lvl1_men_back_f3.png'), png('mochila.png')])
+    expect(Object.keys(ws!.uploads).sort()).toEqual([
+      'assets/race/back-view/runner/accessories/lvl1_men_back_f1.png',
+      'assets/race/back-view/runner/accessories/lvl1_men_back_f2.png',
+      'assets/race/back-view/runner/accessories/lvl1_men_back_f3.png',
+    ])
+    expect(screen.getByRole('alert')).toHaveTextContent('mochila.png')
   })
 })

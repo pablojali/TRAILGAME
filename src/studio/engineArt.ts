@@ -56,12 +56,13 @@ export function replacing(path: string, existing: readonly RepoFile[] | null): R
 }
 
 /**
- * Where a pack seen from behind goes: named like the item's layer on the avatar (equipment table,
- * `avatar_layer`), without folder or extension, `{sex}` filled in: `accessories/lvl1_{sex}_back_01.webp`
- * → `runner/accessories/lvl1_men_back_01.png`. Null when the item has no layer.
+ * Where a pack seen from behind goes (owner and race engine, 28 November 2026): by its name, like
+ * shirts and shoes, one picture per frame when it moves. `lvl1_men_back_f1.png` (also with a design
+ * number or a `_back` mark, `lvl1_men_back_01_f1.png`, `lvl1_men_back_back_f1.png`) →
+ * `runner/accessories/lvl1_men_back_f1.png`; one picture for every frame: `lvl1_men_back.png`. The
+ * design number is dropped: one pack per sex and level. Null: not a pack's name.
  */
-export function packBackPath(avatarLayer: string, sex: 'men' | 'women'): string | null {
-  const stem = avatarLayer.trim().replace(/^.*\//, '').replace(/\.(webp|png)$/i, '')
-  if (!stem) return null
-  return `${ENGINE_ROOT}/runner/accessories/${stem.replaceAll('{sex}', sex)}.png`
+export function packBackPath(fileName: string): string | null {
+  const pack = /^(lvl\d+_(?:men|women)_back)(?:_\d{2})?(?:_back)?(_f\d+)?\.png$/.exec(fileName)
+  return pack ? `${ENGINE_ROOT}/runner/accessories/${pack[1]}${pack[2] ?? ''}.png` : null
 }

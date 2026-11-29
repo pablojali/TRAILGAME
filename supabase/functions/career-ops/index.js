@@ -445,6 +445,8 @@ gels-and-bars,Gels & bars,nutrition,,10,3,thumb_lvl1_gels_01.png,,,,,,,,,,,,,,"G
 new-item-1,New item,shoes,3,0,,thumb_new-item-1.png,accessories/lvl3_shoes_new-item-1.webp,1.5,,,1,,,,,,,,100,,,Art\xEDculo nuevo,,,,,,,,,,,
 new-item-2,New item,shoes,2,0,,thumb_new-item-2.png,accessories/lvl2_shoes_new-item-2.webp,1,,0.5,0.5,,,,,,,,100,,,Art\xEDculo nuevo,,,,,,,,,,,
 new-item-3,New item,shoes,1,0,,thumb_new-item-3.png,accessories/lvl1_shoes_new-item-3.webp,0.5,,,0.5,,,,,,,,,,,Art\xEDculo nuevo,,,,,,,,,,,
+new-item-4,New item,watch,1,50,,thumb_new-item-4.png,accessories/lvl1_{sex}_watch_new-item-4.webp,,,,,,,,,,,,500,,,Art\xEDculo nuevo,,,,,,,,,,,
+new-item-5,New item,watch,1,50,,thumb_new-item-5.png,accessories/lvl1_{sex}_watch_new-item-5.webp,,,,,,,,,,,,500,,,Art\xEDculo nuevo,,,,,,,,,,,
 `;
 
 // src/domain/equipment/items.ts

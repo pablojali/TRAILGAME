@@ -6,7 +6,8 @@ import { asUpload, layerPicture, withUploads } from './uploads'
 import { backViewPath, BODY_FRAME, ENGINE_ROOT, replacing } from './engineArt'
 import { FileList } from './MotorPanel'
 import { useFolder } from './useFolder'
-import { AVATAR_KINDS, headGroups, INCOMING, incomingName, MAX_BYTES, type HeadGroup } from './avatarFiles'
+import { AVATAR_KINDS, headGroups, INCOMING, incomingName, MAX_BYTES, type HeadGroup, withSex, type UploadSex } from './avatarFiles'
+import { SexPicker } from './SexPicker'
 
 /**
  * Avatar art (owner request, 13 November 2026; shirts since 24 November 2026): the owner uploads new bodies, heads and shirts here, as
@@ -16,6 +17,7 @@ import { AVATAR_KINDS, headGroups, INCOMING, incomingName, MAX_BYTES, type HeadG
  */
 export function AvatarsPanel({ token, ws, setWs }: { token: string; ws: Workspace; setWs(ws: Workspace): void }) {
   const [error, setError] = useState('')
+  const [sex, setSex] = useState<UploadSex>(null)
   // Heads and shirts seen from behind, for the race engine (owner request, 25 November 2026).
   const backHeads = useFolder(token, `${ENGINE_ROOT}/runner/heads`)
   const backShirts = useFolder(token, `${ENGINE_ROOT}/runner/clothing`)
@@ -36,7 +38,7 @@ export function AvatarsPanel({ token, ws, setWs }: { token: string; ws: Workspac
       }
       // `…_back.png` (seen from behind) and body frames (`men_body_tone2_f1.png`) go straight to
       // the race engine, on the runner's canvas.
-      const name = incomingName(file.name)
+      const name = withSex(incomingName(file.name), sex)
       const back = kind.id === 'bodies' ? (BODY_FRAME.test(name) ? `${ENGINE_ROOT}/runner/bodies/${name}` : null) : backViewPath(name)
       if (kind.id === 'shoes' && !back?.includes('/footwear/')) {
         setError(`${file.name}: el nombre tiene que ser como lvl1_men_shoes_back_f1.png (o lvl1_men_shoes_02_back_f1.png si el nivel tiene más de un modelo).`)
@@ -53,7 +55,7 @@ export function AvatarsPanel({ token, ws, setWs }: { token: string; ws: Workspac
         continue
       }
       if (kind.id === 'shoes') continue
-      const path = `${INCOMING}/${kind.id}/${incomingName(file.name)}`
+      const path = `${INCOMING}/${kind.id}/${name}`
       changes[path] = await asUpload(file, `New ${kind.title.slice(0, -1).toLowerCase()}: ${file.name}`)
     }
     if (Object.keys(changes).length) setWs(withUploads(ws, changes))
@@ -67,6 +69,8 @@ export function AvatarsPanel({ token, ws, setWs }: { token: string; ws: Workspac
           Sube cuerpos, caras y remeras nuevos en PNG con fondo transparente, varios a la vez si quieres. Quedan en la propuesta (pestaña Propuestas) y, al
           publicarla, en <code>{INCOMING}</code>. Avisa a Claude: los nombra, los prepara para el juego y los añade al catálogo.
         </p>
+        <SexPicker value={sex} onChange={setSex} />
+        <p className="hint">Con Hombre o Mujer elegido, Studio pone ese sexo en el nombre de lo que subas, aunque el archivo diga otra cosa.</p>
         <p className="hint">
           <strong>De espaldas (motor de carrera):</strong> pon <code>_back</code> al final del nombre y van directo al motor, sin esperar a Claude: el pelo{' '}
           <code>lvl1_men_head_tone2_back.png</code>, una remera <code>lvl1_men_shirt_back.png</code> (con mangas, una por fotograma:{' '}

@@ -104,6 +104,11 @@ built from this repository (`studio/index.html`, code in `src/studio`). Its inte
     level has more than one model, → `assets/race/back-view/runner/footwear/lvl{L}_{sex}_shoes(_{NN})_f{n}.png`.
     One picture per frame on the runner's canvas; the engine mirrors frames 4 to 6. A `.webp` of the same
     name is deleted. The front shoes are unchanged (Equipamiento).
+- **Hombre / Mujer** (29 November 2026): Avatares and Races › Motor have a "Para:" choice (Según el
+  nombre, Hombre, Mujer). With Hombre or Mujer chosen, every upload there is saved for that sex: Studio
+  puts `men` or `women` in the file name, replacing the one the file had or adding it after the level
+  (`lvl1_shoes_back_f1.png` → `lvl1_men_shoes_back_f1.png`) or in front (`body_tone2_f1.png` →
+  `men_body_tone2_f1.png`). Equipamiento already has a button per sex.
 - **Races › Motor** (25 November 2026): the art of the race seen from behind
   (docs/RACE_BACK_VIEW_DEMO.md), straight to `assets/race/back-view/`. Once the proposal is published,
   the test screen `/race-demo` uses it; later each race will choose its own.

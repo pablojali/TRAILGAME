@@ -53,3 +53,19 @@ export function headGroups(files: readonly { name: string; path: string; url: st
   }
   return [...groups.values()].sort((a, b) => a.sex.localeCompare(b.sex) || a.level - b.level || a.design.localeCompare(b.design))
 }
+
+/** The sex chosen for an upload in Trail Studio, or `null` to go by the file's name. */
+export type UploadSex = 'men' | 'women' | null
+
+/**
+ * A file name with the chosen sex in it (owner request, 29 November 2026: choose men or women when
+ * uploading, not only by the name). An existing `men`/`women` part is replaced; otherwise the sex
+ * goes after the level (`lvl1_shoes_back_f1.png` → `lvl1_men_shoes_back_f1.png`) or in front of the
+ * name (`body_tone2_f1.png` → `men_body_tone2_f1.png`). `null` keeps the name as it is.
+ */
+export function withSex(name: string, sex: UploadSex): string {
+  if (!sex) return name
+  if (/(^|_)(men|women)(?=_|\.)/.test(name)) return name.replace(/(^|_)(men|women)(?=_|\.)/, `$1${sex}`)
+  if (/^lvl\d+_/.test(name)) return name.replace(/^(lvl\d+_)/, `$1${sex}_`)
+  return `${sex}_${name}`
+}

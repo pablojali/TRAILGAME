@@ -4,6 +4,8 @@ import { BODY_FRAME, DECOR_SLOTS, ENGINE_ROOT, packBackPath, replacing, SCENE_SL
 import type { Workspace } from './model'
 import { asUpload, layerPicture, withUploads } from './uploads'
 import { useFolder } from './useFolder'
+import { withSex, type UploadSex } from './avatarFiles'
+import { SexPicker } from './SexPicker'
 
 /**
  * Races › Motor (owner request, 25 November 2026): the art of the race seen from behind. Runner
@@ -12,6 +14,7 @@ import { useFolder } from './useFolder'
  */
 export function MotorPanel({ token, ws, setWs }: { token: string; ws: Workspace; setWs(ws: Workspace): void }) {
   const [error, setError] = useState('')
+  const [sex, setSex] = useState<UploadSex>(null)
   const bodies = useFolder(token, `${ENGINE_ROOT}/runner/bodies`)
   const scene = useFolder(token, `${ENGINE_ROOT}/scene`)
   const decor = useFolder(token, `${ENGINE_ROOT}/decor`)
@@ -21,11 +24,12 @@ export function MotorPanel({ token, ws, setWs }: { token: string; ws: Workspace;
     setError('')
     let changes: Record<string, ReturnType<typeof replacing>[string]> = {}
     for (const file of Array.from(files)) {
-      if (!BODY_FRAME.test(file.name)) {
+      const name = withSex(file.name, sex)
+      if (!BODY_FRAME.test(name)) {
         setError(`${file.name}: el nombre tiene que ser como men_body_tone2_f1.png (men o women, tono 1–4, fotograma f1, f2…).`)
         continue
       }
-      const path = `${ENGINE_ROOT}/runner/bodies/${file.name}`
+      const path = `${ENGINE_ROOT}/runner/bodies/${name}`
       try {
         changes = { ...changes, ...replacing(path, bodies), [path]: await layerPicture(path, file, `Race engine: runner frame ${file.name}`) }
       } catch (e) {
@@ -47,7 +51,7 @@ export function MotorPanel({ token, ws, setWs }: { token: string; ws: Workspace;
     setError('')
     let changes: Record<string, ReturnType<typeof replacing>[string]> = {}
     for (const file of Array.from(files)) {
-      const path = packBackPath(file.name)
+      const path = packBackPath(withSex(file.name, sex))
       if (!path) {
         setError(`${file.name}: el nombre tiene que ser como lvl1_men_back_f1.png (men o women, nivel, fotograma f1, f2, f3), o lvl1_men_back.png si es una sola imagen.`)
         continue
@@ -71,6 +75,8 @@ export function MotorPanel({ token, ws, setWs }: { token: string; ws: Workspace;
           El arte de la carrera vista de espaldas. Va directo a <code>{ENGINE_ROOT}</code> con la próxima propuesta y, al publicarla, la pantalla de prueba{' '}
           <code>/race-demo</code> lo usa. Más adelante cada carrera elegirá el suyo.
         </p>
+        <SexPicker value={sex} onChange={setSex} />
+        <p className="hint">Con Hombre o Mujer elegido, los corredores y mochilas que subas se guardan para ese sexo, aunque el nombre del archivo diga otra cosa.</p>
         {error && (
           <p className="error" role="alert">
             {error}

@@ -5,7 +5,7 @@ import { decorKey, levelFor, opaqueBounds } from './decorArt'
 import { whiteToAlpha } from './sceneArt'
 import { depthAlpha, FAR_Z, gapToZ, makeCamera, NEAR_Z, PLAYER_Z, project, RUNNER_HEIGHT } from './projection'
 import { advanceGait, frameIndex, runnerPose, STANDING, strideAt, strideHz } from './runnerRig'
-import { GAP_MAX, GAP_MIN, kitsFor, PLAYER_APPEARANCE, RaceSimulation, startingCast, SEGMENT_SECONDS, segmentRemaining, segmentSpeed } from './simulation'
+import { GAP_MAX, GAP_MIN, kitsFor, packAt, packKits, PLAYER_APPEARANCE, RaceSimulation, startingCast, SEGMENT_SECONDS, segmentRemaining, segmentSpeed } from './simulation'
 import type { RaceViewRunner } from './types'
 import { DecorPool, laneOf, syncRunners, type ShownRunner } from './world'
 
@@ -326,5 +326,26 @@ describe('race back view: a segment to the aid station', () => {
     expect(sim.speed).toBe(3.5)
     sim.startSegment()
     expect(sim.state().aidStation!.label).toBe('PA 2')
+  })
+})
+
+describe('race back view: packs', () => {
+  it('puts a pack on every other rival of each sex, going round the packs drawn', () => {
+    expect(packAt([], 1)).toBeNull()
+    expect(packAt(['lvl1_men_back'], 0)).toBeNull()
+    expect(packAt(['lvl1_men_back'], 1)).toBe('lvl1_men_back')
+    expect(packAt(['a', 'b'], 3)).toBe('b')
+  })
+
+  it('dresses men and women of the starting cast in the owner\'s pack, over the shirt and under the hair', () => {
+    const packs = packKits()
+    expect(packs).toContain('lvl1_men_back')
+    const looks = new RaceSimulation().state().runners.map((r) => r.appearance)
+    for (const sex of ['men', 'women'] as const) {
+      const worn = looks.filter((l) => l.sex === sex && l.pack)
+      expect(worn.length).toBeGreaterThan(0)
+      const layers = backLayers(worn[0]!)!
+      expect(layers.indexOf(`runner/accessories/${worn[0]!.pack}`)).toBeGreaterThan(layers.findIndex((l) => l.startsWith('runner/clothing/')))
+    }
   })
 })

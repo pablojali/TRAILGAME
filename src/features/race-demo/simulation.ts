@@ -47,6 +47,22 @@ function kitAt(list: readonly string[], k: number, fallback: string): string {
 }
 const PACKS = [null, 'vest-black', 'vest-blue']
 
+/**
+ * The packs with back-view art (`runner/accessories/lvl1_men_back`…), by level, of either sex: the
+ * owner's first pack is a man's, tried on women too (owner, 28 November 2026).
+ */
+export function packKits(): string[] {
+  const prefix = 'runner/accessories/'
+  const names = [...new Set(artIn(prefix).map((key) => key.slice(prefix.length).replace(/_f\d+$/, '')))]
+  const level = (name: string) => Number(/^lvl(\d+)/.exec(name)?.[1] ?? 0)
+  return names.filter((name) => name.includes('_back')).sort((a, b) => level(a) - level(b) || a.localeCompare(b))
+}
+
+/** Every other rival of each sex wears a pack, going round the packs drawn; none while there is none. */
+export function packAt(packs: readonly string[], k: number): string | null {
+  return packs.length > 0 && k % 2 === 1 ? packs[Math.floor(k / 2) % packs.length]! : null
+}
+
 interface SimRival {
   id: string
   /** Metres behind the player (negative = ahead). */
@@ -148,7 +164,8 @@ export class RaceSimulation {
         shirt: kitAt(kitsFor('clothing', sex), k, 'red'),
         shorts: pick(SHORTS),
         shoes: kitAt(kitsFor('footwear', sex), k, 'orange'),
-        pack: pick(PACKS),
+        // The placeholder pick keeps the demo's random draws as they were.
+        pack: ((placeholder) => (packKits().length > 0 ? packAt(packKits(), k) : placeholder))(pick(PACKS)),
         bib: 10 + n,
       },
     }

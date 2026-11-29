@@ -108,8 +108,11 @@ built from this repository (`studio/index.html`, code in `src/studio`). Its inte
   (docs/RACE_BACK_VIEW_DEMO.md), straight to `assets/race/back-view/`. Once the proposal is published,
   the test screen `/race-demo` uses it; later each race will choose its own.
   - **Corredores:** body frames named `{men|women}_body_tone{n}_f{k}.png` on the runner's canvas.
-  - **Mochilas de espaldas** (26 November 2026): a slot per pack of the equipment table and sex; the
-    file is named after the item's `avatar_layer` (`runner/accessories/lvl1_men_back_01.png`).
+  - **Mochilas de espaldas** (26 November 2026; by name since 28 November 2026): upload by file name, one
+    picture per frame, like shirts and shoes: `lvl{L}_{men|women}_back_f{n}.png` → `runner/accessories/` with
+    the same name (a design number or a `_back` mark is dropped); a pack that doesn't move is one picture,
+    `lvl{L}_{sex}_back.png`. One pack per sex and level. (The first version had a slot per pack and sex, so
+    three frames landed in three slots.)
   - **Fondos:** sky, mountains and far forest (`scene/{sky,mountains,forest}.png`), one slot each.
   - **Decorado:** pine, rock, bush and grass, three of each (`decor/{kind}-{0..2}.png`).
   - A new picture deletes a `.webp` of the same name, which the engine would read first.

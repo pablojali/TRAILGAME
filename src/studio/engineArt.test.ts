@@ -25,9 +25,13 @@ describe('Trail Studio: race engine art', () => {
     expect(DECOR_SLOTS).toHaveLength(12)
   })
 
-  it('names a pack seen from behind after its layer on the avatar', () => {
-    expect(packBackPath('accessories/lvl1_{sex}_back_01.webp', 'women')).toBe('assets/race/back-view/runner/accessories/lvl1_women_back_01.png')
-    expect(packBackPath('', 'men')).toBeNull()
+  it('names a pack seen from behind by its file name, per frame', () => {
+    // By name, one picture per frame, like shirts and shoes (28 November 2026); no design number.
+    expect(packBackPath('lvl1_men_back_f1.png')).toBe('assets/race/back-view/runner/accessories/lvl1_men_back_f1.png')
+    expect(packBackPath('lvl2_women_back_01_f3.png')).toBe('assets/race/back-view/runner/accessories/lvl2_women_back_f3.png')
+    expect(packBackPath('lvl1_men_back_back_f2.png')).toBe('assets/race/back-view/runner/accessories/lvl1_men_back_f2.png')
+    expect(packBackPath('lvl1_men_back.png')).toBe('assets/race/back-view/runner/accessories/lvl1_men_back.png')
+    expect(packBackPath('mochila_f1.png')).toBeNull()
   })
 
   it('a new picture deletes the other format of the same name, which the engine would prefer', () => {

@@ -46,6 +46,13 @@ until the aid-station report takes over. The last segment will end at a finish a
   `scene/aid-tent` (tent with its table, from the front or slightly from the side; 2.5 m tall,
   standing on the right of the trail), `scene/volunteer-1` (1.7 m), `scene/aid-flags` (the sign or
   flags on the left, 2.2 m). Each is cut to its drawing like the decor, so margins do not matter.
+- **Sponsors (owner, 29 November 2026):** `aidStation.sponsors = { main, second }`, to be set per
+  race in Trail Studio. The main sponsor goes on the tent's valance, the second on the table's
+  cloth. A sponsor with a logo at `scene/sponsors/{name in lower case, words joined by -}` (e.g.
+  `scene/sponsors/agua-andina`) shows the logo, fitted; otherwise its name in bold letters. On the
+  owner's tent picture the areas are fractions of the picture (`TENT_ART_ZONES`), measured once the
+  tent is drawn with those areas left plain; until then sponsors show only on the coded tent. The
+  demo shows the placeholders "Main sponsor" and "2nd sponsor".
 
 ## How it is built
 
@@ -192,10 +199,9 @@ in the names any more. Trail Studio uploads with `_back` at the end of the name
   shoes `lvl0` and `lvl2`, women's shoes `lvl0`, `lvl2` and `lvl3`, three frames each, used as
   uploaded.
 - `runner/accessories/lvl1_men_back`: the owner's hydration pack, one picture for every frame (the
-  trunk barely moves between frames). Studio's upload (PR #186) lost the frame numbers, so Claude
-  took one of its pictures (29 November 2026) until the three frames are uploaded again as
-  `lvl1_men_back_f1` to `_f3`. It is worn by every other rival of each sex, women included (owner:
-  try the man's pack on women), going round the packs drawn (`packKits`, `packAt`).
+  trunk barely moves between frames; owner, 29 November 2026: one picture per sex, `lvl1_women_back`
+  for women). It is worn by every other rival of each sex, going round that sex's packs; a sex with
+  no pack of its own borrows the other's (`packKits`, `packAt`).
 - The demo's player is tone 3 with the hair, the level 3 tank top and the first men's shoes. The
   demo starts with the whole cast: eight rivals (more when there are more kits than four per sex), one for each sex and skin tone, close ahead in a
   staggered line, bald until the hair is ready. Each rival wears the next shirt and the next pair of

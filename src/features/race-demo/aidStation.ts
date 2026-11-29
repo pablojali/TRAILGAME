@@ -19,6 +19,31 @@ const LAYOUT = {
   sign: { x: -0.5, z: 3, height: 2.2 },
 } as const
 
+/**
+ * Where the sponsors go on the owner's tent picture, as fractions of the picture (x, y from the top
+ * left, width, height): flat areas the owner leaves blank. Null until the tent is drawn and measured;
+ * then the sponsors are only drawn on the coded tent.
+ */
+export const TENT_ART_ZONES: { main: Zone; second: Zone } | null = null
+
+interface Zone {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+/** A sponsor's logo key: `scene/sponsors/` and its name in lower case, words joined by `-`. */
+export function sponsorKey(name: string): string {
+  const slug = name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+  return `scene/sponsors/${slug}`
+}
+
 export interface AidStationDraw {
   ctx: CanvasRenderingContext2D
   cam: Camera
@@ -28,6 +53,7 @@ export interface AidStationDraw {
   /** Half the trail's width, metres. */
   trailHalf: number
   label: string
+  sponsors?: { main?: string | null; second?: string | null }
   art: DecorArt
   pixelRatio: number
   alpha: number
@@ -47,26 +73,68 @@ export function drawAidStation(d: AidStationDraw): void {
   if (tentArt) {
     // The owner's tent stands with its middle on the table's middle, at the tent's front.
     const t = LAYOUT.tent
-    standing(ctx, tentArt, right(t.x + t.width / 2, t.z + 0.6), right(t.x + t.width / 2, t.z + 0.6, t.height))
+    const box = standing(ctx, tentArt, right(t.x + t.width / 2, t.z + 0.6), right(t.x + t.width / 2, t.z + 0.6, t.height))
+    if (box && TENT_ART_ZONES) {
+      const area = (zone: Zone) => ({ x: box.x + zone.x * box.width, y: box.y + zone.y * box.height, width: zone.width * box.width, height: zone.height * box.height })
+      drawSponsor(d, d.sponsors?.main, area(TENT_ART_ZONES.main), '#ffffff')
+      drawSponsor(d, d.sponsors?.second, area(TENT_ART_ZONES.second), '#2b2b2b')
+    }
   } else {
     drawTent(ctx, right)
+    // The main sponsor on the valance, across the tent's front.
+    const t = LAYOUT.tent
+    const a = right(t.x, t.z, t.height)
+    const b = right(t.x + t.width, t.z, t.height - 0.3)
+    drawSponsor(d, d.sponsors?.main, { x: a.x, y: a.y, width: b.x - a.x, height: b.y - a.y }, '#ffffff')
   }
   const volunteer = d.art.picture('scene/volunteer-1', 256)
   const v = LAYOUT.volunteer
   if (volunteer) standing(ctx, volunteer, right(v.x, v.z), right(v.x, v.z, v.height))
   else drawVolunteer(ctx, right)
-  if (!tentArt) drawTable(ctx, right)
+  if (!tentArt) {
+    drawTable(ctx, right)
+    // The second sponsor on the table's cloth.
+    const t = LAYOUT.table
+    const a = right(t.x, t.z, t.height - 0.08)
+    const b = right(t.x + t.width, t.z, 0.25)
+    drawSponsor(d, d.sponsors?.second, { x: a.x, y: a.y, width: b.x - a.x, height: b.y - a.y }, '#2b2b2b')
+  }
   ctx.restore()
+}
+
+/** A sponsor in an area of the screen: its logo, fitted and centred, or its name in bold letters. */
+function drawSponsor(d: AidStationDraw, name: string | null | undefined, area: { x: number; y: number; width: number; height: number }, colour: string): void {
+  if (!name || area.width < 4 || area.height < 3) return
+  const { ctx } = d
+  const logo = d.art.picture(sponsorKey(name), area.height * d.pixelRatio)
+  if (logo) {
+    const scale = Math.min(area.width / logo.width, area.height / logo.height) * 0.9
+    const w = logo.width * scale
+    const h = logo.height * scale
+    ctx.drawImage(logo, area.x + (area.width - w) / 2, area.y + (area.height - h) / 2, w, h)
+    return
+  }
+  const text = name.toUpperCase()
+  let size = area.height * 0.7
+  ctx.font = `800 ${size}px system-ui, sans-serif`
+  const measured = ctx.measureText(text).width
+  if (measured > area.width * 0.9) size *= (area.width * 0.9) / measured
+  ctx.font = `800 ${size}px system-ui, sans-serif`
+  ctx.fillStyle = colour
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(text, area.x + area.width / 2, area.y + area.height / 2)
 }
 
 type At = (dx: number, dz: number, y?: number) => { x: number; y: number; scale: number }
 
 /** A cut-out standing with its foot at `foot` and its top at `head` (both on screen). */
-function standing(ctx: CanvasRenderingContext2D, picture: HTMLCanvasElement, foot: { x: number; y: number }, head: { y: number }): void {
+function standing(ctx: CanvasRenderingContext2D, picture: HTMLCanvasElement, foot: { x: number; y: number }, head: { y: number }): { x: number; y: number; width: number; height: number } | null {
   const h = foot.y - head.y
-  if (h < 1) return
+  if (h < 1) return null
   const w = (h * picture.width) / picture.height
   ctx.drawImage(picture, foot.x - w / 2, foot.y - h, w, h)
+  return { x: foot.x - w / 2, y: foot.y - h, width: w, height: h }
 }
 
 function quad(ctx: CanvasRenderingContext2D, points: { x: number; y: number }[], fill: string): void {

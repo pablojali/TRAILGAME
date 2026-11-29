@@ -44,6 +44,12 @@ export interface RaceViewAidStation {
   ahead: number
   /** The sign's text, e.g. `PA 1`. */
   label: string
+  /**
+   * The race's sponsors on the tent (owner, 29 November 2026: set in Trail Studio, drawn by the
+   * engine): the main sponsor on the tent's valance, the second on the table's cloth. A sponsor with
+   * a logo in `scene/sponsors/{slug}` shows the logo, else its name.
+   */
+  sponsors?: { main?: string | null; second?: string | null }
 }
 
 export interface RaceViewState {

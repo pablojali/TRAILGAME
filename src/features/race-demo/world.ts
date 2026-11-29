@@ -32,11 +32,13 @@ export const VARIANTS = 3
 
 /** How each kind is scattered: how many, how far from the trail, how big, and over what depth. */
 const KINDS: Record<DecorKind, { count: number; side: [number, number]; size: [number, number]; span: number }> = {
-  pine: { count: 34, side: [1.8, 16], size: [5, 13], span: FAR_Z },
-  bush: { count: 18, side: [1.0, 7], size: [0.4, 1.0], span: FAR_Z * 0.6 },
-  rock: { count: 14, side: [1.0, 8], size: [0.25, 1.1], span: FAR_Z * 0.6 },
+  // Owner, 28 November 2026: twice the pines and bushes, and rocks and bushes clear of the trail
+  // (1.7 m wide) and its runners: a bush is about 2.5 times as wide as it is tall, a rock 1.5.
+  pine: { count: 68, side: [3, 16], size: [5, 13], span: FAR_Z },
+  bush: { count: 36, side: [1.9, 9], size: [0.4, 1.0], span: FAR_Z * 0.6 },
+  rock: { count: 14, side: [1.8, 8], size: [0.25, 1.1], span: FAR_Z * 0.6 },
   grass: { count: 14, side: [0.95, 2.4], size: [0.35, 0.8], span: 28 },
-  pebble: { count: 26, side: [0, 0.8], size: [0.04, 0.12], span: 24 },
+  pebble: { count: 8, side: [0, 0.8], size: [0.04, 0.12], span: 24 },
 }
 
 /**

@@ -1,9 +1,12 @@
-import { ArtLibrary, makeBackdrop, makeDecorSprites, makeForestBand } from './assets'
+import { ArtLibrary, artUrl, makeBackdrop, makeDecorSprites, makeForestBand } from './assets'
 import { backLayers, SpriteCache } from './backSprites'
+import { AID_CLEAR, drawAidStation } from './aidStation'
+import { DecorArt } from './decorArt'
+import { SceneArt } from './sceneArt'
 import { drawRunner } from './drawRunner'
 import { bendAt, clamp01, DEFAULT_FRAMING, depthAlpha, FAR_Z, gapToZ, makeCamera, NEAR_Z, project, trailCenter, type Camera, type Framing } from './projection'
 import { advanceGait, runnerPose, STANDING, type Pose } from './runnerRig'
-import type { RaceViewSource, RunnerAppearance } from './types'
+import type { RaceViewAidStation, RaceViewSource, RunnerAppearance } from './types'
 import { DecorPool, syncRunners, type Decor, type ShownRunner } from './world'
 
 /**
@@ -18,11 +21,26 @@ const TRAIL_HALF = 0.85
 const TRAIL_STEPS = 36
 /** Every this many metres a faint band crosses the trail, so the eye feels it moving. */
 const BAND_EVERY = 2.5
+/** Metres of ground one width of the owner's meadow tile covers (the photo and its mirror image). */
+const MEADOW_TILE = 6
+/** Metres one width of the owner's trail tile covers: the photo spans a little more than the trail. */
+const TRAIL_TILE = 4.8
+/** The ground textures fade from full (nearer than this) to the plain colour (beyond the far one), metres. */
+const GROUND_FADE_NEAR = 25
+const GROUND_FADE_FAR = 70
+/** The runner stops this many metres short of the table front, so the whole aid station shows ahead. */
+const AID_STOP_SHORT = 1.6
+/** The ground textures are drawn at this share of the screen's resolution, then stretched. */
+const GROUND_RESOLUTION = 0.5
+/** The owner's hills are at most this share of the sky's height. */
+const HILLS_MAX_SHARE = 0.75
 
 interface Drawable {
   z: number
   decor: Decor | null
   runner: ShownRunner | null
+  /** The aid station (neither decor nor a runner). */
+  aid: boolean
 }
 
 export interface RaceViewOptions {
@@ -41,6 +59,14 @@ export class RaceViewEngine {
   /** The art layers of each look, worked out once per appearance object. */
   private readonly looks = new WeakMap<RunnerAppearance, readonly string[] | null>()
   private readonly decorSprites = makeDecorSprites()
+  private readonly decorArt = new DecorArt(this.art)
+  private readonly sceneArt = new SceneArt(this.art)
+  /** The owner has drawn the far hills: the coded ridges and far forest step aside. */
+  private readonly hillsDrawn = artUrl('scene/mountains') !== undefined
+  /** The canvas the ground textures are drawn into, at GROUND_RESOLUTION. */
+  private groundLayer: HTMLCanvasElement | null = null
+  private readonly mips = new WeakMap<HTMLCanvasElement, { canvas: HTMLCanvasElement; pattern: CanvasPattern }[]>()
+  private readonly groundMatrix = typeof DOMMatrix === 'undefined' ? null : new DOMMatrix()
   private readonly pool = new DecorPool()
   private readonly shown = new Map<string, ShownRunner>()
   private readonly drawables: Drawable[] = []
@@ -55,6 +81,7 @@ export class RaceViewEngine {
   private fpsSince = 0
   private pixelRatio = 1
   private playerAppearance: RunnerAppearance | null = null
+  private aidStation: RaceViewAidStation | null = null
   private framing: Framing
   private cssWidth = 1
   private cssHeight = 1
@@ -86,8 +113,8 @@ export class RaceViewEngine {
     this.cssWidth = cssWidth
     this.cssHeight = cssHeight
     this.camera = makeCamera(cssWidth, cssHeight, this.framing)
-    this.backdrop = makeBackdrop(cssWidth, this.camera.horizonY)
-    this.forest = makeForestBand(cssWidth, cssHeight * 0.05)
+    this.backdrop = makeBackdrop(cssWidth, this.camera.horizonY, !this.hillsDrawn)
+    this.forest = this.hillsDrawn ? null : makeForestBand(cssWidth, cssHeight * 0.05)
   }
 
   /** Moves the camera for a new framing of the player (debug panel). */
@@ -147,6 +174,7 @@ export class RaceViewEngine {
       advanceGait(runner.gait, Math.max(speed, 2.2), dt)
     }
     this.playerAppearance = state.player.appearance
+    this.aidStation = state.aidStation ?? null
   }
 
   private draw(): void {
@@ -168,13 +196,19 @@ export class RaceViewEngine {
       ctx.fillStyle = '#c9b6a8'
       ctx.fillRect(0, 0, cam.width, cam.horizonY)
     }
+    // The owner's far hills, standing on the horizon.
+    this.drawHills(ctx, cam, bend)
     // Ground under everything.
     const ground = ctx.createLinearGradient(0, cam.horizonY, 0, cam.height)
     ground.addColorStop(0, '#6f7a52')
     ground.addColorStop(0.25, '#5d6a3e')
     ground.addColorStop(1, '#4b5531')
-    ctx.fillStyle = ground
+    const meadow = this.sceneArt.ground('meadow')
+    // Under the owner's meadow, its own average colour, so the far ground it fades into matches.
+    ctx.fillStyle = meadow ? this.sceneArt.tone('meadow') : ground
     ctx.fillRect(0, cam.horizonY, cam.width, cam.height - cam.horizonY + 40)
+    const trailTexture = this.sceneArt.ground('trail')
+    if (meadow || trailTexture) this.drawGround(ctx, cam, bend, meadow, trailTexture)
     // 2. Far forest: slow drift, more than the mountains.
     if (this.forest) ctx.drawImage(this.forest, -cam.width * 0.3 - bend * cam.width * 0.12, cam.horizonY - this.forest.height + 2)
 
@@ -184,17 +218,24 @@ export class RaceViewEngine {
     // 4. Scenery, rivals and the player, far to near.
     const list = this.drawables
     let n = 0
-    const put = (z: number, decor: Decor | null, runner: ShownRunner | null) => {
-      const slot = list[n] ?? (list[n] = { z: 0, decor: null, runner: null })
+    const put = (z: number, decor: Decor | null, runner: ShownRunner | null, aid = false) => {
+      const slot = list[n] ?? (list[n] = { z: 0, decor: null, runner: null, aid: false })
       slot.z = z
       slot.decor = decor
       slot.runner = runner
+      slot.aid = aid
       n++
     }
+    // The aid station's table front: the runner stops just short of it, beside the table.
+    const aidZ = this.aidStation ? cam.playerZ + this.aidStation.ahead + AID_STOP_SHORT : null
     for (const item of this.pool.items) {
       const z = item.at - this.odometer
+      // The aid station keeps its ground clear of trees, bushes and rocks.
+      if (aidZ !== null && item.kind !== 'pebble' && z > aidZ - AID_CLEAR.before && z < aidZ + AID_CLEAR.after && Math.abs(item.x) < 8) continue
       if (z > NEAR_Z && z < FAR_Z) put(z, item, null)
     }
+    // Sorted by the middle of the tent, so the runner stopping at the table is drawn over it.
+    if (aidZ !== null && aidZ < FAR_Z) put(aidZ + 1, null, null, true)
     for (const runner of this.shown.values()) {
       const z = gapToZ(runner.gap, cam.playerZ)
       if (z > NEAR_Z && z < FAR_Z) put(z, null, runner)
@@ -205,6 +246,10 @@ export class RaceViewEngine {
     for (const d of list) {
       if (d.decor) this.drawDecor(ctx, cam, bend, d.decor, d.z)
       else if (d.runner) this.drawRival(ctx, cam, bend, d.runner, d.z)
+      else if (d.aid && this.aidStation) {
+        const z = d.z - 1
+        drawAidStation({ ctx, cam, bend, z, trailHalf: TRAIL_HALF, label: this.aidStation.label, art: this.decorArt, pixelRatio: this.pixelRatio, alpha: depthAlpha(z, NEAR_Z * 1.01) })
+      }
       else if (this.playerAppearance) {
         const p = project(cam, trailCenter(bend, cam.playerZ), cam.playerZ)
         const appearance = this.playerAppearance
@@ -222,6 +267,8 @@ export class RaceViewEngine {
   }
 
   private drawTrail(ctx: CanvasRenderingContext2D, cam: Camera, bend: number): void {
+    // The owner's trail texture is drawn with the ground (drawGround), and runs at the camera itself.
+    if (this.sceneArt.ground('trail')) return
     const near = NEAR_Z
     const ratio = FAR_Z / near
     ctx.beginPath()
@@ -256,6 +303,130 @@ export class RaceViewEngine {
     }
   }
 
+  /**
+   * A ground texture laid on the ground in perspective, one screen row at a time: each row is a depth,
+   * the texture tiles every `tile` metres across and along, and it slides with the distance run so
+   * the ground runs at the camera. With `half`, only the trail (that many metres each side of its
+   * centre); without, the whole ground. It fades into the plain ground colour toward the horizon,
+   * where a photo would only flicker.
+   */
+  /**
+   * The owner's meadow and trail textures, drawn at GROUND_RESOLUTION of the screen's size into a
+   * canvas of their own and stretched onto the screen: a photo of dirt and grass looks the same, and
+   * the ground costs a quarter of the pixels (owner, 28 November 2026: it took the demo to 48 fps).
+   */
+  private drawGround(ctx: CanvasRenderingContext2D, cam: Camera, bend: number, meadow: HTMLCanvasElement | null, trail: HTMLCanvasElement | null): void {
+    if (typeof document === 'undefined') return
+    const width = Math.ceil(cam.width * GROUND_RESOLUTION)
+    const height = Math.ceil((cam.height + 40) * GROUND_RESOLUTION)
+    let layer = this.groundLayer
+    if (!layer) layer = this.groundLayer = document.createElement('canvas')
+    if (layer.width !== width || layer.height !== height) {
+      layer.width = width
+      layer.height = height
+    }
+    const g = layer.getContext('2d')
+    if (!g) return
+    g.setTransform(1, 0, 0, 1, 0, 0)
+    g.clearRect(0, 0, width, height)
+    g.setTransform(GROUND_RESOLUTION, 0, 0, GROUND_RESOLUTION, 0, 0)
+    if (meadow) this.drawGroundTexture(g, cam, bend, meadow, MEADOW_TILE, null)
+    if (trail) this.drawGroundTexture(g, cam, bend, trail, TRAIL_TILE, TRAIL_HALF)
+    ctx.drawImage(layer, 0, 0, width / GROUND_RESOLUTION, height / GROUND_RESOLUTION)
+  }
+
+  /** A texture and its halvings, down to 64 px wide, each as a pattern of the ground's canvas. */
+  private mipsOf(ctx: CanvasRenderingContext2D, texture: HTMLCanvasElement): { canvas: HTMLCanvasElement; pattern: CanvasPattern }[] {
+    const known = this.mips.get(texture)
+    if (known) return known
+    const levels: { canvas: HTMLCanvasElement; pattern: CanvasPattern }[] = []
+    let source = texture
+    for (;;) {
+      const pattern = ctx.createPattern(source, 'repeat')
+      if (!pattern) break
+      levels.push({ canvas: source, pattern })
+      if (source.width <= 64 || typeof document === 'undefined') break
+      const half = document.createElement('canvas')
+      half.width = Math.max(1, Math.round(source.width / 2))
+      half.height = Math.max(1, Math.round(source.height / 2))
+      const h = half.getContext('2d')
+      if (!h) break
+      h.imageSmoothingQuality = 'high'
+      h.drawImage(source, 0, 0, half.width, half.height)
+      source = half
+    }
+    this.mips.set(texture, levels)
+    return levels
+  }
+
+  private drawGroundTexture(ctx: CanvasRenderingContext2D, cam: Camera, bend: number, texture: HTMLCanvasElement, tile: number, half: number | null): void {
+    const levels = this.mipsOf(ctx, texture)
+    const matrix = this.groundMatrix
+    if (levels.length === 0 || !matrix) return
+    const texelsPerMetre = texture.width / tile
+    const depthTimesFocal = cam.focal * cam.eyeHeight
+    const top = Math.ceil(cam.horizonY + depthTimesFocal / GROUND_FADE_FAR)
+    let y = top
+    while (y < cam.height + 40) {
+      const z = depthTimesFocal / (y + 0.5 - cam.horizonY)
+      if (z < NEAR_Z * 0.5) break
+      // Texels of the course per screen row here: far rows each show their own, near ones are drawn
+      // in strips (the texture is magnified there), so the ground costs a few hundred fills a frame.
+      const advance = ((z * z) / depthTimesFocal) * texelsPerMetre
+      const strip = Math.max(1 / GROUND_RESOLUTION, Math.min(24, Math.floor(1.5 / advance)))
+      const scale = cam.focal / z
+      const centre = cam.width / 2 + trailCenter(bend, z) * scale
+      let left = 0
+      let right = cam.width
+      if (half !== null) {
+        left = Math.max(0, centre - half * scale)
+        right = Math.min(cam.width, centre + half * scale)
+      }
+      if (right > left) {
+        // Across: one metre is `scale` pixels on this row, the texture's centre on the trail's. Along:
+        // the strip's first row shows the course at its depth, and the texture runs back from there.
+        // The texture halved as many times as it is shrunk on this row (a mipmap), so the far ground
+        // is a smooth blend instead of a sparkle of stray pixels.
+        const shrink = Math.sqrt((texelsPerMetre / scale) * advance) / GROUND_RESOLUTION
+        const level = levels[Math.max(0, Math.min(levels.length - 1, Math.floor(Math.log2(Math.max(1, shrink)))))]!
+        const k = level.canvas.width / texture.width
+        const along = ((z + this.odometer) * texelsPerMetre * k) % level.canvas.height
+        matrix.a = scale / (texelsPerMetre * k)
+        matrix.b = 0
+        matrix.c = 0
+        matrix.d = -1 / (advance * k)
+        matrix.e = centre - (level.canvas.width / 2) * matrix.a
+        matrix.f = y + along / (advance * k)
+        level.pattern.setTransform(matrix)
+        ctx.fillStyle = level.pattern
+        ctx.globalAlpha = clamp01((GROUND_FADE_FAR - z) / (GROUND_FADE_FAR - GROUND_FADE_NEAR))
+        ctx.fillRect(left, y, right - left, strip)
+      }
+      y += strip
+    }
+    ctx.globalAlpha = 1
+  }
+
+  /** The owner's far hills: on the horizon, side by side (mirrored every other one) across the screen. */
+  private drawHills(ctx: CanvasRenderingContext2D, cam: Camera, bend: number): void {
+    const hills = this.sceneArt.mountains()
+    if (!hills) return
+    const height = Math.min(cam.horizonY * HILLS_MAX_SHARE, (cam.width * 1.3 * hills.height) / hills.width)
+    const width = (height * hills.width) / hills.height
+    const bottom = cam.horizonY + 2
+    let x = -cam.width * 0.15 - bend * cam.width * 0.05
+    for (let i = 0; x < cam.width; i++, x += width) {
+      if (x + width < 0) continue
+      ctx.save()
+      if (i % 2 === 1) {
+        ctx.translate(x + width, 0)
+        ctx.scale(-1, 1)
+        ctx.drawImage(hills, 0, bottom - height, width, height)
+      } else ctx.drawImage(hills, x, bottom - height, width, height)
+      ctx.restore()
+    }
+  }
+
   private drawDecor(ctx: CanvasRenderingContext2D, cam: Camera, bend: number, item: Decor, z: number): void {
     const p = project(cam, trailCenter(bend, z) + item.x, z)
     const h = item.size * p.scale
@@ -269,8 +440,7 @@ export class RaceViewEngine {
       ctx.ellipse(p.x, p.y - h * 0.2, h, h * 0.35, 0, 0, Math.PI * 2)
       ctx.fill()
     } else {
-      const art = this.art.image(`decor/${item.kind}-${item.variant}`)
-      const sprite = art ?? this.decorSprites.get(`${item.kind}-${item.variant}`)
+      const sprite = this.decorArt.sprite(item.kind, item.variant, h * this.pixelRatio) ?? this.decorSprites.get(`${item.kind}-${item.variant}`)
       if (sprite) {
         const w = (h * sprite.width) / sprite.height
         ctx.drawImage(sprite, p.x - w / 2, p.y - h, w, h)

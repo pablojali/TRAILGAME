@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { artUrl } from './assets'
 import { backLayers, drawnFrames, frameArt, strideFrames, topRow } from './backSprites'
+import { decorKey, levelFor, opaqueBounds } from './decorArt'
+import { whiteToAlpha } from './sceneArt'
 import { depthAlpha, FAR_Z, gapToZ, makeCamera, NEAR_Z, PLAYER_Z, project, RUNNER_HEIGHT } from './projection'
 import { advanceGait, frameIndex, runnerPose, STANDING, strideAt, strideHz } from './runnerRig'
-import { GAP_MAX, GAP_MIN, PLAYER_APPEARANCE, RaceSimulation } from './simulation'
+import { GAP_MAX, GAP_MIN, kitsFor, packAt, packKits, PLAYER_APPEARANCE, RaceSimulation, startingCast, SEGMENT_SECONDS, segmentRemaining, segmentSpeed } from './simulation'
 import type { RaceViewRunner } from './types'
 import { DecorPool, laneOf, syncRunners, type ShownRunner } from './world'
 
@@ -175,7 +177,12 @@ describe('race back view: runner art', () => {
 
   it('finds the owner\'s first body in the art folder', () => {
     expect(backLayers({ sex: 'men', skin: 'tone-2', hair: 'natural', shirt: 'none', shorts: 'black', shoes: 'grey', pack: null })).toEqual(['runner/bodies/men_body_tone2'])
-    expect(backLayers(PLAYER_APPEARANCE)).toEqual(['runner/bodies/men_body_tone3', 'runner/clothing/lvl3_men_shirt', 'runner/heads/lvl1_men_head_tone3'])
+    // The player's shoes are the first pair of men's shoes the owner has uploaded, if any: the test
+    // must not depend on which art is in the folder.
+    const layers = backLayers(PLAYER_APPEARANCE)!
+    expect(layers[0]).toBe('runner/bodies/men_body_tone3')
+    expect(layers.slice(-2)).toEqual(['runner/clothing/lvl3_men_shirt', 'runner/heads/lvl1_men_head_tone3'])
+    expect(layers.slice(1, -2).every((layer) => layer.startsWith('runner/footwear/lvl'))).toBe(true)
   })
 })
 
@@ -198,24 +205,37 @@ describe('race back view: simulated race', () => {
 
   it('starts with the whole cast: one rival for each sex and skin tone, all close ahead', () => {
     const runners = new RaceSimulation().state().runners
-    expect(runners).toHaveLength(8)
+    expect(runners).toHaveLength(startingCast())
+    expect(runners.length).toBeGreaterThanOrEqual(8)
     expect(new Set(runners.map((r) => `${r.appearance.sex}-${r.appearance.skin}`)).size).toBe(8)
     for (const r of runners) {
       expect(r.gapMetros).toBeLessThan(0)
       expect(r.gapMetros).toBeGreaterThan(-45)
     }
-    const woman = runners.find((r) => r.appearance.sex === 'women')!
-    expect(backLayers(woman.appearance)).toContain('runner/footwear/lvl1_women_shoes')
   })
 
-  it('runs a mixed field: half the rivals are women, each in the tank top of their sex', () => {
+  it('sorts kits by level, lvl2 before lvl10', () => {
+    const levels = kitsFor('footwear', 'women').map((name) => Number(/^lvl(\d+)/.exec(name)![1]))
+    expect(levels).toEqual([...levels].sort((a, b) => a - b))
+  })
+
+  it('dresses the starting cast in every shirt and every pair of shoes of each sex', () => {
+    const looks = new RaceSimulation().state().runners.map((r) => r.appearance)
+    for (const sex of ['men', 'women'] as const) {
+      const worn = looks.filter((l) => l.sex === sex).flatMap((l) => backLayers(l) ?? [])
+      for (const shirt of kitsFor('clothing', sex)) expect(worn).toContain(`runner/clothing/${shirt}`)
+      for (const shoes of kitsFor('footwear', sex)) expect(worn).toContain(`runner/footwear/${shoes}`)
+    }
+  })
+
+  it('runs a mixed field: half the rivals are women, each in a tank top of their sex', () => {
     const sim = new RaceSimulation(3, 4)
     const looks = sim.state().runners.map((r) => r.appearance)
     expect(looks.map((l) => l.sex)).toEqual(['men', 'women', 'men', 'women'])
     for (const look of looks) {
       const layers = backLayers(look)
       expect(layers?.[0]).toBe(`runner/bodies/${look.sex}_body_${look.skin.replace('-', '')}`)
-      expect(layers).toContain(`runner/clothing/lvl${look.sex === 'women' ? '2_women' : '3_men'}_shirt`)
+      expect(layers?.some((layer) => layer.startsWith('runner/clothing/') && layer.includes(`_${look.sex}_shirt`))).toBe(true)
     }
   })
 
@@ -229,5 +249,103 @@ describe('race back view: simulated race', () => {
     sim.speed = 6
     for (let i = 0; i < 120; i++) sim.step(1 / 60)
     expect(sim.gapOf(id!)).toBeGreaterThan(-4)
+  })
+})
+
+describe('race back view: decor art', () => {
+  it('cuts a picture to its opaque pixels', () => {
+    // 4 × 3 picture with two opaque pixels at (1, 0) and (2, 1) and a faint one at (3, 2).
+    const data = new Uint8ClampedArray(4 * 3 * 4)
+    data[(0 * 4 + 1) * 4 + 3] = 255
+    data[(1 * 4 + 2) * 4 + 3] = 200
+    data[(2 * 4 + 3) * 4 + 3] = 10
+    expect(opaqueBounds(data, 4, 3)).toEqual({ x: 1, y: 0, width: 2, height: 2 })
+    expect(opaqueBounds(new Uint8ClampedArray(16), 2, 2)).toBeNull()
+  })
+
+  it('draws a decor picture from the smallest halving still as tall as it is shown', () => {
+    const levels = [{ height: 512 }, { height: 256 }, { height: 128 }, { height: 64 }]
+    expect(levelFor(levels, 100)?.height).toBe(128)
+    expect(levelFor(levels, 128)?.height).toBe(128)
+    expect(levelFor(levels, 10)?.height).toBe(64)
+    expect(levelFor(levels, 900)?.height).toBe(512)
+  })
+
+  it('uses a drawn variant for every item of a kind, and the placeholder for kinds with no art', () => {
+    const keys = (prefix: string) => ['decor/pine-0', 'decor/rock-0', 'decor/rock-2'].filter((k) => k.startsWith(prefix))
+    expect(decorKey('pine', 0, keys)).toBe('decor/pine-0')
+    expect(decorKey('pine', 2, keys)).toBe('decor/pine-0')
+    expect(decorKey('rock', 2, keys)).toBe('decor/rock-2')
+    expect(decorKey('rock', 1, keys)).toBe('decor/rock-2')
+    expect(decorKey('grass', 0, keys)).toBeNull()
+  })
+})
+
+describe('race back view: scene art', () => {
+  it('turns a white background into transparency and keeps what is painted over it', () => {
+    // White, a pure dark green, and a mist: half-transparent grey over white.
+    const data = [255, 255, 255, 255, 20, 60, 30, 255, 191, 191, 191, 255]
+    whiteToAlpha(data)
+    expect(data[3]).toBe(0)
+    // Laid back over white, every pixel gives the original.
+    const overWhite = (i: number) => [0, 1, 2].map((c) => Math.round((data[i + c]! * data[i + 3]!) / 255 + 255 * (1 - data[i + 3]! / 255)))
+    expect(overWhite(4).every((v, c) => Math.abs(v - [20, 60, 30][c]!) <= 1)).toBe(true)
+    expect(overWhite(8).every((v) => Math.abs(v - 191) <= 1)).toBe(true)
+    expect(data[11]).toBe(64)
+  })
+})
+
+describe('race back view: a segment to the aid station', () => {
+  it('runs at the starting speed, then brakes evenly to a stop at the table after 6 seconds', () => {
+    expect(SEGMENT_SECONDS).toBe(6)
+    expect(segmentSpeed(3, 0)).toBe(3)
+    expect(segmentSpeed(3, 4)).toBe(3)
+    expect(segmentSpeed(3, 6)).toBe(0)
+    // The distance left is what the speed still covers: it falls as the runner runs.
+    let left = segmentRemaining(3, 0)
+    for (let t = 0; t < 6; t += 0.01) left -= segmentSpeed(3, t) * 0.01
+    expect(left).toBeCloseTo(0, 1)
+    expect(segmentRemaining(3, 6)).toBe(0)
+  })
+
+  it('shows the aid station ahead, stops beside it and leaves it at the old speed', () => {
+    const sim = new RaceSimulation(3, 2)
+    sim.speed = 3.5
+    expect(sim.state().aidStation).toBeNull()
+    sim.startSegment()
+    expect(sim.phase).toBe('segment')
+    const start = sim.state().aidStation!
+    expect(start.label).toBe('PA 1')
+    expect(start.ahead).toBeGreaterThan(15)
+    for (let i = 0; i < 6 * 60 + 5; i++) sim.step(1 / 60)
+    expect(sim.phase).toBe('aid-station')
+    expect(sim.speed).toBe(0)
+    expect(sim.state().aidStation!.ahead).toBe(0)
+    sim.leaveAidStation()
+    expect(sim.phase).toBe('running')
+    expect(sim.speed).toBe(3.5)
+    sim.startSegment()
+    expect(sim.state().aidStation!.label).toBe('PA 2')
+  })
+})
+
+describe('race back view: packs', () => {
+  it('puts a pack on every other rival of each sex, going round the packs drawn', () => {
+    expect(packAt([], 1)).toBeNull()
+    expect(packAt(['lvl1_men_back'], 0)).toBeNull()
+    expect(packAt(['lvl1_men_back'], 1)).toBe('lvl1_men_back')
+    expect(packAt(['a', 'b'], 3)).toBe('b')
+  })
+
+  it('dresses men and women of the starting cast in the owner\'s pack, over the shirt and under the hair', () => {
+    const packs = packKits()
+    expect(packs).toContain('lvl1_men_back')
+    const looks = new RaceSimulation().state().runners.map((r) => r.appearance)
+    for (const sex of ['men', 'women'] as const) {
+      const worn = looks.filter((l) => l.sex === sex && l.pack)
+      expect(worn.length).toBeGreaterThan(0)
+      const layers = backLayers(worn[0]!)!
+      expect(layers.indexOf(`runner/accessories/${worn[0]!.pack}`)).toBeGreaterThan(layers.findIndex((l) => l.startsWith('runner/clothing/')))
+    }
   })
 })

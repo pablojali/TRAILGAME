@@ -1,5 +1,5 @@
 import { artIn } from './assets'
-import type { RaceViewState, RunnerAppearance } from './types'
+import type { RaceViewAidStation, RaceViewState, RunnerAppearance } from './types'
 import { seededRandom } from './world'
 
 /**
@@ -7,20 +7,61 @@ import { seededRandom } from './world'
  * The real race simulation replaces this later by giving the view the same RaceViewState.
  */
 
-/** The tank tops with back-view art, one per sex. */
-const RIVAL_SHIRTS = { men: 'lvl3_men_shirt', women: 'lvl2_women_shirt' } as const
 const SHORTS = ['black', 'navy', 'grey']
 const HAIRS = ['short-dark', 'short-brown', 'short-blond', 'ponytail-dark', 'ponytail-red', 'cap-white']
 /**
- * Shoes seen from behind for a sex: the owner's art in runner/footwear (`lvl1_men_shoes`…, uploaded in
- * Trail Studio), so every pair the owner adds shows in the demo; a placeholder colour while there is none.
+ * The kits of a sex with back-view art in a folder of runner/ (`clothing` → `lvl1_men_shirt`…,
+ * `footwear` → `lvl0_men_shoes`…), by level: every one the owner uploads in Trail Studio shows in the
+ * demo. Empty while there is none.
  */
-function shoesFor(sex: 'men' | 'women', pick: <T>(list: readonly T[]) => T): string {
-  const pairs = [...new Set(artIn('runner/footwear/').map((key) => key.slice('runner/footwear/'.length).replace(/_f\d+$/, '')))]
-  const own = pairs.filter((name) => name.includes(`_${sex}_shoes`))
-  return own.length > 0 ? pick(own) : 'orange'
+export function kitsFor(folder: 'clothing' | 'footwear', sex: 'men' | 'women'): string[] {
+  const prefix = `runner/${folder}/`
+  const names = [...new Set(artIn(prefix).map((key) => key.slice(prefix.length).replace(/_f\d+$/, '')))]
+  const item = folder === 'clothing' ? 'shirt' : 'shoes'
+  // By level, lvl2 before lvl10.
+  const level = (name: string) => Number(/^lvl(\d+)/.exec(name)?.[1] ?? 0)
+  return names.filter((name) => name.includes(`_${sex}_${item}`)).sort((a, b) => level(a) - level(b) || a.localeCompare(b))
+}
+
+/**
+ * How many rivals the demo starts with: eight (one for each sex and skin tone), or more when a sex
+ * has more shirts or shoes than four runners can wear, so every kit is on someone (owner,
+ * 28 November 2026). Men and women alternate, so it is twice the most kits of one sex.
+ */
+export function startingCast(): number {
+  const most = Math.max(...(['men', 'women'] as const).flatMap((sex) => [kitsFor('clothing', sex).length, kitsFor('footwear', sex).length]))
+  return Math.max(8, 2 * most)
+}
+
+/** The shoes of a sex: the first pair the owner uploaded, or a placeholder colour while there is none. */
+function shoesFor(sex: 'men' | 'women'): string {
+  return kitsFor('footwear', sex)[0] ?? 'orange'
+}
+
+/**
+ * The k-th kit of a list (owner, 28 November 2026: at least one runner in each shirt and each pair
+ * of shoes), going round the list; a fallback while the list is empty.
+ */
+function kitAt(list: readonly string[], k: number, fallback: string): string {
+  return list.length > 0 ? list[k % list.length]! : fallback
 }
 const PACKS = [null, 'vest-black', 'vest-blue']
+
+/**
+ * The packs with back-view art (`runner/accessories/lvl1_men_back`…), by level, of either sex: the
+ * owner's first pack is a man's, tried on women too (owner, 28 November 2026).
+ */
+export function packKits(): string[] {
+  const prefix = 'runner/accessories/'
+  const names = [...new Set(artIn(prefix).map((key) => key.slice(prefix.length).replace(/_f\d+$/, '')))]
+  const level = (name: string) => Number(/^lvl(\d+)/.exec(name)?.[1] ?? 0)
+  return names.filter((name) => name.includes('_back')).sort((a, b) => level(a) - level(b) || a.localeCompare(b))
+}
+
+/** Every other rival of each sex wears a pack, going round the packs drawn; none while there is none. */
+export function packAt(packs: readonly string[], k: number): string | null {
+  return packs.length > 0 && k % 2 === 1 ? packs[Math.floor(k / 2) % packs.length]! : null
+}
 
 interface SimRival {
   id: string
@@ -37,7 +78,32 @@ interface SimRival {
  * The player: the owner's first full set of back-view layers (26 November 2026): men, tone 3, the
  * level 1 hair and the level 3 tank top.
  */
-export const PLAYER_APPEARANCE: RunnerAppearance = { sex: 'men', skin: 'tone-3', hair: 'lvl1_men_head_tone3', shirt: 'lvl3_men_shirt', shorts: 'black', shoes: shoesFor('men', (list) => list[0]!), pack: null, bib: 7 }
+export const PLAYER_APPEARANCE: RunnerAppearance = { sex: 'men', skin: 'tone-3', hair: 'lvl1_men_head_tone3', shirt: 'lvl3_men_shirt', shorts: 'black', shoes: shoesFor('men'), pack: null, bib: 7 }
+
+/**
+ * A segment between aid stations (owner, 28 November 2026): 6 seconds of running with the rivals
+ * close by, the last of them braking to a stop beside the aid station's table.
+ */
+export const SEGMENT_SECONDS = 6
+/** The braking at the end of a segment, seconds: the speed falls evenly to 0. */
+export const BRAKE_SECONDS = 1.8
+
+/** The player's speed `t` seconds into a segment begun at `speed`. */
+export function segmentSpeed(speed: number, t: number): number {
+  const brakeFrom = SEGMENT_SECONDS - BRAKE_SECONDS
+  if (t <= brakeFrom) return speed
+  if (t >= SEGMENT_SECONDS) return 0
+  return speed * (1 - (t - brakeFrom) / BRAKE_SECONDS)
+}
+
+/** Metres still to run `t` seconds into a segment begun at `speed`, to the stop at the table. */
+export function segmentRemaining(speed: number, t: number): number {
+  const brakeFrom = SEGMENT_SECONDS - BRAKE_SECONDS
+  const brake = (v: number) => (v * v * BRAKE_SECONDS) / (2 * speed)
+  if (t >= SEGMENT_SECONDS || speed <= 0) return 0
+  if (t <= brakeFrom) return speed * (brakeFrom - t) + (speed * BRAKE_SECONDS) / 2
+  return brake(segmentSpeed(speed, t))
+}
 
 /** Rival gaps stay between these: far ahead (beyond the horizon) and far behind (out of sight). */
 export const GAP_MIN = -170
@@ -46,20 +112,24 @@ const RIVAL_BASE_SPEED = 3.2
 
 export class RaceSimulation {
   speed = 3.2
+  /** The segment being run to an aid station, if any: how far into it, and the speed it began at. */
+  private segment: { t: number; speed: number; number: number } | null = null
+  private segments = 0
   private rivals: SimRival[] = []
   private next = 1
   private readonly random: () => number
 
   /**
    * The demo starts with the whole cast (owner, 26 November 2026): one rival for each sex and skin
-   * tone, close ahead in a staggered line so all eight show at once, then free to come and go.
+   * tone (and for each kit, `startingCast`), close ahead in a staggered line within 40 m so all show
+   * at once, then free to come and go.
    */
-  constructor(seed = 11, rivals = 8) {
+  constructor(seed = 11, rivals = startingCast()) {
     this.random = seededRandom(seed)
     for (let i = 0; i < rivals; i++) {
       const id = this.add()
       const rival = this.rivals.find((r) => r.id === id)!
-      rival.gap = -(5 + i * 4.5)
+      rival.gap = -(5 + i * Math.min(4.5, 36 / Math.max(1, rivals - 1)))
     }
   }
 
@@ -75,6 +145,9 @@ export class RaceSimulation {
   add(): string {
     const pick = <T>(list: readonly T[]): T => list[Math.floor(this.random() * list.length)]!
     const n = this.next++
+    const sex = n % 2 === 0 ? 'women' : 'men'
+    /** This rival's place among those of its sex: 0, 1, 2… */
+    const k = Math.floor((n - 1) / 2)
     const fromBehind = n % 3 === 0
     const rival: SimRival = {
       id: `rival-${n}`,
@@ -83,15 +156,16 @@ export class RaceSimulation {
       pinned: false,
       appearance: {
         // Men and women in turn, the skin tones 1 to 4 in pairs, so eight rivals are the whole cast
-        // (owner art of 26 November 2026), each in the tank top and shoes of their sex; their hair is
-        // still to come, so the rivals run bald for now.
-        sex: n % 2 === 0 ? 'women' : 'men',
+        // (owner art of 26 November 2026). Each wears the next shirt and the next pair of shoes of
+        // their sex, so the field shows every kit; their hair is still to come, so they run bald.
+        sex,
         skin: `tone-${((Math.ceil(n / 2) - 1) % 4) + 1}`,
         hair: pick(HAIRS),
-        shirt: n % 2 === 0 ? RIVAL_SHIRTS.women : RIVAL_SHIRTS.men,
+        shirt: kitAt(kitsFor('clothing', sex), k, 'red'),
         shorts: pick(SHORTS),
-        shoes: shoesFor(n % 2 === 0 ? 'women' : 'men', pick),
-        pack: pick(PACKS),
+        shoes: kitAt(kitsFor('footwear', sex), k, 'orange'),
+        // The placeholder pick keeps the demo's random draws as they were.
+        pack: ((placeholder) => (packKits().length > 0 ? packAt(packKits(), k) : placeholder))(pick(PACKS)),
         bib: 10 + n,
       },
     }
@@ -113,7 +187,34 @@ export class RaceSimulation {
     if (gap !== null) rival.gap = Math.max(GAP_MIN, Math.min(GAP_MAX, gap))
   }
 
+  /** Runs a segment to the next aid station at the current speed (at least a jog). */
+  startSegment(): void {
+    this.segments++
+    this.segment = { t: 0, speed: Math.max(this.speed, 2.5), number: this.segments }
+  }
+
+  /** Leaves the aid station: back to running at the speed the segment began at. */
+  leaveAidStation(): void {
+    if (this.segment) this.speed = this.segment.speed
+    this.segment = null
+  }
+
+  /** Where the runner is: running freely, on a segment to an aid station, or stopped at one. */
+  get phase(): 'running' | 'segment' | 'aid-station' {
+    if (!this.segment) return 'running'
+    return this.segment.t >= SEGMENT_SECONDS ? 'aid-station' : 'segment'
+  }
+
+  private aidStation(): RaceViewAidStation | null {
+    if (!this.segment) return null
+    return { ahead: segmentRemaining(this.segment.speed, this.segment.t), label: `PA ${this.segment.number}` }
+  }
+
   step(dt: number): void {
+    if (this.segment) {
+      this.segment.t = Math.min(SEGMENT_SECONDS, this.segment.t + dt)
+      this.speed = segmentSpeed(this.segment.speed, this.segment.t)
+    }
     for (const rival of this.rivals) {
       if (rival.pinned) continue
       rival.pace = Math.max(-0.8, Math.min(0.8, rival.pace + (this.random() - 0.5) * 0.6 * dt))
@@ -134,6 +235,7 @@ export class RaceSimulation {
       speed: this.speed,
       runners: this.rivals.map((r) => ({ id: r.id, gapMetros: r.gap, appearance: r.appearance })),
       player: { appearance: PLAYER_APPEARANCE },
+      aidStation: this.aidStation(),
     }
   }
 }

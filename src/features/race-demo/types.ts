@@ -35,11 +35,24 @@ export interface RaceViewRunner {
   appearance: RunnerAppearance
 }
 
+/**
+ * The aid station at the end of a segment (owner, 28 November 2026: each segment between aid stations
+ * is a few seconds of running that ends with the runner stopping at the aid station's table).
+ */
+export interface RaceViewAidStation {
+  /** Metres from the player to the table: it shrinks to 0 as the runner stops beside it. */
+  ahead: number
+  /** The sign's text, e.g. `PA 1`. */
+  label: string
+}
+
 export interface RaceViewState {
   /** The player's speed in metres per second (0 = standing). */
   speed: number
   runners: RaceViewRunner[]
   player: { appearance: RunnerAppearance }
+  /** The aid station ahead, while the segment ends at one; none while just running. */
+  aidStation?: RaceViewAidStation | null
 }
 
 /** Where the view reads its state from, once per frame. */

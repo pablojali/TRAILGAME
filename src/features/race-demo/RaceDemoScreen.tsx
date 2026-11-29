@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { DEFAULT_FRAMING, type Framing } from './projection'
 import { RaceView } from './RaceView'
-import { GAP_MAX, GAP_MIN, RaceSimulation } from './simulation'
+import { GAP_MAX, GAP_MIN, RaceSimulation, SEGMENT_SECONDS } from './simulation'
 import styles from './RaceDemo.module.css'
 
 /**
@@ -19,6 +19,8 @@ export function RaceDemoScreen() {
   const [open, setOpen] = useState(true)
   const [framing, setFraming] = useState<Framing>(DEFAULT_FRAMING)
   const lastStep = useRef<number | null>(null)
+  const [phase, setPhase] = useState(sim.phase)
+  const phaseRef = useRef(sim.phase)
 
   // The simulation moves on in step with the view's frames: it is stepped when the view reads it.
   const source = () => {
@@ -26,6 +28,11 @@ export function RaceDemoScreen() {
     const dt = lastStep.current === null ? 0 : Math.min(0.05, (now - lastStep.current) / 1000)
     lastStep.current = now
     sim.step(dt)
+    // The panel follows the segment: running, on the way to the aid station, stopped at it.
+    if (sim.phase !== phaseRef.current) {
+      phaseRef.current = sim.phase
+      setPhase(sim.phase)
+    }
     return sim.state()
   }
 
@@ -54,6 +61,24 @@ export function RaceDemoScreen() {
               Speed {speed.toFixed(1)} m/s
               <input type="range" min={0} max={8} step={0.1} value={speed} onChange={(e) => setSpeed(Number(e.target.value))} />
             </label>
+            <div className={styles.row}>
+              {phase === 'aid-station' ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sim.leaveAidStation()
+                    setSpeed(sim.speed)
+                  }}
+                >
+                  Leave the aid station
+                </button>
+              ) : (
+                <button type="button" disabled={phase === 'segment'} onClick={() => sim.startSegment()}>
+                  Run to the aid station ({SEGMENT_SECONDS} s)
+                </button>
+              )}
+              <span>{phase === 'segment' ? 'On the way…' : phase === 'aid-station' ? 'At the aid station' : ''}</span>
+            </div>
             <label>
               Runner size {Math.round((1 - framing.headTop) * 100)}% of the screen
               <input

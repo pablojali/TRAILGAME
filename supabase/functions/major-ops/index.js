@@ -67,20 +67,16 @@ var equipment_default = `# Equipment (owner table, 3 November 2026). One row per
 # name_es, effect_text_es, description_es (and _fr, _it, _de): the texts in Spanish, French, Italian and German. Empty = English; an empty effect text is written from the bonuses.
 # life_km: km of use the item lasts (empty = never wears). Shoes, packs, poles and the watch wear only while equipped; economy.csv wear_speed multiplies the wear of every item (0 = wear off).
 id,name,type,level,price,pack,thumbnail,avatar_layer,speed,endurance,climbing,technical,recovery,consistency,flat,climb,descent,technical_penalty,wear,life_km,effect_text,description,name_es,effect_text_es,description_es,name_fr,effect_text_fr,description_fr,name_it,effect_text_it,description_it,name_de,effect_text_de,description_de
-starter-shoes,Starter shoes,shoes,,20,,thumb_lvl0_shoes_01.png,footwear/starter-shoes.webp,,,,,,,,,,,,150,,Basic trail-running shoes. Starting equipment.,Zapatillas b\xE1sicas,,Zapatillas de trail b\xE1sicas. Equipo inicial.,Chaussures de base,,Chaussures de trail basiques. \xC9quipement de d\xE9part.,Scarpe base,,Scarpe da trail base. Attrezzatura iniziale.,Einsteigerschuhe,,Einfache Trailschuhe. Startausr\xFCstung.
-trail-shoes-basic,Trail shoes,shoes,5,65,,thumb_lvl1_shoes_01.png,footwear/trail-shoes-basic.webp,1,,,1,,,,,,,,200,,A small all-round upgrade on the starter shoes.,Zapatillas de trail,,Una peque\xF1a mejora general respecto a las b\xE1sicas.,Chaussures de trail,,Une petite am\xE9lioration polyvalente par rapport aux chaussures de base.,Scarpe da trail,,Un piccolo miglioramento generale rispetto alle scarpe base.,Trailschuhe,,Ein kleines Allround-Upgrade gegen\xFCber den Einsteigerschuhen.
-trail-shoes,Technical trail shoes,shoes,9,120,,,footwear/trail-shoes.webp,,,,4,,,,,,0.7,,250,,Grippy shoes for rocky and technical ground.,Zapatillas t\xE9cnicas,,Zapatillas con mucho agarre para terreno rocoso y t\xE9cnico.,Chaussures techniques,,Chaussures accrocheuses pour terrain rocheux et technique.,Scarpe tecniche,,Scarpe con molto grip per terreno roccioso e tecnico.,Technische Trailschuhe,,"Griffige Schuhe f\xFCr felsiges, technisches Gel\xE4nde."
-trail-shoes-light,Light trail shoes,shoes,12,145,,thumb_lvl2_shoes_02.png,footwear/trail-shoes-light.webp,3,,,,,,,,0.98,1.3,,200,,"Fast on flats and descents, with less grip on technical ground.",Zapatillas ligeras,,"R\xE1pidas en llano y en bajada, con menos agarre en terreno t\xE9cnico.",Chaussures l\xE9g\xE8res,,"Rapides sur le plat et en descente, moins d'adh\xE9rence en terrain technique.",Scarpe leggere,,"Veloci in pianura e in discesa, con meno grip sul terreno tecnico.",Leichte Trailschuhe,,"Schnell auf flachen St\xFCcken und bergab, mit weniger Grip im technischen Gel\xE4nde."
-trail-shoes-3,Mountain trail shoes,shoes,20,190,,thumb_lvl3_shoes_01.png,footwear/lvl3-shoes-01.webp,2,,,3,,,,,,0.8,,300,,"Light, grippy shoes for long mountain races.",Zapatillas de monta\xF1a,,Ligeras y con agarre para carreras largas de monta\xF1a.,Chaussures de montagne,,L\xE9g\xE8res et accrocheuses pour les longues courses en montagne.,Scarpe da montagna,,Leggere e con grip per le lunghe gare in montagna.,Bergtrailschuhe,,Leicht und griffig f\xFCr lange Bergrennen.
+starter-shoes,Starter shoes,shoes,,20,,thumb_starter-shoes.png,accessories/lvl1_shoes_starter-shoes.webp,,,,,,,,,,,,150,,Basic trail-running shoes. Starting equipment.,Zapatillas b\xE1sicas,,Zapatillas de trail b\xE1sicas. Equipo inicial.,Chaussures de base,,Chaussures de trail basiques. \xC9quipement de d\xE9part.,Scarpe base,,Scarpe da trail base. Attrezzatura iniziale.,Einsteigerschuhe,,Einfache Trailschuhe. Startausr\xFCstung.
 poles,Poles,poles,10,75,,thumb_lvl1_poles_01.png,accessories/lvl1_poles_01.webp,,,2,,,,1.01,,,,,,,Folding poles that help on climbs.,Bastones,,Bastones plegables que ayudan en las subidas.,B\xE2tons,,B\xE2tons pliables qui aident dans les mont\xE9es.,Bastoncini,,Bastoncini pieghevoli che aiutano in salita.,St\xF6cke,,"Faltbare St\xF6cke, die am Anstieg helfen."
 poles-2,Poles,poles,15,150,,thumb_poles-2.png,,,1,3,,,,1.01,,,,,,,Light carbon poles.,Bastones,,Bastones ligeros de carbono.,B\xE2tons,,B\xE2tons l\xE9gers en carbone.,Bastoncini,,Bastoncini leggeri in carbonio.,St\xF6cke,,Leichte Carbonst\xF6cke.
 hydration-backpack,Hydration backpack,pack,5,65,,thumb_lvl1_{sex}_back_01.png,accessories/lvl1_{sex}_back_01.webp,,1,,,,,,,,,0.9,,,Carries water and food for long races.,Mochila de hidrataci\xF3n,,Lleva agua y comida para carreras largas.,Sac d'hydratation,,Transporte eau et nourriture pour les courses longues.,Zaino idratazione,,Porta acqua e cibo per le gare lunghe.,Trinkrucksack,,Tr\xE4gt Wasser und Essen f\xFCr lange Rennen.
 hydration-backpack-2,Hydration backpack,pack,10,130,,thumb_lvl2_{sex}_back_01.png,accessories/lvl2_{sex}_back_01.webp,,2,,,,,,,,,0.85,,,"A larger, better-fitting race vest.",Mochila de hidrataci\xF3n,,Un chaleco de carrera m\xE1s grande y que se ajusta mejor.,Sac d'hydratation,,Un gilet de course plus grand et mieux ajust\xE9.,Zaino idratazione,,Un gilet da gara pi\xF9 grande e pi\xF9 aderente.,Trinkrucksack,,"Eine gr\xF6\xDFere, besser sitzende Laufweste."
 hydration-backpack-3,Race vest,pack,18,180,,thumb_lvl3_{sex}_back_01.png,accessories/lvl3_{sex}_back_01.webp,,3,,,1,,,,,,0.8,,,"A light race vest with soft flasks, made for ultras.",Chaleco de carrera,,"Chaleco ligero con bidones blandos, pensado para ultras.",Gilet de course,,"Gilet l\xE9ger avec flasques souples, con\xE7u pour les ultras.",Gilet da gara,,"Gilet leggero con borracce morbide, pensato per gli ultra.",Laufweste,,"Leichte Laufweste mit Softflasks, gemacht f\xFCr Ultras."
 gels-and-bars,Gels & bars,nutrition,,10,3,thumb_lvl1_gels_01.png,,,,,,,,,,,,,,"Gel: 1.5% faster; cereal bar: 1.5% less fatigue, for the whole race. A race uses one of each.",3 energy gels and 3 cereal bars. One of each is enough for a whole race.,Geles y barritas,"Gel: 1,5 % m\xE1s r\xE1pido; barrita: 1,5 % menos fatiga, toda la carrera. Cada carrera usa uno de cada.",3 geles energ\xE9ticos y 3 barritas de cereales. Con uno de cada basta para toda una carrera.,Gels et barres,"Gel : 1,5 % plus rapide ; barre : 1,5 % de fatigue en moins, toute la course. Une course en utilise un de chaque.",3 gels \xE9nerg\xE9tiques et 3 barres de c\xE9r\xE9ales. Un de chaque suffit pour toute une course.,Gel e barrette,"Gel: 1,5% pi\xF9 veloce; barretta: 1,5% di fatica in meno, per tutta la gara. Ogni gara ne usa uno di ciascuno.",3 gel energetici e 3 barrette ai cereali. Uno di ciascuno basta per tutta la gara.,Gels & Riegel,"Gel: 1,5 % schneller; Riegel: 1,5 % weniger Erm\xFCdung, im ganzen Rennen. Ein Rennen verbraucht je eins.",3 Energiegels und 3 M\xFCsliriegel. Je eins reicht f\xFCr ein ganzes Rennen.
-new-item-1,New item,shoes,3,0,,thumb_new-item-1.png,,,,,,,,,,,,,100,,,Art\xEDculo nuevo,,,,,,,,,,,
-new-item-2,New item,shoes,2,0,,thumb_new-item-2.png,,,,,,,,,,,,,100,,,Art\xEDculo nuevo,,,,,,,,,,,
-new-item-3,New item,shoes,1,0,,thumb_new-item-3.png,,,,,,,,,,,,,,,,Art\xEDculo nuevo,,,,,,,,,,,
+new-item-1,New item,shoes,3,0,,thumb_new-item-1.png,accessories/lvl3_shoes_new-item-1.webp,1.5,,,1,,,,,,,,100,,,Art\xEDculo nuevo,,,,,,,,,,,
+new-item-2,New item,shoes,2,0,,thumb_new-item-2.png,accessories/lvl2_shoes_new-item-2.webp,1,,0.5,0.5,,,,,,,,100,,,Art\xEDculo nuevo,,,,,,,,,,,
+new-item-3,New item,shoes,1,0,,thumb_new-item-3.png,accessories/lvl1_shoes_new-item-3.webp,0.5,,,0.5,,,,,,,,,,,Art\xEDculo nuevo,,,,,,,,,,,
 `;
 
 // src/domain/athlete/athlete.ts
@@ -1860,12 +1856,10 @@ var HEADS = buildHeadCatalog(HEAD_FILES);
 // src/domain/athlete/shirtFiles.ts
 var SHIRT_FILES = [
   { file: "lvl3_men_shirt_02", label: "Green T-shirt" },
-  { file: "lvl2_men_shirt_02", label: "Brick red T-shirt" },
   { file: "lvl3_men_shirt_03", label: "Steel blue T-shirt" },
   { file: "lvl1_women_shirt_01", label: "Blue tank top" },
   { file: "lvl2_women_shirt_01", label: "Coral tank top" },
   { file: "lvl2_women_shirt_02", label: "Teal and grey tank top" },
-  { file: "lvl3_women_shirt_03", label: "Pink and white tank top" },
   { file: "lvl3_men_shirt", label: "New shirt" }
 ];
 
@@ -2776,20 +2770,24 @@ function isWholeNumber(value) {
 function isFactor(value) {
   return isRecord2(value) && FACTOR_IDS.includes(value.id) && isFiniteNumber(value.value) && isFiniteNumber(value.reference) && isWholeNumber(value.effectS);
 }
+function knownItems(ids) {
+  return ids.filter((id) => getEquipmentItem(id) !== void 0);
+}
 function isRaceResult(value, feePaid) {
-  return isRecord2(value) && isFiniteNumber(value.startedAt) && isInt(value.week, 1) && isInt(value.day, 1, DAYS_PER_WEEK) && isInt(value.levelAtStart, 1) && parseAttributes(value.attributes) !== null && isStat(value.fitness) && isStat(value.fatigue) && isFiniteNumber(value.dayForm) && Math.abs(value.dayForm) <= 1 && isInt(value.timeS, 1) && isInt(value.fieldSize, 1) && isInt(value.position, 1, value.fieldSize) && isInt(value.band, 0, PRIZE_BANDS.length - 1) && isInt(value.grossPrize, 0) && isInt(value.multiplierPct, 0, 100) && (value.rankingSeason === void 0 || isInt(value.rankingSeason, 190001, 999912)) && (value.rankingPoints === void 0 || isInt(value.rankingPoints, 0)) && (value.rankingAt === void 0 || isInt(value.rankingAt, 0)) && isInt(value.coinsAwarded, 0) && isInt(value.xpAwarded, 0) && value.netCoins === value.coinsAwarded - feePaid && isHundredths(value.fatigueChange, -STAT_MAX, STAT_MAX) && isHundredths(value.fitnessChange, -STAT_MAX, STAT_MAX) && typeof value.injured === "boolean" && isInt(value.referenceTimeS, 1) && isWholeNumber(value.gapS) && Array.isArray(value.factors) && value.factors.every(isFactor) && (value.equipment === void 0 || Array.isArray(value.equipment) && value.equipment.every((id) => typeof id === "string" && getEquipmentItem(id))) && (value.rivalTimesS === void 0 || Array.isArray(value.rivalTimesS) && value.rivalTimesS.length === value.fieldSize - 1 && value.rivalTimesS.every((t) => isInt(t, 1))) && (value.splits === void 0 || Array.isArray(value.splits) && value.splits.length > 0 && isSplitList(value.splits, value.fieldSize, true)) && (value.nutrition === void 0 || isNutrition(value.nutrition)) && (value.dnf === void 0 || isDnf(value.dnf)) && (value.shoeWear === void 0 || isShoeWear(value.shoeWear));
+  return isRecord2(value) && isFiniteNumber(value.startedAt) && isInt(value.week, 1) && isInt(value.day, 1, DAYS_PER_WEEK) && isInt(value.levelAtStart, 1) && parseAttributes(value.attributes) !== null && isStat(value.fitness) && isStat(value.fatigue) && isFiniteNumber(value.dayForm) && Math.abs(value.dayForm) <= 1 && isInt(value.timeS, 1) && isInt(value.fieldSize, 1) && isInt(value.position, 1, value.fieldSize) && isInt(value.band, 0, PRIZE_BANDS.length - 1) && isInt(value.grossPrize, 0) && isInt(value.multiplierPct, 0, 100) && (value.rankingSeason === void 0 || isInt(value.rankingSeason, 190001, 999912)) && (value.rankingPoints === void 0 || isInt(value.rankingPoints, 0)) && (value.rankingAt === void 0 || isInt(value.rankingAt, 0)) && isInt(value.coinsAwarded, 0) && isInt(value.xpAwarded, 0) && value.netCoins === value.coinsAwarded - feePaid && isHundredths(value.fatigueChange, -STAT_MAX, STAT_MAX) && isHundredths(value.fitnessChange, -STAT_MAX, STAT_MAX) && typeof value.injured === "boolean" && isInt(value.referenceTimeS, 1) && isWholeNumber(value.gapS) && Array.isArray(value.factors) && value.factors.every(isFactor) && (value.equipment === void 0 || // An item deleted from the equipment table since (Trail Studio, 27 November 2026) stays in the history.
+  Array.isArray(value.equipment) && value.equipment.every((id) => typeof id === "string")) && (value.rivalTimesS === void 0 || Array.isArray(value.rivalTimesS) && value.rivalTimesS.length === value.fieldSize - 1 && value.rivalTimesS.every((t) => isInt(t, 1))) && (value.splits === void 0 || Array.isArray(value.splits) && value.splits.length > 0 && isSplitList(value.splits, value.fieldSize, true)) && (value.nutrition === void 0 || isNutrition(value.nutrition)) && (value.dnf === void 0 || isDnf(value.dnf)) && (value.shoeWear === void 0 || isShoeWear(value.shoeWear));
 }
 function isDnf(value) {
   return isRecord2(value) && isInt(value.segment, 1) && isFiniteNumber(value.km) && value.km > 0 && isInt(value.aidStation, 1);
 }
 function isShoeWear(value) {
-  return isRecord2(value) && typeof value.itemId === "string" && getEquipmentItem(value.itemId) !== void 0 && isInt(value.durabilityAtStart, 0, 100) && isInt(value.durabilityAtEnd, 0, 100) && isInt(value.timeLostS, 0);
+  return isRecord2(value) && typeof value.itemId === "string" && isInt(value.durabilityAtStart, 0, 100) && isInt(value.durabilityAtEnd, 0, 100) && isInt(value.timeLostS, 0);
 }
 function parseRaceWear(value) {
   if (!isRecord2(value) || !isFiniteNumber(value.speed) || !(value.speed > 0) || !isRecord2(value.used)) return null;
   const used = value.used;
-  if (!Object.entries(used).every(([id, share]) => wears(getEquipmentItem(id)) && isFiniteNumber(share) && share >= 0 && share <= 1)) return null;
-  return { speed: value.speed, used: { ...used } };
+  if (!Object.values(used).every((share) => isFiniteNumber(share) && share >= 0 && share <= 1)) return null;
+  return { speed: value.speed, used: Object.fromEntries(Object.entries(used).filter(([id]) => wears(getEquipmentItem(id)))) };
 }
 function isNutrition(value) {
   return isRecord2(value) && typeof value.gel === "boolean" && typeof value.bar === "boolean";
@@ -2831,7 +2829,7 @@ function parseActiveRace(value, entries, currentDayIndex) {
   const race = catalog && withCourse(catalog, course);
   const attributes = parseAttributes(value.attributes);
   const { equipment, nutrition, splits } = value;
-  if (!entry || !race || value.entryId !== entry.id || value.raceId !== entry.raceId || currentDayIndex !== DAYS_PER_WEEK - 1 || !isFiniteNumber(value.startedAt) || !isInt(value.levelAtStart, 1) || !attributes || !isStat(value.fitness) || !isStat(value.fatigue) || !Array.isArray(equipment) || !equipment.every((id) => typeof id === "string" && getEquipmentItem(id) && !isConsumable(getEquipmentItem(id))) || !isFiniteNumber(value.dayForm) || Math.abs(value.dayForm) > 1 || !isNutrition(nutrition) || !isFiniteNumber(value.elapsedS) || value.elapsedS <= 0 || !isFiniteNumber(value.inRaceFatigue) || !Array.isArray(splits) || splits.length === 0 || splits.length >= getSegmentCount(race) || !isSplitList(splits, RACE_SIMULATION.fieldSize, false)) {
+  if (!entry || !race || value.entryId !== entry.id || value.raceId !== entry.raceId || currentDayIndex !== DAYS_PER_WEEK - 1 || !isFiniteNumber(value.startedAt) || !isInt(value.levelAtStart, 1) || !attributes || !isStat(value.fitness) || !isStat(value.fatigue) || !Array.isArray(equipment) || !equipment.every((id) => typeof id === "string" && !(getEquipmentItem(id) && isConsumable(getEquipmentItem(id)))) || !isFiniteNumber(value.dayForm) || Math.abs(value.dayForm) > 1 || !isNutrition(nutrition) || !isFiniteNumber(value.elapsedS) || value.elapsedS <= 0 || !isFiniteNumber(value.inRaceFatigue) || !Array.isArray(splits) || splits.length === 0 || splits.length >= getSegmentCount(race) || !isSplitList(splits, RACE_SIMULATION.fieldSize, false)) {
     return null;
   }
   const raceWear = value.wear === void 0 ? void 0 : parseRaceWear(value.wear);
@@ -2844,7 +2842,7 @@ function parseActiveRace(value, entries, currentDayIndex) {
     attributes,
     fitness: value.fitness,
     fatigue: value.fatigue,
-    equipment: [...equipment],
+    equipment: knownItems(equipment),
     dayForm: value.dayForm,
     nutrition: { gel: nutrition.gel, bar: nutrition.bar },
     elapsedS: value.elapsedS,
@@ -2902,14 +2900,15 @@ function parseGameState(value, now) {
   if (!isInt(coins, 0)) return null;
   const raceEntries = parseRaceEntries(value.raceEntries === void 0 ? [] : value.raceEntries);
   if (!raceEntries) return null;
-  const equipment = value.equipment === void 0 ? [] : value.equipment;
-  if (!Array.isArray(equipment) || !equipment.every((id) => typeof id === "string" && getEquipmentItem(id))) {
-    return null;
-  }
+  const rawEquipment = value.equipment === void 0 ? [] : value.equipment;
+  if (!Array.isArray(rawEquipment) || !rawEquipment.every((id) => typeof id === "string")) return null;
+  const equipment = knownItems(rawEquipment);
   const slots = equipment.map((id) => getEquipmentItem(id).slot);
   if (new Set(slots).size !== slots.length) return null;
-  const ownedEquipment = value.ownedEquipment === void 0 ? [...OWNED_FROM_START] : value.ownedEquipment;
-  if (!Array.isArray(ownedEquipment) || !ownedEquipment.every((id) => typeof id === "string" && getEquipmentItem(id)) || new Set(ownedEquipment).size !== ownedEquipment.length || !OWNED_FROM_START.every((id) => ownedEquipment.includes(id)) || !equipment.every((id) => ownedEquipment.includes(id))) {
+  const rawOwned = value.ownedEquipment === void 0 ? [...OWNED_FROM_START] : value.ownedEquipment;
+  if (!Array.isArray(rawOwned) || !rawOwned.every((id) => typeof id === "string")) return null;
+  const ownedEquipment = knownItems(rawOwned);
+  if (new Set(ownedEquipment).size !== ownedEquipment.length || !OWNED_FROM_START.filter((id) => getEquipmentItem(id)).every((id) => ownedEquipment.includes(id)) || !equipment.every((id) => ownedEquipment.includes(id))) {
     return null;
   }
   if ([...equipment, ...ownedEquipment].some((id) => isConsumable(getEquipmentItem(id)))) {
@@ -2978,17 +2977,17 @@ function parseGameState(value, now) {
   }
   if (value.wear !== void 0) {
     const wear = value.wear;
-    if (!isRecord2(wear) || !Object.entries(wear).every(
-      ([id, used]) => parsed.ownedEquipment.includes(id) && wears(getEquipmentItem(id)) && isFiniteNumber(used) && used >= 0 && used <= 1
-    )) {
+    if (!isRecord2(wear) || !Object.values(wear).every((used) => isFiniteNumber(used) && used >= 0 && used <= 1)) {
       return null;
     }
-    parsed.wear = { ...wear };
+    parsed.wear = Object.fromEntries(
+      Object.entries(wear).filter(([id]) => parsed.ownedEquipment.includes(id) && wears(getEquipmentItem(id)))
+    );
   }
   if (value.replacements !== void 0) {
     const r = value.replacements;
-    if (!isRecord2(r) || !Object.entries(r).every(([id, n]) => parsed.ownedEquipment.includes(id) && isInt(n, 1))) return null;
-    parsed.replacements = { ...r };
+    if (!isRecord2(r) || !Object.values(r).every((n) => isInt(n, 1))) return null;
+    parsed.replacements = Object.fromEntries(Object.entries(r).filter(([id]) => parsed.ownedEquipment.includes(id)));
   }
   if (value.ads !== void 0) {
     const ads = parseAds(value.ads);

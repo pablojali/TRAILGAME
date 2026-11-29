@@ -14,17 +14,38 @@ touch the game's races.
 
 **Debug panel (top left):**
 - **Speed:** the player's speed in m/s; 0 stops the runner.
-- **Runner size:** how much of the screen's height the player takes (60% by default, the owner's
-  choice of 24 November 2026), from the top of the head to the
+- **Run to the aid station (6 s):** plays a segment (see below); **Leave the aid station** runs on.
+- **Runner size:** how much of the screen's height the player takes (50% by default, the owner's
+  choice of 28 November 2026; it was 60%), from the top of the head to the
   bottom edge, which cuts the legs at mid-thigh (owner, 24 November 2026: like the reference GIF, but
   smaller). The camera moves to match.
-- **Rivals:** the demo starts with eight, one for each sex and skin tone.
+- **Rivals:** the demo starts with eight, one for each sex and skin tone, or more when a sex has
+  more than four shirts or pairs of shoes, so every kit is on someone (`startingCast`).
 - **+ rival / − rival:** adds a rival (far ahead, or now and then coming from behind) or removes the
   selected one. Both fade in or out; nothing pops.
 - **Rival + Gap:** holds the selected rival at a gap. Negative means ahead, positive means behind.
   **Let it run** releases it.
 - **fps:** frames per second, measured by the view.
 - **Hide:** folds the panel away.
+
+## Segments and aid stations
+
+Owner, 28 November 2026: in the game this view plays between two aid stations, in place of the
+race clips (`RaceClipPlayer`), with the rivals that are close at that point of the race. A segment
+lasts **6 seconds** (`SEGMENT_SECONDS`): the runner runs at its speed, then brakes evenly over the
+last 1.8 s (`BRAKE_SECONDS`) and stops beside the aid station's table, which the view then holds
+until the aid-station report takes over. The last segment will end at a finish arch instead.
+
+- **State:** `RaceViewState.aidStation` is `{ ahead, label }`: the metres from the player to the
+  stop beside the table, and the sign's text (`PA 1`). The demo's `RaceSimulation.startSegment()`
+  works it out from the speed; the real race will give the same thing.
+- **Drawing (`aidStation.ts`):** on the right of the trail a tent with a table and a volunteer, on
+  the left a sign with the label. The runner stops 1.6 m short of the table's front, so the whole
+  aid station shows ahead. Trees, bushes and rocks are kept 3 m before and 7 m after it.
+- **Art:** coded drawings until the owner's cut-outs exist (transparent, golden-hour light):
+  `scene/aid-tent` (tent with its table, from the front or slightly from the side; 2.5 m tall,
+  standing on the right of the trail), `scene/volunteer-1` (1.7 m), `scene/aid-flags` (the sign or
+  flags on the left, 2.2 m). Each is cut to its drawing like the decor, so margins do not matter.
 
 ## How it is built
 
@@ -62,17 +83,47 @@ drawing.
 
 ### Scene
 
-**`decor/<kind>-<n>`:** scenery pieces, standing on the bottom centre of the picture.
+**`decor/<kind>-<n>`:** scenery pieces on a transparent background, uploaded in Trail Studio ›
+Races › Motor.
 - `<kind>` is `pine`, `rock`, `bush` or `grass`.
-- `<n>` is the variant: 0, 1 or 2.
-- Height comes from the pool's sizes; width comes from the picture's proportions.
+- `<n>` is the variant: 0, 1 or 2. A kind with fewer drawn variants than 3 reuses the ones drawn,
+  so one pine fills the whole forest; a kind with none keeps its coded drawing.
+- The engine cuts each picture to its opaque part, so empty margins in the file do not matter: the
+  bottom of the drawing stands on the ground, at its horizontal centre. It keeps the picture at most
+  640 px tall, so large files cost no more to draw.
+- Height comes from the pool's sizes (pines 5–13 m, bushes 0.4–1 m, rocks 0.25–1.1 m); width comes
+  from the picture's proportions.
+- Owner, 28 November 2026: 68 pines and 36 bushes (twice as many), pines at least 3 m from the
+  trail's centre, bushes 1.9 m and rocks 1.8 m, so none overlaps the trail or its runners; 8 pebbles
+  on the trail instead of 26. Each picture is kept at most 512 px tall and halved down to 24 px; the
+  halving just taller than the item on screen is drawn, so far pieces are smooth instead of grainy.
 - Pebbles on the trail stay coded.
+- In the game (28 November 2026): `pine-0`, `bush-0` and `rock-0`, the owner's golden-hour
+  cut-outs.
 
-**Not yet wired:**
-- The sky, mountains and far forest are coded drawings (`assets.ts`: `makeBackdrop`,
-  `makeForestBand`).
-- They can take art in the same way (`scene/sky`, `scene/mountains`, `scene/forest`) when there is
-  some to try.
+**`ground/meadow` and `ground/trail`:** ground textures photographed from above, with no
+transparency (owner, 28 November 2026). The engine lays them on the ground in perspective, one
+screen row (or, near the camera, a strip of rows) at a time: the meadow over the whole ground, the
+trail over the trail, the texture's centre on the trail's centre. They slide with the distance run,
+so the ground runs at the camera, and fade into the meadow's average colour toward the horizon,
+where a photo would only flicker. The trail is 1.7 m wide. The engine shrinks each photo to at most 768 px wide; a texture that tiles
+seamlessly hides the joins, and the engine lays each photo four times, mirrored across and along, so even a
+photo that does not tile repeats with no seam (one width of the mirrored tile: 6 m of meadow,
+4.8 m of trail). For speed (owner, 28 November 2026: the textured ground took the demo to 48 fps)
+the ground is drawn at half the screen's resolution and stretched, and each texture keeps halved
+copies (mipmaps) for the far rows, so the distance is a smooth blend instead of flickering pixels.
+A lighter file only helps loading; the drawing cost is the same once it is shrunk. The owner's first two were uploaded as `decor/grass-0` (meadow) and
+`decor/grass-1` (dirt) and moved here by Claude.
+
+**`scene/mountains`:** the far hills, on the horizon. A picture without transparency is taken as
+painted on white: the engine turns the white into sky (the mist becomes a thin veil) and cuts the
+picture to the drawing. It stands on the horizon, at most three quarters of the sky's height, side
+by side and mirrored every other one when it is narrower than the screen, and drifts a little on
+bends. With it, the coded ridges and the coded far forest step aside; the sky stays the coded
+gradient with the sun.
+
+**Not yet wired:** `scene/sky` (the coded gradient and sun) and `scene/forest` (the hills' picture
+already has its forest).
 
 ### Runner, seen from behind
 
@@ -126,6 +177,8 @@ in the names any more. Trail Studio uploads with `_back` at the end of the name
   tones, three frames each (26 November 2026), with the same silhouette in every tone, so one shirt
   fits all four. The trunk is still between frames; in `_f2` and `_f3` Claude moved the head and neck
   down 4 to 7 px (cut at the neck, blended) so the top of the head stays where it is in `_f1`.
+  On 28 November 2026 Claude filled a few white specks (a thumbnail on the fist of tones 1 and 2,
+  dots between the toes of tone 1) with the skin around them.
 - `runner/heads/lvl1_men_head_tone3`: the level 1 hair in tone 3.
 - `runner/clothing/lvl3_men_shirt_f1` to `_f3`: the level 3 tank top, one per frame. Claude moved
   `_f3` up 14 px to fit the bodies above (it was drawn on an earlier tone 3 whose trunk dropped) and
@@ -135,9 +188,19 @@ in the names any more. Trail Studio uploads with `_back` at the end of the name
   November 2026), used as uploaded; the women's hair is being redone by the owner.
 - `runner/footwear/lvl1_women_shoes_f1` to `_f3`: the women's level 1 shoes, with socks (26
   November 2026); they fit the four tones.
-- The demo's player is tone 3 with the hair and the tank top. The demo starts with the whole cast:
-  eight rivals, one for each sex and skin tone, close ahead in a staggered line, each in the tank top
-  and shoes of their sex (the men barefoot until theirs arrive), bald until the hair is ready.
+- 28 November 2026, from Trail Studio: men's shirts `lvl1` and `lvl2`, women's shirt `lvl1`; men's
+  shoes `lvl0` and `lvl2`, women's shoes `lvl0`, `lvl2` and `lvl3`, three frames each, used as
+  uploaded.
+- `runner/accessories/lvl1_men_back`: the owner's hydration pack, one picture for every frame (the
+  trunk barely moves between frames). Studio's upload (PR #186) lost the frame numbers, so Claude
+  took one of its pictures (29 November 2026) until the three frames are uploaded again as
+  `lvl1_men_back_f1` to `_f3`. It is worn by every other rival of each sex, women included (owner:
+  try the man's pack on women), going round the packs drawn (`packKits`, `packAt`).
+- The demo's player is tone 3 with the hair, the level 3 tank top and the first men's shoes. The
+  demo starts with the whole cast: eight rivals (more when there are more kits than four per sex), one for each sex and skin tone, close ahead in a
+  staggered line, bald until the hair is ready. Each rival wears the next shirt and the next pair of
+  shoes of their sex (owner, 28 November 2026), so the cast shows every kit uploaded; a new kit in
+  the art folder joins the round with no code change.
 
 **Appearance ids:** the demo's rivals still carry placeholder ids (`red`, `short-dark`…) with no
 art. When this view is connected to the game, the appearance will use the avatar's ids (sex, skin,

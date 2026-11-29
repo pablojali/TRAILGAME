@@ -331,11 +331,18 @@ describe('race back view: a segment to the aid station', () => {
 })
 
 describe('race back view: packs', () => {
-  it('puts a pack on every other rival of each sex, going round the packs drawn', () => {
+  it('puts a pack on two rivals of each sex in three, going round the packs drawn', () => {
     expect(packAt([], 1)).toBeNull()
-    expect(packAt(['lvl1_men_back'], 0)).toBeNull()
-    expect(packAt(['lvl1_men_back'], 1)).toBe('lvl1_men_back')
-    expect(packAt(['a', 'b'], 3)).toBe('b')
+    expect(packAt(['a'], 0)).toBeNull()
+    expect([1, 2, 3, 4, 5].map((k) => packAt(['a', 'b', 'c'], k))).toEqual(['a', 'b', null, 'c', 'a'])
+  })
+
+  it('puts every pack of each sex on someone in the starting cast', () => {
+    const looks = new RaceSimulation().state().runners.map((r) => r.appearance)
+    for (const sex of ['men', 'women'] as const) {
+      const worn = new Set(looks.filter((l) => l.sex === sex).map((l) => l.pack))
+      for (const pack of packKits(sex)) expect(worn).toContain(pack)
+    }
   })
 
   it('dresses men and women of the starting cast in the owner\'s pack, over the shirt and under the hair', () => {
@@ -362,5 +369,19 @@ describe('race back view: sponsors at the aid station', () => {
     const sim = new RaceSimulation(3, 1)
     sim.startSegment()
     expect(sim.state().aidStation?.sponsors).toEqual({ main: 'Main sponsor', second: '2nd sponsor' })
+  })
+})
+
+describe('race back view: layers with fewer frames than the body', () => {
+  it('uses a lone _f1 in every frame, unmirrored, and the nearest earlier frame otherwise', () => {
+    const one = new Set(['runner/accessories/lvl2_men_back_f1'])
+    for (let frame = 0; frame < 6; frame++) {
+      expect(frameArt('runner/accessories/lvl2_men_back', frame, 6, (k) => one.has(k))).toEqual({ key: 'runner/accessories/lvl2_men_back_f1', mirror: false })
+    }
+    const two = new Set(['runner/clothing/x_f1', 'runner/clothing/x_f2'])
+    const has = (k: string) => two.has(k)
+    expect(frameArt('runner/clothing/x', 2, 6, has)).toEqual({ key: 'runner/clothing/x_f2', mirror: false })
+    expect(frameArt('runner/clothing/x', 5, 6, has)).toEqual({ key: 'runner/clothing/x_f2', mirror: true })
+    expect(frameArt('runner/clothing/x', 4, 6, has)).toEqual({ key: 'runner/clothing/x_f2', mirror: true })
   })
 })

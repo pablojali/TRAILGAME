@@ -59,9 +59,13 @@ export interface FrameArt {
 /**
  * The art of one layer for a frame (0 to count-1) of a stride of `count` frames: `{base}_f{n}` if
  * drawn; in the second half of a mirrored stride, the same frame of the first half mirrored; a layer
- * with no `_f` pictures is the same in every frame. Null if the layer has no art.
+ * with no `_f` pictures, or only `_f1`, is the same in every frame; one with fewer drawn frames than
+ * the body uses the nearest one before. Null if the layer has no art.
  */
 export function frameArt(base: string, frame: number, count: number, has: (key: string) => boolean): FrameArt | null {
+  // A lone `_f1` serves every frame unmirrored, like a picture with no `_f` (owner, 29 November
+  // 2026: one pack picture fits the three poses).
+  if (has(`${base}_f1`) && !has(`${base}_f2`)) return { key: `${base}_f1`, mirror: false }
   const own = `${base}_f${frame + 1}`
   if (has(own)) return { key: own, mirror: false }
   const half = count / 2
@@ -70,6 +74,14 @@ export function frameArt(base: string, frame: number, count: number, has: (key: 
     if (has(twin)) return { key: twin, mirror: true }
   }
   if (has(base)) return { key: base, mirror: false }
+  // A layer with fewer frames drawn than the body: the nearest frame drawn before this one,
+  // mirrored with the body's second half.
+  const drawn = drawnFrames(base, has)
+  if (drawn > 1) {
+    const mirrored = count % 2 === 0 && half <= MAX_HALF && frame >= half
+    const index = Math.min(mirrored ? frame - half : frame, drawn - 1)
+    return { key: `${base}_f${index + 1}`, mirror: mirrored }
+  }
   return null
 }
 

@@ -29,6 +29,11 @@ const TRAIL_TILE = 4.8
 /** The ground textures fade from full (nearer than this) to the plain colour (beyond the far one), metres. */
 const GROUND_FADE_NEAR = 25
 const GROUND_FADE_FAR = 70
+/** Grass tufts drawn at each tree's foot, when the owner has drawn grass. */
+const TUFTS_PER_TREE = 3
+/** Beyond this depth (metres) a tree's tufts are too small to see, and are not drawn. */
+const TUFTS_UP_TO = 25
+
 /** Trees are gone by this depth (metres), fading in from a little further. */
 const DECOR_TREE_FADE = 4.5
 
@@ -487,6 +492,20 @@ export class RaceViewEngine {
     }
   }
 
+  /** Three tufts of grass across a tree's foot, placed and sized by the tree's variant. */
+  private drawTufts(ctx: CanvasRenderingContext2D, item: Decor, p: { x: number; y: number; scale: number }, treeWidth: number): void {
+    for (let i = 0; i < TUFTS_PER_TREE; i++) {
+      const seed = (item.variant * 7 + i * 131) % 997
+      const size = (0.35 + (seed % 30) / 100) * p.scale
+      if (size < 2) return
+      const tuft = this.decorArt.sprite('grass', item.variant + i, size * this.pixelRatio)
+      if (!tuft) return
+      const across = ((i + 0.5) / TUFTS_PER_TREE - 0.5) * Math.min(treeWidth * 0.5, 1.6 * p.scale) + (((seed % 17) - 8) / 100) * p.scale
+      const w = (size * tuft.width) / tuft.height
+      ctx.drawImage(tuft, p.x + across - w / 2, p.y - size * 0.92, w, size)
+    }
+  }
+
   private drawDecor(ctx: CanvasRenderingContext2D, cam: Camera, bend: number, item: Decor, z: number): void {
     const p = project(cam, trailCenter(bend, z) + item.x, z)
     const h = item.size * p.scale
@@ -519,6 +538,9 @@ export class RaceViewEngine {
           ctx.globalAlpha = alpha
         }
         ctx.drawImage(sprite, p.x - w / 2, p.y - h, w, h)
+        // Tufts of the owner's grass at a tree's foot hide where it meets the ground (owner,
+        // 30 November 2026: the ground looked flat, the trees set on it).
+        if (item.kind === 'pine' && z < TUFTS_UP_TO) this.drawTufts(ctx, item, p, w)
       }
     }
     ctx.globalAlpha = 1

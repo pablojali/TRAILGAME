@@ -128,7 +128,11 @@ Races › Motor.
   (from 4.5 m), bushes 1.9 m and rocks 1.8 m away, so none overlaps the trail or its runners; 8
   pebbles on the trail. The demo's **Forest density** slider scales the pines, bushes and grass (25%
   to 200%) to weigh the forest against frames per second. A decor picture with no transparency (a
-  photo, not a cut-out) is skipped for the next drawing of its kind. Each picture is kept at most 512 px tall and halved down to 24 px; the
+  photo, not a cut-out) is skipped for the next drawing of its kind. A clump of soil and roots drawn
+  at a tree's foot is cut off (`groundLine`: below the trunk's narrowest row in the bottom fifth, when
+  what is below spreads to more than 1.6 times as wide), and three tufts of the owner's grass are
+  drawn across each tree's foot nearer than 25 m, so trees grow out of the ground instead of standing
+  on it. Each picture is kept at most 512 px tall and halved down to 24 px; the
   halving just taller than the item on screen is drawn, so far pieces are smooth instead of grainy.
 - Pebbles on the trail stay coded.
 - In the game (28 November 2026): `pine-0`, `bush-0` and `rock-0`, the owner's golden-hour

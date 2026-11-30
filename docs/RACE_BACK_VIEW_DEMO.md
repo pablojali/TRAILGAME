@@ -155,14 +155,13 @@ A lighter file only helps loading; the drawing cost is the same once it is shrun
 `decor/grass-1` (dirt) and moved here by Claude.
 
 **`ground/photo-trail`:** an experiment (owner, 30 November 2026): a photo of a narrow, stony
-trail seen from a runner's eyes, laid flat by Claude and saved as a webp (1024 × 384). It is the
-whole ground, trail and sides, in place of the meadow and trail textures (owner: one picture, not a
-trail and a meadow). Each of its pixels, 12 m across centred on the trail and 3.5 to 8 m ahead, is
-taken from where a camera 1.57 m high, focal 800 px, vanishing point (509, −4) in the 1024 × 581
-photo, sees it; where the photo does not reach the sides near the camera, the side is taken further
-ahead. The engine repeats it ahead, mirrored only along the trail, and side by side beyond 6 m each
-way. On it the runners keep 35% of their usual distance from the trail's middle. Near the camera it
-is softer than the drawn ground: the photo has less detail there.
+trail seen from straight above (1024 × 1024, the trail running up its middle), saved as a webp. It
+is the whole ground, trail and sides, in place of the meadow and trail textures (owner: one
+picture, not a trail and a meadow); the engine gives it its depth, like any ground texture. It
+spans 14 m across (the trail about 1.2 m of it), repeats ahead mirrored only along the trail, and
+side by side beyond 7 m each way. On it the runners keep 35% of their usual distance from the
+trail's middle. Photos taken at eye level do not work: their own perspective would have to be
+undone first, and the ground next to the camera is missing from them.
 
 **`scene/mountains`:** the far hills, on the horizon. A picture without transparency is taken as
 painted on white: the engine turns the white into sky (the mist becomes a thin veil) and cuts the

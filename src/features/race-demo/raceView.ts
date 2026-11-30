@@ -25,10 +25,10 @@ const BAND_EVERY = 2.5
 /** Metres of ground one width of the owner's meadow tile covers (the photo and its mirror image). */
 const MEADOW_TILE = 6
 /**
- * Metres the photo trail spans across: the photo laid flat, 12 m wide, the trail (about 1 m wide) in
- * its middle; it repeats along the trail, and side by side beyond 6 m each way.
+ * Metres the photo trail spans across: the photo, seen from above, 14 m wide, the trail (about
+ * 1.2 m wide) in its middle; it repeats along the trail, and side by side beyond 7 m each way.
  */
-const PHOTO_TILE = 12
+const PHOTO_TILE = 14
 /** On the photo trail the runners keep this share of their usual distance from the trail's middle. */
 const PHOTO_LANE_SHARE = 0.35
 /** Metres one width of the owner's trail tile covers: the photo spans a little more than the trail. */

@@ -12,6 +12,8 @@ import {
   validatePlan,
 } from '../domain/major/major'
 import { getLevel } from '../domain/athlete/levels'
+import type { Sex } from '../domain/athlete/athlete'
+import type { Appearance } from '../domain/athlete/appearance'
 import { getRace } from '../domain/races/races'
 import type { GameState } from '../game-engine/gameState'
 import { automaticDecision, majorStandings, type MajorRunnerState } from '../game-engine/majorRace'
@@ -206,6 +208,17 @@ export interface RaceViewRunner {
   country: string | null
   level: number
   state: MajorRunnerState | null
+  /**
+   * How the runner looks, for the podium (owner request, 30 November 2026): a player's own avatar,
+   * an NPC's made-up one. Only once the category finished; missing before or when unknown.
+   */
+  face?: RunnerFace | null
+}
+
+/** A runner's face on the podium: their sex and appearance (`Appearance`). */
+export interface RunnerFace {
+  sex: Sex
+  appearance: Appearance
 }
 
 /** What `race-state` needs: the player's category, its runners and the player's own decision. */
@@ -605,6 +618,8 @@ export function liveRace(source: RaceView) {
         ...row,
         name: runner.name,
         country: runner.country,
+        // The player's own face is drawn from their career on the device.
+        face: me ? null : (runner.face ?? null),
         me,
         intensity: last?.intensity ?? null,
         auto: me && view.sources[row.slot] === 'AUTO',

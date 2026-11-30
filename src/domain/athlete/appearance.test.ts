@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   appearanceForSex,
   appearanceUnlocks,
+  generatedAppearance,
   isAppearanceUnlocked,
   outfitLabel,
   outfits,
@@ -127,5 +128,17 @@ describe('appearance', () => {
 
   it('has no shoes: shoes are equipment, not appearance', () => {
     expect(Object.keys(defaultAppearance()).sort()).toEqual(['hair', 'outfit', 'skin'])
+  })
+})
+
+describe('generatedAppearance (owner request, 30 November 2026)', () => {
+  it('gives a made-up runner a look of its sex, always the same for the same seed', () => {
+    for (const sex of ['male', 'female'] as const) {
+      const look = generatedAppearance('npc-12', sex, 5)
+      expect(generatedAppearance('npc-12', sex, 5)).toEqual(look)
+      expect(SKIN_TONES[sex]).toContain(look.skin)
+      expect(hairStyles(sex, look.skin)).toContain(look.hair)
+      expect(outfits(sex)).toContain(look.outfit)
+    }
   })
 })

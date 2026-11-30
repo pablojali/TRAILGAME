@@ -38,7 +38,16 @@ export function AwardCeremony({ majorName, race, onClose }: { majorName: string;
           if (!row) return <li key={place} className={styles[`step${place}`]} />
           return (
             <li key={place} className={`${styles[`step${place}`]} ${row.me ? styles.stepMe : ''}`}>
-              <span className={styles.podiumFace}>{row.me ? face() : <span className={styles.podiumInitial}>{row.name.slice(0, 1).toUpperCase()}</span>}</span>
+              <span className={styles.podiumFace}>
+                {row.me ? (
+                  face()
+                ) : row.face ? (
+                  // Every runner on the podium has a face (owner request, 30 November 2026).
+                  <Avatar sex={row.face.sex} appearance={row.face.appearance} crop="head" />
+                ) : (
+                  <span className={styles.podiumInitial}>{row.name.slice(0, 1).toUpperCase()}</span>
+                )}
+              </span>
               <span className={styles.podiumName}>
                 {row.country ? `${countryFlag(row.country)} ` : ''}
                 {row.me ? t('major.award.you') : row.name}

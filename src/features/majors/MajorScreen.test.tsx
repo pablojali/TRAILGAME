@@ -211,7 +211,13 @@ describe('Sunday Major for the player (phase 2)', () => {
       now: new Date().toISOString(),
       race: {
         category: { idx: 1, name: 'Banda 1', phase: 'FINISHED', segment: 1, segments: 2, phaseEndsAt: null },
-        standings: [row(2, 1, 1300), row(1, 2, 1310, { name: 'Demo Runner', me: true }), row(3, 3, 1330, { name: 'Bea' }), row(4, 4, 1400)],
+        // The winner has a face (owner request, 30 November 2026); a runner without one, their initial.
+        standings: [
+          row(2, 1, 1300, { face: { sex: 'female', appearance: { hair: 'natural', skin: 'tone-3', outfit: 'none' } } }),
+          row(1, 2, 1310, { name: 'Demo Runner', me: true }),
+          row(3, 3, 1330, { name: 'Bea' }),
+          row(4, 4, 1400),
+        ],
         me: { slot: 1, elapsedS: 1310, energy: 60, fatigue: 40, next: 'target', splits: [] },
         myDecision: null,
         planned: null,
@@ -225,6 +231,10 @@ describe('Sunday Major for the player (phase 2)', () => {
     const podium = within(screen.getByRole('list', { name: 'Podium' }))
     expect(podium.getAllByRole('listitem').map((li) => li.textContent?.slice(-1))).toEqual(['2', '1', '3'])
     expect(podium.getByText(/You$/).closest('li')).toContainElement(podium.getByText('2'))
+    const winner = podium.getByText(/Rival 2\./).closest('li')!
+    expect(winner.querySelector('svg, img')).not.toBeNull()
+    expect(within(winner).queryByText('R')).toBeNull()
+    expect(within(podium.getByText(/Bea/).closest('li')!).getByText('B')).toBeInTheDocument()
     const mine = screen.getByRole('region', { name: 'Your result' })
     expect(mine).toHaveTextContent('2nd of 4')
     expect(mine).toHaveTextContent('+120 coins · +300 XP · +45 ranking points')

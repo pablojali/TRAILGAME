@@ -240,6 +240,9 @@ in the names any more. Trail Studio uploads with `_back` at the end of the name
   body uses the nearest earlier frame. Two rivals of each sex in three wear a pack, going round that
   sex's packs so each is on someone; a sex with no pack of its own borrows the other's (`packKits`,
   `packAt`). Claude removed a few stray pixels below the level 2 packs (owner's OK, 29 November 2026).
+- Owner, 30 November 2026: the player wears the first men's pack; women rivals wear the owner's
+  hair for their skin tone (`headFor`, going round the hairs of that tone); men rivals still run
+  bald.
 - The demo's player is tone 3 with the hair, the level 3 tank top and the first men's shoes. The
   demo starts with the whole cast: eight rivals (more when there are more kits than four per sex), one for each sex and skin tone, close ahead in a
   staggered line, bald until the hair is ready. Each rival wears the next shirt and the next pair of

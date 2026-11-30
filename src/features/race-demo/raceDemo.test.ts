@@ -7,7 +7,7 @@ import { decorKey, groundLine, hasTransparency, levelFor, opaqueBounds } from '.
 import { whiteToAlpha } from './sceneArt'
 import { depthAlpha, FAR_Z, gapToZ, makeCamera, NEAR_Z, PLAYER_Z, project, RUNNER_HEIGHT } from './projection'
 import { advanceGait, frameIndex, runnerPose, STANDING, strideAt, strideHz } from './runnerRig'
-import { GAP_MAX, GAP_MIN, kitsFor, packAt, packKits, PLAYER_APPEARANCE, RaceSimulation, startingCast, SEGMENT_SECONDS, segmentRemaining, segmentSpeed } from './simulation'
+import { GAP_MAX, GAP_MIN, headFor, kitsFor, packAt, packKits, PLAYER_APPEARANCE, RaceSimulation, startingCast, SEGMENT_SECONDS, segmentRemaining, segmentSpeed } from './simulation'
 import type { RaceViewRunner } from './types'
 import { DecorPool, laneOf, syncRunners, type ShownRunner } from './world'
 
@@ -179,12 +179,15 @@ describe('race back view: runner art', () => {
 
   it('finds the owner\'s first body in the art folder', () => {
     expect(backLayers({ sex: 'men', skin: 'tone-2', hair: 'natural', shirt: 'none', shorts: 'black', shoes: 'grey', pack: null })).toEqual(['runner/bodies/men_body_tone2'])
-    // The player's shoes are the first pair of men's shoes the owner has uploaded, if any: the test
-    // must not depend on which art is in the folder.
+    // The player's shoes and pack are the first the owner has uploaded, if any: the test must not
+    // depend on which art is in the folder. Back to front: body, shoes, shirt, pack, hair.
     const layers = backLayers(PLAYER_APPEARANCE)!
     expect(layers[0]).toBe('runner/bodies/men_body_tone3')
-    expect(layers.slice(-2)).toEqual(['runner/clothing/lvl3_men_shirt', 'runner/heads/lvl1_men_head_tone3'])
-    expect(layers.slice(1, -2).every((layer) => layer.startsWith('runner/footwear/lvl'))).toBe(true)
+    expect(layers.at(-1)).toBe('runner/heads/lvl1_men_head_tone3')
+    const shirt = layers.indexOf('runner/clothing/lvl3_men_shirt')
+    expect(shirt).toBeGreaterThan(0)
+    expect(layers.slice(1, shirt).every((layer) => layer.startsWith('runner/footwear/lvl'))).toBe(true)
+    expect(layers.slice(shirt + 1, -1).every((layer) => layer.startsWith('runner/accessories/lvl'))).toBe(true)
   })
 })
 
@@ -348,6 +351,17 @@ describe('race back view: a segment to the aid station', () => {
     expect(sim.speed).toBe(3.5)
     sim.startSegment()
     expect(sim.state().aidStation!.label).toBe('PA 2')
+  })
+})
+
+describe('race back view: hair and the player\'s pack', () => {
+  it('gives the player the first men\'s pack and women rivals the hair of their skin tone', () => {
+    expect(PLAYER_APPEARANCE.pack).toBe(packKits('men')[0] ?? null)
+    for (const r of new RaceSimulation().state().runners) {
+      if (r.appearance.sex !== 'women') continue
+      const tone = Number(r.appearance.skin.replace('tone-', ''))
+      if (headFor('women', tone, 0)) expect(r.appearance.hair).toMatch(new RegExp(`_women_head_tone${tone}$`))
+    }
   })
 })
 

@@ -15,6 +15,10 @@ touch the game's races.
 **Debug panel (top left):**
 - **Speed:** the player's speed in m/s; 0 stops the runner.
 - **Run to the aid station (6 s):** plays a segment (see below); **Leave the aid station** runs on.
+- **Background:** the drawn scene, or a clip (owner, 30 November 2026: to compare a filmed or
+  generated video with the drawn scene). Bundled clips are `assets/race/back-view/video/{name}.mp4`;
+  **Try a clip from this device** plays one from the phone or computer without uploading it.
+  **Clip horizon** moves the clip up or down to line its horizon up with the runners'.
 - **Runner size:** how much of the screen's height the player takes (50% by default, the owner's
   choice of 28 November 2026; it was 60%), from the top of the head to the
   bottom edge, which cuts the legs at mid-thigh (owner, 24 November 2026: like the reference GIF, but
@@ -59,6 +63,17 @@ until the aid-station report takes over. The last segment will end at a finish a
   as drawn, it faced away; the sponsors still read the right way round); with it, no coded volunteer is drawn. If the picture
   changes, the areas must be measured again. The
   demo shows the placeholders "Main sponsor" and "2nd sponsor".
+
+## A clip as the background (`videoBackdrop.ts`)
+
+With a clip, the engine draws it over the whole screen (covering it without stretching) in place of
+the sky, hills, ground, trail and scenery; the runners and the aid station are drawn on top as
+usual, and the trail runs straight (a clip's bends are its own). The clip loops and follows the
+runner's speed: it plays as filmed at 3.2 m/s (`CLIP_SPEED`), faster or slower between 0.25× and
+2.5×, and stops at a standstill (at the aid station). For the runners to sit right on it, a clip
+should be filmed from behind a runner at head height (about 1.7 m), looking along a straight or
+gently bending trail, at a steady jogging pace, with nobody on the trail, 6–10 seconds long and
+starting and ending alike so it loops, 16:9, mp4 (H.264) or webm.
 
 ## How it is built
 

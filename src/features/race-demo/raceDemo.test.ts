@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { artUrl } from './assets'
 import { backLayers, drawnFrames, frameArt, strideFrames, topRow } from './backSprites'
+import { coverRect, playbackRate } from './videoBackdrop'
 import { sponsorKey } from './aidStation'
 import { decorKey, levelFor, opaqueBounds } from './decorArt'
 import { whiteToAlpha } from './sceneArt'
@@ -383,5 +384,27 @@ describe('race back view: layers with fewer frames than the body', () => {
     expect(frameArt('runner/clothing/x', 2, 6, has)).toEqual({ key: 'runner/clothing/x_f2', mirror: false })
     expect(frameArt('runner/clothing/x', 5, 6, has)).toEqual({ key: 'runner/clothing/x_f2', mirror: true })
     expect(frameArt('runner/clothing/x', 4, 6, has)).toEqual({ key: 'runner/clothing/x_f2', mirror: true })
+  })
+})
+
+describe('race back view: a clip as the background', () => {
+  it('plays the clip faster or slower with the runner, within a smooth range, and stops it at a standstill', () => {
+    expect(playbackRate(3.2)).toBe(1)
+    expect(playbackRate(1.6)).toBe(0.5)
+    expect(playbackRate(20)).toBe(2.5)
+    expect(playbackRate(0.3)).toBe(0.25)
+    expect(playbackRate(0)).toBe(0)
+  })
+
+  it('covers the screen without stretching, and moves up or down to line up the horizon', () => {
+    expect(coverRect(1920, 1080, 960, 540)).toEqual({ x: 0, y: 0, width: 960, height: 540 })
+    const tall = coverRect(1920, 1080, 400, 800)
+    expect(tall.height).toBe(800)
+    expect(tall.x).toBeLessThan(0)
+    // Moved down by a tenth of the screen, it still covers it from top to bottom.
+    const moved = coverRect(1920, 1080, 960, 540, 0.1)
+    expect(moved.y).toBeLessThanOrEqual(0)
+    expect(moved.y + moved.height).toBeGreaterThanOrEqual(540)
+    expect(moved.y).toBeGreaterThan(coverRect(1920, 1080, 960, 540, -0.1).y)
   })
 })

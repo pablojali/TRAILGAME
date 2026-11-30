@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { DEFAULT_FRAMING, type Framing } from './projection'
 import { RaceView } from './RaceView'
 import { GAP_MAX, GAP_MIN, RaceSimulation, SEGMENT_SECONDS } from './simulation'
+import { bundledClips } from './videoBackdrop'
 import styles from './RaceDemo.module.css'
 
 /**
@@ -21,6 +22,14 @@ export function RaceDemoScreen() {
   const lastStep = useRef<number | null>(null)
   const [phase, setPhase] = useState(sim.phase)
   const phaseRef = useRef(sim.phase)
+  // The background: the drawn scene, a bundled clip, or a clip picked from this device (to try one).
+  const [clips] = useState(bundledClips)
+  const [videoUrl, setVideoUrl] = useState<string | null>(null)
+  const [ownClip, setOwnClip] = useState<{ name: string; url: string } | null>(null)
+  const [videoShift, setVideoShift] = useState(0)
+  useEffect(() => () => {
+    if (ownClip) URL.revokeObjectURL(ownClip.url)
+  }, [ownClip])
 
   // The simulation moves on in step with the view's frames: it is stepped when the view reads it.
   const source = () => {
@@ -44,7 +53,7 @@ export function RaceDemoScreen() {
 
   return (
     <main className={styles.screen}>
-      <RaceView source={source} onFps={setFps} label="Race seen from behind the runner" framing={framing} />
+      <RaceView source={source} onFps={setFps} label="Race seen from behind the runner" framing={framing} video={{ url: videoUrl, shift: videoShift }} />
       <section className={styles.panel} aria-label="Debug panel">
         <header className={styles.panelHead}>
           <strong>Race view demo</strong>
@@ -79,6 +88,39 @@ export function RaceDemoScreen() {
               )}
               <span>{phase === 'segment' ? 'On the way…' : phase === 'aid-station' ? 'At the aid station' : ''}</span>
             </div>
+            <label>
+              Background
+              <select value={videoUrl ?? ''} onChange={(e) => setVideoUrl(e.target.value || null)}>
+                <option value="">Drawn scene</option>
+                {clips.map((clip) => (
+                  <option key={clip.url} value={clip.url}>
+                    Clip: {clip.name}
+                  </option>
+                ))}
+                {ownClip && <option value={ownClip.url}>Your clip: {ownClip.name}</option>}
+              </select>
+            </label>
+            <label>
+              Try a clip from this device (mp4)
+              <input
+                type="file"
+                accept="video/mp4,video/webm"
+                onChange={(e) => {
+                  const file = e.target.files?.[0]
+                  if (!file) return
+                  const clip = { name: file.name, url: URL.createObjectURL(file) }
+                  setOwnClip(clip)
+                  setVideoUrl(clip.url)
+                }}
+              />
+            </label>
+            {videoUrl && (
+              <label>
+                Clip horizon {videoShift > 0 ? '+' : ''}
+                {Math.round(videoShift * 100)}%
+                <input type="range" min={-30} max={30} step={1} value={Math.round(videoShift * 100)} onChange={(e) => setVideoShift(Number(e.target.value) / 100)} />
+              </label>
+            )}
             <label>
               Runner size {Math.round((1 - framing.headTop) * 100)}% of the screen
               <input

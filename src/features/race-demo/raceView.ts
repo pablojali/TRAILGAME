@@ -3,6 +3,7 @@ import { backLayers, SpriteCache } from './backSprites'
 import { AID_CLEAR, drawAidStation } from './aidStation'
 import { DecorArt } from './decorArt'
 import { SceneArt } from './sceneArt'
+import { VideoBackdrop } from './videoBackdrop'
 import { drawRunner } from './drawRunner'
 import { bendAt, clamp01, DEFAULT_FRAMING, depthAlpha, FAR_Z, gapToZ, makeCamera, NEAR_Z, project, trailCenter, type Camera, type Framing } from './projection'
 import { advanceGait, runnerPose, STANDING, type Pose } from './runnerRig'
@@ -61,6 +62,10 @@ export class RaceViewEngine {
   private readonly decorSprites = makeDecorSprites()
   private readonly decorArt = new DecorArt(this.art)
   private readonly sceneArt = new SceneArt(this.art)
+  /** A clip in place of the drawn scene, when one is set (videoBackdrop.ts). */
+  private readonly video = new VideoBackdrop()
+  /** How far the clip is moved up (−) or down (+), a fraction of the screen, to line up its horizon. */
+  private videoShift = 0
   /** The owner has drawn the far hills: the coded ridges and far forest step aside. */
   private readonly hillsDrawn = artUrl('scene/mountains') !== undefined
   /** The canvas the ground textures are drawn into, at GROUND_RESOLUTION. */
@@ -118,6 +123,12 @@ export class RaceViewEngine {
   }
 
   /** Moves the camera for a new framing of the player (debug panel). */
+  /** Plays a clip as the background (a URL), or goes back to the drawn scene (null). */
+  setBackgroundVideo(url: string | null, shift = 0): void {
+    this.video.setSource(url)
+    this.videoShift = shift
+  }
+
   setFraming(framing: Framing): void {
     this.framing = framing
     this.camera = makeCamera(this.cssWidth, this.cssHeight, framing)
@@ -162,6 +173,7 @@ export class RaceViewEngine {
   private update(dt: number): void {
     const state = this.source()
     this.odometer += Math.max(0, state.speed) * dt
+    this.video.setSpeed(state.speed)
     this.pool.update(this.odometer)
     const before = new Map<string, number>()
     for (const [id, runner] of this.shown) before.set(id, runner.gap)
@@ -181,7 +193,9 @@ export class RaceViewEngine {
     const ctx = this.ctx
     if (!ctx) return
     const cam = this.camera
-    const bend = bendAt(this.odometer)
+    // Over a clip the trail runs straight: the clip's own bends are its own.
+    const onVideo = this.video.ready
+    const bend = onVideo ? 0 : bendAt(this.odometer)
     const playerPose: Pose = this.playerGait.intensity > 0.01 ? runnerPose(this.playerGait.phase, this.playerGait.intensity) : STANDING
     ctx.setTransform(this.pixelRatio, 0, 0, this.pixelRatio, 0, 0)
 
@@ -190,30 +204,32 @@ export class RaceViewEngine {
     ctx.save()
     ctx.translate(0, cameraBob)
 
-    // 1. Sky and mountains: almost fixed, drifting a little on bends.
-    if (this.backdrop) ctx.drawImage(this.backdrop, -cam.width * 0.1 - bend * cam.width * 0.03, 0)
-    else {
-      ctx.fillStyle = '#c9b6a8'
-      ctx.fillRect(0, 0, cam.width, cam.horizonY)
-    }
-    // The owner's far hills, standing on the horizon.
-    this.drawHills(ctx, cam, bend)
-    // Ground under everything.
-    const ground = ctx.createLinearGradient(0, cam.horizonY, 0, cam.height)
-    ground.addColorStop(0, '#6f7a52')
-    ground.addColorStop(0.25, '#5d6a3e')
-    ground.addColorStop(1, '#4b5531')
-    const meadow = this.sceneArt.ground('meadow')
-    // Under the owner's meadow, its own average colour, so the far ground it fades into matches.
-    ctx.fillStyle = meadow ? this.sceneArt.tone('meadow') : ground
-    ctx.fillRect(0, cam.horizonY, cam.width, cam.height - cam.horizonY + 40)
-    const trailTexture = this.sceneArt.ground('trail')
-    if (meadow || trailTexture) this.drawGround(ctx, cam, bend, meadow, trailTexture)
-    // 2. Far forest: slow drift, more than the mountains.
-    if (this.forest) ctx.drawImage(this.forest, -cam.width * 0.3 - bend * cam.width * 0.12, cam.horizonY - this.forest.height + 2)
+    if (!onVideo || !this.video.draw(ctx, cam.width, cam.height + 40, this.videoShift)) {
+      // 1. Sky and mountains: almost fixed, drifting a little on bends.
+      if (this.backdrop) ctx.drawImage(this.backdrop, -cam.width * 0.1 - bend * cam.width * 0.03, 0)
+      else {
+        ctx.fillStyle = '#c9b6a8'
+        ctx.fillRect(0, 0, cam.width, cam.horizonY)
+      }
+      // The owner's far hills, standing on the horizon.
+      this.drawHills(ctx, cam, bend)
+      // Ground under everything.
+      const ground = ctx.createLinearGradient(0, cam.horizonY, 0, cam.height)
+      ground.addColorStop(0, '#6f7a52')
+      ground.addColorStop(0.25, '#5d6a3e')
+      ground.addColorStop(1, '#4b5531')
+      const meadow = this.sceneArt.ground('meadow')
+      // Under the owner's meadow, its own average colour, so the far ground it fades into matches.
+      ctx.fillStyle = meadow ? this.sceneArt.tone('meadow') : ground
+      ctx.fillRect(0, cam.horizonY, cam.width, cam.height - cam.horizonY + 40)
+      const trailTexture = this.sceneArt.ground('trail')
+      if (meadow || trailTexture) this.drawGround(ctx, cam, bend, meadow, trailTexture)
+      // 2. Far forest: slow drift, more than the mountains.
+      if (this.forest) ctx.drawImage(this.forest, -cam.width * 0.3 - bend * cam.width * 0.12, cam.horizonY - this.forest.height + 2)
 
-    // 3. The trail.
-    this.drawTrail(ctx, cam, bend)
+      // 3. The trail.
+      this.drawTrail(ctx, cam, bend)
+    }
 
     // 4. Scenery, rivals and the player, far to near.
     const list = this.drawables
@@ -228,7 +244,7 @@ export class RaceViewEngine {
     }
     // The aid station's table front: the runner stops just short of it, beside the table.
     const aidZ = this.aidStation ? cam.playerZ + this.aidStation.ahead + AID_STOP_SHORT : null
-    for (const item of this.pool.items) {
+    for (const item of onVideo ? [] : this.pool.items) {
       const z = item.at - this.odometer
       // The aid station keeps its ground clear of trees, bushes and rocks.
       if (aidZ !== null && item.kind !== 'pebble' && z > aidZ - AID_CLEAR.before && z < aidZ + AID_CLEAR.after && Math.abs(item.x) < 8) continue

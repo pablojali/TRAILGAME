@@ -150,8 +150,14 @@ by side and mirrored every other one when it is narrower than the screen, and dr
 bends. With it, the coded ridges and the coded far forest step aside; the sky stays the coded
 gradient with the sun.
 
-**Not yet wired:** `scene/sky` (the coded gradient and sun) and `scene/forest` (the hills' picture
-already has its forest).
+**`scene/sky`:** the owner's sky (30 November 2026), with no transparency: it covers the sky down
+to a little below the horizon, a fifth wider than the screen so it drifts on bends, and the hills
+stand on it. Without it, the coded gradient and sun.
+
+**Shadows:** each pine, bush and rock casts a soft round shadow at its foot (a share of its width,
+flattened like the ground at its depth), so it stands on the ground instead of floating.
+
+**Not yet wired:** `scene/forest` (the hills' picture already has its forest).
 
 ### Runner, seen from behind
 

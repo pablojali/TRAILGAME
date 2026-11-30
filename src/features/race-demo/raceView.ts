@@ -29,6 +29,30 @@ const TRAIL_TILE = 4.8
 /** The ground textures fade from full (nearer than this) to the plain colour (beyond the far one), metres. */
 const GROUND_FADE_NEAR = 25
 const GROUND_FADE_FAR = 70
+/** The shadow under each kind of scenery: its width (a share of the piece's) and darkness. */
+const DECOR_SHADOW: Partial<Record<Decor['kind'], { width: number; alpha: number }>> = {
+  pine: { width: 0.6, alpha: 0.75 },
+  bush: { width: 1, alpha: 0.75 },
+  rock: { width: 1.1, alpha: 0.8 },
+}
+
+/** A soft round shadow: dark in the middle, fading to nothing at the edge. */
+function makeShadow(): HTMLCanvasElement | null {
+  if (typeof document === 'undefined') return null
+  const c = document.createElement('canvas')
+  c.width = 128
+  c.height = 128
+  const g = c.getContext('2d')
+  if (!g) return null
+  const gradient = g.createRadialGradient(64, 64, 0, 64, 64, 64)
+  gradient.addColorStop(0, 'rgba(20, 16, 10, 0.8)')
+  gradient.addColorStop(0.55, 'rgba(20, 16, 10, 0.45)')
+  gradient.addColorStop(1, 'rgba(20, 16, 10, 0)')
+  g.fillStyle = gradient
+  g.fillRect(0, 0, 128, 128)
+  return c
+}
+
 /** The runner stops this many metres short of the table front, so the whole aid station shows ahead. */
 const AID_STOP_SHORT = 1.6
 /** The ground textures are drawn at this share of the screen's resolution, then stretched. */
@@ -64,6 +88,8 @@ export class RaceViewEngine {
   private readonly sceneArt = new SceneArt(this.art)
   /** A clip in place of the drawn scene, when one is set (videoBackdrop.ts). */
   private readonly video = new VideoBackdrop()
+  /** A soft round shadow, drawn squashed under each piece of scenery. */
+  private readonly shadow = makeShadow()
   /** How far the clip is moved up (−) or down (+), a fraction of the screen, to line up its horizon. */
   private videoShift = 0
   /** The owner has drawn the far hills: the coded ridges and far forest step aside. */
@@ -206,7 +232,15 @@ export class RaceViewEngine {
 
     if (!onVideo || !this.video.draw(ctx, cam.width, cam.height + 40, this.videoShift)) {
       // 1. Sky and mountains: almost fixed, drifting a little on bends.
-      if (this.backdrop) ctx.drawImage(this.backdrop, -cam.width * 0.1 - bend * cam.width * 0.03, 0)
+      const sky = this.sceneArt.sky()
+      if (sky) {
+        // The owner's sky covers the sky down to a little below the horizon, a fifth wider than the
+        // screen so it can drift on bends.
+        const width = cam.width * 1.2
+        const height = Math.max(cam.horizonY + 8, (width * sky.height) / sky.width)
+        const w = Math.max(width, (height * sky.width) / sky.height)
+        ctx.drawImage(sky, -cam.width * 0.1 - bend * cam.width * 0.03 - (w - width) / 2, cam.horizonY + 8 - height, w, height)
+      } else if (this.backdrop) ctx.drawImage(this.backdrop, -cam.width * 0.1 - bend * cam.width * 0.03, 0)
       else {
         ctx.fillStyle = '#c9b6a8'
         ctx.fillRect(0, 0, cam.width, cam.horizonY)
@@ -459,6 +493,18 @@ export class RaceViewEngine {
       const sprite = this.decorArt.sprite(item.kind, item.variant, h * this.pixelRatio) ?? this.decorSprites.get(`${item.kind}-${item.variant}`)
       if (sprite) {
         const w = (h * sprite.width) / sprite.height
+        // A soft shadow under the piece grounds it: wide under a bush or a rock, narrower under a
+        // pine (only its lower branches reach out); grass casts none.
+        const shade = DECOR_SHADOW[item.kind]
+        if (shade && this.shadow) {
+          const sw = w * shade.width
+          // A disc on the ground looks as flattened as the ground itself: by the camera's height over
+          // the depth.
+          const sh = Math.max(1, sw * Math.min(0.5, Math.max(0.05, cam.eyeHeight / z)))
+          ctx.globalAlpha = alpha * shade.alpha
+          ctx.drawImage(this.shadow, p.x - sw / 2, p.y - sh * 0.6, sw, sh)
+          ctx.globalAlpha = alpha
+        }
         ctx.drawImage(sprite, p.x - w / 2, p.y - h, w, h)
       }
     }

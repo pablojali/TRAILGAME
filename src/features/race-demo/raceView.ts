@@ -8,7 +8,7 @@ import { drawRunner } from './drawRunner'
 import { bendAt, clamp01, DEFAULT_FRAMING, depthAlpha, FAR_Z, gapToZ, makeCamera, NEAR_Z, project, trailCenter, type Camera, type Framing } from './projection'
 import { advanceGait, runnerPose, STANDING, type Pose } from './runnerRig'
 import type { RaceViewAidStation, RaceViewSource, RunnerAppearance } from './types'
-import { DecorPool, syncRunners, type Decor, type ShownRunner } from './world'
+import { DecorPool, syncRunners, VARIANTS, type Decor, type ShownRunner } from './world'
 
 /**
  * The race back view on a 2D canvas (owner brief, 24 November 2026). Layers, back to front: sky and
@@ -29,6 +29,9 @@ const TRAIL_TILE = 4.8
 /** The ground textures fade from full (nearer than this) to the plain colour (beyond the far one), metres. */
 const GROUND_FADE_NEAR = 25
 const GROUND_FADE_FAR = 70
+/** Trees are gone by this depth (metres), fading in from a little further. */
+const DECOR_TREE_FADE = 4.5
+
 /** The shadow under each kind of scenery: its width (a share of the piece's) and darkness. */
 const DECOR_SHADOW: Partial<Record<Decor['kind'], { width: number; alpha: number }>> = {
   pine: { width: 0.6, alpha: 0.75 },
@@ -98,7 +101,7 @@ export class RaceViewEngine {
   private groundLayer: HTMLCanvasElement | null = null
   private readonly mips = new WeakMap<HTMLCanvasElement, { canvas: HTMLCanvasElement; pattern: CanvasPattern }[]>()
   private readonly groundMatrix = typeof DOMMatrix === 'undefined' ? null : new DOMMatrix()
-  private readonly pool = new DecorPool()
+  private pool = new DecorPool()
   private readonly shown = new Map<string, ShownRunner>()
   private readonly drawables: Drawable[] = []
   private readonly playerGait = { phase: 0, intensity: 0 }
@@ -149,6 +152,13 @@ export class RaceViewEngine {
   }
 
   /** Moves the camera for a new framing of the player (debug panel). */
+  /** More or fewer pines, bushes and grass (1 = as designed); the pool is laid out afresh. */
+  setDensity(density: number): void {
+    this.pool = new DecorPool(7, density)
+    // The new pool is laid out from where the runner is now.
+    for (const item of this.pool.items) item.at += this.odometer
+  }
+
   /** Plays a clip as the background (a URL), or goes back to the drawn scene (null). */
   setBackgroundVideo(url: string | null, shift = 0): void {
     this.video.setSource(url)
@@ -481,16 +491,19 @@ export class RaceViewEngine {
     const p = project(cam, trailCenter(bend, z) + item.x, z)
     const h = item.size * p.scale
     if (h < 0.8 || p.x < -h * 2 || p.x > cam.width + h * 2) return
-    const alpha = depthAlpha(z, item.kind === 'grass' ? 0.7 : undefined) * (item.kind === 'grass' ? 0.75 : 1)
+    // Trees fade out a little before the lens, so the nearest ones never fill the screen with a blur
+    // (and the forest costs less to draw).
+    const near = item.kind === 'grass' ? 0.7 : item.kind === 'pine' ? DECOR_TREE_FADE : undefined
+    const alpha = depthAlpha(z, near) * (item.kind === 'grass' ? 0.75 : 1)
     if (alpha <= 0.01) return
     ctx.globalAlpha = alpha
     if (item.kind === 'pebble') {
-      ctx.fillStyle = item.variant === 0 ? '#7d6a52' : '#c2b296'
+      ctx.fillStyle = item.variant % 2 === 0 ? '#7d6a52' : '#c2b296'
       ctx.beginPath()
       ctx.ellipse(p.x, p.y - h * 0.2, h, h * 0.35, 0, 0, Math.PI * 2)
       ctx.fill()
     } else {
-      const sprite = this.decorArt.sprite(item.kind, item.variant, h * this.pixelRatio) ?? this.decorSprites.get(`${item.kind}-${item.variant}`)
+      const sprite = this.decorArt.sprite(item.kind, item.variant, h * this.pixelRatio) ?? this.decorSprites.get(`${item.kind}-${item.variant % VARIANTS}`)
       if (sprite) {
         const w = (h * sprite.width) / sprite.height
         // A soft shadow under the piece grounds it: wide under a bush or a rock, narrower under a

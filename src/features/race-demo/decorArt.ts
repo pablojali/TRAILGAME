@@ -1,4 +1,4 @@
-import { artIn, type ArtLibrary } from './assets'
+import { artIn, artUrl, type ArtLibrary } from './assets'
 import type { DecorKind } from './world'
 
 /**
@@ -27,6 +27,12 @@ export function levelFor<T extends { height: number }>(levels: readonly T[], hei
     else break
   }
   return pick
+}
+
+/** True when some pixel of a picture is see-through: it is a cut-out, not a photo. `data` is RGBA. */
+export function hasTransparency(data: ArrayLike<number>): boolean {
+  for (let i = 3; i < data.length; i += 4) if (data[i]! < 128) return true
+  return false
 }
 
 /** The box of a picture's opaque pixels; `data` is RGBA, `width` × `height`. Null when it is empty. */
@@ -75,21 +81,35 @@ export class DecorArt {
    * than asked is given, so a far bush is a smooth little picture instead of a grainy shrunk one.
    */
   sprite(kind: DecorKind, variant: number, height = DECOR_MAX_HEIGHT): HTMLCanvasElement | null {
-    const key = decorKey(kind, variant)
-    return key ? this.picture(key, height) : null
+    // A picture with no transparency is not a cut-out (owner, 30 November 2026: two ground photos
+    // uploaded as grass): it is skipped for the next drawing of its kind.
+    const drawn = artIn(`decor/${kind}-`)
+    for (let i = 0; i < drawn.length; i++) {
+      const key = decorKey(kind, variant + i)
+      if (!key) return null
+      const levels = this.levels(key, true)
+      if (levels === undefined) return null
+      if (levels) return levelFor(levels, height) ?? null
+    }
+    return null
   }
 
   /** Any cut-out of the owner's (e.g. `scene/aid-tent`) the same way, or null while it loads or when there is none. */
   picture(key: string, height = DECOR_MAX_HEIGHT): HTMLCanvasElement | null {
-    let levels = this.ready.get(key)
-    if (levels === undefined) {
-      const image = this.art.image(key)
-      if (!image || typeof document === 'undefined') return null
-      const sprite = prepare(image)
-      levels = sprite ? halvings(sprite) : null
-      this.ready.set(key, levels)
-    }
+    const levels = this.levels(key, false)
     return levels ? (levelFor(levels, height) ?? null) : null
+  }
+
+  /** A picture's halvings; null when it has none to give, undefined while it loads. */
+  private levels(key: string, cutOut: boolean): HTMLCanvasElement[] | null | undefined {
+    const known = this.ready.get(cutOut ? `${key}|cut` : key)
+    if (known !== undefined) return known
+    const image = this.art.image(key)
+    if (!image || typeof document === 'undefined') return artUrl(key) ? undefined : null
+    const sprite = prepare(image, cutOut)
+    const levels = sprite ? halvings(sprite) : null
+    this.ready.set(cutOut ? `${key}|cut` : key, levels)
+    return levels
   }
 }
 
@@ -110,7 +130,8 @@ function halvings(sprite: HTMLCanvasElement): HTMLCanvasElement[] {
   return levels
 }
 
-function prepare(image: HTMLImageElement): HTMLCanvasElement | null {
+/** Prepares a picture; with `cutOut`, a picture with no transparency at all gives nothing. */
+function prepare(image: HTMLImageElement, cutOut = false): HTMLCanvasElement | null {
   const full = document.createElement('canvas')
   full.width = image.naturalWidth
   full.height = image.naturalHeight
@@ -119,7 +140,9 @@ function prepare(image: HTMLImageElement): HTMLCanvasElement | null {
   fullCtx.drawImage(image, 0, 0)
   let box = { x: 0, y: 0, width: full.width, height: full.height }
   try {
-    box = opaqueBounds(fullCtx.getImageData(0, 0, full.width, full.height).data, full.width, full.height) ?? box
+    const data = fullCtx.getImageData(0, 0, full.width, full.height).data
+    if (cutOut && !hasTransparency(data)) return null
+    box = opaqueBounds(data, full.width, full.height) ?? box
   } catch {
     // A picture that cannot be read is drawn whole.
   }

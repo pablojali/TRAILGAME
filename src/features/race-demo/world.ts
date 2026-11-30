@@ -24,20 +24,26 @@ export interface Decor {
   x: number
   /** Height in metres. */
   size: number
-  /** Which drawing of its kind (0..VARIANTS-1). */
+  /**
+   * Which drawing of its kind: any whole number, taken modulo the number of drawings (the owner's,
+   * however many, or the VARIANTS coded ones).
+   */
   variant: number
 }
 
+/** Coded drawings of each kind, while the owner has none. */
 export const VARIANTS = 3
 
 /** How each kind is scattered: how many, how far from the trail, how big, and over what depth. */
 const KINDS: Record<DecorKind, { count: number; side: [number, number]; size: [number, number]; span: number }> = {
-  // Owner, 28 November 2026: twice the pines and bushes, and rocks and bushes clear of the trail
-  // (1.7 m wide) and its runners: a bush is about 2.5 times as wide as it is tall, a rock 1.5.
-  pine: { count: 68, side: [3, 16], size: [5, 13], span: FAR_Z },
-  bush: { count: 36, side: [1.9, 9], size: [0.4, 1.0], span: FAR_Z * 0.6 },
+  // Owner, 30 November 2026: a forest, many pines and bushes of every kind uploaded, close in on
+  // both sides and in rows behind; grass all along the trail's edges. Rocks and bushes stay clear
+  // of the trail (1.7 m wide) and its runners: a bush is about 2.5 times as wide as it is tall, a
+  // rock 1.5.
+  pine: { count: 110, side: [3.5, 24], size: [5, 15], span: FAR_Z },
+  bush: { count: 50, side: [1.9, 12], size: [0.4, 1.1], span: FAR_Z * 0.5 },
   rock: { count: 14, side: [1.8, 8], size: [0.25, 1.1], span: FAR_Z * 0.6 },
-  grass: { count: 14, side: [0.95, 2.4], size: [0.35, 0.8], span: 28 },
+  grass: { count: 50, side: [1.0, 6], size: [0.3, 0.7], span: 30 },
   pebble: { count: 8, side: [0, 0.8], size: [0.04, 0.12], span: 24 },
 }
 
@@ -50,13 +56,18 @@ export class DecorPool {
   readonly items: Decor[] = []
   private readonly random: () => number
 
-  constructor(seed = 7) {
+  /**
+   * `density` scales the pines, bushes and grass (1 = the counts above; the demo's slider tries
+   * more or fewer, owner, 30 November 2026); rocks and pebbles stay as they are.
+   */
+  constructor(seed = 7, density = 1) {
     this.random = seededRandom(seed)
     for (const kind of Object.keys(KINDS) as DecorKind[]) {
       const spec = KINDS[kind]
-      for (let i = 0; i < spec.count; i++) {
+      const count = kind === 'rock' || kind === 'pebble' ? spec.count : Math.max(1, Math.round(spec.count * density))
+      for (let i = 0; i < count; i++) {
         const item: Decor = { kind, at: 0, x: 0, size: 0, variant: 0 }
-        this.place(item, NEAR_Z + ((i + this.random()) / spec.count) * (spec.span - NEAR_Z))
+        this.place(item, NEAR_Z + ((i + this.random()) / count) * (spec.span - NEAR_Z))
         this.items.push(item)
       }
     }
@@ -78,7 +89,7 @@ export class DecorPool {
     item.at = at
     item.x = side * (spec.side[0] + this.random() * (spec.side[1] - spec.side[0]))
     item.size = spec.size[0] + this.random() * (spec.size[1] - spec.size[0])
-    item.variant = Math.floor(this.random() * VARIANTS)
+    item.variant = Math.floor(this.random() * 1_000_000)
   }
 }
 

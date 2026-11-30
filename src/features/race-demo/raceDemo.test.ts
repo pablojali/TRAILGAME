@@ -3,7 +3,7 @@ import { artUrl } from './assets'
 import { backLayers, drawnFrames, frameArt, strideFrames, topRow } from './backSprites'
 import { coverRect, playbackRate } from './videoBackdrop'
 import { sponsorKey } from './aidStation'
-import { decorKey, levelFor, opaqueBounds } from './decorArt'
+import { decorKey, hasTransparency, levelFor, opaqueBounds } from './decorArt'
 import { whiteToAlpha } from './sceneArt'
 import { depthAlpha, FAR_Z, gapToZ, makeCamera, NEAR_Z, PLAYER_Z, project, RUNNER_HEIGHT } from './projection'
 import { advanceGait, frameIndex, runnerPose, STANDING, strideAt, strideHz } from './runnerRig'
@@ -271,6 +271,11 @@ describe('race back view: decor art', () => {
     expect(levelFor(levels, 128)?.height).toBe(128)
     expect(levelFor(levels, 10)?.height).toBe(64)
     expect(levelFor(levels, 900)?.height).toBe(512)
+  })
+
+  it('tells a cut-out (some pixel see-through) from a photo with no transparency', () => {
+    expect(hasTransparency([10, 20, 30, 255, 10, 20, 30, 0])).toBe(true)
+    expect(hasTransparency([10, 20, 30, 255, 10, 20, 30, 250])).toBe(false)
   })
 
   it('uses a drawn variant for every item of a kind, and the placeholder for kinds with no art', () => {

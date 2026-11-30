@@ -8,10 +8,24 @@ import styles from './RaceDemo.module.css'
  * The race back view as a component. It reads its state from `source` once per frame (no React
  * render per frame), so the caller can be a simulated generator or the real race.
  */
-export function RaceView({ source, onFps, label, framing }: { source: RaceViewSource; onFps?: (fps: number) => void; label: string; framing?: Framing }) {
+export function RaceView({
+  source,
+  onFps,
+  label,
+  framing,
+  video,
+}: {
+  source: RaceViewSource
+  onFps?: (fps: number) => void
+  label: string
+  framing?: Framing
+  /** A clip to play as the background instead of the drawn scene (URL), and how far to move it up or down. */
+  video?: { url: string | null; shift: number }
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const engineRef = useRef<RaceViewEngine | null>(null)
   const framingRef = useRef(framing)
+  const videoRef = useRef(video)
   const sourceRef = useRef(source)
   const fpsRef = useRef(onFps)
   useEffect(() => {
@@ -28,6 +42,7 @@ export function RaceView({ source, onFps, label, framing }: { source: RaceViewSo
     fit()
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit)
     observer?.observe(canvas)
+    if (videoRef.current) engine.setBackgroundVideo(videoRef.current.url, videoRef.current.shift)
     engine.start()
     return () => {
       observer?.disconnect()
@@ -40,6 +55,13 @@ export function RaceView({ source, onFps, label, framing }: { source: RaceViewSo
     framingRef.current = framing
     if (framing) engineRef.current?.setFraming(framing)
   }, [framing])
+
+  const videoUrl = video?.url ?? null
+  const videoShift = video?.shift ?? 0
+  useEffect(() => {
+    videoRef.current = { url: videoUrl, shift: videoShift }
+    engineRef.current?.setBackgroundVideo(videoUrl, videoShift)
+  }, [videoUrl, videoShift])
 
   return <canvas ref={canvasRef} className={styles.canvas} role="img" aria-label={label} />
 }

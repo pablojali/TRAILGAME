@@ -103,6 +103,8 @@ export function BaseCampPanel({ token, ws, setWs, scene }: { token: string; ws: 
   const sceneRows = rows(doc).filter((r) => r.values.scene === scene)
   const [selected, select] = useState<string | null>(null)
   const [error, setError] = useState('')
+  /** Requires and Replaces offer the piece's own family (owner request, 1 December 2026), or every piece. */
+  const [allPieces, setAllPieces] = useState(false)
   /** What a click on a background's preview places: its door (0) or slot 1 to 4. */
   const sources = useFolder(token, campSourceFolder(scene))
   const outputs = useFolder(token, campOutputFolder(scene))
@@ -180,6 +182,9 @@ export function BaseCampPanel({ token, ws, setWs, scene }: { token: string; ws: 
     })
     select(id)
   }
+
+  /** A piece offered in Requires and Replaces: one of the edited piece's family, unless all are shown. */
+  const inFamily = (values: Record<string, string>) => allPieces || !v?.family || (values.family === v.family && values.scene === v.scene)
 
   const setPiece = (changes: Record<string, string>) =>
     current && setWs({ ...ws, docs: { ...ws.docs, basecamp: updateRow(doc, (r) => r.values.id === current.values.id, changes) } })
@@ -463,7 +468,7 @@ export function BaseCampPanel({ token, ws, setWs, scene }: { token: string; ws: 
                     <select id={id} value="" onChange={(e) => e.target.value && setPiece({ requires: [...required, e.target.value].join(' ') })}>
                       <option value="">+ Add…</option>
                       {rows(doc)
-                        .filter((r) => r.values.id !== v.id && !required.includes(r.values.id!))
+                        .filter((r) => r.values.id !== v.id && !required.includes(r.values.id!) && inFamily(r.values))
                         .map((r) => (
                           <option key={r.values.id} value={r.values.id}>
                             {nameOf(r.values.id!)}
@@ -474,6 +479,12 @@ export function BaseCampPanel({ token, ws, setWs, scene }: { token: string; ws: 
                 )
               }}
             </Field>
+            {v.family && (
+              <label className="field wide">
+                <input type="checkbox" checked={allPieces} onChange={(e) => setAllPieces(e.target.checked)} /> Requires / Replaces: show every piece, not only the
+                «{v.family}» family
+              </label>
+            )}
             {v.kind !== 'background' && (
               <Field label="Replaces" hint="The piece this one takes the place of when put in: its previous level (e.g. Mailbox + replaces Mailbox). Empty: it shows with the rest." wide>
                 {(id) => {
@@ -492,7 +503,7 @@ export function BaseCampPanel({ token, ws, setWs, scene }: { token: string; ws: 
                       <select id={id} value="" onChange={(e) => e.target.value && setPiece({ replaces: [...replaced, e.target.value].join(' ') })}>
                         <option value="">+ Add…</option>
                         {sceneRows
-                          .filter((r) => r.values.id !== v.id && r.values.kind !== 'background' && !replaced.includes(r.values.id!))
+                          .filter((r) => r.values.id !== v.id && r.values.kind !== 'background' && !replaced.includes(r.values.id!) && inFamily(r.values))
                           .map((r) => (
                             <option key={r.values.id} value={r.values.id}>
                               {nameOf(r.values.id!)}

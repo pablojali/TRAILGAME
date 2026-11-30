@@ -79,6 +79,9 @@ built from this repository (`studio/index.html`, code in `src/studio`). Its inte
     copies its last level one level up, requiring and replacing it. An object that requires a
     background (directly or through the pieces it requires, e.g. the River house lvl 2 → lvl 1 → the
     River refuge) is only drawn, and only sold, over that background.
+    Requires and Replaces only offer the pieces of the edited piece's own evolution, in its scene
+    (owner request, 1 December 2026); the box under Requires shows every piece, for a requirement
+    from another evolution. A piece with no evolution yet is offered every piece.
   - «Quitar esta pieza del juego» removes a published piece and its picture with the next
     proposal; players who used or bought it lose it. The preview draws the piece with the
     scene's free pieces. The free pieces must include «Entrar» outside. Inside, «Equipo» is the

@@ -115,7 +115,19 @@ function isSessionType(value) {
 // src/domain/athlete/headFiles.ts
 var HEAD_FILES = [
   "lvl1_men_head_tone1",
-  "lvl1_men_head_tone3"
+  "lvl1_men_head_tone3",
+  "lvl1_men_head_tone4",
+  "lvl1_women_head_tone1",
+  "lvl1_women_head_tone2",
+  "lvl1_women_head_tone3",
+  "lvl1_women_head_tone4",
+  "lvl2_men_head_tone1",
+  "lvl2_men_head_tone3",
+  "lvl2_men_head_tone4",
+  "lvl2_women_head_tone2",
+  "lvl2_women_head_tone3",
+  "lvl2_women_head_tone4",
+  "lvl5_women_head_tone1"
 ];
 
 // src/domain/athlete/heads.ts
@@ -151,7 +163,8 @@ var SHIRT_FILES = [
   { file: "lvl1_women_shirt_01", label: "Blue tank top" },
   { file: "lvl2_women_shirt_01", label: "Coral tank top" },
   { file: "lvl2_women_shirt_02", label: "Teal and grey tank top" },
-  { file: "lvl3_men_shirt", label: "New shirt" }
+  { file: "lvl3_men_shirt", label: "New shirt" },
+  { file: "lvl5_men_shirt_02", label: "New shirt" }
 ];
 
 // src/domain/athlete/shirts.ts
@@ -1274,15 +1287,28 @@ interior-5,interior,decor,2,0,coins,interior_5,,,,,,,0.852:0.706:3,Wood Chimey l
 interior-9,interior,decor,2,0,coins,interior_9,,,,,,,0.848:0.716:3,Stone Chimey lvl2,Chimenea lvl2 +,,,,stone-cabine,interior-6,interior-6
 interior-10,interior,decor,3,0,coins,interior_10,,,,,,,0.52:0.584:3,sofa lvl1,Chimenea lvl2 + +,,,,stone-cabine,interior-8,
 interior-11,interior,decor,3,0,coins,interior_11,,,,,,,0.509:0.605:3,Sofa lvl1,Chimenea lvl2 + +,,,,wood-cabine,interior-6,
-interior-12,interior,decor,4,0,coins,interior_12,gear,,,,,,0.178:0.646:3,Gear lvl1,,,,,stone-cabine,,
-interior-13,interior,decor,3,0,coins,interior_13,gear,,,,,,0.201:0.666:3,Gear lvl1,,,,,beach-cabine,,
-interior-14,interior,decor,4,0,coins,interior_14,gear,,,,,,0.196:0.646:3,Gear lvl1,,,,,wood-cabine,,
+interior-12,interior,decor,1,0,coins,interior_12,gear,,,,,,0.178:0.646:3,Gear lvl1,,,,,stone-cabine,,
+interior-13,interior,decor,1,0,coins,interior_13,gear,,,,,,0.201:0.666:3,Gear lvl1,,,,,beach-cabine,,
+interior-14,interior,decor,1,0,coins,interior_14,gear,,,,,,0.196:0.646:3,Gear lvl1,,,,,wood-cabine,,
 interior-15,interior,decor,4,0,coins,interior_15,gear,,,,,,0.178:0.573:3,Gear lvl2,,,,,beach-cabine,interior-13,interior-13
 interior-16,interior,decor,5,0,coins,interior_16,gear,,,,,,0.181:0.567:3,Gear lvl2,Gear lvl2,,,,stone-cabine,interior-12,interior-12
 interior-17,interior,decor,5,0,coins,interior_17,gear,,,,,,0.196:0.646:3,Gear lvl2,Gear lvl2,,,,wood-cabine,interior-14,interior-14
 interior-18,interior,decor,5,0,coins,interior_18,gear,,,,,,0.178:0.573:3,Gear lvl3,Gear lvl3,,,,beach-cabine,interior-15,interior-15
 interior-19,interior,decor,6,0,coins,interior_19,gear,,,,,,0.181:0.567:3,Gear lvl3,Gear lvl3,,,,stone-cabine,interior-16,interior-16
 interior-20,interior,decor,6,0,coins,interior_20,gear,,,,,,0.196:0.646:3,Gear lvl2 +,Gear lvl2 +,,,,wood-cabine,interior-17,interior-17
+interior-21,interior,decor,3,0,coins,interior_21,,,,,,,0.539:0.574:3,sofa lvl1,sofa lvl1,,,,beach-cabine,interior-7,
+interior-22,interior,decor,10,0,coins,interior_22,training,,,,,,0.577:0.386:3,Calendar lvl1,Calendar lvl1,,,,beach-cabine,interior-7,
+interior-23,interior,decor,10,0,coins,interior_23,training,,,,,,0.587:0.393:3,Calendar lvl1,Calendar lvl1,,,,stone-cabine,interior-8,
+interior-24,interior,decor,10,0,coins,interior_24,gear,,,,,,0.196:0.646:3,Calendar lvl1,Calendar lvl1,,,,wood-cabine,interior-6,
+interior-25,interior,decor,11,0,coins,interior_25,,,,,,,0.501:0.604:3,sofa lvl2,sofa lvl2,,,,beach-cabine,interior-21,interior-21
+interior-26,interior,decor,11,0,coins,interior_26,training,,,,,,0.51:0.594:3,sofa lvl2,sofa lvl2,,,,stone-cabine,interior-10,interior-10
+interior-27,interior,decor,11,0,coins,interior_27,,,,,,,0.523:0.614:3,sofa lvl2,sofa lvl2,,,,wood-cabine,interior-11,interior-11
+interior-28,interior,decor,12,0,coins,interior_28,,,,,,,0.501:0.604:3,sofa lvl3,sofa lvl3,,,,beach-cabine,interior-25,interior-25
+interior-29,interior,decor,12,0,coins,interior_29,training,,,,,,0.51:0.594:3,sofa lvl3,sofa lvl3,,,,stone-cabine,interior-26,interior-26
+interior-30,interior,decor,12,0,coins,interior_30,,,,,,,0.523:0.614:3,sofa lvl3,sofa lvl3,,,,wood-cabine,interior-27,interior-27
+interior-31,interior,decor,20,0,coins,interior_31,,,,,,,0.501:0.604:3,sofa lvl4,sofa lvl4,,,,beach-cabine,interior-28,interior-28
+interior-32,interior,decor,20,0,coins,interior_32,training,,,,,,0.51:0.594:3,sofa lvl4,sofa lvl4,,,,stone-cabine,interior-29,interior-29
+interior-33,interior,decor,13,0,coins,interior_33,,,,,,,0.523:0.614:3,sofa lvl4,sofa lvl4,,,,wood-cabine,interior-30,interior-30
 `;
 
 // raw:src/data/basecamp_exclusive.csv

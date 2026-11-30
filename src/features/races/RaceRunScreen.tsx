@@ -562,13 +562,16 @@ function Meter({ label, value, tone }: { label: string; value: number; tone: 'en
   )
 }
 
-/** Time between two checkpoints of the live segment, ms. */
-const LIVE_STEP_MS = 1000
+/** Time between two checkpoints of the live segment, ms: about 15 s a segment (owner, 30 November 2026). */
+const LIVE_STEP_MS = 15000 / LIVE_CHECKPOINTS
+/** Once the segment is over, the screen goes on by itself after this long (ms) if not tapped. */
+const LIVE_HOLD_MS = 5000
 
 /**
  * The segment just run, followed live as in the Majors (owner request, 30 November 2026): the
- * tracking (profile with its checkpoints, the map, the top 5 and the gaps), revealed one checkpoint
- * a second; Skip shows the end. Then on to the aid station, or to the finish.
+ * tracking (profile with its checkpoints, the map, the top 5 and the gaps), revealed over about 15
+ * s; Skip shows the end. Then on to the aid station or the finish, with a tap or by itself
+ * shortly after (owner report, 30 November 2026: the button below the map was missed).
  */
 function SegmentLive({
   race,
@@ -591,10 +594,9 @@ function SegmentLive({
   const info = segments[segment - 1]
   const done = step >= LIVE_CHECKPOINTS || !runners || !info
   useEffect(() => {
-    if (done) return
-    const timer = window.setTimeout(() => setStep((n) => n + 1), LIVE_STEP_MS)
+    const timer = done ? window.setTimeout(onDone, LIVE_HOLD_MS) : window.setTimeout(() => setStep((n) => n + 1), LIVE_STEP_MS)
     return () => window.clearTimeout(timer)
-  }, [step, done])
+  }, [step, done, onDone])
   const tracked = (runners ?? []).map((r) => ({ ...r, name: r.me ? name : t('raceRun.live.bib', { bib: r.bib ?? 0 }) }))
   return (
     <Screen eyebrow={race.name} title={clipTitle(race, segment, t)} description={t('raceRun.live.description')}>

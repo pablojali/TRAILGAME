@@ -989,8 +989,8 @@ Fitness 0 by week 6:
 - **Segment live tracking in NPC races** (owner request, 30 November 2026): after each segment
   (and its clip), the segment is followed live as in the Majors: `SegmentTracker`
   (`features/majors/LiveTracker.tsx`, shared with the Majors) shows the profile with its 8
-  checkpoints, the map, the top 5 and the gaps, one checkpoint a second (Skip shows the end), then
-  "On to the aid station" / "On to the finish". The field comes from `segmentRunners`
+  checkpoints, the map, the top 5 and the gaps, revealed over about 15 s (Skip shows the end), then
+  "On to the aid station" / "On to the finish", or on by itself 5 s later. The field comes from `segmentRunners`
   (`game-engine/races.ts`): the edition's rivals (shown by bib, shuffled so bibs do not give the
   finishing order away) and the player's splits; at the last checkpoint the order is the official one.
 

@@ -10,6 +10,9 @@ import styles from './RaceDemo.module.css'
  * debug panel (speed, add and remove rivals, move one rival, frames per second). It does not touch
  * the game's races. See docs/RACE_BACK_VIEW_DEMO.md.
  */
+/** Rivals kept on the narrow photo trail. */
+const PHOTO_TRAIL_RIVALS = 5
+
 export function RaceDemoScreen() {
   const [sim] = useState(() => new RaceSimulation())
   const [speed, setSpeed] = useState(sim.speed)
@@ -28,6 +31,7 @@ export function RaceDemoScreen() {
   const [ownClip, setOwnClip] = useState<{ name: string; url: string } | null>(null)
   const [videoShift, setVideoShift] = useState(0)
   const [density, setDensity] = useState(1)
+  const [photoTrail, setPhotoTrail] = useState(false)
   useEffect(() => () => {
     if (ownClip) URL.revokeObjectURL(ownClip.url)
   }, [ownClip])
@@ -54,7 +58,7 @@ export function RaceDemoScreen() {
 
   return (
     <main className={styles.screen}>
-      <RaceView source={source} onFps={setFps} label="Race seen from behind the runner" framing={framing} video={{ url: videoUrl, shift: videoShift }} density={density} />
+      <RaceView source={source} onFps={setFps} label="Race seen from behind the runner" framing={framing} video={{ url: videoUrl, shift: videoShift }} density={density} photoTrail={photoTrail} />
       <section className={styles.panel} aria-label="Debug panel">
         <header className={styles.panelHead}>
           <strong>Race view demo</strong>
@@ -89,6 +93,25 @@ export function RaceDemoScreen() {
               )}
               <span>{phase === 'segment' ? 'On the way…' : phase === 'aid-station' ? 'At the aid station' : ''}</span>
             </div>
+            <label>
+              Ground
+              <select
+                value={photoTrail ? 'photo' : 'drawn'}
+                onChange={(e) => {
+                  const photo = e.target.value === 'photo'
+                  setPhotoTrail(photo)
+                  // A narrow trail holds fewer runners (owner, 30 November 2026).
+                  if (photo) {
+                    while (sim.ids.length > PHOTO_TRAIL_RIVALS) sim.remove()
+                    setIds(sim.ids)
+                    setSelected(sim.ids[0] ?? null)
+                  }
+                }}
+              >
+                <option value="drawn">Meadow and trail textures</option>
+                <option value="photo">Photo trail (narrow)</option>
+              </select>
+            </label>
             <label>
               Forest density {Math.round(density * 100)}%
               <input type="range" min={25} max={200} step={5} value={Math.round(density * 100)} onChange={(e) => setDensity(Number(e.target.value) / 100)} />

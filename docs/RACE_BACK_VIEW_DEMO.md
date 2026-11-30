@@ -15,6 +15,8 @@ touch the game's races.
 **Debug panel (top left):**
 - **Speed:** the player's speed in m/s; 0 stops the runner.
 - **Forest density:** more or fewer pines, bushes and grass (100% as designed).
+- **Ground:** the meadow and trail textures, or the **photo trail** (narrow; switching to it keeps
+  five rivals).
 - **Run to the aid station (6 s):** plays a segment (see below); **Leave the aid station** runs on.
 - **Background:** the drawn scene, or a clip (owner, 30 November 2026: to compare a filmed or
   generated video with the drawn scene). Bundled clips are `assets/race/back-view/video/{name}.mp4`;
@@ -151,6 +153,14 @@ the ground is drawn at half the screen's resolution and stretched, and each text
 copies (mipmaps) for the far rows, so the distance is a smooth blend instead of flickering pixels.
 A lighter file only helps loading; the drawing cost is the same once it is shrunk. The owner's first two were uploaded as `decor/grass-0` (meadow) and
 `decor/grass-1` (dirt) and moved here by Claude.
+
+**`ground/photo-trail`:** an experiment (owner, 30 November 2026): a photo of a narrow, stony
+trail seen from a runner's eyes, laid flat by Claude (each pixel of a band 4.4 m across and from 3.5
+to 8 m ahead taken from where a camera 1.57 m high, focal 800 px, vanishing point (509, −4) in the
+1024 × 581 photo, sees it) and saved as a webp. The engine repeats it ahead, mirrored only along the
+trail, as a band in place of the trail texture, its outer quarters fading into the meadow. On it
+the runners keep 35% of their usual distance from the trail's middle. Near the camera it is softer
+than the drawn ground: the photo has less detail there.
 
 **`scene/mountains`:** the far hills, on the horizon. A picture without transparency is taken as
 painted on white: the engine turns the white into sky (the mist becomes a thin veil) and cuts the

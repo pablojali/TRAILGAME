@@ -25,10 +25,10 @@ const BAND_EVERY = 2.5
 /** Metres of ground one width of the owner's meadow tile covers (the photo and its mirror image). */
 const MEADOW_TILE = 6
 /**
- * Metres the photo trail spans across: the photo laid flat, the trail (about 1 m wide) in its middle;
- * it repeats only along the trail.
+ * Metres the photo trail spans across: the photo laid flat, 12 m wide, the trail (about 1 m wide) in
+ * its middle; it repeats along the trail, and side by side beyond 6 m each way.
  */
-const PHOTO_TILE = 4.4
+const PHOTO_TILE = 12
 /** On the photo trail the runners keep this share of their usual distance from the trail's middle. */
 const PHOTO_LANE_SHARE = 0.35
 /** Metres one width of the owner's trail tile covers: the photo spans a little more than the trail. */
@@ -285,13 +285,14 @@ export class RaceViewEngine {
       ground.addColorStop(0.25, '#5d6a3e')
       ground.addColorStop(1, '#4b5531')
       const photo = this.photoTrail ? this.sceneArt.ground('photo-trail') : null
-      const meadow = this.sceneArt.ground('meadow')
-      // Under the owner's meadow, its own average colour, so the far ground it fades into matches.
-      ctx.fillStyle = meadow ? this.sceneArt.tone('meadow') : ground
+      // The photo trail is the whole ground, trail and sides (owner: one picture, not a trail and a
+      // meadow); else the owner's meadow.
+      const meadow = photo ?? this.sceneArt.ground('meadow')
+      // Under the ground's picture, its own average colour, so the far ground it fades into matches.
+      ctx.fillStyle = meadow ? this.sceneArt.tone(photo ? 'photo-trail' : 'meadow') : ground
       ctx.fillRect(0, cam.horizonY, cam.width, cam.height - cam.horizonY + 40)
-      // The photo trail is a band 4.4 m wide in place of the trail texture, fading into the meadow.
-      const trailTexture = photo ?? this.sceneArt.ground('trail')
-      if (meadow || trailTexture) this.drawGround(ctx, cam, bend, meadow, trailTexture, photo ? PHOTO_TILE : TRAIL_TILE, photo ? PHOTO_TILE / 2 : TRAIL_HALF)
+      const trailTexture = photo ? null : this.sceneArt.ground('trail')
+      if (meadow || trailTexture) this.drawGround(ctx, cam, bend, meadow, trailTexture, photo ? PHOTO_TILE : MEADOW_TILE)
       // 2. Far forest: slow drift, more than the mountains.
       if (this.forest) ctx.drawImage(this.forest, -cam.width * 0.3 - bend * cam.width * 0.12, cam.horizonY - this.forest.height + 2)
 
@@ -400,7 +401,7 @@ export class RaceViewEngine {
    * canvas of their own and stretched onto the screen: a photo of dirt and grass looks the same, and
    * the ground costs a quarter of the pixels (owner, 28 November 2026: it took the demo to 48 fps).
    */
-  private drawGround(ctx: CanvasRenderingContext2D, cam: Camera, bend: number, meadow: HTMLCanvasElement | null, trail: HTMLCanvasElement | null, trailTile = TRAIL_TILE, trailHalf = TRAIL_HALF): void {
+  private drawGround(ctx: CanvasRenderingContext2D, cam: Camera, bend: number, meadow: HTMLCanvasElement | null, trail: HTMLCanvasElement | null, meadowTile = MEADOW_TILE): void {
     if (typeof document === 'undefined') return
     const width = Math.ceil(cam.width * GROUND_RESOLUTION)
     const height = Math.ceil((cam.height + 40) * GROUND_RESOLUTION)
@@ -415,8 +416,8 @@ export class RaceViewEngine {
     g.setTransform(1, 0, 0, 1, 0, 0)
     g.clearRect(0, 0, width, height)
     g.setTransform(GROUND_RESOLUTION, 0, 0, GROUND_RESOLUTION, 0, 0)
-    if (meadow) this.drawGroundTexture(g, cam, bend, meadow, MEADOW_TILE, null)
-    if (trail) this.drawGroundTexture(g, cam, bend, trail, trailTile, trailHalf)
+    if (meadow) this.drawGroundTexture(g, cam, bend, meadow, meadowTile, null)
+    if (trail) this.drawGroundTexture(g, cam, bend, trail, TRAIL_TILE, TRAIL_HALF)
     ctx.drawImage(layer, 0, 0, width / GROUND_RESOLUTION, height / GROUND_RESOLUTION)
   }
 

@@ -15,8 +15,8 @@ touch the game's races.
 **Debug panel (top left):**
 - **Speed:** the player's speed in m/s; 0 stops the runner.
 - **Forest density:** more or fewer pines, bushes and grass (100% as designed).
-- **Ground:** the meadow and trail textures, or the **photo trail** (narrow; switching to it keeps
-  five rivals).
+- **Ground:** the meadow and trail textures, or the **photo trail** (one photo for the trail and its
+  sides; switching to it keeps five rivals).
 - **Run to the aid station (6 s):** plays a segment (see below); **Leave the aid station** runs on.
 - **Background:** the drawn scene, or a clip (owner, 30 November 2026: to compare a filmed or
   generated video with the drawn scene). Bundled clips are `assets/race/back-view/video/{name}.mp4`;
@@ -145,7 +145,7 @@ transparency (owner, 28 November 2026). The engine lays them on the ground in pe
 screen row (or, near the camera, a strip of rows) at a time: the meadow over the whole ground, the
 trail over the trail, the texture's centre on the trail's centre. They slide with the distance run,
 so the ground runs at the camera, and fade into the meadow's average colour toward the horizon,
-where a photo would only flicker. The trail is 1.7 m wide. The engine shrinks each photo to at most 768 px wide; a texture that tiles
+where a photo would only flicker. The trail is 1.7 m wide. The engine shrinks each photo to at most 1024 px wide; a texture that tiles
 seamlessly hides the joins, and the engine lays each photo four times, mirrored across and along, so even a
 photo that does not tile repeats with no seam (one width of the mirrored tile: 6 m of meadow,
 4.8 m of trail). For speed (owner, 28 November 2026: the textured ground took the demo to 48 fps)
@@ -155,12 +155,14 @@ A lighter file only helps loading; the drawing cost is the same once it is shrun
 `decor/grass-1` (dirt) and moved here by Claude.
 
 **`ground/photo-trail`:** an experiment (owner, 30 November 2026): a photo of a narrow, stony
-trail seen from a runner's eyes, laid flat by Claude (each pixel of a band 4.4 m across and from 3.5
-to 8 m ahead taken from where a camera 1.57 m high, focal 800 px, vanishing point (509, −4) in the
-1024 × 581 photo, sees it) and saved as a webp. The engine repeats it ahead, mirrored only along the
-trail, as a band in place of the trail texture, its outer quarters fading into the meadow. On it
-the runners keep 35% of their usual distance from the trail's middle. Near the camera it is softer
-than the drawn ground: the photo has less detail there.
+trail seen from a runner's eyes, laid flat by Claude and saved as a webp (1024 × 384). It is the
+whole ground, trail and sides, in place of the meadow and trail textures (owner: one picture, not a
+trail and a meadow). Each of its pixels, 12 m across centred on the trail and 3.5 to 8 m ahead, is
+taken from where a camera 1.57 m high, focal 800 px, vanishing point (509, −4) in the 1024 × 581
+photo, sees it; where the photo does not reach the sides near the camera, the side is taken further
+ahead. The engine repeats it ahead, mirrored only along the trail, and side by side beyond 6 m each
+way. On it the runners keep 35% of their usual distance from the trail's middle. Near the camera it
+is softer than the drawn ground: the photo has less detail there.
 
 **`scene/mountains`:** the far hills, on the horizon. A picture without transparency is taken as
 painted on white: the engine turns the white into sky (the mist becomes a thin veil) and cuts the

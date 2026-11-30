@@ -10,10 +10,7 @@ import { opaqueBounds } from './decorArt'
  */
 
 /** The widest a ground photo is kept at, before it is mirrored into a tile twice as wide. */
-const GROUND_MAX_WIDTH = 768
-/** The share of the photo trail's width, at each side, that fades into the meadow. */
-const PHOTO_EDGE = 0.25
-
+const GROUND_MAX_WIDTH = 1024
 /** The widest the hills are kept at. */
 const HILLS_MAX_WIDTH = 2048
 
@@ -66,24 +63,14 @@ export class SceneArt {
       const w = Math.round(image.naturalWidth * scale)
       const h = Math.round(image.naturalHeight * scale)
       if (name === 'photo-trail') {
-        // The photo trail is one band along the trail: mirrored only along it, so it repeats ahead
-        // with no seam, and faded at its two sides into the meadow drawn under it.
+        // The photo trail is the whole ground, the trail in its middle: mirrored only along the
+        // trail, so it repeats ahead with no seam and the trail stays in the middle.
         const out = canvas(w, h * 2)
         const ctx = out?.getContext('2d')
         if (!out || !ctx) return null
         ctx.drawImage(image, 0, 0, w, h)
         ctx.setTransform(1, 0, 0, -1, 0, h * 2)
         ctx.drawImage(image, 0, 0, w, h)
-        ctx.setTransform(1, 0, 0, 1, 0, 0)
-        const fade = ctx.createLinearGradient(0, 0, w, 0)
-        fade.addColorStop(0, 'rgba(0,0,0,1)')
-        fade.addColorStop(PHOTO_EDGE, 'rgba(0,0,0,0)')
-        fade.addColorStop(1 - PHOTO_EDGE, 'rgba(0,0,0,0)')
-        fade.addColorStop(1, 'rgba(0,0,0,1)')
-        ctx.globalCompositeOperation = 'destination-out'
-        ctx.fillStyle = fade
-        ctx.fillRect(0, 0, w, h * 2)
-        ctx.globalCompositeOperation = 'source-over'
         return out
       }
       const out = canvas(w * 2, h * 2)

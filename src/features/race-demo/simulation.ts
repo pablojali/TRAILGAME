@@ -33,6 +33,20 @@ export function startingCast(): number {
   return Math.max(8, 2 * most)
 }
 
+/**
+ * The hair seen from behind for a sex and skin tone (`runner/heads/lvl1_women_head_tone3`…), the k-th
+ * of those drawn going round them, by level; null while there is none for that tone.
+ */
+export function headFor(sex: 'men' | 'women', tone: number, k: number): string | null {
+  const prefix = 'runner/heads/'
+  const level = (name: string) => Number(/^lvl(\d+)/.exec(name)?.[1] ?? 0)
+  const heads = artIn(prefix)
+    .map((key) => key.slice(prefix.length))
+    .filter((name) => name.endsWith(`_${sex}_head_tone${tone}`))
+    .sort((a, b) => level(a) - level(b) || a.localeCompare(b))
+  return heads.length > 0 ? heads[k % heads.length]! : null
+}
+
 /** The shoes of a sex: the first pair the owner uploaded, or a placeholder colour while there is none. */
 function shoesFor(sex: 'men' | 'women'): string {
   return kitsFor('footwear', sex)[0] ?? 'orange'
@@ -85,7 +99,7 @@ interface SimRival {
  * The player: the owner's first full set of back-view layers (26 November 2026): men, tone 3, the
  * level 1 hair and the level 3 tank top.
  */
-export const PLAYER_APPEARANCE: RunnerAppearance = { sex: 'men', skin: 'tone-3', hair: 'lvl1_men_head_tone3', shirt: 'lvl3_men_shirt', shorts: 'black', shoes: shoesFor('men'), pack: null, bib: 7 }
+export const PLAYER_APPEARANCE: RunnerAppearance = { sex: 'men', skin: 'tone-3', hair: 'lvl1_men_head_tone3', shirt: 'lvl3_men_shirt', shorts: 'black', shoes: shoesFor('men'), pack: packKits('men')[0] ?? null, bib: 7 }
 
 /**
  * A segment between aid stations (owner, 28 November 2026): 6 seconds of running with the rivals
@@ -167,10 +181,11 @@ export class RaceSimulation {
       appearance: {
         // Men and women in turn, the skin tones 1 to 4 in pairs, so eight rivals are the whole cast
         // (owner art of 26 November 2026). Each wears the next shirt and the next pair of shoes of
-        // their sex, so the field shows every kit; their hair is still to come, so they run bald.
+        // their sex, so the field shows every kit. Women wear the owner's hair for their skin tone
+        // (owner, 30 November 2026); men still run bald.
         sex,
         skin: `tone-${((Math.ceil(n / 2) - 1) % 4) + 1}`,
-        hair: pick(HAIRS),
+        hair: ((placeholder) => (sex === 'women' ? (headFor('women', ((Math.ceil(n / 2) - 1) % 4) + 1, k) ?? placeholder) : placeholder))(pick(HAIRS)),
         shirt: kitAt(kitsFor('clothing', sex), k, 'red'),
         shorts: pick(SHORTS),
         shoes: kitAt(kitsFor('footwear', sex), k, 'orange'),

@@ -1,7 +1,9 @@
 import type { MajorBand, MajorConfig, MajorEventInput, MajorPlan, MajorStatus } from '../domain/major/major'
 import type { AidStop, Intensity } from '../domain/races/strategyConfig'
 import type { MajorRunnerState } from '../game-engine/majorRace'
-import { careerRunnerRow, MajorStoreError, type MajorEvent, type RunnerRow, type MajorRegistration, type MajorStore, type MajorReport, type PlayerMajor, type RaceView } from './majorOps'
+import type { Sex } from '../domain/athlete/athlete'
+import { generatedAppearance, parseAppearance } from '../domain/athlete/appearance'
+import { careerRunnerRow, MajorStoreError, type MajorEvent, type RunnerRow, type MajorRegistration, type MajorStore, type MajorReport, type PlayerMajor, type RaceView, type RunnerFace } from './majorOps'
 import type { DueCategory, GridRow, RaceStore, StoredDecision } from './majorOrchestrator'
 import type { ServerConfig } from './supabaseRest'
 
@@ -304,9 +306,16 @@ export function createSupabaseMajorStore(config: ServerConfig): MajorStore {
         request<{ idx: number; name: string; phase: RaceView['category']['phase']; segment: number; segments: number | null; phase_ends_at: string | null }[]>(
           `major_categories?id=eq.${me.category_id}&select=idx,name,phase,segment,segments,phase_ends_at`,
         ),
-        request<{ slot: number; kind: 'PLAYER' | 'NPC'; display_name: string; country: string | null; level: number; state: MajorRunnerState | Record<string, never> }[]>(
-          `major_participants?category_id=eq.${me.category_id}&select=slot,kind,display_name,country,level,state&order=slot`,
-        ),
+        request<{
+          slot: number
+          kind: 'PLAYER' | 'NPC'
+          display_name: string
+          country: string | null
+          level: number
+          state: MajorRunnerState | Record<string, never>
+          npc_id: string | null
+          user_id: string | null
+        }[]>(`major_participants?category_id=eq.${me.category_id}&select=slot,kind,display_name,country,level,state,npc_id,user_id&order=slot`),
         request<{ segment: number; stop: AidStop; intensity: Intensity; source: 'PLAYER' | 'AUTO' }[]>(
           `major_decisions?participant_id=eq.${me.id}&select=segment,stop,intensity,source`,
         ),
@@ -323,6 +332,30 @@ export function createSupabaseMajorStore(config: ServerConfig): MajorStore {
         )
         for (const row of rows) sources[row.major_participants.slot] = row.source
       }
+      // The podium's faces (owner request, 30 November 2026), once the category finished: each
+      // player's own avatar, each NPC's made-up one (its sex from the ranking list).
+      const faces = new Map<number, RunnerFace>()
+      if (c.phase === 'FINISHED') {
+        const list = (ids: string[]) => `in.(${ids.map((id) => `"${encodeURIComponent(id)}"`).join(',')})`
+        const npcIds = runners.flatMap((r) => (r.npc_id ? [r.npc_id] : []))
+        const userIds = runners.flatMap((r) => (r.user_id && r.slot !== me.slot ? [r.user_id] : []))
+        const [npcs, careers] = await Promise.all([
+          npcIds.length ? request<{ id: string; sex: Sex }[]>(`ranking_npcs?id=${list(npcIds)}&select=id,sex`) : [],
+          userIds.length ? request<{ user_id: string; athlete: unknown }[]>(`careers?user_id=${list(userIds)}&select=user_id,athlete:game_state->athlete`) : [],
+        ])
+        const npcSex = new Map(npcs.map((n) => [n.id, n.sex]))
+        const athletes = new Map(careers.map((row) => [row.user_id, row.athlete]))
+        for (const r of runners) {
+          if (r.npc_id) {
+            const sex = npcSex.get(r.npc_id)
+            if (sex === 'male' || sex === 'female') faces.set(r.slot, { sex, appearance: generatedAppearance(r.npc_id, sex, r.level) })
+          } else if (r.user_id) {
+            const athlete = athletes.get(r.user_id)
+            const sex = athlete && typeof athlete === 'object' ? (athlete as { sex?: unknown }).sex : undefined
+            if (sex === 'male' || sex === 'female') faces.set(r.slot, { sex, appearance: parseAppearance((athlete as { appearance?: unknown }).appearance, sex) })
+          }
+        }
+      }
       return {
         category: { idx: c.idx, name: c.name, phase: c.phase, segment: c.segment, segments: c.segments, phaseEndsAt: c.phase_ends_at },
         raceId: events[0]?.race_id ?? '',
@@ -333,6 +366,7 @@ export function createSupabaseMajorStore(config: ServerConfig): MajorStore {
           country: r.country,
           level: r.level,
           state: 'progress' in r.state ? (r.state as MajorRunnerState) : null,
+          ...(faces.has(r.slot) ? { face: faces.get(r.slot)! } : {}),
         })),
         mySlot: me.slot,
         myDecision: open ? { stop: open.stop, intensity: open.intensity, source: open.source } : null,

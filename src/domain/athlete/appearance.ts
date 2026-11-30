@@ -162,3 +162,26 @@ export function parseAppearance(value: unknown, sex: Sex): Appearance {
     sex,
   )
 }
+
+/**
+ * A made-up runner's look (owner request, 30 November 2026: a ranking NPC on a Major's podium has
+ * a face), always the same for the same `seed`: a skin tone, a head and a shirt of its sex, among
+ * those unlocked at its level (any of them when none is).
+ */
+export function generatedAppearance(seed: string, sex: Sex, level: number): Appearance {
+  let hash = 2166136261
+  for (let i = 0; i < seed.length; i++) hash = Math.imul(hash ^ seed.charCodeAt(i), 16777619) >>> 0
+  const pick = <T>(list: readonly T[], salt: number): T => list[(Math.imul(hash ^ salt, 2654435761) >>> 0) % list.length]!
+  const skin = pick(SKIN_TONES[sex], 1)
+  const unlocked = <T extends string>(list: T[], levelOf: (id: T) => number) => {
+    const open = list.filter((id) => levelOf(id) <= level)
+    return open.length > 0 ? open : list
+  }
+  const heads = hairStyles(sex, skin).filter((hair) => hair !== BASIC_HAIR)
+  const shirts = outfits(sex).filter((outfit) => outfit !== NO_OUTFIT)
+  return {
+    skin,
+    hair: heads.length > 0 ? pick(unlocked(heads, (hair) => hairUnlockLevel(sex, hair)), 2) : BASIC_HAIR,
+    outfit: shirts.length > 0 ? pick(unlocked(shirts, (outfit) => outfitUnlockLevel(sex, outfit)), 3) : NO_OUTFIT,
+  }
+}

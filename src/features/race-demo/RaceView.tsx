@@ -14,6 +14,7 @@ export function RaceView({
   label,
   framing,
   video,
+  density = 1,
 }: {
   source: RaceViewSource
   onFps?: (fps: number) => void
@@ -21,6 +22,8 @@ export function RaceView({
   framing?: Framing
   /** A clip to play as the background instead of the drawn scene (URL), and how far to move it up or down. */
   video?: { url: string | null; shift: number }
+  /** How dense the forest is: 1 as designed, more or fewer pines, bushes and grass. */
+  density?: number
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const engineRef = useRef<RaceViewEngine | null>(null)
@@ -55,6 +58,10 @@ export function RaceView({
     framingRef.current = framing
     if (framing) engineRef.current?.setFraming(framing)
   }, [framing])
+
+  useEffect(() => {
+    engineRef.current?.setDensity(density)
+  }, [density])
 
   const videoUrl = video?.url ?? null
   const videoShift = video?.shift ?? 0

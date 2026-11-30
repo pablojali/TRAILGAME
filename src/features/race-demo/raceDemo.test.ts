@@ -3,7 +3,7 @@ import { artUrl } from './assets'
 import { backLayers, drawnFrames, frameArt, strideFrames, topRow } from './backSprites'
 import { coverRect, playbackRate } from './videoBackdrop'
 import { sponsorKey } from './aidStation'
-import { decorKey, levelFor, opaqueBounds } from './decorArt'
+import { decorKey, groundLine, hasTransparency, levelFor, opaqueBounds } from './decorArt'
 import { whiteToAlpha } from './sceneArt'
 import { depthAlpha, FAR_Z, gapToZ, makeCamera, NEAR_Z, PLAYER_Z, project, RUNNER_HEIGHT } from './projection'
 import { advanceGait, frameIndex, runnerPose, STANDING, strideAt, strideHz } from './runnerRig'
@@ -271,6 +271,26 @@ describe('race back view: decor art', () => {
     expect(levelFor(levels, 128)?.height).toBe(128)
     expect(levelFor(levels, 10)?.height).toBe(64)
     expect(levelFor(levels, 900)?.height).toBe(512)
+  })
+
+  it('cuts off a clump of soil drawn at a tree\'s foot, and leaves a plain foot alone', () => {
+    // 20 × 100: a trunk 4 px wide down to row 90, then a clump 16 px wide.
+    const tree = (clump: boolean) => {
+      const data = new Uint8ClampedArray(20 * 100 * 4)
+      for (let y = 0; y < 100; y++) {
+        const half = y < 90 || !clump ? 2 : 8
+        for (let x = 10 - half; x < 10 + half; x++) data[(y * 20 + x) * 4 + 3] = 255
+      }
+      return data
+    }
+    const box = { x: 0, y: 0, width: 20, height: 100 }
+    expect(groundLine(tree(true), 20, box)).toBe(90)
+    expect(groundLine(tree(false), 20, box)).toBe(100)
+  })
+
+  it('tells a cut-out (some pixel see-through) from a photo with no transparency', () => {
+    expect(hasTransparency([10, 20, 30, 255, 10, 20, 30, 0])).toBe(true)
+    expect(hasTransparency([10, 20, 30, 255, 10, 20, 30, 250])).toBe(false)
   })
 
   it('uses a drawn variant for every item of a kind, and the placeholder for kinds with no art', () => {

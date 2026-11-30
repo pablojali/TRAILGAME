@@ -14,6 +14,7 @@ touch the game's races.
 
 **Debug panel (top left):**
 - **Speed:** the player's speed in m/s; 0 stops the runner.
+- **Forest density:** more or fewer pines, bushes and grass (100% as designed).
 - **Run to the aid station (6 s):** plays a segment (see below); **Leave the aid station** runs on.
 - **Background:** the drawn scene, or a clip (owner, 30 November 2026: to compare a filmed or
   generated video with the drawn scene). Bundled clips are `assets/race/back-view/video/{name}.mp4`;
@@ -121,9 +122,17 @@ Races › Motor.
   640 px tall, so large files cost no more to draw.
 - Height comes from the pool's sizes (pines 5–13 m, bushes 0.4–1 m, rocks 0.25–1.1 m); width comes
   from the picture's proportions.
-- Owner, 28 November 2026: 68 pines and 36 bushes (twice as many), pines at least 3 m from the
-  trail's centre, bushes 1.9 m and rocks 1.8 m, so none overlaps the trail or its runners; 8 pebbles
-  on the trail instead of 26. Each picture is kept at most 512 px tall and halved down to 24 px; the
+- Owner, 30 November 2026: a forest. 110 pines (trees of every kind uploaded), 50 bushes and 50
+  grass tufts, all drawings of a kind used however many there are (`variant` is any number, taken
+  modulo the drawings); pines at least 3.5 m from the trail's centre and fading out before the lens
+  (from 4.5 m), bushes 1.9 m and rocks 1.8 m away, so none overlaps the trail or its runners; 8
+  pebbles on the trail. The demo's **Forest density** slider scales the pines, bushes and grass (25%
+  to 200%) to weigh the forest against frames per second. A decor picture with no transparency (a
+  photo, not a cut-out) is skipped for the next drawing of its kind. A clump of soil and roots drawn
+  at a tree's foot is cut off (`groundLine`: below the trunk's narrowest row in the bottom fifth, when
+  what is below spreads to more than 1.6 times as wide), and three tufts of the owner's grass are
+  drawn across each tree's foot nearer than 25 m, so trees grow out of the ground instead of standing
+  on it. Each picture is kept at most 512 px tall and halved down to 24 px; the
   halving just taller than the item on screen is drawn, so far pieces are smooth instead of grainy.
 - Pebbles on the trail stay coded.
 - In the game (28 November 2026): `pine-0`, `bush-0` and `rock-0`, the owner's golden-hour

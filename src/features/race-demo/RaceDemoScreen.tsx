@@ -27,6 +27,7 @@ export function RaceDemoScreen() {
   const [videoUrl, setVideoUrl] = useState<string | null>(null)
   const [ownClip, setOwnClip] = useState<{ name: string; url: string } | null>(null)
   const [videoShift, setVideoShift] = useState(0)
+  const [density, setDensity] = useState(1)
   useEffect(() => () => {
     if (ownClip) URL.revokeObjectURL(ownClip.url)
   }, [ownClip])
@@ -53,7 +54,7 @@ export function RaceDemoScreen() {
 
   return (
     <main className={styles.screen}>
-      <RaceView source={source} onFps={setFps} label="Race seen from behind the runner" framing={framing} video={{ url: videoUrl, shift: videoShift }} />
+      <RaceView source={source} onFps={setFps} label="Race seen from behind the runner" framing={framing} video={{ url: videoUrl, shift: videoShift }} density={density} />
       <section className={styles.panel} aria-label="Debug panel">
         <header className={styles.panelHead}>
           <strong>Race view demo</strong>
@@ -88,6 +89,10 @@ export function RaceDemoScreen() {
               )}
               <span>{phase === 'segment' ? 'On the way…' : phase === 'aid-station' ? 'At the aid station' : ''}</span>
             </div>
+            <label>
+              Forest density {Math.round(density * 100)}%
+              <input type="range" min={25} max={200} step={5} value={Math.round(density * 100)} onChange={(e) => setDensity(Number(e.target.value) / 100)} />
+            </label>
             <label>
               Background
               <select value={videoUrl ?? ''} onChange={(e) => setVideoUrl(e.target.value || null)}>

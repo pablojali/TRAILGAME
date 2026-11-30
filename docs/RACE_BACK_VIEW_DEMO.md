@@ -170,9 +170,10 @@ runner's eyes, its sides and its grass and rocks its own. The engine adds only t
 few trees (at least 5 m from the trail, gone 9 m from the camera) and the runners, and the trail
 runs straight (no bends). The picture's vanishing point goes on the horizon, in the middle; it is
 sized so its ground matches the engine's camera, or larger to cover the screen below the horizon.
-To run, it grows from its vanishing point, as the ground does when one walks toward it: over 1.6 m
-run (about two strides) it grows by the factor that moves the ground 6 m ahead exactly as far as
-the runner ran, and then starts again, the next start fading in over the last 30% of each cycle.
+To run, it grows from its vanishing point, as the ground does when one walks toward it: over 5 m
+run (owner: several metres; the panel's "Picture loops every" changes it) it grows 1.5 times, which
+moves the ground 15 m ahead exactly as far as the runner ran, and then starts again, the next start
+fading in over the last 30% of each cycle. The longer the cycle, the farther the matched ground.
 Faster running loops faster; standing still, it stops. The ground near the camera moves a little
 slower than it should, the far ground a little faster: it is not real motion, only its feel.
 For a new picture: a straight trail to a vanishing point in the middle of the picture's width and

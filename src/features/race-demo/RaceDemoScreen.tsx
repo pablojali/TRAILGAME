@@ -3,6 +3,7 @@ import { DEFAULT_FRAMING, type Framing } from './projection'
 import { RaceView } from './RaceView'
 import { GAP_MAX, GAP_MIN, RaceSimulation, SEGMENT_SECONDS } from './simulation'
 import { bundledClips } from './videoBackdrop'
+import { EYE_CYCLE } from './eyeTrail'
 import styles from './RaceDemo.module.css'
 
 /**
@@ -31,6 +32,7 @@ export function RaceDemoScreen() {
   const [ownClip, setOwnClip] = useState<{ name: string; url: string } | null>(null)
   const [videoShift, setVideoShift] = useState(0)
   const [density, setDensity] = useState(1)
+  const [eyeCycle, setEyeCycle] = useState(EYE_CYCLE)
   const [groundKind, setGroundKind] = useState<'drawn' | 'photo' | 'eye'>('drawn')
   useEffect(() => () => {
     if (ownClip) URL.revokeObjectURL(ownClip.url)
@@ -58,7 +60,7 @@ export function RaceDemoScreen() {
 
   return (
     <main className={styles.screen}>
-      <RaceView source={source} onFps={setFps} label="Race seen from behind the runner" framing={framing} video={{ url: videoUrl, shift: videoShift }} density={density} photoTrail={groundKind === 'photo'} eyeTrail={groundKind === 'eye'} />
+      <RaceView source={source} onFps={setFps} label="Race seen from behind the runner" framing={framing} video={{ url: videoUrl, shift: videoShift }} density={density} photoTrail={groundKind === 'photo'} eyeTrail={groundKind === 'eye'} eyeCycle={eyeCycle} />
       <section className={styles.panel} aria-label="Debug panel">
         <header className={styles.panelHead}>
           <strong>Race view demo</strong>
@@ -113,6 +115,12 @@ export function RaceDemoScreen() {
                 <option value="eye">Photo trail, eye level (loops)</option>
               </select>
             </label>
+            {groundKind === 'eye' && (
+              <label>
+                Picture loops every {eyeCycle} m
+                <input type="range" min={1} max={15} step={0.5} value={eyeCycle} onChange={(e) => setEyeCycle(Number(e.target.value))} />
+              </label>
+            )}
             <label>
               Forest density {Math.round(density * 100)}%
               <input type="range" min={25} max={200} step={5} value={Math.round(density * 100)} onChange={(e) => setDensity(Number(e.target.value) / 100)} />

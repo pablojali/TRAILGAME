@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { artUrl } from './assets'
 import { backLayers, drawnFrames, frameArt, strideFrames, topRow } from './backSprites'
 import { coverRect, playbackRate } from './videoBackdrop'
-import { EYE_CYCLE, EYE_MATCH_Z, eyePlacement, eyeZoom } from './eyeTrail'
+import { EYE_CYCLE, EYE_GROWTH, eyePlacement, eyeZoom } from './eyeTrail'
 import { sponsorKey } from './aidStation'
 import { decorKey, groundLine, hasTransparency, levelFor, opaqueBounds } from './decorArt'
 import { whiteToAlpha } from './sceneArt'
@@ -446,7 +446,7 @@ describe('race back view: a clip as the background', () => {
 
 describe('eye-level trail', () => {
   it('grows the picture over a cycle and starts again, the next start fading in at the end', () => {
-    const most = 1 / (1 - EYE_CYCLE / EYE_MATCH_Z)
+    const most = EYE_GROWTH
     expect(eyeZoom(0)).toEqual({ zoom: 1, next: 1 / most, fade: 0 })
     const mid = eyeZoom(EYE_CYCLE / 2)
     expect(mid.zoom).toBeCloseTo(Math.sqrt(most))
@@ -456,6 +456,8 @@ describe('eye-level trail', () => {
     expect(end.next).toBeCloseTo(1, 2)
     expect(end.fade).toBeCloseTo(1, 2)
     expect(eyeZoom(EYE_CYCLE * 3 + 0.2).zoom).toBeCloseTo(eyeZoom(0.2).zoom)
+    // A longer cycle grows as much, over more metres.
+    expect(eyeZoom(5, 10).zoom).toBeCloseTo(Math.sqrt(most))
   })
 
   it('puts the vanishing point on the horizon and covers the screen below it', () => {

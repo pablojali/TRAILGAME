@@ -17,6 +17,7 @@ export function RaceView({
   density = 1,
   photoTrail = false,
   eyeTrail = false,
+  eyeCycle,
 }: {
   source: RaceViewSource
   onFps?: (fps: number) => void
@@ -30,6 +31,8 @@ export function RaceView({
   photoTrail?: boolean
   /** The ground is one eye-level picture of the trail, growing and starting again (eyeTrail.ts). */
   eyeTrail?: boolean
+  /** Metres run before the eye-level picture starts again. */
+  eyeCycle?: number
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const engineRef = useRef<RaceViewEngine | null>(null)
@@ -74,8 +77,8 @@ export function RaceView({
   }, [photoTrail])
 
   useEffect(() => {
-    engineRef.current?.setEyeTrail(eyeTrail)
-  }, [eyeTrail])
+    engineRef.current?.setEyeTrail(eyeTrail, eyeCycle)
+  }, [eyeTrail, eyeCycle])
 
   const videoUrl = video?.url ?? null
   const videoShift = video?.shift ?? 0

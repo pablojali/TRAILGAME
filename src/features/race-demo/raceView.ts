@@ -2,7 +2,7 @@ import { ArtLibrary, artUrl, makeBackdrop, makeDecorSprites, makeForestBand } fr
 import { backLayers, SpriteCache } from './backSprites'
 import { AID_CLEAR, drawAidStation } from './aidStation'
 import { DecorArt } from './decorArt'
-import { eyePlacement, eyeZoom } from './eyeTrail'
+import { EYE_CYCLE, eyePlacement, eyeZoom } from './eyeTrail'
 import { SceneArt } from './sceneArt'
 import { VideoBackdrop } from './videoBackdrop'
 import { drawRunner } from './drawRunner'
@@ -115,6 +115,8 @@ export class RaceViewEngine {
   private photoTrail = false
   /** The ground is one eye-level picture of the trail (`ground/eye-trail`, eyeTrail.ts), when set. */
   private eyeTrail = false
+  /** Metres run before the eye-level picture starts again. */
+  private eyeCycle = EYE_CYCLE
   /** A soft round shadow, drawn squashed under each piece of scenery. */
   private readonly shadow = makeShadow()
   /** How far the clip is moved up (−) or down (+), a fraction of the screen, to line up its horizon. */
@@ -189,8 +191,9 @@ export class RaceViewEngine {
    * growing and starting again every few strides; the engine adds only the sky, a few trees and the
    * runners). The trail runs straight.
    */
-  setEyeTrail(on: boolean): void {
+  setEyeTrail(on: boolean, cycle = EYE_CYCLE): void {
     this.eyeTrail = on
+    this.eyeCycle = Math.max(0.5, cycle)
   }
 
   /** More or fewer pines, bushes and grass (1 = as designed); the pool is laid out afresh. */
@@ -525,7 +528,7 @@ export class RaceViewEngine {
    */
   private drawEyeTrail(ctx: CanvasRenderingContext2D, cam: Camera, picture: HTMLCanvasElement): void {
     const place = eyePlacement(cam, picture.width, picture.height)
-    const { zoom, next, fade } = eyeZoom(this.odometer)
+    const { zoom, next, fade } = eyeZoom(this.odometer, this.eyeCycle)
     const at = (grown: number) => {
       const s = place.scale * grown
       ctx.drawImage(picture, place.x - place.vanishX * s, place.y - place.vanishY * s, picture.width * s, picture.height * s)

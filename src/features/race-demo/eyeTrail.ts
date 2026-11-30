@@ -12,17 +12,23 @@ import type { Camera } from './projection'
 export const EYE_VANISH = { x: 509 / 1024, y: -4 / 581 }
 /** The camera the picture was taken with: its height (m) and focal length (a share of the picture's width). */
 export const EYE_CAMERA = { height: 1.57, focal: 800 / 1024 }
-/** Metres run before the picture starts again (about two strides). */
-export const EYE_CYCLE = 1.6
-/** The depth (m) whose ground the growing picture moves exactly as far as the runner runs. */
-export const EYE_MATCH_Z = 6
+/**
+ * Metres run before the picture starts again (owner, 30 November 2026: several metres, not two
+ * strides); the debug panel can change it.
+ */
+export const EYE_CYCLE = 5
+/**
+ * How much the picture grows over one cycle. With a cycle of `c` metres, the ground `c / (1 − 1/1.5)`
+ * metres ahead (15 m for 5 m) moves exactly as far as the runner runs; nearer ground a little less.
+ */
+export const EYE_GROWTH = 1.5
 /** The last share of each cycle, during which the next start fades in. */
 export const EYE_FADE = 0.3
 
 /** How much the picture has grown at a distance run: `zoom` now, `next` the next start's, faded in by `fade` (0–1). */
-export function eyeZoom(odometer: number): { zoom: number; next: number; fade: number } {
-  const most = 1 / (1 - EYE_CYCLE / EYE_MATCH_Z)
-  const phase = (((odometer % EYE_CYCLE) + EYE_CYCLE) % EYE_CYCLE) / EYE_CYCLE
+export function eyeZoom(odometer: number, cycle = EYE_CYCLE): { zoom: number; next: number; fade: number } {
+  const most = EYE_GROWTH
+  const phase = (((odometer % cycle) + cycle) % cycle) / cycle
   // Growing by the same factor each step looks like running at an even speed.
   const zoom = Math.pow(most, phase)
   const t = Math.min(1, Math.max(0, (phase - (1 - EYE_FADE)) / EYE_FADE))

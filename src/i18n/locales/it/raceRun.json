@@ -157,5 +157,10 @@
   "raceRun.prepAdvice.freshLong": "Parti fresco (fatica {fatigue}). Oggi spingere costa meno: puoi accelerare in alcuni tratti.",
   "raceRun.crossing": "Tagliando il traguardo…",
   "raceRun.crossingDescription": "Gara senza ristori: dritti al traguardo.",
-  "raceRun.retry": "Riprova"
+  "raceRun.retry": "Riprova",
+  "raceRun.live.bib": "Pettorale {bib}",
+  "raceRun.live.toAid": "Vai al ristoro",
+  "raceRun.live.skip": "Salta",
+  "raceRun.live.description": "La gara su questo tratto, punto per punto.",
+  "raceRun.live.toFinish": "Vai al traguardo"
 }

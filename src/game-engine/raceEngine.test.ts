@@ -18,7 +18,8 @@ import {
   typicalRunner,
   type StepContext,
 } from './raceEngine'
-import { getRaceFatigue, getRaceReport, previewStep, projectRace, raceCurrentDay, startRace, stepRace } from './races'
+import { getRaceFatigue, getRaceReport, previewStep, projectRace, raceCurrentDay, segmentRunners, startRace, stepRace } from './races'
+import { checkpointShares, liveStandings, LIVE_CHECKPOINTS } from './majorRace'
 import { courseEffortKm, generateCourse, raceSeconds } from './raceSimulation'
 import { executeCurrentDay } from './training'
 
@@ -340,6 +341,31 @@ describe('race in progress', () => {
     if (!started.ok) throw new Error(started.error)
     expect(startRace(started.state, SUNDAY, entryId, { intensity: 'target', gel: false, bar: false }, T0)).toEqual({ ok: false, error: 'race-in-progress' })
     expect(executeCurrentDay(started.state, SUNDAY, T0)).toEqual({ ok: false, error: 'race-day' })
+  })
+
+  it('follows each segment live with the whole field, ending in the official order (owner request, 30 November 2026)', () => {
+    const { state, entryId } = raceSunday('RACE-007') // 4 segments
+    const started = startRace(state, SUNDAY, entryId, { intensity: 'target', gel: false, bar: false }, T0)
+    if (!started.ok) throw new Error(started.error)
+    const stepped = stepRace(started.state, { segment: 1, stop: 'slow', intensity: 'hard' }, T0)
+    if (!stepped.ok || stepped.value.finished) throw new Error('not stepped')
+    const active = stepped.value.state.activeRace!
+    const segments = getRaceSegments(getRace('RACE-007')!)
+    for (const k of [0, 1]) {
+      const runners = segmentRunners(active, active.splits, k)!
+      expect(runners).toHaveLength(RACE_STRATEGY.fieldSize)
+      const me = runners.find((r) => r.me)!
+      expect(me.arriveS).toBe(active.splits[k]!.arrivalS)
+      runners.forEach((r) => expect(r.arriveS).toBeGreaterThan(r.departS))
+      // Bibs do not give the finishing order away, and are all different.
+      expect(new Set(runners.map((r) => r.bib)).size).toBe(RACE_STRATEGY.fieldSize)
+      const end = liveStandings(runners, checkpointShares(segments[k]!.pieces), LIVE_CHECKPOINTS)
+      expect(end.find((row) => row.slot === me.slot)!.position).toBe(active.splits[k]!.position)
+    }
+    // The second segment starts after the slow stop.
+    const second = segmentRunners(active, active.splits, 1)!.find((r) => r.me)!
+    expect(second.departS).toBe(active.splits[0]!.arrivalS + active.splits[0]!.stopS!)
+    expect(segmentRunners(active, active.splits, 2)).toBeNull()
   })
 
   it('steps one aid station at a time, refusing stale steps, and finishes once with the splits', () => {

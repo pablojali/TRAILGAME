@@ -986,6 +986,13 @@ Fitness 0 by week 6:
   not started within 5 s. Format and naming: `assets/race/clips/README.md`. The server step is
   sent once from the tap; the clip only delays showing its result. The screen also waits for the
   last step before moving to the result, so the level-up note reaches the result screen.
+- **Segment live tracking in NPC races** (owner request, 30 November 2026): after each segment
+  (and its clip), the segment is followed live as in the Majors: `SegmentTracker`
+  (`features/majors/LiveTracker.tsx`, shared with the Majors) shows the profile with its 8
+  checkpoints, the map, the top 5 and the gaps, one checkpoint a second (Skip shows the end), then
+  "On to the aid station" / "On to the finish". The field comes from `segmentRunners`
+  (`game-engine/races.ts`): the edition's rivals (shown by bib, shuffled so bibs do not give the
+  finishing order away) and the player's splits; at the last checkpoint the order is the official one.
 
 ### Simple strategy, stops by race length, nutrition default (owner decisions, 2 November 2026)
 

@@ -157,5 +157,10 @@
   "raceRun.prepAdvice.freshLong": "Du startest frisch (Ermüdung {fatigue}). Hartes Tempo kostet heute weniger: du kannst einige Abschnitte forcieren.",
   "raceRun.crossing": "Zieleinlauf…",
   "raceRun.crossingDescription": "Rennen ohne Verpflegung: direkt ins Ziel.",
-  "raceRun.retry": "Erneut versuchen"
+  "raceRun.retry": "Erneut versuchen",
+  "raceRun.live.bib": "Startnummer {bib}",
+  "raceRun.live.toAid": "Weiter zur Verpflegung",
+  "raceRun.live.skip": "Überspringen",
+  "raceRun.live.description": "Das Feld auf diesem Abschnitt, Punkt für Punkt.",
+  "raceRun.live.toFinish": "Weiter zum Ziel"
 }

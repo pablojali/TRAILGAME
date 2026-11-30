@@ -858,3 +858,51 @@ export function previewPlannedSegment(
   }
   return { startS: progress.elapsedS, startFatigue: progress.fatigue, options, stops, finishS: whole.elapsedS, fatigueAtFinish: Math.min(100, whole.fatigue) }
 }
+
+/** A runner of a segment as the live tracking shows it: when they left and reached its end. */
+export interface SegmentRunner {
+  slot: number
+  /** Race bib of a rival; null for the player. */
+  bib: number | null
+  me: boolean
+  departS: number
+  arriveS: number
+}
+
+/**
+ * Every runner on segment `segment` (0-based) of a race in progress (owner request, 30 November
+ * 2026: the Majors' live tracking between aid stations in the NPC races too): the rivals from the
+ * edition's field, the player from their splits (`splits`: the race's splits once the segment was
+ * run, from the race in progress or its result). Null when the segment was not run.
+ */
+export function segmentRunners(active: ActiveRace, splits: readonly RaceSplit[], segment: number): SegmentRunner[] | null {
+  const race = raceOfActive(active)
+  const mine = splits[segment]
+  if (!race || !mine) return null
+  const field = fieldOf(active, race)
+  if (segment >= field.segments.length) return null
+  const previous = segment > 0 ? splits[segment - 1] : undefined
+  const last = segment === field.segments.length - 1
+  const rivals = field.rivalFinishS.length
+  // Bibs shuffled over the rivals, so they do not give the finishing order away.
+  const step = [7, 11, 13, 17, 19, 23].find((k) => gcd(k, rivals) === 1) ?? 1
+  const runners: SegmentRunner[] = field.rivalFinishS.map((finish, i) => ({
+    slot: i + 1,
+    bib: 2 + ((i * step) % rivals),
+    me: false,
+    departS: segment === 0 ? 0 : field.rivalArrivalsS[segment - 1]![i]! + field.rivalStopsS[i]!,
+    arriveS: last ? finish : field.rivalArrivalsS[segment]![i]!,
+  }))
+  runners.push({
+    slot: 0,
+    bib: null,
+    me: true,
+    departS: previous ? previous.arrivalS + (previous.stopS ?? 0) : 0,
+    arriveS: mine.arrivalS,
+  })
+  return runners
+}
+
+function gcd(a: number, b: number): number {
+  return b === 0 ? a : gcd(b, a % b)
+}

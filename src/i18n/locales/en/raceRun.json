@@ -157,5 +157,10 @@
   "raceRun.prepAdvice.freshLong": "You start fresh (fatigue {fatigue}). Hard costs less today: you can push some segments.",
   "raceRun.crossing": "Crossing the finish…",
   "raceRun.crossingDescription": "A race without aid stations: straight to the finish.",
-  "raceRun.retry": "Try again"
+  "raceRun.retry": "Try again",
+  "raceRun.live.bib": "Bib {bib}",
+  "raceRun.live.toAid": "On to the aid station",
+  "raceRun.live.skip": "Skip",
+  "raceRun.live.description": "The field on this segment, checkpoint by checkpoint.",
+  "raceRun.live.toFinish": "On to the finish"
 }

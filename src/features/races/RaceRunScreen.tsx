@@ -16,6 +16,8 @@ import { isRaceDayToday } from '../../game-engine/raceSchedule'
 import {
   getEntry,
   raceOfActive,
+  segmentRunners,
+  type SegmentRunner,
   estimateFirstSegment,
   fatigueAtFinishBeforeStart,
   getRaceReport,
@@ -28,6 +30,10 @@ import {
   type RaceStartError,
   type RaceStepError,
 } from '../../game-engine/races'
+import type { ActiveRace } from '../../game-engine/gameState'
+import { LIVE_CHECKPOINTS } from '../../game-engine/majorRace'
+import { SegmentTracker } from '../majors/LiveTracker'
+import majorStyles from '../majors/Majors.module.css'
 import type { ServerError } from '../../repositories/supabase/careerOpsClient'
 import {
   INTENSITY_IDS,
@@ -100,7 +106,11 @@ export function RaceRunScreen() {
   // A start or step waiting for the server: the screen does not move on by itself meanwhile.
   const [waiting, setWaiting] = useState(false)
   // The segment clip being shown (owner request, 3 November 2026), and the finish it leads to.
-  const [clipRun, setClipRun] = useState<{ segment: number; ready: boolean; finished: RaceDayResult | null } | null>(null)
+  // `before`: the race in progress before the step (the finish ends it), for the live tracking.
+  const [clipRun, setClipRun] = useState<{ segment: number; ready: boolean; finished: RaceDayResult | null; before: ActiveRace | null } | null>(null)
+  // After the clip, the segment just run followed live as in the Majors (owner request, 30 November
+  // 2026), then the aid station or the finish it leads to.
+  const [live, setLive] = useState<{ segment: number; finished: RaceDayResult | null; before: ActiveRace | null } | null>(null)
   const { t } = useI18n()
 
   /**
@@ -113,22 +123,39 @@ export function RaceRunScreen() {
     outcome: (result: R) => { ok: boolean; finished: RaceDayResult | null },
   ): Promise<R> {
     const clip = race ? raceClip(race.id, segment) : null
+    const before = state.activeRace
     setWaiting(true)
-    if (clip) setClipRun({ segment, ready: false, finished: null })
+    if (clip) setClipRun({ segment, ready: false, finished: null, before })
     const result = await action()
     const { ok, finished: raced } = outcome(result)
     setWaiting(false)
     if (!ok) setClipRun(null)
-    else if (clip) setClipRun({ segment, ready: true, finished: raced })
-    else if (raced) setFinished(raced)
+    else if (clip) setClipRun({ segment, ready: true, finished: raced, before })
+    else after({ segment, finished: raced, before })
     return result
   }
 
-  const clipFinish = useRef<RaceDayResult | null>(null)
-  clipFinish.current = clipRun?.finished ?? null
+  /** After a segment (and its clip): follow it live when it is a segment of the race, else go on. */
+  const segmentCount = race ? getRaceSegments(race).length : 0
+  const after = useCallback(
+    (run: { segment: number; finished: RaceDayResult | null; before: ActiveRace | null }) => {
+      if (run.segment <= segmentCount) setLive(run)
+      else if (run.finished) setFinished(run.finished)
+    },
+    [segmentCount],
+  )
+  const clipRef = useRef(clipRun)
+  clipRef.current = clipRun
   const clipDone = useCallback(() => {
-    const raced = clipFinish.current
+    const run = clipRef.current
     setClipRun(null)
+    if (run) after(run)
+  }, [after])
+  const liveFinish = useRef<RaceDayResult | null>(null)
+  liveFinish.current = live?.finished ?? null
+  const liveDone = useCallback(() => {
+    const raced = liveFinish.current
+    setLive(null)
     if (raced) setFinished(raced)
   }, [])
 
@@ -154,18 +181,29 @@ export function RaceRunScreen() {
   const overlay = clipRun && clip && (
     <RaceClipPlayer clip={clip} title={clipTitle(race, clipRun.segment, t)} ready={clipRun.ready} onDone={clipDone} />
   )
+  const liveActive = live && (state.activeRace ?? live.before)
+  const liveView = live && (
+    <SegmentLive
+      race={race}
+      segment={live.segment}
+      runners={liveActive && segmentRunners(liveActive, live.finished?.entry.result.splits ?? state.activeRace?.splits ?? [], live.segment - 1)}
+      name={state.athlete.name}
+      onDone={liveDone}
+    />
+  )
   if (entry.status === 'finished') {
-    // Just finished here: wait for the result (and its clip) before going to the result.
-    return waiting || clipRun ? overlay : <Navigate to={`/races/results/${entry.id}`} replace />
+    // Just finished here: wait for the result (its clip, the last segment live) before going to it.
+    return waiting || clipRun || live ? (liveView ?? overlay) : <Navigate to={`/races/results/${entry.id}`} replace />
   }
   if (state.activeRace?.entryId === entry.id) {
     // A race without aid stations (one segment) was run whole at the start: cross the finish.
     const report = getRaceReport(state)
     const atFinish = report !== null && report.segmentsDone >= report.segmentCount
+    if (liveView) return liveView
     return (
       <>
         {atFinish ? (
-          <CrossFinish ready={clipRun === null} present={present} />
+          <CrossFinish ready={clipRun === null && live === null} present={present} />
         ) : retiresHere(state.activeRace, race) ? (
           <Retire race={race} />
         ) : (
@@ -521,6 +559,56 @@ function Meter({ label, value, tone }: { label: string; value: number; tone: 'en
         {formatFatigue(value)}
       </dd>
     </div>
+  )
+}
+
+/** Time between two checkpoints of the live segment, ms. */
+const LIVE_STEP_MS = 1000
+
+/**
+ * The segment just run, followed live as in the Majors (owner request, 30 November 2026): the
+ * tracking (profile with its checkpoints, the map, the top 5 and the gaps), revealed one checkpoint
+ * a second; Skip shows the end. Then on to the aid station, or to the finish.
+ */
+function SegmentLive({
+  race,
+  segment,
+  runners,
+  name,
+  onDone,
+}: {
+  race: Race
+  /** 1-based. */
+  segment: number
+  runners: SegmentRunner[] | null
+  /** The player's name. */
+  name: string
+  onDone(): void
+}) {
+  const { t } = useI18n()
+  const [step, setStep] = useState(0)
+  const segments = getRaceSegments(race)
+  const info = segments[segment - 1]
+  const done = step >= LIVE_CHECKPOINTS || !runners || !info
+  useEffect(() => {
+    if (done) return
+    const timer = window.setTimeout(() => setStep((n) => n + 1), LIVE_STEP_MS)
+    return () => window.clearTimeout(timer)
+  }, [step, done])
+  const tracked = (runners ?? []).map((r) => ({ ...r, name: r.me ? name : t('raceRun.live.bib', { bib: r.bib ?? 0 }) }))
+  return (
+    <Screen eyebrow={race.name} title={clipTitle(race, segment, t)} description={t('raceRun.live.description')}>
+      <div className={majorStyles.panel}>
+        {info && runners && <SegmentTracker raceId={race.id} segment={info} number={segment} runners={tracked} step={Math.min(step, LIVE_CHECKPOINTS)} />}
+        <button
+          type="button"
+          className={`${button.button} ${done ? button.primary : button.secondary}`}
+          onClick={done ? onDone : () => setStep(LIVE_CHECKPOINTS)}
+        >
+          {done ? t(segment >= segments.length ? 'raceRun.live.toFinish' : 'raceRun.live.toAid') : t('raceRun.live.skip')}
+        </button>
+      </div>
+    </Screen>
   )
 }
 

@@ -162,6 +162,12 @@ describe('Race Detail', () => {
   })
 })
 
+/** The segment just run, followed live (owner request, 30 November 2026): skip to its end, go on. */
+async function passLive(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole('button', { name: 'Skip' }))
+  await user.click(await screen.findByRole('button', { name: /^On to the (aid station|finish)$/ }))
+}
+
 describe('Race day and results', () => {
   async function enterAndStart(user: ReturnType<typeof userEvent.setup>) {
     await user.click(screen.getByRole('button', { name: 'Enter race' }))
@@ -173,11 +179,13 @@ describe('Race day and results', () => {
   /** From the preparation: Start at Target pace, then the default stop and intensity to the finish. */
   async function runToFinish(user: ReturnType<typeof userEvent.setup>) {
     await user.click(await screen.findByRole('button', { name: 'Start race' }))
+    await passLive(user)
     // Each segment is confirmed asynchronously (by the server when one is configured).
     for (;;) {
       const next = await screen.findByRole('button', { name: /stop, (continue|run to the finish)$/ })
       const last = /finish/.test(next.textContent ?? '')
       await user.click(next)
+      await passLive(user)
       if (last) break
     }
     await screen.findByRole('tab', { name: 'Result' })
@@ -311,6 +319,10 @@ describe('Race day and results', () => {
     await user.click(screen.getByRole('button', { name: 'Hard' }))
     expect(screen.getByText(/^9% faster, 60% more fatigue/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Start race' }))
+    // Segment 1 followed live as in the Majors (owner request, 30 November 2026): the field's top 5.
+    const tracking = await screen.findByRole('region', { name: /^Live · checkpoint 0 of 8/ })
+    expect(within(tracking).getAllByRole('listitem')).toHaveLength(5)
+    await passLive(user)
 
     // Aid station 1: report, then the stop and intensity for segment 2.
     expect(await screen.findByText(/Aid station 1 of 3/)).toBeInTheDocument()
@@ -325,6 +337,7 @@ describe('Race day and results', () => {
     await user.click(screen.getByRole('button', { name: 'Slow 2:50 min' }))
     await user.click(screen.getByRole('button', { name: 'Easy' }))
     await user.click(screen.getByRole('button', { name: 'Slow stop, continue' }))
+    await passLive(user)
     expect(await screen.findByText(/Aid station 2 of 3/)).toBeInTheDocument()
     save = readSave()!.state
     expect(save.activeRace!.splits.map((s) => [s.intensity, s.stop ?? null])).toEqual([
@@ -340,7 +353,9 @@ describe('Race day and results', () => {
     expect(await screen.findByText(/Aid station 2 of 3/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Quick 20 s' }))
     await user.click(screen.getByRole('button', { name: 'Quick stop, continue' }))
+    await passLive(user)
     await user.click(await screen.findByRole('button', { name: 'Normal stop, run to the finish' }))
+    await passLive(user)
     await screen.findByRole('tab', { name: 'Result' })
     expect(again.router.state.location.pathname).toBe('/races/results/entry-1')
 

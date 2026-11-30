@@ -157,5 +157,10 @@
   "raceRun.prepAdvice.freshLong": "Llegas fresco (fatiga {fatigue}). Hoy ir Fuerte cuesta menos: puedes apretar en algunos tramos.",
   "raceRun.crossing": "Cruzando la meta…",
   "raceRun.crossingDescription": "Carrera sin avituallamientos: directo a la meta.",
-  "raceRun.retry": "Reintentar"
+  "raceRun.retry": "Reintentar",
+  "raceRun.live.bib": "Dorsal {bib}",
+  "raceRun.live.toAid": "Ir al PA",
+  "raceRun.live.skip": "Saltar",
+  "raceRun.live.description": "Así va el tramo, punto a punto.",
+  "raceRun.live.toFinish": "Ir a la meta"
 }

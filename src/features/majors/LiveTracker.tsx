@@ -3,6 +3,7 @@ import { getRace } from '../../domain/races/races'
 import { checkpointShares, liveStandings, LIVE_CHECKPOINTS, majorField } from '../../game-engine/majorRace'
 import { useI18n } from '../../i18n/i18n'
 import type { LiveRace as LiveRaceView } from '../../server/majorOps'
+import type { RaceSegment } from '../../game-engine/raceEngine'
 import { durationText } from '../races/raceText'
 import { courseMapping, heightAt as profileHeight, segmentProfile } from '../races/profile'
 import { CourseMap } from './CourseMap'
@@ -20,20 +21,51 @@ const HEIGHT = 34
  * the official one.
  */
 export function LiveTracker({ race, raceId, ends, now }: { race: LiveRaceView; raceId: string; ends: number; now: number }) {
-  const { t } = useI18n()
   const segment = useMemo(() => {
     const course = getRace(raceId)
     return course ? (majorField(course).segments[race.category.segment] ?? null) : null
   }, [raceId, race.category.segment])
-  const shares = useMemo(() => (segment ? checkpointShares(segment.pieces) : []), [segment])
-  if (!segment || race.live.length === 0 || shares.length === 0) return null
-
+  if (!segment || race.live.length === 0) return null
   const length = race.runningS * 1000
   const share = Math.min(1, Math.max(0, 1 - (ends - now) / length))
   const step = Math.min(LIVE_CHECKPOINTS, Math.floor(share * LIVE_CHECKPOINTS + 1e-9))
-  const rows = liveStandings(race.live, shares, step)
-  const before = step > 0 ? liveStandings(race.live, shares, step - 1) : rows
-  const bySlot = new Map(race.live.map((r) => [r.slot, r]))
+  return <SegmentTracker raceId={raceId} segment={segment} number={race.category.segment + 1} runners={race.live} step={step} />
+}
+
+/** A runner on the tracked segment. */
+export interface TrackedRunner {
+  slot: number
+  name: string
+  me: boolean
+  departS: number
+  arriveS: number
+}
+
+/**
+ * The live tracking of one segment at checkpoint `step` (0 to `LIVE_CHECKPOINTS`): shared by the
+ * Majors and, since 30 November 2026 (owner request), the NPC races between aid stations.
+ */
+export function SegmentTracker({
+  raceId,
+  segment,
+  number,
+  runners,
+  step,
+}: {
+  raceId: string
+  segment: RaceSegment
+  /** 1-based, for the map's label. */
+  number: number
+  runners: readonly TrackedRunner[]
+  step: number
+}) {
+  const { t } = useI18n()
+  const shares = useMemo(() => checkpointShares(segment.pieces), [segment])
+  if (runners.length === 0 || shares.length === 0) return null
+
+  const rows = liveStandings(runners, shares, step)
+  const before = step > 0 ? liveStandings(runners, shares, step - 1) : rows
+  const bySlot = new Map(runners.map((r) => [r.slot, r]))
   const mine = rows.find((r) => bySlot.get(r.slot)?.me)
   const minePrevious = mine && before.find((r) => r.slot === mine.slot)
   const change = mine && minePrevious ? minePrevious.position - mine.position : 0
@@ -110,7 +142,7 @@ export function LiveTracker({ race, raceId, ends, now }: { race: LiveRaceView; r
           fromKm={mapping.toCourseKm(segment.startM)}
           toKm={mapping.toCourseKm(segment.startM + segment.distanceM)}
           runners={rows.map((row) => ({ km: mapping.toCourseKm(segment.startM + row.distanceShare * segment.distanceM), me: !!bySlot.get(row.slot)?.me }))}
-          label={t('major.map.label', { n: race.category.segment + 1 })}
+          label={t('major.map.label', { n: number })}
         />
       )}
       <div className={styles.trackerBox}>

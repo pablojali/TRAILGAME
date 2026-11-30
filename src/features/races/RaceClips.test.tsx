@@ -48,6 +48,10 @@ describe('race clips (owner request, 3 November 2026)', () => {
     expect(localStorage.getItem('trailgame.clipSound')).toBe('on')
     expect(readSave()!.state.activeRace).not.toBeNull()
     await user.click(screen.getByRole('button', { name: 'Skip' }))
+    // Then the segment followed live (owner request, 30 November 2026), and the aid station.
+    expect(await screen.findByRole('heading', { level: 1, name: /^Forest First Steps · Segment 1 of 2/ })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Skip' }))
+    await user.click(screen.getByRole('button', { name: 'On to the aid station' }))
     expect(await screen.findByText(/Aid station 1 of 1/)).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 
@@ -56,6 +60,8 @@ describe('race clips (owner request, 3 November 2026)', () => {
     await screen.findByRole('dialog', { name: /Segment 2 of 2/ })
     expect(view.router.state.location.pathname).toBe('/races/run/entry-1')
     await user.click(screen.getByRole('button', { name: 'Skip' }))
+    await user.click(await screen.findByRole('button', { name: 'Skip' }))
+    await user.click(screen.getByRole('button', { name: 'On to the finish' }))
     await screen.findByRole('tab', { name: 'Result' })
     expect(view.router.state.location.pathname).toBe('/races/results/entry-1')
   })

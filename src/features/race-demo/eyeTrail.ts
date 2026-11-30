@@ -8,10 +8,17 @@ import type { Camera } from './projection'
  * starts again, the next start fading in over the end. See docs/RACE_BACK_VIEW_DEMO.md.
  */
 
-/** The picture's vanishing point, as shares of its width and height (the owner's photo: 509, −4 of 1024 × 581). */
-export const EYE_VANISH = { x: 509 / 1024, y: -4 / 581 }
-/** The camera the picture was taken with: its height (m) and focal length (a share of the picture's width). */
-export const EYE_CAMERA = { height: 1.57, focal: 800 / 1024 }
+/**
+ * The picture's vanishing point, on its horizon, as shares of its width and height (the owner's
+ * picture of 30 November 2026: 690, 12 of 1376 × 768, the far hills' foot).
+ */
+export const EYE_VANISH = { x: 690 / 1376, y: 12 / 768 }
+/**
+ * The camera the picture was taken with: its height (m) and focal length (a share of the picture's
+ * width; a usual 70° lens). Only used to size the picture, which is never drawn smaller than the
+ * screen below the horizon.
+ */
+export const EYE_CAMERA = { height: 1.6, focal: 0.714 }
 /**
  * Metres run before the picture starts again (owner, 30 November 2026: several metres, not two
  * strides); the debug panel can change it.

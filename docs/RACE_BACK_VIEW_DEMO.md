@@ -178,8 +178,10 @@ Faster running loops faster; standing still, it stops. The ground near the camer
 slower than it should, the far ground a little faster: it is not real motion, only its feel.
 For a new picture: a straight trail to a vanishing point in the middle of the picture's width and
 at (or just above) its top edge, ground only (the engine draws the sky), any size; its vanishing
-point and camera are in `eyeTrail.ts` (`EYE_VANISH`, `EYE_CAMERA`). The first one is the owner's
-photo, 1024 × 581, vanishing point (509, −4), taken about 1.57 m high with a focal of 800 px.
+point and camera are in `eyeTrail.ts` (`EYE_VANISH`, `EYE_CAMERA`). The current one is the owner's
+picture of 30 November 2026, 1376 × 768, horizon and vanishing point at (690, 12). It is drawn
+whole, only scaled (never stretched one way more than the other); on a screen narrower than the
+picture its sides are cut.
 
 **`scene/mountains`:** the far hills, on the horizon. A picture without transparency is taken as
 painted on white: the engine turns the white into sky (the mist becomes a thin veil) and cuts the

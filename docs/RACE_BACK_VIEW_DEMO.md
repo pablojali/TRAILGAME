@@ -15,8 +15,9 @@ touch the game's races.
 **Debug panel (top left):**
 - **Speed:** the player's speed in m/s; 0 stops the runner.
 - **Forest density:** more or fewer pines, bushes and grass (100% as designed).
-- **Ground:** the meadow and trail textures, or the **photo trail** (one photo for the trail and its
-  sides; switching to it keeps five rivals).
+- **Ground:** the meadow and trail textures, the **photo trail from above** (one photo for the
+  trail and its sides), or the **photo trail at eye level** (one picture that loops); switching to
+  either photo keeps five rivals.
 - **Run to the aid station (6 s):** plays a segment (see below); **Leave the aid station** runs on.
 - **Background:** the drawn scene, or a clip (owner, 30 November 2026: to compare a filmed or
   generated video with the drawn scene). Bundled clips are `assets/race/back-view/video/{name}.mp4`;
@@ -162,6 +163,22 @@ spans 14 m across (the trail about 1.2 m of it), repeats ahead mirrored only alo
 side by side beyond 7 m each way. On it the runners keep 35% of their usual distance from the
 trail's middle. Photos taken at eye level do not work: their own perspective would have to be
 undone first, and the ground next to the camera is missing from them.
+
+**`ground/eye-trail`:** the eye-level trail (owner, 30 November 2026: simpler for the engine and
+for the art, the trail designed whole in one picture): a picture of a straight trail seen from a
+runner's eyes, its sides and its grass and rocks its own. The engine adds only the sky, the hills, a
+few trees (at least 5 m from the trail, gone 9 m from the camera) and the runners, and the trail
+runs straight (no bends). The picture's vanishing point goes on the horizon, in the middle; it is
+sized so its ground matches the engine's camera, or larger to cover the screen below the horizon.
+To run, it grows from its vanishing point, as the ground does when one walks toward it: over 1.6 m
+run (about two strides) it grows by the factor that moves the ground 6 m ahead exactly as far as
+the runner ran, and then starts again, the next start fading in over the last 30% of each cycle.
+Faster running loops faster; standing still, it stops. The ground near the camera moves a little
+slower than it should, the far ground a little faster: it is not real motion, only its feel.
+For a new picture: a straight trail to a vanishing point in the middle of the picture's width and
+at (or just above) its top edge, ground only (the engine draws the sky), any size; its vanishing
+point and camera are in `eyeTrail.ts` (`EYE_VANISH`, `EYE_CAMERA`). The first one is the owner's
+photo, 1024 × 581, vanishing point (509, −4), taken about 1.57 m high with a focal of 800 px.
 
 **`scene/mountains`:** the far hills, on the horizon. A picture without transparency is taken as
 painted on white: the engine turns the white into sky (the mist becomes a thin veil) and cuts the

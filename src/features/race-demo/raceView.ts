@@ -2,6 +2,7 @@ import { ArtLibrary, artUrl, makeBackdrop, makeDecorSprites, makeForestBand } fr
 import { backLayers, SpriteCache } from './backSprites'
 import { AID_CLEAR, drawAidStation } from './aidStation'
 import { DecorArt } from './decorArt'
+import { eyePlacement, eyeZoom } from './eyeTrail'
 import { SceneArt } from './sceneArt'
 import { VideoBackdrop } from './videoBackdrop'
 import { drawRunner } from './drawRunner'
@@ -43,6 +44,13 @@ const TUFTS_UP_TO = 25
 
 /** Trees are gone by this depth (metres), fading in from a little further. */
 const DECOR_TREE_FADE = 4.5
+
+/**
+ * On the eye-level picture, trees stand at least this far (m) from the trail and are gone by the
+ * second depth: near the camera they would stand on the picture's own grass and rocks.
+ */
+const EYE_TREE_SIDE = 5
+const EYE_TREE_FADE = 9
 
 /** The shadow under each kind of scenery: its width (a share of the piece's) and darkness. */
 const DECOR_SHADOW: Partial<Record<Decor['kind'], { width: number; alpha: number }>> = {
@@ -105,6 +113,8 @@ export class RaceViewEngine {
   private readonly video = new VideoBackdrop()
   /** The ground is the owner's photo of a narrow trail (`ground/photo-trail`), when set. */
   private photoTrail = false
+  /** The ground is one eye-level picture of the trail (`ground/eye-trail`, eyeTrail.ts), when set. */
+  private eyeTrail = false
   /** A soft round shadow, drawn squashed under each piece of scenery. */
   private readonly shadow = makeShadow()
   /** How far the clip is moved up (−) or down (+), a fraction of the screen, to line up its horizon. */
@@ -172,6 +182,15 @@ export class RaceViewEngine {
    */
   setPhotoTrail(on: boolean): void {
     this.photoTrail = on
+  }
+
+  /**
+   * The eye-level trail (owner, 30 November 2026: one picture of the trail from a runner's eyes,
+   * growing and starting again every few strides; the engine adds only the sky, a few trees and the
+   * runners). The trail runs straight.
+   */
+  setEyeTrail(on: boolean): void {
+    this.eyeTrail = on
   }
 
   /** More or fewer pines, bushes and grass (1 = as designed); the pool is laid out afresh. */
@@ -253,7 +272,9 @@ export class RaceViewEngine {
     const cam = this.camera
     // Over a clip the trail runs straight: the clip's own bends are its own.
     const onVideo = this.video.ready
-    const bend = onVideo ? 0 : bendAt(this.odometer)
+    // So does the eye-level picture's: its trail runs straight to its vanishing point.
+    const eye = this.eyeTrail && !onVideo ? this.sceneArt.eyeTrail() : null
+    const bend = onVideo || eye ? 0 : bendAt(this.odometer)
     const playerPose: Pose = this.playerGait.intensity > 0.01 ? runnerPose(this.playerGait.phase, this.playerGait.intensity) : STANDING
     ctx.setTransform(this.pixelRatio, 0, 0, this.pixelRatio, 0, 0)
 
@@ -284,20 +305,23 @@ export class RaceViewEngine {
       ground.addColorStop(0, '#6f7a52')
       ground.addColorStop(0.25, '#5d6a3e')
       ground.addColorStop(1, '#4b5531')
+      if (eye) this.drawEyeTrail(ctx, cam, eye)
       const photo = this.photoTrail ? this.sceneArt.ground('photo-trail') : null
       // The photo trail is the whole ground, trail and sides (owner: one picture, not a trail and a
       // meadow); else the owner's meadow.
       const meadow = photo ?? this.sceneArt.ground('meadow')
       // Under the ground's picture, its own average colour, so the far ground it fades into matches.
-      ctx.fillStyle = meadow ? this.sceneArt.tone(photo ? 'photo-trail' : 'meadow') : ground
-      ctx.fillRect(0, cam.horizonY, cam.width, cam.height - cam.horizonY + 40)
-      const trailTexture = photo ? null : this.sceneArt.ground('trail')
-      if (meadow || trailTexture) this.drawGround(ctx, cam, bend, meadow, trailTexture, photo ? PHOTO_TILE : MEADOW_TILE)
+      if (!eye) {
+        ctx.fillStyle = meadow ? this.sceneArt.tone(photo ? 'photo-trail' : 'meadow') : ground
+        ctx.fillRect(0, cam.horizonY, cam.width, cam.height - cam.horizonY + 40)
+        const trailTexture = photo ? null : this.sceneArt.ground('trail')
+        if (meadow || trailTexture) this.drawGround(ctx, cam, bend, meadow, trailTexture, photo ? PHOTO_TILE : MEADOW_TILE)
+      }
       // 2. Far forest: slow drift, more than the mountains.
       if (this.forest) ctx.drawImage(this.forest, -cam.width * 0.3 - bend * cam.width * 0.12, cam.horizonY - this.forest.height + 2)
 
-      // 3. The trail.
-      this.drawTrail(ctx, cam, bend)
+      // 3. The trail (the eye-level picture has its own).
+      if (!eye) this.drawTrail(ctx, cam, bend)
     }
 
     // 4. Scenery, rivals and the player, far to near.
@@ -316,6 +340,8 @@ export class RaceViewEngine {
     for (const item of onVideo ? [] : this.pool.items) {
       const z = item.at - this.odometer
       // The aid station keeps its ground clear of trees, bushes and rocks.
+      // On the eye-level picture, only trees: its grass, bushes and rocks are the picture's own.
+      if (eye && (item.kind !== 'pine' || Math.abs(item.x) < EYE_TREE_SIDE)) continue
       if (aidZ !== null && item.kind !== 'pebble' && z > aidZ - AID_CLEAR.before && z < aidZ + AID_CLEAR.after && Math.abs(item.x) < 8) continue
       if (z > NEAR_Z && z < FAR_Z) put(z, item, null)
     }
@@ -329,7 +355,7 @@ export class RaceViewEngine {
     list.length = n
     list.sort((a, b) => b.z - a.z)
     for (const d of list) {
-      if (d.decor) this.drawDecor(ctx, cam, bend, d.decor, d.z)
+      if (d.decor) this.drawDecor(ctx, cam, bend, d.decor, d.z, !!eye)
       else if (d.runner) this.drawRival(ctx, cam, bend, d.runner, d.z)
       else if (d.aid && this.aidStation) {
         const z = d.z - 1
@@ -493,6 +519,25 @@ export class RaceViewEngine {
     ctx.globalAlpha = 1
   }
 
+  /**
+   * The eye-level picture: its vanishing point on the horizon, grown by the distance run, the next
+   * start fading in over the end of each cycle (eyeTrail.ts).
+   */
+  private drawEyeTrail(ctx: CanvasRenderingContext2D, cam: Camera, picture: HTMLCanvasElement): void {
+    const place = eyePlacement(cam, picture.width, picture.height)
+    const { zoom, next, fade } = eyeZoom(this.odometer)
+    const at = (grown: number) => {
+      const s = place.scale * grown
+      ctx.drawImage(picture, place.x - place.vanishX * s, place.y - place.vanishY * s, picture.width * s, picture.height * s)
+    }
+    at(zoom)
+    if (fade > 0.01) {
+      ctx.globalAlpha = fade
+      at(next)
+      ctx.globalAlpha = 1
+    }
+  }
+
   /** The owner's far hills: on the horizon, side by side (mirrored every other one) across the screen. */
   private drawHills(ctx: CanvasRenderingContext2D, cam: Camera, bend: number): void {
     const hills = this.sceneArt.mountains()
@@ -527,13 +572,13 @@ export class RaceViewEngine {
     }
   }
 
-  private drawDecor(ctx: CanvasRenderingContext2D, cam: Camera, bend: number, item: Decor, z: number): void {
+  private drawDecor(ctx: CanvasRenderingContext2D, cam: Camera, bend: number, item: Decor, z: number, eyeLevel = false): void {
     const p = project(cam, trailCenter(bend, z) + item.x, z)
     const h = item.size * p.scale
     if (h < 0.8 || p.x < -h * 2 || p.x > cam.width + h * 2) return
     // Trees fade out a little before the lens, so the nearest ones never fill the screen with a blur
     // (and the forest costs less to draw).
-    const near = item.kind === 'grass' ? 0.7 : item.kind === 'pine' ? DECOR_TREE_FADE : undefined
+    const near = item.kind === 'grass' ? 0.7 : item.kind === 'pine' ? (eyeLevel ? EYE_TREE_FADE : DECOR_TREE_FADE) : undefined
     const alpha = depthAlpha(z, near) * (item.kind === 'grass' ? 0.75 : 1)
     if (alpha <= 0.01) return
     ctx.globalAlpha = alpha
@@ -561,14 +606,14 @@ export class RaceViewEngine {
         ctx.drawImage(sprite, p.x - w / 2, p.y - h, w, h)
         // Tufts of the owner's grass at a tree's foot hide where it meets the ground (owner,
         // 30 November 2026: the ground looked flat, the trees set on it).
-        if (item.kind === 'pine' && z < TUFTS_UP_TO) this.drawTufts(ctx, item, p, w)
+        if (!eyeLevel && item.kind === 'pine' && z < TUFTS_UP_TO) this.drawTufts(ctx, item, p, w)
       }
     }
     ctx.globalAlpha = 1
   }
 
   private drawRival(ctx: CanvasRenderingContext2D, cam: Camera, bend: number, runner: ShownRunner, z: number): void {
-    const lane = this.photoTrail ? runner.lane * PHOTO_LANE_SHARE : runner.lane
+    const lane = this.photoTrail || this.eyeTrail ? runner.lane * PHOTO_LANE_SHARE : runner.lane
     const p = project(cam, trailCenter(bend, z) + lane, z)
     // Behind the player a rival fades as it nears the lens, so it never fills the screen.
     const alpha = runner.presence * depthAlpha(z, cam.playerZ * 0.75)

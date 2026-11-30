@@ -107,7 +107,19 @@ export class SceneArt {
     return tone
   }
 
-  /** The far hills, cut to the drawing, or null while they load or when there are none. */
+  /**
+   * The eye-level trail (`ground/eye-trail`, eyeTrail.ts), shrunk to at most 2048 px wide, or null
+   * while it loads or when there is none.
+   */
+  eyeTrail(): HTMLCanvasElement | null {
+    return this.prepared('ground/eye-trail', (image) => {
+      const scale = Math.min(1, 2048 / image.naturalWidth)
+      const out = canvas(Math.round(image.naturalWidth * scale), Math.round(image.naturalHeight * scale))
+      out?.getContext('2d')?.drawImage(image, 0, 0, out.width, out.height)
+      return out
+    })
+  }
+
   /** The owner's sky (`scene/sky`), shrunk to at most 2048 px wide, or null while it loads or when there is none. */
   sky(): HTMLCanvasElement | null {
     return this.prepared('scene/sky', (image) => {
@@ -118,6 +130,7 @@ export class SceneArt {
     })
   }
 
+  /** The far hills, cut to the drawing, or null while they load or when there are none. */
   mountains(): HTMLCanvasElement | null {
     return this.prepared('scene/mountains', (image) => {
       const scale = Math.min(1, HILLS_MAX_WIDTH / image.naturalWidth)

@@ -1,0 +1,43 @@
+import type { Camera } from './projection'
+
+/**
+ * The eye-level trail (owner, 30 November 2026): the ground is one picture of a straight trail seen
+ * from a runner's eyes, its vanishing point on the horizon, instead of textures laid in perspective.
+ * The engine adds only the sky, the hills, a few trees and the runners. To run, the picture grows
+ * from its vanishing point, as the ground does when one walks toward it, and every few strides it
+ * starts again, the next start fading in over the end. See docs/RACE_BACK_VIEW_DEMO.md.
+ */
+
+/** The picture's vanishing point, as shares of its width and height (the owner's photo: 509, −4 of 1024 × 581). */
+export const EYE_VANISH = { x: 509 / 1024, y: -4 / 581 }
+/** The camera the picture was taken with: its height (m) and focal length (a share of the picture's width). */
+export const EYE_CAMERA = { height: 1.57, focal: 800 / 1024 }
+/** Metres run before the picture starts again (about two strides). */
+export const EYE_CYCLE = 1.6
+/** The depth (m) whose ground the growing picture moves exactly as far as the runner runs. */
+export const EYE_MATCH_Z = 6
+/** The last share of each cycle, during which the next start fades in. */
+export const EYE_FADE = 0.3
+
+/** How much the picture has grown at a distance run: `zoom` now, `next` the next start's, faded in by `fade` (0–1). */
+export function eyeZoom(odometer: number): { zoom: number; next: number; fade: number } {
+  const most = 1 / (1 - EYE_CYCLE / EYE_MATCH_Z)
+  const phase = (((odometer % EYE_CYCLE) + EYE_CYCLE) % EYE_CYCLE) / EYE_CYCLE
+  // Growing by the same factor each step looks like running at an even speed.
+  const zoom = Math.pow(most, phase)
+  const t = Math.min(1, Math.max(0, (phase - (1 - EYE_FADE)) / EYE_FADE))
+  return { zoom, next: zoom / most, fade: t * t * (3 - 2 * t) }
+}
+
+/**
+ * Where the picture goes on screen: its vanishing point on the horizon in the middle, sized so its
+ * ground matches the engine's camera (the runners stand at the right depth), or larger, never smaller
+ * than the screen below the horizon.
+ */
+export function eyePlacement(cam: Camera, width: number, height: number): { scale: number; vanishX: number; vanishY: number; x: number; y: number } {
+  const vx = EYE_VANISH.x * width
+  const vy = EYE_VANISH.y * height
+  const matched = (cam.focal * cam.eyeHeight) / (EYE_CAMERA.focal * width * EYE_CAMERA.height)
+  const cover = Math.max(cam.width / 2 / Math.max(1, vx), cam.width / 2 / Math.max(1, width - vx), (cam.height + 40 - cam.horizonY) / Math.max(1, height - vy))
+  return { scale: Math.max(matched, cover), vanishX: vx, vanishY: vy, x: cam.width / 2, y: cam.horizonY }
+}

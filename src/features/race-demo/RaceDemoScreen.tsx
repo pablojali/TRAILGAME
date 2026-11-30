@@ -31,7 +31,7 @@ export function RaceDemoScreen() {
   const [ownClip, setOwnClip] = useState<{ name: string; url: string } | null>(null)
   const [videoShift, setVideoShift] = useState(0)
   const [density, setDensity] = useState(1)
-  const [photoTrail, setPhotoTrail] = useState(false)
+  const [groundKind, setGroundKind] = useState<'drawn' | 'photo' | 'eye'>('drawn')
   useEffect(() => () => {
     if (ownClip) URL.revokeObjectURL(ownClip.url)
   }, [ownClip])
@@ -58,7 +58,7 @@ export function RaceDemoScreen() {
 
   return (
     <main className={styles.screen}>
-      <RaceView source={source} onFps={setFps} label="Race seen from behind the runner" framing={framing} video={{ url: videoUrl, shift: videoShift }} density={density} photoTrail={photoTrail} />
+      <RaceView source={source} onFps={setFps} label="Race seen from behind the runner" framing={framing} video={{ url: videoUrl, shift: videoShift }} density={density} photoTrail={groundKind === 'photo'} eyeTrail={groundKind === 'eye'} />
       <section className={styles.panel} aria-label="Debug panel">
         <header className={styles.panelHead}>
           <strong>Race view demo</strong>
@@ -96,12 +96,12 @@ export function RaceDemoScreen() {
             <label>
               Ground
               <select
-                value={photoTrail ? 'photo' : 'drawn'}
+                value={groundKind}
                 onChange={(e) => {
-                  const photo = e.target.value === 'photo'
-                  setPhotoTrail(photo)
+                  const kind = e.target.value as 'drawn' | 'photo' | 'eye'
+                  setGroundKind(kind)
                   // A narrow trail holds fewer runners (owner, 30 November 2026).
-                  if (photo) {
+                  if (kind !== 'drawn') {
                     while (sim.ids.length > PHOTO_TRAIL_RIVALS) sim.remove()
                     setIds(sim.ids)
                     setSelected(sim.ids[0] ?? null)
@@ -109,7 +109,8 @@ export function RaceDemoScreen() {
                 }}
               >
                 <option value="drawn">Meadow and trail textures</option>
-                <option value="photo">Photo trail (narrow)</option>
+                <option value="photo">Photo trail, from above</option>
+                <option value="eye">Photo trail, eye level (loops)</option>
               </select>
             </label>
             <label>

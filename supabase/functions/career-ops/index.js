@@ -1228,21 +1228,11 @@ exterior-2,exterior,background,0,0,coins,exterior_2,enter,0.36,0.56,,,,,Desert C
 exterior-3,exterior,background,0,0,coins,exterior_3,enter,0.36,0.56,,,,,Lake Camp,Refugio Lago,,,,lake-house,,
 exterior-4,exterior,background,0,0,coins,exterior_4,enter,0.36,0.56,,,,,Mountain Camp,Refugio Monta\xF1a,,,,mountain-house,,
 exterior-5,exterior,background,0,0,coins,exterior_5,enter,0.36,0.56,,,,,River Camp,Refugio Rio,,,,river-house,,
-interior-1,interior,background,0,0,coins,interior_1,,,,,,,,Wood cabine,Caba\xF1a Rustica,,,,,,
-interior-2,interior,background,0,0,coins,interior_2,,,,,,,,Wood Cabine,Caba\xF1a madera,,,,,,
-interior-3,interior,background,0,0,coins,interior_3,,,,,,,,Stone Cabine,Caba\xF1a Pierda,,,,,,
-interior-4,interior,decor,1,0,coins,interior_4,,,,,,,0.5:0.5:3,Calendar,Calendar,,,,calendario,,
-interior-5,interior,decor,0,0,coins,interior_5,gear,,,,,,0.5:0.5:3,Gear,Gear,,,,gear,,
-interior-6,interior,decor,1,0,coins,interior_6,,,,,,,0.848:0.716:3,Chimey lvl2,Chimenea lvl2,,,,chimenea,interior-1,
-interior-7,interior,decor,1,0,coins,interior_7,,,,,,,0.909:0.738:3,Chimey lvl2,Chimenea lvl2,,,,chimenea,interior-2,
-interior-8,interior,decor,1,0,coins,interior_8,,,,,,,0.852:0.706:3,Chimey lvl2,Chimenea lvl2,,,,chimenea,interior-3,
-interior-9,interior,decor,1,0,coins,interior_9,,,,,,,0.5:0.5:3,New piece,Pieza nueva,,,,,,
-interior-10,interior,decor,1,0,coins,interior_10,,,,,,,0.5:0.5:3,Metal gear support,Soport de metal,,,,,,
-interior-11,interior,decor,1,0,coins,interior_11,,,,,,,0.5:0.5:3,Stone Sofa,Sofa de piedra,,,,sofa,,
-interior-12,interior,decor,1,0,coins,interior_12,,,,,,,0.5:0.5:3,Wood Sofa,Sofa de madera,,,,sofa,,
-interior-13,interior,decor,1,0,coins,interior_13,,,,,,,0.5:0.5:3,New piece,Pieza nueva,,,,,,
-interior-14,interior,decor,1,0,coins,interior_14,,,,,,,0.5:0.5:3,New piece,Pieza nueva,,,,,,
-interior-15,interior,decor,1,0,coins,interior_15,,,,,,,0.5:0.5:3,New piece,Pieza nueva,,,,,,
+interior-2,interior,background,0,0,coins,interior_2,,,,,,,,Beach Cabine,Caba\xF1a madera,,,,beach-cabine,,
+interior-3,interior,background,0,0,coins,interior_3,,,,,,,,Stone Cabine,Caba\xF1a Pierda,,,,stone-cabine,,
+interior-6,interior,decor,1,0,coins,interior_6,,,,,,,0.848:0.716:3,Wood Chimey lvl1,Chimenea lvl2,,,,wood-cabine,interior-1,
+interior-7,interior,decor,1,0,coins,interior_7,,,,,,,0.909:0.738:3,Beach Chimey lvl1,Chimenea lvl2,,,,beach-cabine,interior-2,
+interior-8,interior,decor,1,0,coins,interior_8,,,,,,,0.852:0.706:3,Stone Chimey lvl1,Chimenea lvl2,,,,stone-cabine,interior-3,
 exterior-7,exterior,decor,1,0,coins,exterior_7,enter,,,,,,0.376:0.55:2,Beach House lvl2,Refugio Playa lvl2,,,,beach-house,exterior-1,exterior-8
 exterior-8,exterior,decor,2,0,coins,exterior_8,enter,,,,,,0.381:0.551:1.5,Beach House lvl3,Refugio Playa ++,,,,beach-house,exterior-7,exterior-7
 exterior-9,exterior,decor,1,0,coins,exterior_9,,,,,,,0.363:0.538:2,Desert House lvl2,Refugio Desierto lvl2,,,,desert-house,exterior-2,
@@ -1278,6 +1268,21 @@ exterior-37,exterior,decor,4,0,coins,exterior_37,,,,,,,0.082:0.352:3,Mastil,Mast
 exterior-38,exterior,decor,4,0,coins,exterior_38,,,,,,,0.301:0.262:3,Mastil,Mastil,,,,lake-house,exterior-27 exterior-12,
 exterior-39,exterior,decor,4,0,coins,exterior_39,,,,,,,0.196:0.14:3,Mastil,Mastil,,,,mountain-house,exterior-31 exterior-6,
 exterior-40,exterior,decor,4,0,coins,exterior_40,,,,,,,0.491:0.223:3.5,Mastil,Mastil,,,,river-house,exterior-35 exterior-14,
+interior-1,interior,decor,0,0,coins,interior_1,,,,,,,0.848:0.716:3,Wood Cabine,,,,,wood-cabine,,
+interior-4,interior,decor,2,0,coins,interior_4,,,,,,,0.909:0.738:3,Beach Chimey lvl1,Chimenea lvl2 +,,,,beach-cabine,interior-7,interior-7
+interior-5,interior,decor,2,0,coins,interior_5,,,,,,,0.852:0.706:3,Wood Chimey lvl2,Chimenea lvl2 +,,,,wood-cabine,interior-8,interior-8
+interior-9,interior,decor,2,0,coins,interior_9,,,,,,,0.848:0.716:3,Stone Chimey lvl2,Chimenea lvl2 +,,,,stone-cabine,interior-6,interior-6
+interior-10,interior,decor,3,0,coins,interior_10,,,,,,,0.52:0.584:3,sofa lvl1,Chimenea lvl2 + +,,,,stone-cabine,interior-8,
+interior-11,interior,decor,3,0,coins,interior_11,,,,,,,0.509:0.605:3,Sofa lvl1,Chimenea lvl2 + +,,,,wood-cabine,interior-6,
+interior-12,interior,decor,4,0,coins,interior_12,gear,,,,,,0.178:0.646:3,Gear lvl1,,,,,stone-cabine,,
+interior-13,interior,decor,3,0,coins,interior_13,gear,,,,,,0.201:0.666:3,Gear lvl1,,,,,beach-cabine,,
+interior-14,interior,decor,4,0,coins,interior_14,gear,,,,,,0.196:0.646:3,Gear lvl1,,,,,wood-cabine,,
+interior-15,interior,decor,4,0,coins,interior_15,gear,,,,,,0.178:0.573:3,Gear lvl2,,,,,beach-cabine,interior-13,interior-13
+interior-16,interior,decor,5,0,coins,interior_16,gear,,,,,,0.181:0.567:3,Gear lvl2,Gear lvl2,,,,stone-cabine,interior-12,interior-12
+interior-17,interior,decor,5,0,coins,interior_17,gear,,,,,,0.196:0.646:3,Gear lvl2,Gear lvl2,,,,wood-cabine,interior-14,interior-14
+interior-18,interior,decor,5,0,coins,interior_18,gear,,,,,,0.178:0.573:3,Gear lvl3,Gear lvl3,,,,beach-cabine,interior-15,interior-15
+interior-19,interior,decor,6,0,coins,interior_19,gear,,,,,,0.181:0.567:3,Gear lvl3,Gear lvl3,,,,stone-cabine,interior-16,interior-16
+interior-20,interior,decor,6,0,coins,interior_20,gear,,,,,,0.196:0.646:3,Gear lvl2 +,Gear lvl2 +,,,,wood-cabine,interior-17,interior-17
 `;
 
 // raw:src/data/basecamp_exclusive.csv

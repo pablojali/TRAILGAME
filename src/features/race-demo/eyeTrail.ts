@@ -43,14 +43,27 @@ export function eyeZoom(odometer: number, cycle = EYE_CYCLE): { zoom: number; ne
 }
 
 /**
+ * True when the picture is the whole view, its sky and far hills above its horizon (owner,
+ * 1 December 2026): its horizon is lower than its top edge. The engine then draws no sky, hills or far
+ * forest of its own; the whole picture grows and starts again.
+ */
+export function eyePictureIsFull(vanish: { x: number; y: number } = EYE_VANISH): boolean {
+  return vanish.y > 0.05
+}
+
+/** Pixels the picture reaches beyond the screen's top, for the camera's bob. */
+const TOP_MARGIN = 12
+
+/**
  * Where the picture goes on screen: its vanishing point on the horizon in the middle, sized so its
  * ground matches the engine's camera (the runners stand at the right depth), or larger, never smaller
- * than the screen below the horizon.
+ * than the screen below the horizon (and, for a whole view, above it too).
  */
-export function eyePlacement(cam: Camera, width: number, height: number): { scale: number; vanishX: number; vanishY: number; x: number; y: number } {
-  const vx = EYE_VANISH.x * width
-  const vy = EYE_VANISH.y * height
+export function eyePlacement(cam: Camera, width: number, height: number, vanish: { x: number; y: number } = EYE_VANISH): { scale: number; vanishX: number; vanishY: number; x: number; y: number } {
+  const vx = vanish.x * width
+  const vy = vanish.y * height
   const matched = (cam.focal * cam.eyeHeight) / (EYE_CAMERA.focal * width * EYE_CAMERA.height)
-  const cover = Math.max(cam.width / 2 / Math.max(1, vx), cam.width / 2 / Math.max(1, width - vx), (cam.height + 40 - cam.horizonY) / Math.max(1, height - vy))
+  let cover = Math.max(cam.width / 2 / Math.max(1, vx), cam.width / 2 / Math.max(1, width - vx), (cam.height + 40 - cam.horizonY) / Math.max(1, height - vy))
+  if (eyePictureIsFull(vanish)) cover = Math.max(cover, (cam.horizonY + TOP_MARGIN) / vy)
   return { scale: Math.max(matched, cover), vanishX: vx, vanishY: vy, x: cam.width / 2, y: cam.horizonY }
 }

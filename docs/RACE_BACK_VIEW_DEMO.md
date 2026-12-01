@@ -14,23 +14,18 @@ touch the game's races.
 
 **Debug panel (top left):**
 - **Speed:** the player's speed in m/s; 0 stops the runner.
-- **Forest density:** more or fewer pines, bushes and grass (100% as designed).
+- **Forest density:** more or fewer pines, bushes and grass, down to none (100% as designed).
 - **Ground:** the meadow and trail textures, the **photo trail from above** (one photo for the
   trail and its sides), or the **photo trail at eye level** (one picture that loops); switching to
   either photo keeps five rivals.
 - **Run to the aid station (6 s):** plays a segment (see below); **Leave the aid station** runs on.
-- **Background:** the drawn scene, or a clip (owner, 30 November 2026: to compare a filmed or
-  generated video with the drawn scene). Bundled clips are `assets/race/back-view/video/{name}.mp4`;
-  **Try a clip from this device** plays one from the phone or computer without uploading it.
-  **Clip horizon** moves the clip up or down to line its horizon up with the runners'.
+- **Picture loops every … m:** with the eye-level picture, how many metres run before it starts again.
 - **Runner size:** how much of the screen's height the player takes (50% by default, the owner's
   choice of 28 November 2026; it was 60%), from the top of the head to the
   bottom edge, which cuts the legs at mid-thigh (owner, 24 November 2026: like the reference GIF, but
   smaller). The camera moves to match.
 - **Rivals:** the demo starts with eight, one for each sex and skin tone, or more when a sex has
   more than four shirts or pairs of shoes, so every kit is on someone (`startingCast`).
-- **+ rival / − rival:** adds a rival (far ahead, or now and then coming from behind) or removes the
-  selected one. Both fade in or out; nothing pops.
 - **Rival + Gap:** holds the selected rival at a gap. Negative means ahead, positive means behind.
   **Let it run** releases it.
 - **fps:** frames per second, measured by the view.
@@ -69,6 +64,9 @@ until the aid-station report takes over. The last segment will end at a finish a
   demo shows the placeholders "Main sponsor" and "2nd sponsor".
 
 ## A clip as the background (`videoBackdrop.ts`)
+
+The panel no longer offers it (owner, 1 December 2026: the picture that loops replaces it, and
+adding or removing rivals went with it); the engine keeps it (`RaceView`'s `video`).
 
 With a clip, the engine draws it over the whole screen (covering it without stretching) in place of
 the sky, hills, ground, trail and scenery; the runners and the aid station are drawn on top as
@@ -181,7 +179,14 @@ at (or just above) its top edge, ground only (the engine draws the sky), any siz
 point and camera are in `eyeTrail.ts` (`EYE_VANISH`, `EYE_CAMERA`). The current one is the owner's
 picture of 30 November 2026, 1376 × 768, horizon and vanishing point at (690, 12). It is drawn
 whole, only scaled (never stretched one way more than the other); on a screen narrower than the
-picture its sides are cut.
+picture its sides are cut. The next start, fading in, has its edges faded, so they never show as
+lines.
+
+**The whole view in one picture** (owner, 1 December 2026): a picture with its own sky and far hills
+above its horizon works the same way. When its horizon (`EYE_VANISH.y`) is lower than 5% of its
+height, the engine draws no sky, hills or far forest of its own, sizes the picture to cover the
+screen above the horizon too, and the whole picture grows and starts again; the engine adds only the
+trees (the forest density, down to none) and the runners.
 
 **`scene/mountains`:** the far hills, on the horizon. A picture without transparency is taken as
 painted on white: the engine turns the white into sky (the mist becomes a thin veil) and cuts the

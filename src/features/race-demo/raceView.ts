@@ -2,7 +2,7 @@ import { ArtLibrary, artUrl, makeBackdrop, makeDecorSprites, makeForestBand } fr
 import { backLayers, SpriteCache } from './backSprites'
 import { AID_CLEAR, drawAidStation } from './aidStation'
 import { DecorArt } from './decorArt'
-import { EYE_CYCLE, eyePlacement, eyeZoom } from './eyeTrail'
+import { EYE_CYCLE, eyePictureIsFull, eyePlacement, eyeZoom } from './eyeTrail'
 import { SceneArt } from './sceneArt'
 import { VideoBackdrop } from './videoBackdrop'
 import { drawRunner } from './drawRunner'
@@ -278,6 +278,8 @@ export class RaceViewEngine {
     // So does the eye-level picture's: its trail runs straight to its vanishing point.
     const eye = this.eyeTrail && !onVideo ? this.sceneArt.eyeTrail() : null
     const bend = onVideo || eye ? 0 : bendAt(this.odometer)
+    // A picture of the whole view brings its own sky and hills.
+    const eyeFull = !!eye && eyePictureIsFull()
     const playerPose: Pose = this.playerGait.intensity > 0.01 ? runnerPose(this.playerGait.phase, this.playerGait.intensity) : STANDING
     ctx.setTransform(this.pixelRatio, 0, 0, this.pixelRatio, 0, 0)
 
@@ -288,8 +290,10 @@ export class RaceViewEngine {
 
     if (!onVideo || !this.video.draw(ctx, cam.width, cam.height + 40, this.videoShift)) {
       // 1. Sky and mountains: almost fixed, drifting a little on bends.
-      const sky = this.sceneArt.sky()
-      if (sky) {
+      const sky = eyeFull ? null : this.sceneArt.sky()
+      if (eyeFull) {
+        // Drawn with the ground below.
+      } else if (sky) {
         // The owner's sky covers the sky down to a little below the horizon, a fifth wider than the
         // screen so it can drift on bends.
         const width = cam.width * 1.2
@@ -302,7 +306,7 @@ export class RaceViewEngine {
         ctx.fillRect(0, 0, cam.width, cam.horizonY)
       }
       // The owner's far hills, standing on the horizon.
-      this.drawHills(ctx, cam, bend)
+      if (!eyeFull) this.drawHills(ctx, cam, bend)
       // Ground under everything.
       const ground = ctx.createLinearGradient(0, cam.horizonY, 0, cam.height)
       ground.addColorStop(0, '#6f7a52')
@@ -321,7 +325,7 @@ export class RaceViewEngine {
         if (meadow || trailTexture) this.drawGround(ctx, cam, bend, meadow, trailTexture, photo ? PHOTO_TILE : MEADOW_TILE)
       }
       // 2. Far forest: slow drift, more than the mountains.
-      if (this.forest) ctx.drawImage(this.forest, -cam.width * 0.3 - bend * cam.width * 0.12, cam.horizonY - this.forest.height + 2)
+      if (this.forest && !eyeFull) ctx.drawImage(this.forest, -cam.width * 0.3 - bend * cam.width * 0.12, cam.horizonY - this.forest.height + 2)
 
       // 3. The trail (the eye-level picture has its own).
       if (!eye) this.drawTrail(ctx, cam, bend)
@@ -529,14 +533,15 @@ export class RaceViewEngine {
   private drawEyeTrail(ctx: CanvasRenderingContext2D, cam: Camera, picture: HTMLCanvasElement): void {
     const place = eyePlacement(cam, picture.width, picture.height)
     const { zoom, next, fade } = eyeZoom(this.odometer, this.eyeCycle)
-    const at = (grown: number) => {
+    const at = (grown: number, image = picture) => {
       const s = place.scale * grown
-      ctx.drawImage(picture, place.x - place.vanishX * s, place.y - place.vanishY * s, picture.width * s, picture.height * s)
+      ctx.drawImage(image, place.x - place.vanishX * s, place.y - place.vanishY * s, picture.width * s, picture.height * s)
     }
     at(zoom)
     if (fade > 0.01) {
       ctx.globalAlpha = fade
-      at(next)
+      // The next start is smaller: its edges fade out so they do not show as lines.
+      at(next, this.sceneArt.eyeTrail(true) ?? picture)
       ctx.globalAlpha = 1
     }
   }

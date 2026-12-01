@@ -58,13 +58,14 @@ export class DecorPool {
 
   /**
    * `density` scales the pines, bushes and grass (1 = the counts above; the demo's slider tries
-   * more or fewer, owner, 30 November 2026); rocks and pebbles stay as they are.
+   * more or fewer, down to none, owner, 30 November and 1 December 2026); rocks and pebbles stay as
+   * they are.
    */
   constructor(seed = 7, density = 1) {
     this.random = seededRandom(seed)
     for (const kind of Object.keys(KINDS) as DecorKind[]) {
       const spec = KINDS[kind]
-      const count = kind === 'rock' || kind === 'pebble' ? spec.count : Math.max(1, Math.round(spec.count * density))
+      const count = kind === 'rock' || kind === 'pebble' ? spec.count : Math.max(0, Math.round(spec.count * density))
       for (let i = 0; i < count; i++) {
         const item: Decor = { kind, at: 0, x: 0, size: 0, variant: 0 }
         this.place(item, NEAR_Z + ((i + this.random()) / count) * (spec.span - NEAR_Z))

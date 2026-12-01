@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { artUrl } from './assets'
 import { backLayers, drawnFrames, frameArt, strideFrames, topRow } from './backSprites'
 import { coverRect, playbackRate } from './videoBackdrop'
-import { EYE_CYCLE, EYE_GROWTH, eyePlacement, eyeZoom } from './eyeTrail'
+import { EYE_CYCLE, EYE_GROWTH, eyePictureIsFull, eyePlacement, eyeZoom } from './eyeTrail'
 import { sponsorKey } from './aidStation'
 import { decorKey, groundLine, hasTransparency, levelFor, opaqueBounds } from './decorArt'
 import { whiteToAlpha } from './sceneArt'
@@ -469,6 +469,18 @@ describe('eye-level trail', () => {
       expect(place.x - place.vanishX * place.scale).toBeLessThanOrEqual(0)
       expect(place.x + (1024 - place.vanishX) * place.scale).toBeGreaterThanOrEqual(w)
       expect(place.y + (581 - place.vanishY) * place.scale).toBeGreaterThanOrEqual(h)
+    }
+  })
+
+  it('takes a picture whose horizon is below its top edge as the whole view, and covers the screen above it too', () => {
+    expect(eyePictureIsFull({ x: 0.5, y: 0.01 })).toBe(false)
+    const vanish = { x: 0.5, y: 0.4 }
+    expect(eyePictureIsFull(vanish)).toBe(true)
+    for (const [w, h] of [[1280, 720], [390, 844]] as const) {
+      const cam = makeCamera(w, h)
+      const place = eyePlacement(cam, 1376, 1268, vanish)
+      expect(place.y - place.vanishY * place.scale).toBeLessThanOrEqual(0)
+      expect(place.y + (1268 - place.vanishY) * place.scale).toBeGreaterThanOrEqual(h)
     }
   })
 })

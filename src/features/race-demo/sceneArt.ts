@@ -11,6 +11,8 @@ import { opaqueBounds } from './decorArt'
 
 /** The widest a ground photo is kept at, before it is mirrored into a tile twice as wide. */
 const GROUND_MAX_WIDTH = 1024
+/** The share of the eye-level picture's width over which its edges fade, in its feathered copy. */
+const FEATHER = 0.06
 /** The widest the hills are kept at. */
 const HILLS_MAX_WIDTH = 2048
 
@@ -109,9 +111,40 @@ export class SceneArt {
 
   /**
    * The eye-level trail (`ground/eye-trail`, eyeTrail.ts), shrunk to at most 2048 px wide, or null
-   * while it loads or when there is none.
+   * while it loads or when there is none. `feathered`: its left, right and bottom edges fade out, for
+   * the next start fading in over a cycle's end, whose edges would otherwise show as lines.
    */
-  eyeTrail(): HTMLCanvasElement | null {
+  eyeTrail(feathered = false): HTMLCanvasElement | null {
+    if (feathered) {
+      const plain = this.eyeTrail()
+      if (!plain) return null
+      const key = 'ground/eye-trail|feathered'
+      const known = this.ready.get(key)
+      if (known !== undefined) return known
+      const made = (() => {
+        const out = canvas(plain.width, plain.height)
+        const ctx = out?.getContext('2d')
+        if (!out || !ctx) return null
+        ctx.drawImage(plain, 0, 0)
+        ctx.globalCompositeOperation = 'destination-out'
+        const edge = Math.round(plain.width * FEATHER)
+        const across = ctx.createLinearGradient(0, 0, plain.width, 0)
+        across.addColorStop(0, 'rgba(0,0,0,1)')
+        across.addColorStop(edge / plain.width, 'rgba(0,0,0,0)')
+        across.addColorStop(1 - edge / plain.width, 'rgba(0,0,0,0)')
+        across.addColorStop(1, 'rgba(0,0,0,1)')
+        ctx.fillStyle = across
+        ctx.fillRect(0, 0, plain.width, plain.height)
+        const down = ctx.createLinearGradient(0, plain.height - edge, 0, plain.height)
+        down.addColorStop(0, 'rgba(0,0,0,0)')
+        down.addColorStop(1, 'rgba(0,0,0,1)')
+        ctx.fillStyle = down
+        ctx.fillRect(0, plain.height - edge, plain.width, edge)
+        return out
+      })()
+      this.ready.set(key, made)
+      return made
+    }
     return this.prepared('ground/eye-trail', (image) => {
       const scale = Math.min(1, 2048 / image.naturalWidth)
       const out = canvas(Math.round(image.naturalWidth * scale), Math.round(image.naturalHeight * scale))

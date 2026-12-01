@@ -2,13 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { DEFAULT_FRAMING, type Framing } from './projection'
 import { RaceView } from './RaceView'
 import { GAP_MAX, GAP_MIN, RaceSimulation, SEGMENT_SECONDS } from './simulation'
-import { bundledClips } from './videoBackdrop'
 import { EYE_CYCLE } from './eyeTrail'
 import styles from './RaceDemo.module.css'
 
 /**
  * Demo of the race back view (owner brief, 24 November 2026), at /race-demo: a made-up race and a
- * debug panel (speed, add and remove rivals, move one rival, frames per second). It does not touch
+ * debug panel (speed, ground, forest density, move one rival, frames per second; the clip background
+ * and adding or removing rivals were taken out of the panel, owner, 1 December 2026). It does not touch
  * the game's races. See docs/RACE_BACK_VIEW_DEMO.md.
  */
 /** Rivals kept on the narrow photo trail. */
@@ -26,17 +26,9 @@ export function RaceDemoScreen() {
   const lastStep = useRef<number | null>(null)
   const [phase, setPhase] = useState(sim.phase)
   const phaseRef = useRef(sim.phase)
-  // The background: the drawn scene, a bundled clip, or a clip picked from this device (to try one).
-  const [clips] = useState(bundledClips)
-  const [videoUrl, setVideoUrl] = useState<string | null>(null)
-  const [ownClip, setOwnClip] = useState<{ name: string; url: string } | null>(null)
-  const [videoShift, setVideoShift] = useState(0)
   const [density, setDensity] = useState(1)
   const [eyeCycle, setEyeCycle] = useState(EYE_CYCLE)
   const [groundKind, setGroundKind] = useState<'drawn' | 'photo' | 'eye'>('drawn')
-  useEffect(() => () => {
-    if (ownClip) URL.revokeObjectURL(ownClip.url)
-  }, [ownClip])
 
   // The simulation moves on in step with the view's frames: it is stepped when the view reads it.
   const source = () => {
@@ -60,7 +52,7 @@ export function RaceDemoScreen() {
 
   return (
     <main className={styles.screen}>
-      <RaceView source={source} onFps={setFps} label="Race seen from behind the runner" framing={framing} video={{ url: videoUrl, shift: videoShift }} density={density} photoTrail={groundKind === 'photo'} eyeTrail={groundKind === 'eye'} eyeCycle={eyeCycle} />
+      <RaceView source={source} onFps={setFps} label="Race seen from behind the runner" framing={framing} density={density} photoTrail={groundKind === 'photo'} eyeTrail={groundKind === 'eye'} eyeCycle={eyeCycle} />
       <section className={styles.panel} aria-label="Debug panel">
         <header className={styles.panelHead}>
           <strong>Race view demo</strong>
@@ -123,41 +115,8 @@ export function RaceDemoScreen() {
             )}
             <label>
               Forest density {Math.round(density * 100)}%
-              <input type="range" min={25} max={200} step={5} value={Math.round(density * 100)} onChange={(e) => setDensity(Number(e.target.value) / 100)} />
+              <input type="range" min={0} max={200} step={5} value={Math.round(density * 100)} onChange={(e) => setDensity(Number(e.target.value) / 100)} />
             </label>
-            <label>
-              Background
-              <select value={videoUrl ?? ''} onChange={(e) => setVideoUrl(e.target.value || null)}>
-                <option value="">Drawn scene</option>
-                {clips.map((clip) => (
-                  <option key={clip.url} value={clip.url}>
-                    Clip: {clip.name}
-                  </option>
-                ))}
-                {ownClip && <option value={ownClip.url}>Your clip: {ownClip.name}</option>}
-              </select>
-            </label>
-            <label>
-              Try a clip from this device (mp4)
-              <input
-                type="file"
-                accept="video/mp4,video/webm"
-                onChange={(e) => {
-                  const file = e.target.files?.[0]
-                  if (!file) return
-                  const clip = { name: file.name, url: URL.createObjectURL(file) }
-                  setOwnClip(clip)
-                  setVideoUrl(clip.url)
-                }}
-              />
-            </label>
-            {videoUrl && (
-              <label>
-                Clip horizon {videoShift > 0 ? '+' : ''}
-                {Math.round(videoShift * 100)}%
-                <input type="range" min={-30} max={30} step={1} value={Math.round(videoShift * 100)} onChange={(e) => setVideoShift(Number(e.target.value) / 100)} />
-              </label>
-            )}
             <label>
               Runner size {Math.round((1 - framing.headTop) * 100)}% of the screen
               <input
@@ -169,33 +128,6 @@ export function RaceDemoScreen() {
                 onChange={(e) => setFraming({ ...framing, headTop: 1 - Number(e.target.value) / 100 })}
               />
             </label>
-            <div className={styles.row}>
-              <button
-                type="button"
-                onClick={() => {
-                  const id = sim.add()
-                  setIds(sim.ids)
-                  setSelected(id)
-                  setGap(null)
-                }}
-              >
-                + rival
-              </button>
-              <button
-                type="button"
-                disabled={ids.length === 0}
-                onClick={() => {
-                  sim.remove(selected ?? undefined)
-                  const next = sim.ids
-                  setIds(next)
-                  setSelected(next[next.length - 1] ?? null)
-                  setGap(null)
-                }}
-              >
-                − rival
-              </button>
-              <span>{ids.length} rivals</span>
-            </div>
             {ids.length > 0 && (
               <>
                 <label>

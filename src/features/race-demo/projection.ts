@@ -38,13 +38,16 @@ export interface Camera {
   playerZ: number
 }
 
+/** Where the horizon sits, a share of the screen's height from the top. */
+export const HORIZON_SHARE = 0.38
+
 /**
  * A camera for a screen size and framing: the player's scale follows from how much of the body shows
  * between the head and the bottom edge, and the camera's height from where the head sits under the
- * horizon.
+ * horizon. `horizon` moves the horizon (the eye-level picture's own, eyeTrail.ts).
  */
-export function makeCamera(width: number, height: number, framing: Framing = DEFAULT_FRAMING): Camera {
-  const horizonY = Math.round(height * 0.38)
+export function makeCamera(width: number, height: number, framing: Framing = DEFAULT_FRAMING, horizon = HORIZON_SHARE): Camera {
+  const horizonY = Math.round(height * horizon)
   const focal = height * 0.95
   const scale = ((1 - framing.headTop) * height) / (RUNNER_HEIGHT - framing.cutAt)
   return {

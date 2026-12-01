@@ -191,11 +191,14 @@ trees (the forest density, down to none) and the runners.
 **The eye-level view in layers** (owner, 1 December 2026), all three the same size (1080 × 1920,
 9:16), laid one over the other with the trail's vanishing point (580, 830) on the horizon:
 `scene/eye-back` (sky and far hills, still), `scene/eye-treeline` (the forest at the horizon,
-cut out; it comes nearer at a quarter of the trail's pace and eases back while the trail's next start
+cut out; it comes nearer at 8% of the trail's pace (owner: a quarter was dizzying) and eases back while the trail's next start
 fades in, so it never jumps) and `ground/eye-trail` (the trail and its sides, see-through above;
-it grows and starts again). With `scene/eye-back` the engine draws no sky or hills of its own. The
-layers are only scaled, never stretched: as small as covers the screen, so on a phone the top of
-the sky is cut, and on a wide screen the top and bottom.
+it grows and starts again). With `scene/eye-back` the engine draws no sky or hills of its own. In this mode
+the engine's horizon moves to the picture's (43% of the screen's height instead of 38%), so the
+layers are cut as little as can be. They are only scaled, never stretched: as small as covers the
+screen. Guide for new layers (1080 × 1920): horizon and vanishing point at (540, 768), 40%; sky and
+hills opaque down to y = 820; trees from y = 620 (tops) to 800 (foot); the trail see-through above
+about y = 700; nothing important outside x = 97 to 983 (tall phones cut the sides).
 
 **`scene/mountains`:** the far hills, on the horizon. A picture without transparency is taken as
 painted on white: the engine turns the white into sky (the mist becomes a thin veil) and cuts the

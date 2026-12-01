@@ -15,9 +15,10 @@ import type { Camera } from './projection'
 export const EYE_VANISH = { x: 580 / 1080, y: 830 / 1920 }
 /**
  * How much of the trail's growth the tree line (`scene/eye-treeline`) takes: it is farther, so it
- * comes nearer more slowly. It eases back while the trail's next start fades in, so it never jumps.
+ * comes nearer more slowly (owner, 1 December 2026: a quarter was dizzying; about three times
+ * slower). It eases back while the trail's next start fades in, so it never jumps.
  */
-export const EYE_TREELINE_SHARE = 0.25
+export const EYE_TREELINE_SHARE = 0.08
 
 /** The tree line's growth for the trail's: a share of it, easing back to none as the next start fades in. */
 export function treelineZoom(zoom: number, fade: number): number {
@@ -57,6 +58,8 @@ export function eyePictureIsFull(vanish: { x: number; y: number } = EYE_VANISH):
 
 /** Pixels the picture reaches beyond the screen's top, for the camera's bob. */
 const TOP_MARGIN = 12
+/** Pixels the picture reaches beyond the screen's bottom, for the camera's bob. */
+const BOTTOM_MARGIN = 16
 
 /**
  * Where the picture goes on screen: its vanishing point on the horizon in the middle, as small as
@@ -66,7 +69,7 @@ const TOP_MARGIN = 12
 export function eyePlacement(cam: Camera, width: number, height: number, vanish: { x: number; y: number } = EYE_VANISH): { scale: number; vanishX: number; vanishY: number; x: number; y: number } {
   const vx = vanish.x * width
   const vy = vanish.y * height
-  let cover = Math.max(cam.width / 2 / Math.max(1, vx), cam.width / 2 / Math.max(1, width - vx), (cam.height + 40 - cam.horizonY) / Math.max(1, height - vy))
+  let cover = Math.max(cam.width / 2 / Math.max(1, vx), cam.width / 2 / Math.max(1, width - vx), (cam.height + BOTTOM_MARGIN - cam.horizonY) / Math.max(1, height - vy))
   if (eyePictureIsFull(vanish)) cover = Math.max(cover, (cam.horizonY + TOP_MARGIN) / vy)
   return { scale: cover, vanishX: vx, vanishY: vy, x: cam.width / 2, y: cam.horizonY }
 }

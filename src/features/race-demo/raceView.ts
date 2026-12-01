@@ -2,7 +2,7 @@ import { ArtLibrary, artUrl, makeBackdrop, makeDecorSprites, makeForestBand } fr
 import { backLayers, SpriteCache } from './backSprites'
 import { AID_CLEAR, drawAidStation } from './aidStation'
 import { DecorArt } from './decorArt'
-import { EYE_CYCLE, eyePictureIsFull, eyePlacement, eyeZoom, treelineZoom } from './eyeTrail'
+import { EYE_CYCLE, EYE_VANISH, eyePictureIsFull, eyePlacement, eyeZoom, treelineZoom } from './eyeTrail'
 import { SceneArt } from './sceneArt'
 import { VideoBackdrop } from './videoBackdrop'
 import { drawRunner } from './drawRunner'
@@ -172,7 +172,7 @@ export class RaceViewEngine {
     this.canvas.height = Math.max(1, Math.round(cssHeight * ratio))
     this.cssWidth = cssWidth
     this.cssHeight = cssHeight
-    this.camera = makeCamera(cssWidth, cssHeight, this.framing)
+    this.remakeCamera()
     this.backdrop = makeBackdrop(cssWidth, this.camera.horizonY, !this.hillsDrawn)
     this.forest = this.hillsDrawn ? null : makeForestBand(cssWidth, cssHeight * 0.05)
   }
@@ -194,6 +194,15 @@ export class RaceViewEngine {
   setEyeTrail(on: boolean, cycle = EYE_CYCLE): void {
     this.eyeTrail = on
     this.eyeCycle = Math.max(0.5, cycle)
+    this.remakeCamera()
+  }
+
+  /**
+   * The camera for the screen and framing. On the eye-level picture its horizon is the picture's
+   * (owner, 1 December 2026: the sky did not show): the picture is then cut as little as can be.
+   */
+  private remakeCamera(): void {
+    this.camera = makeCamera(this.cssWidth, this.cssHeight, this.framing, this.eyeTrail ? EYE_VANISH.y : undefined)
   }
 
   /** More or fewer pines, bushes and grass (1 = as designed); the pool is laid out afresh. */
@@ -211,7 +220,7 @@ export class RaceViewEngine {
 
   setFraming(framing: Framing): void {
     this.framing = framing
-    this.camera = makeCamera(this.cssWidth, this.cssHeight, framing)
+    this.remakeCamera()
   }
 
   /** The art layers of a look, or null for the coded runner. */

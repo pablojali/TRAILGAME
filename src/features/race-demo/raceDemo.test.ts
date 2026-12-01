@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { artUrl } from './assets'
 import { backLayers, drawnFrames, frameArt, strideFrames, topRow } from './backSprites'
 import { coverRect, playbackRate } from './videoBackdrop'
-import { EYE_CYCLE, EYE_GROWTH, eyePictureIsFull, eyePlacement, eyeZoom } from './eyeTrail'
+import { EYE_CYCLE, EYE_GROWTH, EYE_TREELINE_SHARE, eyePictureIsFull, eyePlacement, eyeZoom, treelineZoom } from './eyeTrail'
 import { sponsorKey } from './aidStation'
 import { decorKey, groundLine, hasTransparency, levelFor, opaqueBounds } from './decorArt'
 import { whiteToAlpha } from './sceneArt'
@@ -482,5 +482,11 @@ describe('eye-level trail', () => {
       expect(place.y - place.vanishY * place.scale).toBeLessThanOrEqual(0)
       expect(place.y + (1268 - place.vanishY) * place.scale).toBeGreaterThanOrEqual(h)
     }
+  })
+
+  it('brings the tree line nearer by a share of the trail, easing back as the next start fades in', () => {
+    expect(treelineZoom(1, 0)).toBe(1)
+    expect(treelineZoom(1.4, 0)).toBeCloseTo(1 + 0.4 * EYE_TREELINE_SHARE)
+    expect(treelineZoom(EYE_GROWTH, 1)).toBe(1)
   })
 })

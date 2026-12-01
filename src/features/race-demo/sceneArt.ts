@@ -153,6 +153,20 @@ export class SceneArt {
     })
   }
 
+  /**
+   * A layer of the eye-level view (owner, 1 December 2026): `back` (sky and far hills, still) or
+   * `treeline` (the forest at the horizon, coming nearer slowly), the same size as the trail's
+   * picture; at most 2048 px wide. Null while it loads or when there is none.
+   */
+  eyeLayer(name: 'back' | 'treeline'): HTMLCanvasElement | null {
+    return this.prepared(`scene/eye-${name}`, (image) => {
+      const scale = Math.min(1, 2048 / image.naturalWidth)
+      const out = canvas(Math.round(image.naturalWidth * scale), Math.round(image.naturalHeight * scale))
+      out?.getContext('2d')?.drawImage(image, 0, 0, out.width, out.height)
+      return out
+    })
+  }
+
   /** The owner's sky (`scene/sky`), shrunk to at most 2048 px wide, or null while it loads or when there is none. */
   sky(): HTMLCanvasElement | null {
     return this.prepared('scene/sky', (image) => {

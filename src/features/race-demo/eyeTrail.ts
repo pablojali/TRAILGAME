@@ -10,15 +10,19 @@ import type { Camera } from './projection'
 
 /**
  * The picture's vanishing point, on its horizon, as shares of its width and height (the owner's
- * picture of 30 November 2026: 690, 12 of 1376 × 768, the far hills' foot).
+ * layers of 1 December 2026, 1080 × 1920: the trail meets the horizon at 580, 830).
  */
-export const EYE_VANISH = { x: 690 / 1376, y: 12 / 768 }
+export const EYE_VANISH = { x: 580 / 1080, y: 830 / 1920 }
 /**
- * The camera the picture was taken with: its height (m) and focal length (a share of the picture's
- * width; a usual 70° lens). Only used to size the picture, which is never drawn smaller than the
- * screen below the horizon.
+ * How much of the trail's growth the tree line (`scene/eye-treeline`) takes: it is farther, so it
+ * comes nearer more slowly. It eases back while the trail's next start fades in, so it never jumps.
  */
-export const EYE_CAMERA = { height: 1.6, focal: 0.714 }
+export const EYE_TREELINE_SHARE = 0.25
+
+/** The tree line's growth for the trail's: a share of it, easing back to none as the next start fades in. */
+export function treelineZoom(zoom: number, fade: number): number {
+  return 1 + (zoom - 1) * EYE_TREELINE_SHARE * (1 - fade)
+}
 /**
  * Metres run before the picture starts again (owner, 30 November 2026: several metres, not two
  * strides); the debug panel can change it.
@@ -55,15 +59,14 @@ export function eyePictureIsFull(vanish: { x: number; y: number } = EYE_VANISH):
 const TOP_MARGIN = 12
 
 /**
- * Where the picture goes on screen: its vanishing point on the horizon in the middle, sized so its
- * ground matches the engine's camera (the runners stand at the right depth), or larger, never smaller
- * than the screen below the horizon (and, for a whole view, above it too).
+ * Where the picture goes on screen: its vanishing point on the horizon in the middle, as small as
+ * covers the screen below the horizon (and, for a whole view, above it too), only scaled, never
+ * stretched (owner, 30 November 2026: it should look the same as the picture).
  */
 export function eyePlacement(cam: Camera, width: number, height: number, vanish: { x: number; y: number } = EYE_VANISH): { scale: number; vanishX: number; vanishY: number; x: number; y: number } {
   const vx = vanish.x * width
   const vy = vanish.y * height
-  const matched = (cam.focal * cam.eyeHeight) / (EYE_CAMERA.focal * width * EYE_CAMERA.height)
   let cover = Math.max(cam.width / 2 / Math.max(1, vx), cam.width / 2 / Math.max(1, width - vx), (cam.height + 40 - cam.horizonY) / Math.max(1, height - vy))
   if (eyePictureIsFull(vanish)) cover = Math.max(cover, (cam.horizonY + TOP_MARGIN) / vy)
-  return { scale: Math.max(matched, cover), vanishX: vx, vanishY: vy, x: cam.width / 2, y: cam.horizonY }
+  return { scale: cover, vanishX: vx, vanishY: vy, x: cam.width / 2, y: cam.horizonY }
 }

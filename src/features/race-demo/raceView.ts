@@ -2,7 +2,7 @@ import { ArtLibrary, artUrl, makeBackdrop, makeDecorSprites, makeForestBand } fr
 import { backLayers, SpriteCache } from './backSprites'
 import { AID_CLEAR, drawAidStation } from './aidStation'
 import { DecorArt } from './decorArt'
-import { EYE_CYCLE, eyePictureIsFull, eyePlacement, eyeZoom } from './eyeTrail'
+import { EYE_CYCLE, eyePictureIsFull, eyePlacement, eyeZoom, treelineZoom } from './eyeTrail'
 import { SceneArt } from './sceneArt'
 import { VideoBackdrop } from './videoBackdrop'
 import { drawRunner } from './drawRunner'
@@ -279,7 +279,7 @@ export class RaceViewEngine {
     const eye = this.eyeTrail && !onVideo ? this.sceneArt.eyeTrail() : null
     const bend = onVideo || eye ? 0 : bendAt(this.odometer)
     // A picture of the whole view brings its own sky and hills.
-    const eyeFull = !!eye && eyePictureIsFull()
+    const eyeFull = !!eye && (eyePictureIsFull() || !!this.sceneArt.eyeLayer('back'))
     const playerPose: Pose = this.playerGait.intensity > 0.01 ? runnerPose(this.playerGait.phase, this.playerGait.intensity) : STANDING
     ctx.setTransform(this.pixelRatio, 0, 0, this.pixelRatio, 0, 0)
 
@@ -534,9 +534,16 @@ export class RaceViewEngine {
     const place = eyePlacement(cam, picture.width, picture.height)
     const { zoom, next, fade } = eyeZoom(this.odometer, this.eyeCycle)
     const at = (grown: number, image = picture) => {
-      const s = place.scale * grown
-      ctx.drawImage(image, place.x - place.vanishX * s, place.y - place.vanishY * s, picture.width * s, picture.height * s)
+      // Every layer is laid over the trail's picture: the same size, shrunk or not.
+      const s = place.scale * grown * (picture.width / image.width)
+      ctx.drawImage(image, place.x - place.vanishX * s * (image.width / picture.width), place.y - place.vanishY * s * (image.width / picture.width), image.width * s, image.height * s)
     }
+    // The layers behind the trail (owner, 1 December 2026): the sky and far hills still, the tree
+    // line coming nearer slowly.
+    const back = this.sceneArt.eyeLayer('back')
+    if (back) at(1, back)
+    const treeline = this.sceneArt.eyeLayer('treeline')
+    if (treeline) at(treelineZoom(zoom, fade), treeline)
     at(zoom)
     if (fade > 0.01) {
       ctx.globalAlpha = fade

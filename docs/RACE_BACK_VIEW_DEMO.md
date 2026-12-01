@@ -167,7 +167,7 @@ for the art, the trail designed whole in one picture): a picture of a straight t
 runner's eyes, its sides and its grass and rocks its own. The engine adds only the sky, the hills, a
 few trees (at least 5 m from the trail, gone 9 m from the camera) and the runners, and the trail
 runs straight (no bends). The picture's vanishing point goes on the horizon, in the middle; it is
-sized so its ground matches the engine's camera, or larger to cover the screen below the horizon.
+sized to cover the screen (only scaled, never stretched).
 To run, it grows from its vanishing point, as the ground does when one walks toward it: over 5 m
 run (owner: several metres; the panel's "Picture loops every" changes it) it grows 1.5 times, which
 moves the ground 15 m ahead exactly as far as the runner ran, and then starts again, the next start
@@ -177,7 +177,7 @@ slower than it should, the far ground a little faster: it is not real motion, on
 For a new picture: a straight trail to a vanishing point in the middle of the picture's width and
 at (or just above) its top edge, ground only (the engine draws the sky), any size; its vanishing
 point and camera are in `eyeTrail.ts` (`EYE_VANISH`, `EYE_CAMERA`). The current one is the owner's
-picture of 30 November 2026, 1376 × 768, horizon and vanishing point at (690, 12). It is drawn
+picture of 30 November 2026, 1376 × 768, horizon and vanishing point at (690, 12). (Replaced by the layers below.) It is drawn
 whole, only scaled (never stretched one way more than the other); on a screen narrower than the
 picture its sides are cut. The next start, fading in, has its edges faded, so they never show as
 lines.
@@ -187,6 +187,15 @@ above its horizon works the same way. When its horizon (`EYE_VANISH.y`) is lower
 height, the engine draws no sky, hills or far forest of its own, sizes the picture to cover the
 screen above the horizon too, and the whole picture grows and starts again; the engine adds only the
 trees (the forest density, down to none) and the runners.
+
+**The eye-level view in layers** (owner, 1 December 2026), all three the same size (1080 × 1920,
+9:16), laid one over the other with the trail's vanishing point (580, 830) on the horizon:
+`scene/eye-back` (sky and far hills, still), `scene/eye-treeline` (the forest at the horizon,
+cut out; it comes nearer at a quarter of the trail's pace and eases back while the trail's next start
+fades in, so it never jumps) and `ground/eye-trail` (the trail and its sides, see-through above;
+it grows and starts again). With `scene/eye-back` the engine draws no sky or hills of its own. The
+layers are only scaled, never stretched: as small as covers the screen, so on a phone the top of
+the sky is cut, and on a wide screen the top and bottom.
 
 **`scene/mountains`:** the far hills, on the horizon. A picture without transparency is taken as
 painted on white: the engine turns the white into sky (the mist becomes a thin veil) and cuts the

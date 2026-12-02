@@ -1,5 +1,5 @@
 import { OWNED_FROM_START } from '../../domain/equipment/items'
-import { campSpots } from '../../game-engine/camp'
+import { campScene } from '../../game-engine/camp'
 import { isEquipped } from '../../game-engine/equipment'
 import type { GameState } from '../../game-engine/gameState'
 import { isRaceDayToday } from '../../game-engine/raceSchedule'
@@ -23,8 +23,8 @@ const isNewCareer = (state: GameState) => state.week.number === 1 && state.raceE
 /** The starter gear (level 0, everyone's from the start) not worn yet. */
 const starterOff = (state: GameState) => OWNED_FROM_START.some((id) => !isEquipped(state, id))
 const query = (search: string) => new URLSearchParams(search)
-/** The gear button inside the refuge: the gear stand placed. */
-const gearPlaced = (state: GameState) => campSpots(state, 'interior').some((spot) => spot.action === 'gear')
+/** A gear rack put inside the refuge (the gear button shows without one too, on the wall). */
+const gearPlaced = (state: GameState) => campScene(state, 'interior').decor.some((item) => item.action === 'gear')
 const inside = (p: string, q: string) => p === '/base-camp' && query(q).get('view') === 'interior'
 const inRaceFlow = (pathname: string) => pathname.startsWith('/races/run/') || pathname.startsWith('/races/results/')
 

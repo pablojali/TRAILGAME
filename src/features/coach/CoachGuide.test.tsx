@@ -50,7 +50,6 @@ describe('Trail Coach moments', () => {
 
     // The refuge is empty: Customize, the free gear stand put in, then the gear button it brings.
     expect(await screen.findByRole('dialog', { name: 'Make it yours' })).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Gear' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Customize' }))
     expect(await screen.findByRole('dialog', { name: 'Your gear stand' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /Gear stand$/ }))

@@ -78,6 +78,9 @@ export function campScene(
   return { background, picture, cabin: pick('cabin'), decor }
 }
 
+/** Where the interior's Equipment button goes when no piece shows one: the left wall. */
+const GEAR_SPOT = { x: 0.2, y: 0.65 }
+
 export interface CampSpot {
   item: CampItem
   action: CampAction
@@ -106,6 +109,15 @@ export function campSpots(state: CampHolder, scene: CampScene): CampSpot[] {
     if (item.action) add({ item, action: item.action, x: item.focus?.x ?? 0.5, y: item.focus?.y ?? 0.5 })
   }
   const spots = [...byAction.values()]
+  // Inside, Equipment is always reachable (owner report, 2 December 2026: with no gear rack in the
+  // scene the player could not equip): without a shown piece that opens it, the button sits where
+  // this cabin's first gear rack goes (else on the left wall).
+  if (scene === 'interior' && !spots.some((s) => s.action === 'gear')) {
+    const rack = campItems(scene)
+      .filter((item) => item.action === 'gear' && item.kind === 'decor' && (!tiedBackground(item) || tiedBackground(item)!.id === background.id))
+      .sort((a, b) => a.level - b.level)[0]
+    spots.push({ item: rack ?? background, action: 'gear', x: rack?.focus?.x ?? GEAR_SPOT.x, y: rack?.focus?.y ?? GEAR_SPOT.y })
+  }
   const essential = ESSENTIAL_ACTION[scene]
   if (essential && !spots.some((s) => s.action === essential)) {
     const lender = campItems(scene).find((item) => isFreeFromStart(item) && item.action === essential)!

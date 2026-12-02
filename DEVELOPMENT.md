@@ -993,6 +993,12 @@ Fitness 0 by week 6:
   "On to the aid station" / "On to the finish", or on by itself 5 s later. The field comes from `segmentRunners`
   (`game-engine/races.ts`): the edition's rivals (shown by bib, shuffled so bibs do not give the
   finishing order away) and the player's splits; at the last checkpoint the order is the official one.
+  Since 2 December 2026 (owner report: the player arrived after 3 or 4 points while others ran on,
+  and the dots jumped): the clock follows the player (`liveStandings(..., window)`: their departure
+  to their arrival), so they reach the aid station at the end, those ahead already there and those
+  behind still running; and every runner moves between checkpoints too (`progress`, updated every
+  100 ms), the map's dots kept in a fixed order so they do not swap. The Majors keep the whole
+  field's clock.
 
 ### Simple strategy, stops by race length, nutrition default (owner decisions, 2 November 2026)
 

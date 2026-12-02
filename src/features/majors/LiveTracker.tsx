@@ -51,20 +51,27 @@ export function SegmentTracker({
   number,
   runners,
   step,
+  follow = false,
 }: {
   raceId: string
   segment: RaceSegment
   /** 1-based, for the map's label. */
   number: number
   runners: readonly TrackedRunner[]
+  /** The checkpoint reached, 0 to `LIVE_CHECKPOINTS`; a fraction moves the runners between two. */
   step: number
+  /** The clock follows the player (their departure to their arrival) instead of the whole field. */
+  follow?: boolean
 }) {
   const { t } = useI18n()
   const shares = useMemo(() => checkpointShares(segment.pieces), [segment])
   if (runners.length === 0 || shares.length === 0) return null
 
-  const rows = liveStandings(runners, shares, step)
-  const before = step > 0 ? liveStandings(runners, shares, step - 1) : rows
+  const me = runners.find((r) => r.me)
+  const clockSpan = follow && me ? { fromS: me.departS, toS: me.arriveS } : undefined
+  const rows = liveStandings(runners, shares, step, clockSpan)
+  const passed = Math.floor(step + 1e-9)
+  const before = passed > 0 ? liveStandings(runners, shares, passed - 1, clockSpan) : rows
   const bySlot = new Map(runners.map((r) => [r.slot, r]))
   const mine = rows.find((r) => bySlot.get(r.slot)?.me)
   const minePrevious = mine && before.find((r) => r.slot === mine.slot)
@@ -105,16 +112,16 @@ export function SegmentTracker({
   }
 
   return (
-    <section className={styles.tracker} aria-label={t('major.live.tracker.title', { n: step, total: LIVE_CHECKPOINTS })}>
+    <section className={styles.tracker} aria-label={t('major.live.tracker.title', { n: passed, total: LIVE_CHECKPOINTS })}>
       <div className={styles.trackerHead}>
-        <strong>{t('major.live.tracker.title', { n: step, total: LIVE_CHECKPOINTS })}</strong>
+        <strong>{t('major.live.tracker.title', { n: passed, total: LIVE_CHECKPOINTS })}</strong>
         <span>{t('major.live.tracker.km', { km: km(leader.distanceShare) })}</span>
       </div>
       <svg className={styles.trackerProfile} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
         <polygon points={`0,${HEIGHT} ${line} ${WIDTH},${HEIGHT}`} />
         <polyline points={line} />
         {marks.map((m, i) => (
-          <line key={i} className={i <= step ? styles.markPassed : styles.mark} x1={toX(m)} x2={toX(m)} y1={0} y2={HEIGHT} />
+          <line key={i} className={i <= passed ? styles.markPassed : styles.mark} x1={toX(m)} x2={toX(m)} y1={0} y2={HEIGHT} />
         ))}
       </svg>
       {/* Runners at each checkpoint, and the player's pin, over the profile. */}
@@ -130,7 +137,7 @@ export function SegmentTracker({
           )
         })}
         {mine && (
-          <span className={styles.dotMe} style={{ left: `${toX(mine.distanceShare)}%` }}>
+          <span className={styles.dotMe} style={{ left: `${toX(mine.progress)}%` }}>
             {t('major.live.you')}
           </span>
         )}
@@ -141,7 +148,7 @@ export function SegmentTracker({
           course={mapping.course}
           fromKm={mapping.toCourseKm(segment.startM)}
           toKm={mapping.toCourseKm(segment.startM + segment.distanceM)}
-          runners={rows.map((row) => ({ km: mapping.toCourseKm(segment.startM + row.distanceShare * segment.distanceM), me: !!bySlot.get(row.slot)?.me }))}
+          runners={[...rows].sort((a, b) => a.slot - b.slot).map((row) => ({ km: mapping.toCourseKm(segment.startM + row.progress * segment.distanceM), me: !!bySlot.get(row.slot)?.me }))}
           label={t('major.map.label', { n: number })}
         />
       )}
@@ -168,7 +175,7 @@ export function SegmentTracker({
                 {change > 0 ? `▲ +${change}` : `▼ ${change}`}
               </span>
             )}
-            <span>{t('major.live.tracker.km', { km: km(mine.distanceShare) })}</span>
+            <span>{t('major.live.tracker.km', { km: km(mine.progress) })}</span>
           </p>
         )}
         {mine && (

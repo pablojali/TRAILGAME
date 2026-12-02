@@ -15,3 +15,4 @@ fire-1,exterior,decor,1,10,coins,lvl1_fire,,,,,,,0.4:0.8:3,Firepit,Fogata,,,,fir
 fire-2,exterior,decor,2,30,coins,lvl2_fire,,,,,,,0.4:0.8:3,Big firepit,Fogata grande,,,,firepit,fire-1 log-cabin,fire-1
 lake-house,exterior,decor,1,0,coins,lvl1_lake_house,,,,,,,0.5:0.5:2,Lake house,Casa del lago,,,,house,lake-exterior,
 lantern,exterior,decor,1,0,coins,lvl1_lantern,,,,,,,0.2:0.8:3,Lantern,Farol,,,,firepit,,
+lake-dock,exterior,background,6,0,coins,lvl6_dock,enter,0.5,0.55,,,,,Lake dock,Muelle del lago,,,,house,lake-exterior,

@@ -165,6 +165,23 @@ describe('Base Camp pieces', () => {
     expect(buyCampItem(rich(), 'lake-house', { price: 0, currency: 'coins' })).toEqual({ ok: false, error: 'needs-piece' })
   })
 
+  it('an object stays over the next level of its background (a whole scene that requires it)', () => {
+    let state = rich()
+    for (const [id, price] of [['lake-exterior', 200], ['lake-house', 0], ['lake-dock', 0]] as const) {
+      const bought = buyCampItem(state, id, { price, currency: 'coins' })
+      if (!bought.ok) throw new Error(bought.error)
+      state = bought.state
+    }
+    for (const id of ['lake-house', 'lake-dock']) {
+      const next = setCampItemUsed(state, id, true)
+      if (!next.ok) throw new Error(next.error)
+      state = next.state
+    }
+    const shown = campScene(state, 'exterior')
+    expect(shown.background.id).toBe('lake-dock')
+    expect(shown.decor.map((item) => item.id)).toEqual(['lake-house'])
+  })
+
   it('a free object is the player\'s from the start but shows once put in', () => {
     expect(campScene(newGame(), 'exterior').decor).toEqual([])
     const shown = setCampItemUsed(newGame(), 'mailbox', true)

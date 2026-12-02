@@ -237,6 +237,27 @@ export function tiedBackground(item: CampItem, seen: Set<string> = new Set()): C
   return undefined
 }
 
+/**
+ * Whether an object is drawn over a background: it is tied to none, to that background, or to an
+ * earlier level of it (owner design, 2 December 2026: the Wood cabin's chimney lvl 1 and 2 are whole
+ * scenes that require the cabin, and the cabin's gear and sofa stay in them).
+ */
+export function isDrawnOver(item: CampItem, background: CampItem): boolean {
+  const tied = tiedBackground(item)
+  return !tied || backgroundLine(background).has(tied.id)
+}
+
+/** A background and the backgrounds it evolves from (those it requires, directly or through others). */
+function backgroundLine(background: CampItem, line: Set<string> = new Set()): Set<string> {
+  if (line.has(background.id)) return line
+  line.add(background.id)
+  for (const id of background.requires ?? []) {
+    const other = BY_ID.get(id)
+    if (other && other.scene === background.scene && other.kind === 'background') backgroundLine(other, line)
+  }
+  return line
+}
+
 export function campItemName(item: CampItem, language: string): string {
   return item.names?.[language as ItemLanguage] ?? item.label
 }

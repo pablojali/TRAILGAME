@@ -1,5 +1,5 @@
 import { getLevel } from '../domain/athlete/levels'
-import { campItems, defaultBackground, ESSENTIAL_ACTION, EXCLUSIVE_IDS, getCampItem, isFreeFromStart, tiedBackground, type CampAction, type CampItem, type CampScene, type Currency } from '../domain/basecamp/catalog'
+import { campItems, defaultBackground, ESSENTIAL_ACTION, EXCLUSIVE_IDS, getCampItem, isDrawnOver, isFreeFromStart, type CampAction, type CampItem, type CampScene, type Currency } from '../domain/basecamp/catalog'
 import { COINS_PER_PREMIUM, MAX_EXCHANGE } from '../domain/economy/premium'
 import type { CampState, GameState } from './gameState'
 
@@ -70,10 +70,7 @@ export function campScene(
   const decor = items
     .filter((item) => item.kind === 'decor' && using.has(item.id) && ownsCampItem(state, item))
     // An object tied to a background (a house, a fireplace) is only drawn over it.
-    .filter((item) => {
-      const tied = tiedBackground(item)
-      return !tied || tied.id === background.id
-    })
+    .filter((item) => isDrawnOver(item, background))
     .filter((item, _, all) => !all.some((other) => other !== item && replaces(other, item)))
   return { background, picture, cabin: pick('cabin'), decor }
 }
@@ -114,7 +111,7 @@ export function campSpots(state: CampHolder, scene: CampScene): CampSpot[] {
   // this cabin's first gear rack goes (else on the left wall).
   if (scene === 'interior' && !spots.some((s) => s.action === 'gear')) {
     const rack = campItems(scene)
-      .filter((item) => item.action === 'gear' && item.kind === 'decor' && (!tiedBackground(item) || tiedBackground(item)!.id === background.id))
+      .filter((item) => item.action === 'gear' && item.kind === 'decor' && isDrawnOver(item, background))
       .sort((a, b) => a.level - b.level)[0]
     spots.push({ item: rack ?? background, action: 'gear', x: rack?.focus?.x ?? GEAR_SPOT.x, y: rack?.focus?.y ?? GEAR_SPOT.y })
   }

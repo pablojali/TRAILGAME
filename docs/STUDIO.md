@@ -76,9 +76,13 @@ built from this repository (`studio/index.html`, code in `src/studio`). Its inte
     together. «Replaces» names the piece a level takes the place of when put in (Mailbox + replaces
     Mailbox; the house lvl 2 replaces the house lvl 1). «Requires» lists the pieces a player must own
     before buying it, from either scene. «+ New evolution» starts one from scratch; «+ Next level»
-    copies its last level one level up, requiring and replacing it. An object that requires a
+    (2 December 2026: on the edited piece, or the family's button with a piece of it chosen; else its
+    highest level) copies that piece one level up, requiring and replacing it (a whole scene is not
+    replaced: one shows at a time), and raises the level number in its names in every language
+    («Sofa lvl2» → «Sofa lvl3», «Mailbox» → «Mailbox lvl2»). An object that requires a
     background (directly or through the pieces it requires, e.g. the River house lvl 2 → lvl 1 → the
-    River refuge) is only drawn, and only sold, over that background.
+    River refuge) is only drawn, and only sold, over that background or a whole scene that evolves
+    from it (requires it: the Wood cabin's chimney scenes keep the cabin's gear and sofa).
     Requires and Replaces only offer the pieces of the edited piece's own evolution, in its scene
     (owner request, 1 December 2026); the box under Requires shows every piece, for a requirement
     from another evolution. A piece with no evolution yet is offered every piece.

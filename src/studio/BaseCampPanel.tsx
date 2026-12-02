@@ -5,6 +5,7 @@ import { insertRow, rows, serializeDoc, updateRow, type CsvDoc } from './csvDoc'
 import { Field, NumberField, SelectField, TextField } from './fields'
 import { listFolder, type RepoFile } from './github'
 import { fileBase64, imageSize, megabytes } from './media'
+import { nextLevelName } from './campNames'
 import { Picker } from './MediaPanels'
 import type { Workspace } from './model'
 import { folders, withUploads } from './uploads'
@@ -156,10 +157,12 @@ export function BaseCampPanel({ token, ws, setWs, scene }: { token: string; ws: 
     return undefined
   }
 
-  /** The next level of a family: a copy of its last one, one level up, that requires it. */
-  function addEvolution(family: string) {
-    const last = sceneRows.filter((r) => r.values.family === family).sort((x, y) => Number(x.values.level) - Number(y.values.level)).at(-1)
-    if (!last) return
+  /**
+   * The next level of a piece (owner request, 2 December 2026): a copy of it, one level up, that
+   * requires it and replaces it (unless it is a whole scene: one scene shows at a time anyway). Its
+   * names keep their words with the level number raised, in every language.
+   */
+  function addNextLevel(source: Record<string, string>) {
     let n = 1
     while (rows(doc).some((r) => r.values.id === `${scene}-${n}`)) n++
     const id = `${scene}-${n}`
@@ -168,19 +171,25 @@ export function BaseCampPanel({ token, ws, setWs, scene }: { token: string; ws: 
       docs: {
         ...ws.docs,
         basecamp: insertRow(doc, {
-          ...last.values,
+          ...source,
           id,
           art: id.replace(/-/g, '_'),
-          level: String(Number(last.values.level || 0) + 1),
-          requires: last.values.id!,
-          // The next level replaces the last one (unless the last one is the scene itself).
-          replaces: last.values.kind === 'background' ? '' : last.values.id!,
-          name: `${last.values.name || family} +`,
-          name_es: `${last.values.name_es || last.values.name || family} +`,
+          level: String(Number(source.level || 0) + 1),
+          requires: source.id!,
+          replaces: source.kind === 'background' ? '' : source.id!,
+          name: nextLevelName(source.name) || nextLevelName(source.family),
+          ...Object.fromEntries(ITEM_LANGUAGES.map((language) => [`name_${language}`, nextLevelName(source[`name_${language}`])])),
         }),
       },
     })
     select(id)
+  }
+
+  /** The family's button: the next level of the piece chosen in it, else of its highest level. */
+  function addEvolution(family: string) {
+    const levels = sceneRows.filter((r) => r.values.family === family).sort((x, y) => Number(x.values.level) - Number(y.values.level))
+    const source = levels.find((r) => r.values.id === v?.id) ?? levels.at(-1)
+    if (source) addNextLevel(source.values)
   }
 
   /** A piece offered in Requires and Replaces: one of the edited piece's family, unless all are shown. */
@@ -261,7 +270,10 @@ export function BaseCampPanel({ token, ws, setWs, scene }: { token: string; ws: 
               <h3>{group.title}</h3>
               {group.family && (
                 <button type="button" className="ghost small" onClick={() => addEvolution(group.family!)}>
-                  + Next level
+                  + Next level of {(() => {
+                    const source = group.rows.find((r) => r.values.id === v?.id) ?? group.rows.at(-1)!
+                    return source.values.name || source.values.name_es || source.values.id
+                  })()}
                 </button>
               )}
             </div>
@@ -298,6 +310,9 @@ export function BaseCampPanel({ token, ws, setWs, scene }: { token: string; ws: 
               <span className="eyebrow">{v.id}</span>
               <h2>{v.name || v.name_es}</h2>
             </div>
+            <button type="button" className="ghost" onClick={() => addNextLevel(v)}>
+              + Next level
+            </button>
           </div>
 
           {v.kind === 'upgrade' || v.kind === 'decor' ? (

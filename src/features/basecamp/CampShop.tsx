@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useCareer } from '../../app/game/gameContext'
 import { Coins, Premium } from '../../components/Coins'
 import { getLevel } from '../../domain/athlete/levels'
-import { CAMP_KINDS, campItemName, campItems, getCampItem, tiedBackground, type CampItem, type CampScene } from '../../domain/basecamp/catalog'
+import { CAMP_KINDS, campItemName, campItems, getCampItem, isDrawnOver, type CampItem, type CampScene } from '../../domain/basecamp/catalog'
 import { campScene, isCampItemUsed, missingRequired, ownsCampItem, premiumOf, type CampBuyError, type CampUseError, type ExchangeError } from '../../game-engine/camp'
 import { useI18n, type MessageKey } from '../../i18n/i18n'
 import type { ServerError } from '../../repositories/supabase/careerOpsClient'
@@ -34,7 +34,7 @@ export function CampShop({ scene, initialKind, onClose }: { scene: CampScene; in
   // (the admin's refuge) is only listed for whoever has it.
   // Objects tied to another background (its house, its fireplace) are listed with that background.
   const shownBackground = campScene(state, scene).background
-  const listed = (item: CampItem) => (!item.exclusive || ownsCampItem(state, item)) && (!tiedBackground(item) || tiedBackground(item)!.id === shownBackground.id)
+  const listed = (item: CampItem) => (!item.exclusive || ownsCampItem(state, item)) && isDrawnOver(item, shownBackground)
   const tabs = CAMP_KINDS.map((kind) => ({ kind, items: campItems(scene, kind).filter(listed) })).filter(
     ({ kind, items }) => (kind === 'cabin' || kind === 'upgrade' ? items.length > 0 : kind === 'background' ? items.length > 1 : true),
   )

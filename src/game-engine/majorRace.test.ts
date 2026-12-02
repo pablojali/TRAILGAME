@@ -135,6 +135,26 @@ describe('Major live tracking (checkpoints)', () => {
     expect(order[0]).toBe(2)
     expect(order[8]).toBe(1)
   })
+
+  it('can follow one runner: the clock ends at their arrival, and runners move between checkpoints', () => {
+    const shares = checkpointShares(flat, 8)
+    // The player (slot 0) runs 1000-1800; a rival is much slower, another one faster.
+    const runners = [
+      { slot: 0, departS: 1000, arriveS: 1800 },
+      { slot: 1, departS: 1000, arriveS: 3000 },
+      { slot: 2, departS: 900, arriveS: 1500 },
+    ]
+    const span = { fromS: 1000, toS: 1800 }
+    const end = liveStandings(runners, shares, 8, span)
+    expect(end.map((r) => [r.slot, r.checkpoint])).toEqual([[2, 8], [0, 8], [1, 3]])
+    expect(end.find((r) => r.slot === 1)!.progress).toBeCloseTo(0.4)
+    // Halfway between two checkpoints, the player is halfway between them on the map.
+    const mid = liveStandings(runners, shares, 2.5, span).find((r) => r.slot === 0)!
+    expect(mid.checkpoint).toBe(2)
+    expect(mid.progress).toBeCloseTo(2.5 / 8)
+    // Without following, the clock runs to the last arrival.
+    expect(liveStandings(runners, shares, 8).every((r) => r.checkpoint === 8)).toBe(true)
+  })
 })
 
 function getRaceSegmentsOf(index: number) {

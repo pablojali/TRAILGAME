@@ -564,6 +564,9 @@ function Meter({ label, value, tone }: { label: string; value: number; tone: 'en
 
 /** Time between two checkpoints of the live segment, ms: about 15 s a segment (owner, 30 November 2026). */
 const LIVE_STEP_MS = 15000 / LIVE_CHECKPOINTS
+/** The runners move this often (ms), between checkpoints too, so they glide instead of jumping (owner report, 2 December 2026). */
+const LIVE_TICK_MS = 100
+const LIVE_TICKS = (LIVE_CHECKPOINTS * LIVE_STEP_MS) / LIVE_TICK_MS
 /** Once the segment is over, the screen goes on by itself after this long (ms) if not tapped. */
 const LIVE_HOLD_MS = 5000
 
@@ -571,7 +574,9 @@ const LIVE_HOLD_MS = 5000
  * The segment just run, followed live as in the Majors (owner request, 30 November 2026): the
  * tracking (profile with its checkpoints, the map, the top 5 and the gaps), revealed over about 15
  * s; Skip shows the end. Then on to the aid station or the finish, with a tap or by itself
- * shortly after (owner report, 30 November 2026: the button below the map was missed).
+ * shortly after (owner report, 30 November 2026: the button below the map was missed). The clock
+ * follows the player, who reaches the aid station at the end; those ahead are already there, those
+ * behind still running (owner report, 2 December 2026).
  */
 function SegmentLive({
   race,
@@ -589,23 +594,24 @@ function SegmentLive({
   onDone(): void
 }) {
   const { t } = useI18n()
-  const [step, setStep] = useState(0)
+  const [tick, setTick] = useState(0)
   const segments = getRaceSegments(race)
   const info = segments[segment - 1]
-  const done = step >= LIVE_CHECKPOINTS || !runners || !info
+  const done = tick >= LIVE_TICKS || !runners || !info
   useEffect(() => {
-    const timer = done ? window.setTimeout(onDone, LIVE_HOLD_MS) : window.setTimeout(() => setStep((n) => n + 1), LIVE_STEP_MS)
+    const timer = done ? window.setTimeout(onDone, LIVE_HOLD_MS) : window.setTimeout(() => setTick((n) => n + 1), LIVE_TICK_MS)
     return () => window.clearTimeout(timer)
-  }, [step, done, onDone])
+  }, [tick, done, onDone])
+  const step = (Math.min(tick, LIVE_TICKS) / LIVE_TICKS) * LIVE_CHECKPOINTS
   const tracked = (runners ?? []).map((r) => ({ ...r, name: r.me ? name : t('raceRun.live.bib', { bib: r.bib ?? 0 }) }))
   return (
     <Screen eyebrow={race.name} title={clipTitle(race, segment, t)} description={t('raceRun.live.description')}>
       <div className={majorStyles.panel}>
-        {info && runners && <SegmentTracker raceId={race.id} segment={info} number={segment} runners={tracked} step={Math.min(step, LIVE_CHECKPOINTS)} />}
+        {info && runners && <SegmentTracker raceId={race.id} segment={info} number={segment} runners={tracked} step={step} follow />}
         <button
           type="button"
           className={`${button.button} ${done ? button.primary : button.secondary}`}
-          onClick={done ? onDone : () => setStep(LIVE_CHECKPOINTS)}
+          onClick={done ? onDone : () => setTick(LIVE_TICKS)}
         >
           {done ? t(segment >= segments.length ? 'raceRun.live.toFinish' : 'raceRun.live.toAid') : t('raceRun.live.skip')}
         </button>

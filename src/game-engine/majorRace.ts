@@ -259,9 +259,11 @@ export interface LiveRunner {
 
 /**
  * The live standings at checkpoint step `step` (0 = the start of the segment, `shares.length` =
- * its end): the race clock goes from the first departure to the last arrival in equal steps, and
- * each runner is where their own pace puts them then. Ranked by distance covered, then by who got
- * there first (and at the end, by arrival: the official order).
+ * its end; a fraction is a moment between two): the race clock goes from the first departure to the
+ * last arrival in equal steps, or over `window` (the NPC races follow the player: their departure
+ * to their arrival, owner request, 2 December 2026), and each runner is where their own pace puts
+ * them then. Ranked by checkpoints passed, then by who got there first (and at the end, by arrival:
+ * the official order).
  */
 export interface LiveStandingRow {
   slot: number
@@ -269,6 +271,8 @@ export interface LiveStandingRow {
   /** The furthest checkpoint passed (0: still before the first). */
   checkpoint: number
   distanceShare: number
+  /** Where the runner is right now (0-1 of the segment), between checkpoints too: for the map. */
+  progress: number
   /** Race time when that checkpoint was passed (null before the first). */
   passedAtS: number | null
 }
@@ -277,10 +281,11 @@ export function liveStandings(
   runners: readonly LiveRunner[],
   shares: readonly { distanceShare: number; timeShare: number }[],
   step: number,
+  window?: { fromS: number; toS: number },
 ): LiveStandingRow[] {
   if (runners.length === 0) return []
-  const first = Math.min(...runners.map((r) => r.departS))
-  const last = Math.max(...runners.map((r) => r.arriveS))
+  const first = window?.fromS ?? Math.min(...runners.map((r) => r.departS))
+  const last = window?.toS ?? Math.max(...runners.map((r) => r.arriveS))
   const clock = first + ((last - first) * Math.max(0, Math.min(step, shares.length))) / shares.length
   const points = [{ distanceShare: 0, timeShare: 0 }, ...shares]
   const placed = runners.map((r) => {
@@ -289,8 +294,14 @@ export function liveStandings(
     let checkpoint = 0
     for (let i = 1; i < points.length; i++) if (r.departS + points[i]!.timeShare * span <= clock + 1e-9) checkpoint = i
     const passedAtS = checkpoint === 0 ? null : Math.round(r.departS + points[checkpoint]!.timeShare * span)
-    return { slot: r.slot, checkpoint, distanceShare: points[checkpoint]!.distanceShare, passedAtS, departS: r.departS }
+    // Between that checkpoint and the next, in proportion to the time.
+    const next = points[checkpoint + 1]
+    const from = points[checkpoint]!
+    const along = (clock - r.departS) / span
+    const between = next ? Math.min(1, Math.max(0, (along - from.timeShare) / Math.max(next.timeShare - from.timeShare, 1e-9))) : 0
+    const progress = along <= 0 ? 0 : next ? from.distanceShare + (next.distanceShare - from.distanceShare) * between : from.distanceShare
+    return { slot: r.slot, checkpoint, distanceShare: from.distanceShare, progress, passedAtS, departS: r.departS }
   })
   placed.sort((a, b) => b.checkpoint - a.checkpoint || (a.passedAtS ?? a.departS) - (b.passedAtS ?? b.departS) || a.slot - b.slot)
-  return placed.map((p, i) => ({ slot: p.slot, position: i + 1, checkpoint: p.checkpoint, distanceShare: p.distanceShare, passedAtS: p.passedAtS }))
+  return placed.map((p, i) => ({ slot: p.slot, position: i + 1, checkpoint: p.checkpoint, distanceShare: p.distanceShare, progress: p.progress, passedAtS: p.passedAtS }))
 }

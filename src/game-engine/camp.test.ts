@@ -94,7 +94,9 @@ describe('Base Camp pieces', () => {
     if (!cabin.ok) throw new Error(cabin.error)
     expect(campSpots(cabin.state, 'exterior').map((s) => [s.item.id, s.action])).toEqual([['log-cabin', 'enter']])
     // Inside, the gear button is the gear stand's, once placed in point 1 (owner design, 19 November 2026).
-    expect(campSpots(newGame(), 'interior')).toEqual([])
+    // Without it, Equipment stays reachable (owner report, 2 December 2026): the button sits where the
+    // cabin's first gear rack goes.
+    expect(campSpots(newGame(), 'interior').map((s) => [s.item.id, s.action, s.x, s.y])).toEqual([['gear-stand', 'gear', 0.3, 0.7]])
     const stand = setCampItemUsed(newGame(), 'gear-stand', true)
     if (!stand.ok) throw new Error(stand.error)
     expect(campSpots(stand.state, 'interior').map((s) => [s.item.id, s.action])).toEqual([['gear-stand', 'gear']])

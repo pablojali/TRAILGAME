@@ -9,6 +9,7 @@ export const ERRORS: Record<string, string> = {
   'event-name': 'The name must have 1 to 80 characters.',
   'event-description': 'The description takes up to 500 characters.',
   'event-race': 'Choose a race from the catalog.',
+  'event-distances': 'Up to three different distances, the first one chosen.',
   'event-start': 'The start date is not valid.',
   'event-past': 'The start must be in the future.',
   'cancel-reason': 'Write the reason for cancelling.',

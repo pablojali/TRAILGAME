@@ -123,5 +123,11 @@
   "major.award.yours": "Ton résultat",
   "major.award.of": "sur {field}",
   "major.award.prize": "+{coins} pièces · +{xp} XP · +{points} points de classement",
-  "major.award.close": "Voir le classement"
+  "major.award.close": "Voir le classement",
+  "major.distances": "Distances",
+  "major.yourDistance": "Ta distance",
+  "major.registerFor": "M'inscrire sur {race} (gratuit)",
+  "major.changeDistance": "Passer sur {race}",
+  "major.distanceChanged": "Distance changée. Ton plan repart de zéro pour ce parcours.",
+  "major.error.no-distance": "Cette distance ne fait pas partie de ce Major."
 }

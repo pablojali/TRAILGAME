@@ -13,8 +13,8 @@ import { errorText } from './majorTexts'
  * banner becomes a JPEG like the race photos; videos are uploaded as they are (MP4, 24 MB at most).
  */
 export function MajorMedia({ event, onChange }: { event: MajorEvent; onChange(event: MajorEvent): void }) {
-  const race = getRace(event.raceId)
-  const segments = race ? getRaceSegments(race).length : 0
+  // A clip per segment number, shared by the distances: up to the longest one's segments.
+  const segments = Math.max(0, ...event.raceIds.map((id) => getRace(id)).map((race) => (race ? getRaceSegments(race).length : 0)))
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')

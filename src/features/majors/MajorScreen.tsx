@@ -41,6 +41,8 @@ export function MajorScreen() {
   const [tab, setTab] = useState<Tab>('event')
   const [message, setMessage] = useState('')
   const [planOpen, setPlanOpen] = useState(false)
+  /** The distance looked at (owner request, 2 December 2026): the player's own until they pick another. */
+  const [picked, setPicked] = useState<string | null>(null)
   const major = majors?.find((m) => m.id === majorId)
   // On the grid the race takes the whole screen: no app bars (owner request, 15 November 2026).
   useImmersive(major?.registration?.status === 'RACING')
@@ -56,7 +58,8 @@ export function MajorScreen() {
   if (!major) {
     return <Screen title={t('major.eyebrow')} description={majors ? t('major.notFound') : error ? t(`major.error.${error}` as MessageKey) : t('major.loading')} />
   }
-  const race = getRace(major.raceId)
+  const distance = picked && major.raceIds.includes(picked) ? picked : (major.registration?.raceId ?? major.raceIds[0] ?? major.raceId)
+  const race = getRace(distance)
   const phase = majorPhase(major, now)
   // On the grid: the live race (phase 4) in place of the event and plan.
   const racing = major.registration?.status === 'RACING'
@@ -87,7 +90,7 @@ export function MajorScreen() {
             <button type="button" className={styles.back} onClick={() => setPlanOpen(false)}>
               ← {t('major.room.back')}
             </button>
-            <PlanPanel major={major} onSave={(plan) => run({ action: 'save-plan', id: major.id, plan })} />
+            <PlanPanel key={major.registration?.raceId} major={major} onSave={(plan) => run({ action: 'save-plan', id: major.id, plan })} />
           </>
         ) : (
           <Tabs<Tab>
@@ -122,14 +125,15 @@ export function MajorScreen() {
                     {t('major.course', { race: race.name, km: race.distanceKm, gain: race.elevationGainM.toLocaleString(locale) })}
                   </p>
                 )}
+                {major.raceIds.length > 1 && <Distances major={major} distance={distance} onPick={setPicked} />}
                 {major.description && <p className={styles.description}>{major.description}</p>}
                 {major.status === 'CANCELLED' && major.cancelReason && <p className={styles.warning}>{t('major.cancelReason', { reason: major.cancelReason })}</p>}
                 </div>
-                <Categories major={major} />
+                <Categories major={major} distance={distance} />
                 <YourEntry major={major} phase={phase} now={now} />
               </div>
             ) : (
-              <PlanPanel major={major} onSave={(plan) => run({ action: 'save-plan', id: major.id, plan })} />
+              <PlanPanel key={major.registration?.raceId} major={major} onSave={(plan) => run({ action: 'save-plan', id: major.id, plan })} />
             )}
           </Tabs>
         )}
@@ -141,7 +145,7 @@ export function MajorScreen() {
           </p>
         )}
         <div className={styles.actionBar}>
-          <Actions major={major} phase={phase} busy={busy} run={run} />
+          <Actions major={major} phase={phase} busy={busy} distance={distance} run={run} />
         </div>
       </div>
     </Screen>
@@ -176,14 +180,46 @@ function StartRoom({ major, toStart, onPlan }: { major: PlayerMajor; toStart: nu
   )
 }
 
-function Categories({ major }: { major: PlayerMajor }) {
+/**
+ * The event's distances (owner request, 2 December 2026): up to three races, each with its own
+ * categories; the player looks at one, registers for it, and may change while registration is open.
+ */
+function Distances({ major, distance, onPick }: { major: PlayerMajor; distance: string; onPick(raceId: string): void }) {
+  const { t, locale } = useI18n()
+  const mine = major.registration && major.registration.status !== 'WITHDRAWN' ? major.registration.raceId : null
+  const races = major.raceIds.flatMap((id) => {
+    const race = getRace(id)
+    return race ? [race] : []
+  })
+  return (
+    <div className={styles.distances} role="radiogroup" aria-label={t('major.distances')}>
+      {[...races]
+        .sort((a, b) => a.distanceKm - b.distanceKm)
+        .map((race) => (
+          <button key={race.id} type="button" role="radio" aria-checked={race.id === distance} className={styles.distance} onClick={() => onPick(race.id)}>
+            <strong>{race.name}</strong>
+            <span>
+              {race.distanceKm.toLocaleString(locale)} km · +{race.elevationGainM.toLocaleString(locale)} m
+            </span>
+            {race.id === mine && <span className={styles.distanceMine}>{t('major.yourDistance')}</span>}
+          </button>
+        ))}
+    </div>
+  )
+}
+
+function Categories({ major, distance }: { major: PlayerMajor; distance: string }) {
   const { state } = useCareer()
   const { t } = useI18n()
   const level = getLevel(state.athlete.xp)
-  const yours = major.registration?.categoryIdx ?? bandOfLevel(major.categories.map((c) => ({ ...c, min: c.minLevel, max: c.maxLevel })), level)?.idx
+  const categories = major.categories.filter((c) => c.raceId === distance)
+  const yours =
+    major.registration && major.registration.raceId === distance
+      ? major.registration.categoryIdx
+      : bandOfLevel(categories.map((c) => ({ ...c, min: c.minLevel, max: c.maxLevel })), level)?.idx
   return (
     <ul className={styles.categories} aria-label={t('major.yourCategory')}>
-      {major.categories.map((c) => {
+      {categories.map((c) => {
         const counts = major.entrants[c.idx] ?? { main: 0, waitlist: 0 }
         return (
           <li key={c.idx} aria-current={c.idx === yours || undefined}>
@@ -223,22 +259,47 @@ function Actions({
   major,
   phase,
   busy,
+  distance,
   run,
 }: {
   major: PlayerMajor
   phase: ReturnType<typeof majorPhase>
   busy: boolean
-  run(request: { action: 'register' | 'withdraw' | 'ready'; id: string }): Promise<void>
+  /** The distance looked at: registering is for it, and a registered player may move to it. */
+  distance: string
+  run(request: { action: 'register' | 'withdraw' | 'ready'; id: string; raceId?: string } | { action: 'change-distance'; id: string; raceId: string }, done?: string): Promise<void>
 }) {
   const { t } = useI18n()
   const mine = major.registration
   const active = mine && (mine.status === 'REGISTERED' || mine.status === 'READY')
   const primary = `${button.button} ${button.primary}`
+  const several = major.raceIds.length > 1
+  const raceName = getRace(distance)?.name ?? distance
   if (phase === 'REGISTRATION_OPEN' && !active) {
     return (
-      <button type="button" className={primary} aria-disabled={busy || undefined} onClick={() => !busy && void run({ action: 'register', id: major.id })}>
-        {t('major.register')}
+      <button
+        type="button"
+        className={primary}
+        aria-disabled={busy || undefined}
+        onClick={() => !busy && void run(several ? { action: 'register', id: major.id, raceId: distance } : { action: 'register', id: major.id })}
+      >
+        {several ? t('major.registerFor', { race: raceName }) : t('major.register')}
       </button>
+    )
+  }
+  if (active && phase === 'REGISTRATION_OPEN' && mine.raceId !== distance) {
+    // Another distance than the player's: move to it (the plan starts again).
+    return (
+      <div className={styles.actions}>
+        <button
+          type="button"
+          className={primary}
+          aria-disabled={busy || undefined}
+          onClick={() => !busy && void run({ action: 'change-distance', id: major.id, raceId: distance }, t('major.distanceChanged'))}
+        >
+          {t('major.changeDistance', { race: raceName })}
+        </button>
+      </div>
     )
   }
   if (!active || (phase !== 'REGISTRATION_OPEN' && phase !== 'READY')) {
@@ -272,7 +333,8 @@ function Actions({
 function PlanPanel({ major, onSave }: { major: PlayerMajor; onSave(plan: MajorPlan): Promise<void> }) {
   const { state } = useCareer()
   const { t, locale } = useI18n()
-  const race = getRace(major.raceId)
+  // The plan of the player's own distance.
+  const race = getRace(major.registration?.raceId ?? major.raceId)
   const raceSegments = race ? getRaceSegments(race) : []
   const segments = raceSegments.length
   const saved = major.registration?.plan ?? null

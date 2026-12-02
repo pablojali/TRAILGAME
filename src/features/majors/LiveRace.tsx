@@ -64,6 +64,8 @@ export function LiveRace({ major, mediaUrl }: { major: PlayerMajor; mediaUrl(pat
   if (!race) return <p className={styles.hint}>{error ? t(`major.error.${error}` as MessageKey) : t('major.loading')}</p>
 
   const { category, me } = race
+  // The player's distance (owner request, 2 December 2026: up to three per Major).
+  const raceId = major.registration?.raceId ?? major.raceId
   const ends = category.phaseEndsAt ? Date.parse(category.phaseEndsAt) - skew : null
   const left = ends ? Math.max(0, Math.round((ends - now) / 1000)) : 0
   const mine = race.standings.find((row) => row.me)
@@ -76,7 +78,7 @@ export function LiveRace({ major, mediaUrl }: { major: PlayerMajor; mediaUrl(pat
         : category.phase === 'FINISHED'
           ? t('major.live.finished')
           : t('major.live.waiting')
-  const courseRace = getRace(major.raceId)
+  const courseRace = getRace(raceId)
   const clipPath = category.phase === 'RUNNING' ? major.clips[String(category.segment + 1)] : undefined
   const ownClip = clipPath ? { mp4: mediaUrl(clipPath), poster: mediaUrl(clipPath.replace(/\.mp4$/, '.jpg')) } : null
   const clip = ownClip ?? (courseRace && category.phase === 'RUNNING' ? raceClip(courseRace.id, category.segment + 1) : null)
@@ -131,7 +133,7 @@ export function LiveRace({ major, mediaUrl }: { major: PlayerMajor; mediaUrl(pat
                   <video className={styles.liveClip} src={clip.mp4} poster={clip.poster} autoPlay muted loop playsInline />
                 ) : null}
                 {race.live.length > 0 && ends ? (
-                  <LiveTracker race={race} raceId={major.raceId} ends={ends} now={now} />
+                  <LiveTracker race={race} raceId={raceId} ends={ends} now={now} />
                 ) : (
                   <p className={styles.entry}>{t('major.live.runningHint')}</p>
                 )}
@@ -139,7 +141,7 @@ export function LiveRace({ major, mediaUrl }: { major: PlayerMajor; mediaUrl(pat
             )}
             {/* While a segment runs, the live tracking has the gaps (at the last checkpoint passed). */}
             {mine && !(category.phase === 'RUNNING' && race.live.length > 0) && <Gaps race={race} />}
-            {category.phase === 'PA' && <NextSegment race={race} raceId={major.raceId} />}
+            {category.phase === 'PA' && <NextSegment race={race} raceId={raceId} />}
             {category.phase === 'PA' && <Decision major={major} race={race} open={left > 0} onSent={refresh} />}
             {mine?.dnf && category.phase !== 'FINISHED' && <p className={`${styles.entry} ${styles.warning}`}>{t('wear.retireHere')}</p>}
             {category.phase === 'FINISHED' && mine && (

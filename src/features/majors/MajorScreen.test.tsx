@@ -16,14 +16,14 @@ const hour = 3_600_000
 
 function major(overrides: Partial<PlayerMajor> = {}): PlayerMajor {
   return {
-    id: ID, name: 'Major de Noviembre', description: 'El primero', raceId: 'RACE-002',
+    id: ID, name: 'Major de Noviembre', description: 'El primero', raceId: 'RACE-002', raceIds: ['RACE-002'],
     scheduledStartAt: new Date(Date.now() + 26 * hour).toISOString(), status: 'REGISTRATION_OPEN',
     registrationOpenAt: new Date(Date.now() - hour).toISOString(), readyOpenAt: new Date(Date.now() + 25 * hour).toISOString(),
     decisionWindowS: 90, runningS: 150, participantLimit: 50, bands: null, publishedAt: '', cancelReason: null,
     bannerPath: null, clips: {},
     categories: [
-      { idx: 1, name: 'Banda 1', minLevel: 1, maxLevel: 8 },
-      { idx: 2, name: 'Banda 2', minLevel: 9, maxLevel: null },
+      { idx: 1, name: 'Banda 1', minLevel: 1, maxLevel: 8, raceId: 'RACE-002' },
+      { idx: 2, name: 'Banda 2', minLevel: 9, maxLevel: null, raceId: 'RACE-002' },
     ],
     entrants: { 1: { main: 12, waitlist: 0 } },
     registration: null,
@@ -42,7 +42,7 @@ describe('Sunday Major for the player (phase 2)', () => {
     seedCareer(withAthlete({ ...newGame(), consumables: { gel: 1, bar: 0 } }, { xp: 0 }))
     let current = major()
     call.mockImplementation(async (request: MajorAction = { action: "majors" }) => {
-      if (request.action === 'register') current = { ...current, registration: { categoryIdx: 1, level: 1, list: 'main', status: 'REGISTERED', registeredAt: '', readyAt: null, plan: null } }
+      if (request.action === 'register') current = { ...current, registration: { categoryIdx: 1, raceId: 'RACE-002', level: 1, list: 'main', status: 'REGISTERED', registeredAt: '', readyAt: null, plan: null } }
       if (request.action === 'save-plan') current = { ...current, registration: { ...current.registration!, plan: request.plan } }
       if (request.action === 'ready') current = { ...current, registration: { ...current.registration!, status: 'READY', readyAt: 'now' } }
       return { ok: true, majors: [current] }
@@ -84,12 +84,51 @@ describe('Sunday Major for the player (phase 2)', () => {
     expect(screen.getByRole('button', { name: 'Withdraw' })).toBeInTheDocument()
   })
 
+  it('offers the event\'s distances: registers for the one chosen and moves to another (owner request, 2 December 2026)', async () => {
+    const user = userEvent.setup()
+    seedCareer()
+    const categories = [
+      { idx: 1, name: 'Banda 1', minLevel: 1, maxLevel: 8, raceId: 'RACE-006' },
+      { idx: 2, name: 'Banda 2', minLevel: 9, maxLevel: null, raceId: 'RACE-006' },
+      { idx: 3, name: 'Banda 1', minLevel: 1, maxLevel: 8, raceId: 'RACE-002' },
+      { idx: 4, name: 'Banda 2', minLevel: 9, maxLevel: null, raceId: 'RACE-002' },
+    ]
+    let current = major({ raceId: 'RACE-006', raceIds: ['RACE-006', 'RACE-002'], categories, entrants: { 1: { main: 3, waitlist: 0 }, 3: { main: 7, waitlist: 0 } } })
+    const registration = (raceId: string, categoryIdx: number) => ({ categoryIdx, raceId, level: 1, list: 'main' as const, status: 'REGISTERED' as const, registeredAt: '', readyAt: null, plan: null })
+    call.mockImplementation(async (request: MajorAction = { action: 'majors' }) => {
+      if (request.action === 'register') current = { ...current, registration: registration(request.raceId!, request.raceId === 'RACE-002' ? 3 : 1) }
+      if (request.action === 'change-distance') current = { ...current, registration: registration(request.raceId, request.raceId === 'RACE-002' ? 3 : 1) }
+      return { ok: true, majors: [current] }
+    })
+    await renderApp(`/majors/${ID}`)
+    // The distances, shortest first; the first one is looked at.
+    const distances = within(await screen.findByRole('radiogroup', { name: 'Distances' }))
+    expect(distances.getAllByRole('radio').map((r) => r.textContent)).toEqual(['Riverside Trail8 km · +220 m', 'Wildwood Ascent18 km · +950 m'])
+    expect(distances.getByRole('radio', { name: /Wildwood Ascent/ })).toHaveAttribute('aria-checked', 'true')
+    expect(within(screen.getByRole('list', { name: 'Your category' })).getByText('3/50 registered · 0 waiting')).toBeInTheDocument()
+
+    // The short one: its own categories, and registering is for it.
+    await user.click(distances.getByRole('radio', { name: /Riverside Trail/ }))
+    expect(screen.getByText('Riverside Trail · 8 km · +220 m')).toBeInTheDocument()
+    expect(within(screen.getByRole('list', { name: 'Your category' })).getByText('7/50 registered · 0 waiting')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Register for Riverside Trail (free)' }))
+    expect(call).toHaveBeenCalledWith({ action: 'register', id: ID, raceId: 'RACE-002' })
+    expect(await screen.findByText('Your distance')).toBeInTheDocument()
+
+    // Looking at the long one again: moving to it is offered.
+    await user.click(distances.getByRole('radio', { name: /Wildwood Ascent/ }))
+    await user.click(screen.getByRole('button', { name: 'Switch to Wildwood Ascent' }))
+    expect(call).toHaveBeenCalledWith({ action: 'change-distance', id: ID, raceId: 'RACE-006' })
+    expect(await screen.findByText('Distance changed. Your plan starts again for this course.')).toBeInTheDocument()
+    expect(distances.getByRole('radio', { name: /Wildwood Ascent/ })).toHaveTextContent('Your distance')
+  })
+
   it('offers READY in its window and shows a locked grid and an absence', async () => {
     const user = userEvent.setup()
     seedCareer()
     let current = major({
       readyOpenAt: new Date(Date.now() - 60_000).toISOString(),
-      registration: { categoryIdx: 1, level: 1, list: 'main', status: 'REGISTERED', registeredAt: '', readyAt: null, plan: null },
+      registration: { categoryIdx: 1, raceId: 'RACE-002', level: 1, list: 'main', status: 'REGISTERED', registeredAt: '', readyAt: null, plan: null },
     })
     call.mockImplementation(async (request: MajorAction = { action: "majors" }) => {
       if (request.action === 'ready') current = { ...current, registration: { ...current.registration!, status: 'READY', readyAt: 'now' } }
@@ -115,7 +154,7 @@ describe('Sunday Major for the player (phase 2)', () => {
     const current = major({
       readyOpenAt: new Date(Date.now() - 60_000).toISOString(),
       scheduledStartAt: new Date(Date.now() + 3 * 60_000 + 30_000).toISOString(),
-      registration: { categoryIdx: 1, level: 1, list: 'main', status: 'READY', registeredAt: '', readyAt: 'x', plan: null },
+      registration: { categoryIdx: 1, raceId: 'RACE-002', level: 1, list: 'main', status: 'READY', registeredAt: '', readyAt: 'x', plan: null },
     })
     call.mockImplementation(async () => ({ ok: true, majors: [current] }))
     await renderApp(`/majors/${ID}`)
@@ -142,7 +181,7 @@ describe('Sunday Major for the player (phase 2)', () => {
   it('shows the live race on the grid: the aid-station decision with its countdown, the plan if none, and the standings', async () => {
     const user = userEvent.setup()
     seedCareer()
-    const racing = major({ status: 'RUNNING', registration: { categoryIdx: 1, level: 1, list: 'main', status: 'RACING', registeredAt: '', readyAt: 'x', plan: null } })
+    const racing = major({ status: 'RUNNING', registration: { categoryIdx: 1, raceId: 'RACE-002', level: 1, list: 'main', status: 'RACING', registeredAt: '', readyAt: 'x', plan: null } })
     call.mockImplementation(async () => ({ ok: true, majors: [racing] }))
     let myDecision: { stop: string; intensity: string; source: string } | null = null
     const row = (slot: number, position: number, timeS: number, extra = {}) => ({ slot, position, timeS, gapS: timeS - 1300, name: `Rival ${slot}.`, country: 'FR', me: false, intensity: 'target', auto: false, ...extra })
@@ -203,7 +242,7 @@ describe('Sunday Major for the player (phase 2)', () => {
     const user = userEvent.setup()
     seedCareer()
     window.localStorage.removeItem(`major-awards-seen:${ID}`)
-    const finished = major({ status: 'RUNNING', registration: { categoryIdx: 1, level: 1, list: 'main', status: 'RACING', registeredAt: '', readyAt: 'x', plan: null } })
+    const finished = major({ status: 'RUNNING', registration: { categoryIdx: 1, raceId: 'RACE-002', level: 1, list: 'main', status: 'RACING', registeredAt: '', readyAt: 'x', plan: null } })
     call.mockImplementation(async () => ({ ok: true, majors: [finished] }))
     const row = (slot: number, position: number, timeS: number, extra = {}) => ({ slot, position, timeS, gapS: timeS - 1300, name: `Rival ${slot}.`, country: 'FR', me: false, intensity: 'target', auto: false, ...extra })
     race.mockImplementation(async () => ({
@@ -245,7 +284,7 @@ describe('Sunday Major for the player (phase 2)', () => {
 
   it('follows a running segment live: checkpoints on the profile, the top 5 and the player\'s place', async () => {
     seedCareer()
-    const racing = major({ status: 'RUNNING', registration: { categoryIdx: 1, level: 1, list: 'main', status: 'RACING', registeredAt: '', readyAt: 'x', plan: null } })
+    const racing = major({ status: 'RUNNING', registration: { categoryIdx: 1, raceId: 'RACE-002', level: 1, list: 'main', status: 'RACING', registeredAt: '', readyAt: 'x', plan: null } })
     call.mockImplementation(async () => ({ ok: true, majors: [racing] }))
     const live = (slot: number, name: string, departS: number, arriveS: number, me = false) => ({ slot, name, country: 'FR', me, departS, arriveS })
     race.mockImplementation(async () => ({

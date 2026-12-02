@@ -17,6 +17,8 @@ interface EventRow {
   name: string
   description: string
   race_id: string
+  /** The distances (since 2 December 2026; an older row may miss it). */
+  race_ids?: string[] | null
   scheduled_start_at: string
   status: MajorStatus
   registration_open_at: string | null
@@ -29,13 +31,13 @@ interface EventRow {
   cancel_reason: string | null
   banner_path: string | null
   clips: Record<string, string> | null
-  major_categories?: { idx: number; name: string; min_level: number; max_level: number | null }[]
+  major_categories?: { idx: number; name: string; min_level: number; max_level: number | null; race_id: string | null }[]
 }
 
 /** The Storage bucket of the Majors' banners and clips (public to read). */
 export const MEDIA_BUCKET = 'major-media'
 
-const EVENT_SELECT = 'select=*,major_categories(idx,name,min_level,max_level)'
+const EVENT_SELECT = 'select=*,major_categories(idx,name,min_level,max_level,race_id)'
 
 function toEvent(row: EventRow): MajorEvent {
   return {
@@ -43,6 +45,7 @@ function toEvent(row: EventRow): MajorEvent {
     name: row.name,
     description: row.description,
     raceId: row.race_id,
+    raceIds: row.race_ids?.length ? row.race_ids : [row.race_id],
     scheduledStartAt: row.scheduled_start_at,
     status: row.status,
     registrationOpenAt: row.registration_open_at,
@@ -57,7 +60,7 @@ function toEvent(row: EventRow): MajorEvent {
     clips: row.clips ?? {},
     categories: [...(row.major_categories ?? [])]
       .sort((a, b) => a.idx - b.idx)
-      .map((c) => ({ idx: c.idx, name: c.name, minLevel: c.min_level, maxLevel: c.max_level })),
+      .map((c) => ({ idx: c.idx, name: c.name, minLevel: c.min_level, maxLevel: c.max_level, raceId: c.race_id ?? row.race_id })),
   }
 }
 
@@ -70,6 +73,7 @@ export function refusalOf(message: string): MajorStoreError | null {
   if (/already registered/.test(message)) return new MajorStoreError('already-registered')
   if (/not registered/.test(message)) return new MajorStoreError('not-registered')
   if (/has no category for level/.test(message)) return new MajorStoreError('no-category')
+  if (/has no distance/.test(message)) return new MajorStoreError('no-distance')
   if (/not found/.test(message)) return new MajorStoreError('not-found')
   if (/is not a draft|only its status can change/.test(message)) return new MajorStoreError('not-draft')
   if (/too soon/.test(message)) return new MajorStoreError('too-soon')
@@ -115,6 +119,7 @@ export function createSupabaseMajorStore(config: ServerConfig): MajorStore {
     name: input.name,
     description: input.description,
     race_id: input.raceId,
+    race_ids: input.raceIds ?? [input.raceId],
     scheduled_start_at: input.scheduledStartAt,
   })
 
@@ -250,8 +255,8 @@ export function createSupabaseMajorStore(config: ServerConfig): MajorStore {
       if (rows.length === 0) return []
       const ids = rows.map((r) => r.id).join(',')
       const mine = await request<
-        { event_id: string; level: number; list: 'main' | 'waitlist'; status: MajorRegistration['status']; registered_at: string; ready_at: string | null; plan: Record<string, unknown>; major_categories: { idx: number } }[]
-      >(`major_registrations?user_id=eq.${encodeURIComponent(userId)}&event_id=in.(${ids})&select=event_id,level,list,status,registered_at,ready_at,plan,major_categories(idx)`)
+        { event_id: string; level: number; list: 'main' | 'waitlist'; status: MajorRegistration['status']; registered_at: string; ready_at: string | null; plan: Record<string, unknown>; major_categories: { idx: number; race_id: string | null } }[]
+      >(`major_registrations?user_id=eq.${encodeURIComponent(userId)}&event_id=in.(${ids})&select=event_id,level,list,status,registered_at,ready_at,plan,major_categories(idx,race_id)`)
       const all = await request<{ event_id: string; list: 'main' | 'waitlist'; major_categories: { idx: number } }[]>(
         `major_registrations?event_id=in.(${ids})&status=neq.WITHDRAWN&select=event_id,list,major_categories(idx)`,
       )
@@ -268,6 +273,7 @@ export function createSupabaseMajorStore(config: ServerConfig): MajorStore {
           registration: reg
             ? {
                 categoryIdx: reg.major_categories.idx,
+                raceId: reg.major_categories.race_id ?? row.race_id,
                 level: reg.level,
                 list: reg.list,
                 status: reg.status,
@@ -280,8 +286,20 @@ export function createSupabaseMajorStore(config: ServerConfig): MajorStore {
       })
     },
 
-    async register(eventId, userId, entry, now) {
-      await rpc('major_register', { p_event: eventId, p_user: userId, p_level: entry.level, p_name: entry.name, p_country: entry.country, p_now: iso(now) })
+    async register(eventId, userId, entry, now, raceId) {
+      await rpc('major_register', {
+        p_event: eventId,
+        p_user: userId,
+        p_level: entry.level,
+        p_name: entry.name,
+        p_country: entry.country,
+        p_now: iso(now),
+        ...(raceId ? { p_race: raceId } : {}),
+      })
+    },
+
+    async changeDistance(eventId, userId, raceId, now) {
+      await rpc('major_change_distance', { p_event: eventId, p_user: userId, p_race: raceId, p_now: iso(now) })
     },
 
     async withdraw(eventId, userId, now) {
@@ -303,8 +321,8 @@ export function createSupabaseMajorStore(config: ServerConfig): MajorStore {
       const me = mine[0]
       if (!me) return null
       const [categories, runners, decisions, events] = await Promise.all([
-        request<{ idx: number; name: string; phase: RaceView['category']['phase']; segment: number; segments: number | null; phase_ends_at: string | null }[]>(
-          `major_categories?id=eq.${me.category_id}&select=idx,name,phase,segment,segments,phase_ends_at`,
+        request<{ idx: number; name: string; phase: RaceView['category']['phase']; segment: number; segments: number | null; phase_ends_at: string | null; race_id: string | null }[]>(
+          `major_categories?id=eq.${me.category_id}&select=idx,name,phase,segment,segments,phase_ends_at,race_id`,
         ),
         request<{
           slot: number
@@ -358,7 +376,7 @@ export function createSupabaseMajorStore(config: ServerConfig): MajorStore {
       }
       return {
         category: { idx: c.idx, name: c.name, phase: c.phase, segment: c.segment, segments: c.segments, phaseEndsAt: c.phase_ends_at },
-        raceId: events[0]?.race_id ?? '',
+        raceId: c.race_id ?? events[0]?.race_id ?? '',
         runners: runners.map((r) => ({
           slot: r.slot,
           kind: r.kind,
@@ -419,7 +437,7 @@ export function createSupabaseMajorStore(config: ServerConfig): MajorStore {
       type One<T> = T | T[] | null
       const first = <T,>(value: One<T>): T | null => (Array.isArray(value) ? (value[0] ?? null) : value)
       const [categories, runners] = await Promise.all([
-        request<{ id: string; idx: number; name: string; phase: string }[]>(`major_categories?event_id=eq.${eventId}&select=id,idx,name,phase&order=idx`),
+        request<{ id: string; idx: number; name: string; phase: string; race_id: string }[]>(`major_categories?event_id=eq.${eventId}&select=id,idx,name,phase,race_id&order=idx`),
         request<
           {
             slot: number
@@ -455,6 +473,7 @@ export function createSupabaseMajorStore(config: ServerConfig): MajorStore {
           return {
             idx: c.idx,
             name: c.name,
+            raceId: c.race_id,
             phase: c.phase,
             players: rows.filter((r) => r.kind === 'PLAYER').length,
             npcs: rows.filter((r) => r.kind === 'NPC').length,
@@ -514,27 +533,29 @@ export function createSupabaseRaceStore(config: ServerConfig): RaceStore {
 
   return {
     async startableEvents(now) {
-      const rows = await request<{ id: string; race_id: string }[]>(`major_events?status=eq.LOCKED&scheduled_start_at=lte.${iso(now)}&select=id,race_id`)
-      return rows.map((r) => ({ id: r.id, raceId: r.race_id }))
+      const rows = await request<{ id: string; race_id: string; major_categories: { id: string; race_id: string | null }[] }[]>(
+        `major_events?status=eq.LOCKED&scheduled_start_at=lte.${iso(now)}&select=id,race_id,major_categories(id,race_id)`,
+      )
+      return rows.map((r) => ({ id: r.id, raceId: r.race_id, categoryRaces: Object.fromEntries(r.major_categories.map((c) => [c.id, c.race_id ?? r.race_id])) }))
     },
     async grid(eventId) {
       return (await request<Row[]>(`major_participants?event_id=eq.${eventId}&${SELECT}`)).map(toRow)
     },
-    async start(eventId, segments, states, now) {
-      return rpc('major_start', { p_event: eventId, p_segments: segments, p_states: states, p_now: new Date(now).toISOString() })
+    async start(eventId, segments, states, now, categorySegments) {
+      return rpc('major_start', { p_event: eventId, p_segments: segments, p_states: states, p_now: new Date(now).toISOString(), p_category_segments: categorySegments })
     },
     async dueCategories(now) {
       const rows = await request<
-        { id: string; event_id: string; phase: 'RUNNING' | 'PA'; segment: number; segments: number; phase_ends_at: string; version: number; major_events: { name: string; race_id: string; running_s: number; decision_window_s: number } }[]
+        { id: string; event_id: string; race_id: string | null; phase: 'RUNNING' | 'PA'; segment: number; segments: number; phase_ends_at: string; version: number; major_events: { name: string; race_id: string; running_s: number; decision_window_s: number } }[]
       >(
-        `major_categories?phase=in.(RUNNING,PA)&phase_ends_at=lte.${iso(now)}&select=id,event_id,phase,segment,segments,phase_ends_at,version,major_events(name,race_id,running_s,decision_window_s)&order=phase_ends_at&limit=40`,
+        `major_categories?phase=in.(RUNNING,PA)&phase_ends_at=lte.${iso(now)}&select=id,event_id,race_id,phase,segment,segments,phase_ends_at,version,major_events(name,race_id,running_s,decision_window_s)&order=phase_ends_at&limit=40`,
       )
       return rows.map(
         (r): DueCategory => ({
           id: r.id,
           eventId: r.event_id,
           eventName: r.major_events.name,
-          raceId: r.major_events.race_id,
+          raceId: r.race_id ?? r.major_events.race_id,
           phase: r.phase,
           segment: r.segment,
           segments: r.segments,

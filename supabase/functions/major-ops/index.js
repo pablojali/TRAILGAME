@@ -1826,7 +1826,19 @@ function isCountryCode(value) {
 // src/domain/athlete/headFiles.ts
 var HEAD_FILES = [
   "lvl1_men_head_tone1",
-  "lvl1_men_head_tone3"
+  "lvl1_men_head_tone3",
+  "lvl1_men_head_tone4",
+  "lvl1_women_head_tone1",
+  "lvl1_women_head_tone2",
+  "lvl1_women_head_tone3",
+  "lvl1_women_head_tone4",
+  "lvl2_men_head_tone1",
+  "lvl2_men_head_tone3",
+  "lvl2_men_head_tone4",
+  "lvl2_women_head_tone2",
+  "lvl2_women_head_tone3",
+  "lvl2_women_head_tone4",
+  "lvl5_women_head_tone1"
 ];
 
 // src/domain/athlete/heads.ts
@@ -1851,6 +1863,9 @@ function buildHeadCatalog(files) {
   return heads;
 }
 var HEADS = buildHeadCatalog(HEAD_FILES);
+function getHead(sex, id) {
+  return HEADS.find((head) => head.sex === sex && head.id === id);
+}
 
 // src/domain/athlete/shirtFiles.ts
 var SHIRT_FILES = [
@@ -1859,7 +1874,8 @@ var SHIRT_FILES = [
   { file: "lvl1_women_shirt_01", label: "Blue tank top" },
   { file: "lvl2_women_shirt_01", label: "Coral tank top" },
   { file: "lvl2_women_shirt_02", label: "Teal and grey tank top" },
-  { file: "lvl3_men_shirt", label: "New shirt" }
+  { file: "lvl3_men_shirt", label: "New shirt" },
+  { file: "lvl5_men_shirt_02", label: "New shirt" }
 ];
 
 // src/domain/athlete/shirts.ts
@@ -1881,6 +1897,9 @@ function buildShirtCatalog(files) {
   return shirts.sort((a, b) => a.level - b.level || a.id.localeCompare(b.id));
 }
 var SHIRTS = buildShirtCatalog(SHIRT_FILES);
+function getShirt(sex, id) {
+  return SHIRTS.find((shirt) => shirt.sex === sex && shirt.id === id);
+}
 
 // src/domain/athlete/appearance.ts
 var NO_OUTFIT = "none";
@@ -1891,12 +1910,18 @@ function toneNumber(skin) {
 function hairStyles(sex, skin) {
   return [BASIC_HAIR, ...HEADS.filter((h) => h.sex === sex && h.files[toneNumber(skin)]).map((h) => h.id)];
 }
+function hairUnlockLevel(sex, hair) {
+  return getHead(sex, hair)?.level ?? 1;
+}
 var SKIN_TONES = {
   female: ["tone-1", "tone-2", "tone-3", "tone-4"],
   male: ["tone-1", "tone-2", "tone-3", "tone-4"]
 };
 function outfits(sex) {
   return [NO_OUTFIT, ...SHIRTS.filter((shirt) => shirt.sex === sex).map((shirt) => shirt.id)];
+}
+function outfitUnlockLevel(sex, outfit) {
+  return getShirt(sex, outfit)?.level ?? 1;
 }
 function isRetiredTshirt(outfit) {
   return outfit === "white-tshirt" || outfit.startsWith("tshirt-");
@@ -1925,6 +1950,23 @@ function parseAppearance(value, sex) {
     },
     sex
   );
+}
+function generatedAppearance(seed, sex, level) {
+  let hash = 2166136261;
+  for (let i = 0; i < seed.length; i++) hash = Math.imul(hash ^ seed.charCodeAt(i), 16777619) >>> 0;
+  const pick = (list, salt) => list[(Math.imul(hash ^ salt, 2654435761) >>> 0) % list.length];
+  const skin = pick(SKIN_TONES[sex], 1);
+  const unlocked = (list, levelOf) => {
+    const open = list.filter((id) => levelOf(id) <= level);
+    return open.length > 0 ? open : list;
+  };
+  const heads = hairStyles(sex, skin).filter((hair) => hair !== BASIC_HAIR);
+  const shirts = outfits(sex).filter((outfit) => outfit !== NO_OUTFIT);
+  return {
+    skin,
+    hair: heads.length > 0 ? pick(unlocked(heads, (hair) => hairUnlockLevel(sex, hair)), 2) : BASIC_HAIR,
+    outfit: shirts.length > 0 ? pick(unlocked(shirts, (outfit) => outfitUnlockLevel(sex, outfit)), 3) : NO_OUTFIT
+  };
 }
 
 // src/domain/athlete/profiles.ts
@@ -2419,6 +2461,8 @@ function liveRace(source) {
         ...row,
         name: runner.name,
         country: runner.country,
+        // The player's own face is drawn from their career on the device.
+        face: me2 ? null : runner.face ?? null,
         me: me2,
         intensity: last?.intensity ?? null,
         auto: me2 && view.sources[row.slot] === "AUTO"
@@ -2557,15 +2601,28 @@ interior-5,interior,decor,2,0,coins,interior_5,,,,,,,0.852:0.706:3,Wood Chimey l
 interior-9,interior,decor,2,0,coins,interior_9,,,,,,,0.848:0.716:3,Stone Chimey lvl2,Chimenea lvl2 +,,,,stone-cabine,interior-6,interior-6
 interior-10,interior,decor,3,0,coins,interior_10,,,,,,,0.52:0.584:3,sofa lvl1,Chimenea lvl2 + +,,,,stone-cabine,interior-8,
 interior-11,interior,decor,3,0,coins,interior_11,,,,,,,0.509:0.605:3,Sofa lvl1,Chimenea lvl2 + +,,,,wood-cabine,interior-6,
-interior-12,interior,decor,4,0,coins,interior_12,gear,,,,,,0.178:0.646:3,Gear lvl1,,,,,stone-cabine,,
-interior-13,interior,decor,3,0,coins,interior_13,gear,,,,,,0.201:0.666:3,Gear lvl1,,,,,beach-cabine,,
-interior-14,interior,decor,4,0,coins,interior_14,gear,,,,,,0.196:0.646:3,Gear lvl1,,,,,wood-cabine,,
+interior-12,interior,decor,1,0,coins,interior_12,gear,,,,,,0.178:0.646:3,Gear lvl1,,,,,stone-cabine,,
+interior-13,interior,decor,1,0,coins,interior_13,gear,,,,,,0.201:0.666:3,Gear lvl1,,,,,beach-cabine,,
+interior-14,interior,decor,1,0,coins,interior_14,gear,,,,,,0.196:0.646:3,Gear lvl1,,,,,wood-cabine,,
 interior-15,interior,decor,4,0,coins,interior_15,gear,,,,,,0.178:0.573:3,Gear lvl2,,,,,beach-cabine,interior-13,interior-13
 interior-16,interior,decor,5,0,coins,interior_16,gear,,,,,,0.181:0.567:3,Gear lvl2,Gear lvl2,,,,stone-cabine,interior-12,interior-12
 interior-17,interior,decor,5,0,coins,interior_17,gear,,,,,,0.196:0.646:3,Gear lvl2,Gear lvl2,,,,wood-cabine,interior-14,interior-14
 interior-18,interior,decor,5,0,coins,interior_18,gear,,,,,,0.178:0.573:3,Gear lvl3,Gear lvl3,,,,beach-cabine,interior-15,interior-15
 interior-19,interior,decor,6,0,coins,interior_19,gear,,,,,,0.181:0.567:3,Gear lvl3,Gear lvl3,,,,stone-cabine,interior-16,interior-16
 interior-20,interior,decor,6,0,coins,interior_20,gear,,,,,,0.196:0.646:3,Gear lvl2 +,Gear lvl2 +,,,,wood-cabine,interior-17,interior-17
+interior-21,interior,decor,3,0,coins,interior_21,,,,,,,0.539:0.574:3,sofa lvl1,sofa lvl1,,,,beach-cabine,interior-7,
+interior-22,interior,decor,10,0,coins,interior_22,training,,,,,,0.577:0.386:3,Calendar lvl1,Calendar lvl1,,,,beach-cabine,interior-7,
+interior-23,interior,decor,10,0,coins,interior_23,training,,,,,,0.587:0.393:3,Calendar lvl1,Calendar lvl1,,,,stone-cabine,interior-8,
+interior-24,interior,decor,10,0,coins,interior_24,gear,,,,,,0.196:0.646:3,Calendar lvl1,Calendar lvl1,,,,wood-cabine,interior-6,
+interior-25,interior,decor,11,0,coins,interior_25,,,,,,,0.501:0.604:3,sofa lvl2,sofa lvl2,,,,beach-cabine,interior-21,interior-21
+interior-26,interior,decor,11,0,coins,interior_26,training,,,,,,0.51:0.594:3,sofa lvl2,sofa lvl2,,,,stone-cabine,interior-10,interior-10
+interior-27,interior,decor,11,0,coins,interior_27,,,,,,,0.523:0.614:3,sofa lvl2,sofa lvl2,,,,wood-cabine,interior-11,interior-11
+interior-28,interior,decor,12,0,coins,interior_28,,,,,,,0.501:0.604:3,sofa lvl3,sofa lvl3,,,,beach-cabine,interior-25,interior-25
+interior-29,interior,decor,12,0,coins,interior_29,training,,,,,,0.51:0.594:3,sofa lvl3,sofa lvl3,,,,stone-cabine,interior-26,interior-26
+interior-30,interior,decor,12,0,coins,interior_30,,,,,,,0.523:0.614:3,sofa lvl3,sofa lvl3,,,,wood-cabine,interior-27,interior-27
+interior-31,interior,decor,20,0,coins,interior_31,,,,,,,0.501:0.604:3,sofa lvl4,sofa lvl4,,,,beach-cabine,interior-28,interior-28
+interior-32,interior,decor,20,0,coins,interior_32,training,,,,,,0.51:0.594:3,sofa lvl4,sofa lvl4,,,,stone-cabine,interior-29,interior-29
+interior-33,interior,decor,13,0,coins,interior_33,,,,,,,0.523:0.614:3,sofa lvl4,sofa lvl4,,,,wood-cabine,interior-30,interior-30
 `;
 
 // raw:src/data/basecamp_exclusive.csv
@@ -3271,9 +3328,7 @@ function createSupabaseMajorStore(config2) {
         request(
           `major_categories?id=eq.${me.category_id}&select=idx,name,phase,segment,segments,phase_ends_at`
         ),
-        request(
-          `major_participants?category_id=eq.${me.category_id}&select=slot,kind,display_name,country,level,state&order=slot`
-        ),
+        request(`major_participants?category_id=eq.${me.category_id}&select=slot,kind,display_name,country,level,state,npc_id,user_id&order=slot`),
         request(
           `major_decisions?participant_id=eq.${me.id}&select=segment,stop,intensity,source`
         ),
@@ -3289,6 +3344,28 @@ function createSupabaseMajorStore(config2) {
         );
         for (const row of rows) sources[row.major_participants.slot] = row.source;
       }
+      const faces = /* @__PURE__ */ new Map();
+      if (c.phase === "FINISHED") {
+        const list = (ids) => `in.(${ids.map((id) => `"${encodeURIComponent(id)}"`).join(",")})`;
+        const npcIds = runners.flatMap((r) => r.npc_id ? [r.npc_id] : []);
+        const userIds = runners.flatMap((r) => r.user_id && r.slot !== me.slot ? [r.user_id] : []);
+        const [npcs, careers] = await Promise.all([
+          npcIds.length ? request(`ranking_npcs?id=${list(npcIds)}&select=id,sex`) : [],
+          userIds.length ? request(`careers?user_id=${list(userIds)}&select=user_id,athlete:game_state->athlete`) : []
+        ]);
+        const npcSex = new Map(npcs.map((n) => [n.id, n.sex]));
+        const athletes = new Map(careers.map((row) => [row.user_id, row.athlete]));
+        for (const r of runners) {
+          if (r.npc_id) {
+            const sex = npcSex.get(r.npc_id);
+            if (sex === "male" || sex === "female") faces.set(r.slot, { sex, appearance: generatedAppearance(r.npc_id, sex, r.level) });
+          } else if (r.user_id) {
+            const athlete = athletes.get(r.user_id);
+            const sex = athlete && typeof athlete === "object" ? athlete.sex : void 0;
+            if (sex === "male" || sex === "female") faces.set(r.slot, { sex, appearance: parseAppearance(athlete.appearance, sex) });
+          }
+        }
+      }
       return {
         category: { idx: c.idx, name: c.name, phase: c.phase, segment: c.segment, segments: c.segments, phaseEndsAt: c.phase_ends_at },
         raceId: events[0]?.race_id ?? "",
@@ -3298,7 +3375,8 @@ function createSupabaseMajorStore(config2) {
           name: r.display_name,
           country: r.country,
           level: r.level,
-          state: "progress" in r.state ? r.state : null
+          state: "progress" in r.state ? r.state : null,
+          ...faces.has(r.slot) ? { face: faces.get(r.slot) } : {}
         })),
         mySlot: me.slot,
         myDecision: open ? { stop: open.stop, intensity: open.intensity, source: open.source } : null,

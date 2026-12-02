@@ -55,6 +55,10 @@ pastes the brief into a Code session. Ideas are never dictated to a Code session
    (the owner can paste the PR link in the PM chat, or the PM reads the open PRs directly).
 3. **The PM merges the PR when** the CI is green, the PR does what the brief asked and nothing more, and
    it needs no owner decision (no balance value changed without approval, no milestone declared complete).
+   Merge with a squash commit whose message is written out (title and a short body). GitHub's default
+   squash message lists every commit of the branch, and an old message that mentions `[skip ci]` or
+   `[skip actions]` then stops both CI and the Cloudflare deploy of `main` (2 December 2026: #210 and
+   #212 were not deployed until the next push).
    If anything fails, the PM leaves comments and the session fixes it.
 4. **The owner tests after the merge**, on the deployed build, and reports what they see to the PM.
    A problem becomes a fix item in `QUEUE.md`; a bad merge is undone with a revert PR.

@@ -444,6 +444,7 @@ RACE-014,Northern Lakes Ultra,elite,50,3200,37,2,Lake shores and long rolling cl
 RACE-015,Glacier Line,elite,57,3800,43,5,"Glacier moraines, very technical descents","Morrenas glaciares, bajadas muy t\xE9cnicas","Moraines glaciaires, descentes tr\xE8s techniques","Morene glaciali, discese molto tecniche","Gletschermor\xE4nen, sehr technische Abstiege",,,,,,,
 RACE-016,Midnight Traverse,elite,62,4100,45,3,"Night start, long mountain ultra","Salida nocturna, ultra largo de monta\xF1a","D\xE9part de nuit, long ultra en montagne","Partenza notturna, lungo ultra in montagna","Nachtstart, langer Bergultra",,,,,,,
 RACE-017,Crown of the Range,elite,66,4500,47,4,"High mountain ultra, steep rocky passes","Ultra de alta monta\xF1a, collados rocosos empinados","Ultra de haute montagne, cols rocheux raides","Ultra d\u2019alta montagna, valichi rocciosi ripidi","Hochgebirgsultra, steile felsige P\xE4sse",,,,,,,
+RACE-018,Vertical Kilometer,mountain,5,1000,16,5,"A thousand metres straight up, steep technical rock","Mil metros en l\xEDnea recta hacia arriba, roca empinada y t\xE9cnica","Mille m\xE8tres tout droit vers le haut, rocher raide et technique","Mille metri dritti in salita, roccia ripida e tecnica","Tausend Meter steil bergauf, technischer Fels",,,,,,,5:1000:0:5
 `;
 
 // src/domain/races/categories.ts
@@ -857,11 +858,19 @@ function validateConfig(config2) {
 function inRange(value, min, max) {
   return Number.isInteger(value) && value >= min && value <= max;
 }
+var MAX_MAJOR_DISTANCES = 3;
+function eventRaceIds(input) {
+  return input.raceIds && input.raceIds.length > 0 ? [...input.raceIds] : [input.raceId];
+}
 function validateEventInput(input, now) {
   const name = input.name.trim();
   if (name.length < 1 || name.length > 80) return "name";
   if (input.description.length > 500) return "description";
   if (!getRace(input.raceId)) return "race";
+  const distances = eventRaceIds(input);
+  if (distances.length > MAX_MAJOR_DISTANCES || distances[0] !== input.raceId || new Set(distances).size !== distances.length || !distances.every((id) => getRace(id))) {
+    return "distances";
+  }
   const start = Date.parse(input.scheduledStartAt);
   if (!Number.isFinite(start)) return "start";
   if (start <= now) return "past";
@@ -1593,7 +1602,7 @@ function majorStandings(runners) {
 }
 
 // raw:src/data/ranking_points.csv
-var ranking_points_default = "# Ranking points (owner tables, 5 November 2026; points system v3 the same day). kind,key,value:\n# setting best_results: how many of a runner's best results of each season count. setting first_season: the first season with points (YYYY-MM, UTC).\n# Seasons are the calendar months (UTC): Season 1 = January, Season 12 = December. setting annual_months: the Annual ranking adds up each season's best results from the last that many months.\n# Points of a result = difficulty base points x position percent x competition percent, rounded to whole points.\n# The runner's level and sex never change the points (Game Design Bible 11.1); level only sets which races a runner may enter.\n# difficulty: base points of each difficulty (I Moderate ... V Extreme). race: the difficulty of each race (distance, climb, technicality and overall demands, not distance alone).\n# position: percent for each finishing position (positions not listed, 31st and later: 0). competition: percent of each competition format (standard races, weekly Majors, the annual World Cup).\n# participation: the least points a finished race gives in a competition, whatever the place (12 November 2026: every Major runner scores). Missing: 0.\n# Reference for choosing each race's difficulty (not read by the game; the race values live in races.csv): id, name, km, D+ m, D+ per km, effort km (km + D+/100), technicality 0-5, recommended level.\n#   RACE-001 Forest First Steps: 5 km, 120 m D+, 24 m/km, effort 6.2 km, technicality 0, level 4\n#   RACE-002 Riverside Trail: 8 km, 220 m D+, 28 m/km, effort 10.2 km, technicality 0, level 6\n#   RACE-003 Pine Loop Challenge: 10 km, 350 m D+, 35 m/km, effort 13.5 km, technicality 2, level 8\n#   RACE-004 Ridge Runner: 12 km, 550 m D+, 46 m/km, effort 17.5 km, technicality 2, level 11\n#   RACE-005 Stone Path Classic: 15 km, 750 m D+, 50 m/km, effort 22.5 km, technicality 3, level 14\n#   RACE-006 Wildwood Ascent: 18 km, 950 m D+, 53 m/km, effort 27.5 km, technicality 2, level 18\n#   RACE-007 Summit Quest: 22 km, 1300 m D+, 59 m/km, effort 35 km, technicality 3, level 21\n#   RACE-008 Alpine Traverse: 28 km, 1700 m D+, 61 m/km, effort 45 km, technicality 5, level 25\n#   RACE-009 Sky Ridge Ultra: 35 km, 2200 m D+, 63 m/km, effort 57 km, technicality 3, level 28\n#   RACE-010 High Peaks Challenge: 42 km, 2800 m D+, 67 m/km, effort 70 km, technicality 5, level 31\n#   RACE-011 Legends of the Crest: 55 km, 3600 m D+, 65 m/km, effort 91 km, technicality 5, level 40\n#   RACE-012 Beyond the Skyline: 70 km, 4800 m D+, 69 m/km, effort 118 km, technicality 5, level 50\n#   RACE-013 Granite Spine: 44 km, 3000 m D+, 68 m/km, effort 74 km, technicality 4, level 34\n#   RACE-014 Northern Lakes Ultra: 50 km, 3200 m D+, 64 m/km, effort 82 km, technicality 2, level 37\n#   RACE-015 Glacier Line: 57 km, 3800 m D+, 67 m/km, effort 95 km, technicality 5, level 43\n#   RACE-016 Midnight Traverse: 62 km, 4100 m D+, 66 m/km, effort 103 km, technicality 3, level 45\n#   RACE-017 Crown of the Range: 66 km, 4500 m D+, 68 m/km, effort 111 km, technicality 4, level 47\nkind,key,value\nsetting,best_results,10\nsetting,first_season,2026-11\nsetting,annual_months,12\ndifficulty,I,100\ndifficulty,II,125\ndifficulty,III,160\ndifficulty,IV,200\ndifficulty,V,250\nrace,RACE-001,I\nrace,RACE-002,I\nrace,RACE-003,I\nrace,RACE-004,II\nrace,RACE-005,II\nrace,RACE-006,II\nrace,RACE-007,III\nrace,RACE-008,III\nrace,RACE-009,IV\nrace,RACE-010,IV\nrace,RACE-011,V\nrace,RACE-012,V\nrace,RACE-013,IV\nrace,RACE-014,IV\nrace,RACE-015,V\nrace,RACE-016,V\nrace,RACE-017,V\nposition,1,100\nposition,2,85\nposition,3,75\nposition,4,70\nposition,5,65\nposition,6,60\nposition,7,56\nposition,8,52\nposition,9,48\nposition,10,45\nposition,11,43\nposition,12,40\nposition,13,37\nposition,14,34\nposition,15,31\nposition,16,28\nposition,17,25\nposition,18,22\nposition,19,19\nposition,20,16\nposition,21,12\nposition,22,12\nposition,23,12\nposition,24,12\nposition,25,12\nposition,26,8\nposition,27,8\nposition,28,8\nposition,29,8\nposition,30,8\ncompetition,standard,100\ncompetition,major,150\ncompetition,world_cup,200\nparticipation,major,10\n";
+var ranking_points_default = "# Ranking points (owner tables, 5 November 2026; points system v3 the same day). kind,key,value:\n# setting best_results: how many of a runner's best results of each season count. setting first_season: the first season with points (YYYY-MM, UTC).\n# Seasons are the calendar months (UTC): Season 1 = January, Season 12 = December. setting annual_months: the Annual ranking adds up each season's best results from the last that many months.\n# Points of a result = difficulty base points x position percent x competition percent, rounded to whole points.\n# The runner's level and sex never change the points (Game Design Bible 11.1); level only sets which races a runner may enter.\n# difficulty: base points of each difficulty (I Moderate ... V Extreme). race: the difficulty of each race (distance, climb, technicality and overall demands, not distance alone).\n# position: percent for each finishing position (positions not listed, 31st and later: 0). competition: percent of each competition format (standard races, weekly Majors, the annual World Cup).\n# participation: the least points a finished race gives in a competition, whatever the place (12 November 2026: every Major runner scores). Missing: 0.\n# Reference for choosing each race's difficulty (not read by the game; the race values live in races.csv): id, name, km, D+ m, D+ per km, effort km (km + D+/100), technicality 0-5, recommended level.\n#   RACE-001 Forest First Steps: 5 km, 120 m D+, 24 m/km, effort 6.2 km, technicality 0, level 4\n#   RACE-002 Riverside Trail: 8 km, 220 m D+, 28 m/km, effort 10.2 km, technicality 0, level 6\n#   RACE-003 Pine Loop Challenge: 10 km, 350 m D+, 35 m/km, effort 13.5 km, technicality 2, level 8\n#   RACE-004 Ridge Runner: 12 km, 550 m D+, 46 m/km, effort 17.5 km, technicality 2, level 11\n#   RACE-005 Stone Path Classic: 15 km, 750 m D+, 50 m/km, effort 22.5 km, technicality 3, level 14\n#   RACE-006 Wildwood Ascent: 18 km, 950 m D+, 53 m/km, effort 27.5 km, technicality 2, level 18\n#   RACE-007 Summit Quest: 22 km, 1300 m D+, 59 m/km, effort 35 km, technicality 3, level 21\n#   RACE-008 Alpine Traverse: 28 km, 1700 m D+, 61 m/km, effort 45 km, technicality 5, level 25\n#   RACE-009 Sky Ridge Ultra: 35 km, 2200 m D+, 63 m/km, effort 57 km, technicality 3, level 28\n#   RACE-010 High Peaks Challenge: 42 km, 2800 m D+, 67 m/km, effort 70 km, technicality 5, level 31\n#   RACE-011 Legends of the Crest: 55 km, 3600 m D+, 65 m/km, effort 91 km, technicality 5, level 40\n#   RACE-012 Beyond the Skyline: 70 km, 4800 m D+, 69 m/km, effort 118 km, technicality 5, level 50\n#   RACE-013 Granite Spine: 44 km, 3000 m D+, 68 m/km, effort 74 km, technicality 4, level 34\n#   RACE-014 Northern Lakes Ultra: 50 km, 3200 m D+, 64 m/km, effort 82 km, technicality 2, level 37\n#   RACE-015 Glacier Line: 57 km, 3800 m D+, 67 m/km, effort 95 km, technicality 5, level 43\n#   RACE-016 Midnight Traverse: 62 km, 4100 m D+, 66 m/km, effort 103 km, technicality 3, level 45\n#   RACE-017 Crown of the Range: 66 km, 4500 m D+, 68 m/km, effort 111 km, technicality 4, level 47\n#   RACE-018 Vertical Kilometer: 5 km, 1000 m D+, 200 m/km, effort 15 km, technicality 5, level 16 (all climb, no descent)\nkind,key,value\nsetting,best_results,10\nsetting,first_season,2026-11\nsetting,annual_months,12\ndifficulty,I,100\ndifficulty,II,125\ndifficulty,III,160\ndifficulty,IV,200\ndifficulty,V,250\nrace,RACE-001,I\nrace,RACE-002,I\nrace,RACE-003,I\nrace,RACE-004,II\nrace,RACE-005,II\nrace,RACE-006,II\nrace,RACE-007,III\nrace,RACE-008,III\nrace,RACE-009,IV\nrace,RACE-010,IV\nrace,RACE-011,V\nrace,RACE-012,V\nrace,RACE-013,IV\nrace,RACE-014,IV\nrace,RACE-015,V\nrace,RACE-016,V\nrace,RACE-017,V\nrace,RACE-018,III\nposition,1,100\nposition,2,85\nposition,3,75\nposition,4,70\nposition,5,65\nposition,6,60\nposition,7,56\nposition,8,52\nposition,9,48\nposition,10,45\nposition,11,43\nposition,12,40\nposition,13,37\nposition,14,34\nposition,15,31\nposition,16,28\nposition,17,25\nposition,18,22\nposition,19,19\nposition,20,16\nposition,21,12\nposition,22,12\nposition,23,12\nposition,24,12\nposition,25,12\nposition,26,8\nposition,27,8\nposition,28,8\nposition,29,8\nposition,30,8\ncompetition,standard,100\ncompetition,major,150\ncompetition,world_cup,200\nparticipation,major,10\n";
 
 // src/domain/ranking/ranking.ts
 var DIFFICULTIES = ["I", "II", "III", "IV", "V"];
@@ -2021,11 +2030,16 @@ async function startEvents(store, now) {
     const race = getRace(event.raceId);
     if (!race) continue;
     const states = [];
+    const categorySegments = {};
     for (const categoryId of new Set(rows.map((row) => row.categoryId))) {
       const grid = rows.filter((row) => row.categoryId === categoryId);
-      states.push(...firstSegment(event.raceId, event.id, grid));
+      const raceId = event.categoryRaces?.[categoryId] ?? event.raceId;
+      const course = getRace(raceId);
+      if (!course) throw new Error(`Major course ${raceId} is not in the catalog`);
+      categorySegments[categoryId] = majorField(course).segments.length;
+      states.push(...firstSegment(raceId, event.id, grid));
     }
-    if (await store.start(event.id, majorField(race).segments.length, states, now)) started++;
+    if (await store.start(event.id, majorField(race).segments.length, states, now, categorySegments)) started++;
   }
   return started;
 }
@@ -2184,13 +2198,14 @@ function careerRunnerRow(state, createdAt, updatedAt) {
 }
 var MEDIA_EDITABLE = ["DRAFT", "SCHEDULED", "REGISTRATION_OPEN", "LOCKED", "STARTING"];
 var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var RACE_ID = /^[A-Z]+-[0-9]{3}$/;
 var ok = (body = {}) => ({ status: 200, body: { ok: true, ...body } });
 var refuse = (status, error) => ({ status, body: { ok: false, error } });
 function isRecord(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function isEventInput(value) {
-  return isRecord(value) && typeof value.name === "string" && typeof value.description === "string" && typeof value.raceId === "string" && typeof value.scheduledStartAt === "string";
+  return isRecord(value) && typeof value.name === "string" && typeof value.description === "string" && typeof value.raceId === "string" && (value.raceIds === void 0 || Array.isArray(value.raceIds) && value.raceIds.every((id) => typeof id === "string")) && typeof value.scheduledStartAt === "string";
 }
 function isBand(value) {
   return isRecord(value) && typeof value.name === "string" && typeof value.min === "number" && (value.max === null || typeof value.max === "number");
@@ -2215,6 +2230,11 @@ function parseMajorRequest(body) {
     case "decide":
       return id && Number.isInteger(body.segment) && STOPS.includes(body.stop) && INTENSITIES2.includes(body.intensity) ? { action: "decide", id, segment: body.segment, stop: body.stop, intensity: body.intensity } : null;
     case "register":
+      if (!id) return null;
+      if (body.raceId === void 0) return { action: "register", id };
+      return typeof body.raceId === "string" && RACE_ID.test(body.raceId) ? { action: "register", id, raceId: body.raceId } : null;
+    case "change-distance":
+      return id && typeof body.raceId === "string" && RACE_ID.test(body.raceId) ? { action: "change-distance", id, raceId: body.raceId } : null;
     case "withdraw":
     case "ready":
       return id ? { action: body.action, id } : null;
@@ -2303,8 +2323,7 @@ async function handleMajorOp(token, body, deps) {
         const event = await deps.store.getEvent(request.id);
         if (!MEDIA_EDITABLE.includes(event.status)) return refuse(409, "media-closed");
         if (request.kind === "clip") {
-          const race = getRace(event.raceId);
-          const segments = race ? getRaceSegments(race).length : 0;
+          const segments = Math.max(0, ...event.raceIds.map((id) => getRace(id)).map((race) => race ? getRaceSegments(race).length : 0));
           if (request.segment < 1 || request.segment > segments) return refuse(422, "media-segment");
         }
         if (request.action === "media-upload") {
@@ -2375,15 +2394,19 @@ async function playerOp(request, userId, deps) {
       if (gearError) return refuse(422, gearError);
       await deps.store.advance(now);
       const { athlete } = career;
-      await deps.store.register(request.id, userId, { level: getLevel(athlete.xp), name: athlete.name, country: athlete.country ?? null }, now);
+      await deps.store.register(request.id, userId, { level: getLevel(athlete.xp), name: athlete.name, country: athlete.country ?? null }, now, request.raceId);
       return ok({ majors: await deps.store.playerMajors(userId, now) });
     }
+    case "change-distance":
+      await deps.store.changeDistance(request.id, userId, request.raceId, now);
+      return ok({ majors: await deps.store.playerMajors(userId, now) });
     case "withdraw":
       await deps.store.withdraw(request.id, userId, now);
       return ok({ majors: await deps.store.playerMajors(userId, now) });
     case "save-plan": {
-      const event = await deps.store.getEvent(request.id);
-      const race = getRace(event.raceId);
+      const mine = (await deps.store.playerMajors(userId, now)).find((m) => m.id === request.id)?.registration;
+      if (!mine) return refuse(409, "not-registered");
+      const race = getRace(mine.raceId);
       const plan = race ? validatePlan(request.plan, getRaceSegments(race).length) : null;
       if (!plan) return refuse(422, "plan-invalid");
       await deps.store.savePlan(request.id, userId, plan, now);
@@ -2508,6 +2531,7 @@ function cleanInput(input) {
     name: input.name.trim(),
     description: input.description.trim(),
     raceId: input.raceId,
+    raceIds: eventRaceIds(input),
     scheduledStartAt: new Date(Date.parse(input.scheduledStartAt)).toISOString()
   };
 }
@@ -3015,13 +3039,14 @@ function readRecord(record, now) {
 
 // src/server/majorRest.ts
 var MEDIA_BUCKET = "major-media";
-var EVENT_SELECT = "select=*,major_categories(idx,name,min_level,max_level)";
+var EVENT_SELECT = "select=*,major_categories(idx,name,min_level,max_level,race_id)";
 function toEvent(row) {
   return {
     id: row.id,
     name: row.name,
     description: row.description,
     raceId: row.race_id,
+    raceIds: row.race_ids?.length ? row.race_ids : [row.race_id],
     scheduledStartAt: row.scheduled_start_at,
     status: row.status,
     registrationOpenAt: row.registration_open_at,
@@ -3034,7 +3059,7 @@ function toEvent(row) {
     cancelReason: row.cancel_reason,
     bannerPath: row.banner_path,
     clips: row.clips ?? {},
-    categories: [...row.major_categories ?? []].sort((a, b) => a.idx - b.idx).map((c) => ({ idx: c.idx, name: c.name, minLevel: c.min_level, maxLevel: c.max_level }))
+    categories: [...row.major_categories ?? []].sort((a, b) => a.idx - b.idx).map((c) => ({ idx: c.idx, name: c.name, minLevel: c.min_level, maxLevel: c.max_level, raceId: c.race_id ?? row.race_id }))
   };
 }
 function refusalOf(message) {
@@ -3045,6 +3070,7 @@ function refusalOf(message) {
   if (/already registered/.test(message)) return new MajorStoreError("already-registered");
   if (/not registered/.test(message)) return new MajorStoreError("not-registered");
   if (/has no category for level/.test(message)) return new MajorStoreError("no-category");
+  if (/has no distance/.test(message)) return new MajorStoreError("no-distance");
   if (/not found/.test(message)) return new MajorStoreError("not-found");
   if (/is not a draft|only its status can change/.test(message)) return new MajorStoreError("not-draft");
   if (/too soon/.test(message)) return new MajorStoreError("too-soon");
@@ -3084,6 +3110,7 @@ function createSupabaseMajorStore(config2) {
     name: input.name,
     description: input.description,
     race_id: input.raceId,
+    race_ids: input.raceIds ?? [input.raceId],
     scheduled_start_at: input.scheduledStartAt
   });
   return {
@@ -3194,7 +3221,7 @@ function createSupabaseMajorStore(config2) {
       );
       if (rows.length === 0) return [];
       const ids = rows.map((r) => r.id).join(",");
-      const mine = await request(`major_registrations?user_id=eq.${encodeURIComponent(userId)}&event_id=in.(${ids})&select=event_id,level,list,status,registered_at,ready_at,plan,major_categories(idx)`);
+      const mine = await request(`major_registrations?user_id=eq.${encodeURIComponent(userId)}&event_id=in.(${ids})&select=event_id,level,list,status,registered_at,ready_at,plan,major_categories(idx,race_id)`);
       const all = await request(
         `major_registrations?event_id=in.(${ids})&status=neq.WITHDRAWN&select=event_id,list,major_categories(idx)`
       );
@@ -3210,6 +3237,7 @@ function createSupabaseMajorStore(config2) {
           entrants,
           registration: reg ? {
             categoryIdx: reg.major_categories.idx,
+            raceId: reg.major_categories.race_id ?? row.race_id,
             level: reg.level,
             list: reg.list,
             status: reg.status,
@@ -3220,8 +3248,19 @@ function createSupabaseMajorStore(config2) {
         };
       });
     },
-    async register(eventId, userId, entry, now) {
-      await rpc("major_register", { p_event: eventId, p_user: userId, p_level: entry.level, p_name: entry.name, p_country: entry.country, p_now: iso(now) });
+    async register(eventId, userId, entry, now, raceId) {
+      await rpc("major_register", {
+        p_event: eventId,
+        p_user: userId,
+        p_level: entry.level,
+        p_name: entry.name,
+        p_country: entry.country,
+        p_now: iso(now),
+        ...raceId ? { p_race: raceId } : {}
+      });
+    },
+    async changeDistance(eventId, userId, raceId, now) {
+      await rpc("major_change_distance", { p_event: eventId, p_user: userId, p_race: raceId, p_now: iso(now) });
     },
     async withdraw(eventId, userId, now) {
       await rpc("major_withdraw", { p_event: eventId, p_user: userId, p_now: iso(now) });
@@ -3240,7 +3279,7 @@ function createSupabaseMajorStore(config2) {
       if (!me) return null;
       const [categories, runners, decisions, events] = await Promise.all([
         request(
-          `major_categories?id=eq.${me.category_id}&select=idx,name,phase,segment,segments,phase_ends_at`
+          `major_categories?id=eq.${me.category_id}&select=idx,name,phase,segment,segments,phase_ends_at,race_id`
         ),
         request(`major_participants?category_id=eq.${me.category_id}&select=slot,kind,display_name,country,level,state,npc_id,user_id&order=slot`),
         request(
@@ -3282,7 +3321,7 @@ function createSupabaseMajorStore(config2) {
       }
       return {
         category: { idx: c.idx, name: c.name, phase: c.phase, segment: c.segment, segments: c.segments, phaseEndsAt: c.phase_ends_at },
-        raceId: events[0]?.race_id ?? "",
+        raceId: c.race_id ?? events[0]?.race_id ?? "",
         runners: runners.map((r) => ({
           slot: r.slot,
           kind: r.kind,
@@ -3338,7 +3377,7 @@ function createSupabaseMajorStore(config2) {
     async report(eventId) {
       const first = (value) => Array.isArray(value) ? value[0] ?? null : value;
       const [categories, runners] = await Promise.all([
-        request(`major_categories?event_id=eq.${eventId}&select=id,idx,name,phase&order=idx`),
+        request(`major_categories?event_id=eq.${eventId}&select=id,idx,name,phase,race_id&order=idx`),
         request(`major_participants?event_id=eq.${eventId}&select=slot,category_id,kind,display_name,country,level,major_results(position,time_s),major_rewards(claimed_at)&order=slot`)
       ]);
       const report = {
@@ -3360,6 +3399,7 @@ function createSupabaseMajorStore(config2) {
           return {
             idx: c.idx,
             name: c.name,
+            raceId: c.race_id,
             phase: c.phase,
             players: rows.filter((r) => r.kind === "PLAYER").length,
             npcs: rows.filter((r) => r.kind === "NPC").length,
@@ -3404,25 +3444,27 @@ function createSupabaseRaceStore(config2) {
   const rpc = async (name, args) => request(`rpc/${name}`, { method: "POST", body: JSON.stringify(args) });
   return {
     async startableEvents(now) {
-      const rows = await request(`major_events?status=eq.LOCKED&scheduled_start_at=lte.${iso(now)}&select=id,race_id`);
-      return rows.map((r) => ({ id: r.id, raceId: r.race_id }));
+      const rows = await request(
+        `major_events?status=eq.LOCKED&scheduled_start_at=lte.${iso(now)}&select=id,race_id,major_categories(id,race_id)`
+      );
+      return rows.map((r) => ({ id: r.id, raceId: r.race_id, categoryRaces: Object.fromEntries(r.major_categories.map((c) => [c.id, c.race_id ?? r.race_id])) }));
     },
     async grid(eventId) {
       return (await request(`major_participants?event_id=eq.${eventId}&${SELECT}`)).map(toRow);
     },
-    async start(eventId, segments, states, now) {
-      return rpc("major_start", { p_event: eventId, p_segments: segments, p_states: states, p_now: new Date(now).toISOString() });
+    async start(eventId, segments, states, now, categorySegments) {
+      return rpc("major_start", { p_event: eventId, p_segments: segments, p_states: states, p_now: new Date(now).toISOString(), p_category_segments: categorySegments });
     },
     async dueCategories(now) {
       const rows = await request(
-        `major_categories?phase=in.(RUNNING,PA)&phase_ends_at=lte.${iso(now)}&select=id,event_id,phase,segment,segments,phase_ends_at,version,major_events(name,race_id,running_s,decision_window_s)&order=phase_ends_at&limit=40`
+        `major_categories?phase=in.(RUNNING,PA)&phase_ends_at=lte.${iso(now)}&select=id,event_id,race_id,phase,segment,segments,phase_ends_at,version,major_events(name,race_id,running_s,decision_window_s)&order=phase_ends_at&limit=40`
       );
       return rows.map(
         (r) => ({
           id: r.id,
           eventId: r.event_id,
           eventName: r.major_events.name,
-          raceId: r.major_events.race_id,
+          raceId: r.race_id ?? r.major_events.race_id,
           phase: r.phase,
           segment: r.segment,
           segments: r.segments,

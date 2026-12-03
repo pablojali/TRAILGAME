@@ -4,6 +4,7 @@ import { Avatar } from '../../components/avatar/Avatar'
 import { campScene, campSpots } from '../../game-engine/camp'
 import { useI18n } from '../../i18n/i18n'
 import { getCampService, MESSAGE_MAX, type CampService, type MessageError, type PublicCamp } from '../../repositories/supabase/campClient'
+import { ChatSheet } from '../chat/ChatSheet'
 import styles from './BaseCamp.module.css'
 import { ExteriorAmbience, InteriorAmbience, Panorama } from './BaseCampScreen'
 import { FriendButton } from './Friends'
@@ -25,6 +26,7 @@ export function CampVisitScreen({ service = getCampService() }: { service?: Camp
   const [sending, setSending] = useState(false)
   const [inside, setInside] = useState(false)
   const [writing, setWriting] = useState(false)
+  const [chatting, setChatting] = useState(false)
 
   useEffect(() => {
     if (!service) return
@@ -91,6 +93,8 @@ export function CampVisitScreen({ service = getCampService() }: { service?: Camp
   const spots = campSpots(holder, view)
   const door = spots.find((spot) => spot.action === 'enter')
   const gear = spots.find((spot) => spot.action === 'gear')
+  // The firepit: its public chat (owner request, 3 December 2026).
+  const fire = view === 'exterior' ? spots.find((spot) => spot.action === 'chat') : undefined
   const focus = view === 'exterior' ? (door?.x ?? 0.5) : (gear?.x ?? 0)
   // The owner stands a little into the room from where the view opens.
   const runnerX = Math.min(0.85, Math.max(0.15, (gear?.x ?? 0) + 0.2))
@@ -143,6 +147,18 @@ export function CampVisitScreen({ service = getCampService() }: { service?: Camp
             <Avatar sex={shown.avatar.sex} appearance={shown.avatar.appearance} equipment={[]} alive label={t('basecamp.visit.atHome', { name: shown.name })} />
           </div>
         )}
+        {fire && (
+          <button
+            type="button"
+            className={`${styles.spot} ${styles.objectSpot}`}
+            style={{ left: `${fire.x * 100}%`, top: `${fire.y * 100}%` }}
+            aria-label={t('basecamp.action.chat')}
+            title={t('basecamp.action.chat')}
+            onClick={() => setChatting(true)}
+          >
+            <span className={styles.ring} aria-hidden="true" />
+          </button>
+        )}
         {/* A friend finds the door open. */}
         {view === 'exterior' && shown.friend && door && (
           <button type="button" className={styles.spot} style={{ left: `${door.x * 100}%`, top: `${door.y * 100}%` }} onClick={() => setInside(true)}>
@@ -154,6 +170,7 @@ export function CampVisitScreen({ service = getCampService() }: { service?: Camp
       <p className={styles.hint} aria-hidden="true">
         {t('basecamp.swipe')}
       </p>
+      {chatting && <ChatSheet kind="camp" roomKey={shown.name} title={t('chat.campTitle', { name: shown.name })} onClose={() => setChatting(false)} />}
       {writing && service && <MessageDialog name={shown.name} service={service} onClose={() => setWriting(false)} />}
     </section>
   )

@@ -4,6 +4,7 @@ import { useCareer } from '../../app/game/gameContext'
 import type { CampAction, CampItem, CampScene } from '../../domain/basecamp/catalog'
 import { campScene, campSpots, type CampSpot } from '../../game-engine/camp'
 import { useI18n, type MessageKey } from '../../i18n/i18n'
+import { ChatSheet } from '../chat/ChatSheet'
 import styles from './BaseCamp.module.css'
 import { artRatio, campArt } from './campArt'
 import { CampShop } from './CampShop'
@@ -77,6 +78,7 @@ const ACTION_LABELS: Record<CampAction, MessageKey> = {
   training: 'basecamp.action.training',
   races: 'basecamp.action.races',
   career: 'basecamp.action.career',
+  chat: 'basecamp.action.chat',
 }
 
 /** The screens an action opens. */
@@ -100,6 +102,8 @@ export function BaseCampScreen() {
   const { state } = useCareer()
   const [params, setParams] = useSearchParams()
   const [mailOpen, setMailOpen] = useState(false)
+  // The firepit's chat (owner request, 3 December 2026): the player runs their own.
+  const [chatOpen, setChatOpen] = useState(false)
   // The friends list opens from its button, or from the Inbox (`?friends=1`).
   const [friendsOpen, setFriendsOpen] = useState(false)
   const friendsWanted = params.get('friends') === '1'
@@ -126,6 +130,7 @@ export function BaseCampScreen() {
     if (action === 'enter') show('interior')
     else if (action === 'exit') show('exterior')
     else if (action === 'mailbox') setMailOpen(true)
+    else if (action === 'chat') setChatOpen(true)
   }
 
   return (
@@ -175,6 +180,7 @@ export function BaseCampScreen() {
       {shopOpen && <CampShop scene={view} initialKind="decor" onClose={() => setShopOpen(false)} />}
       {mailOpen && <Mailbox onClose={() => setMailOpen(false)} />}
       {friendsOpen && <FriendsSheet onClose={() => setFriendsOpen(false)} />}
+      {chatOpen && <ChatSheet kind="camp" roomKey={state.athlete.name} title={t('chat.campTitle', { name: state.athlete.name })} onClose={() => setChatOpen(false)} />}
     </section>
   )
 }

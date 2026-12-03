@@ -18,8 +18,8 @@ export type Currency = 'coins' | 'premium'
  * What tapping a piece does (owner request, 16 November 2026: the door, the gear bench, the
  * mailbox…). Each piece has at most one action, with its button at the piece's spot.
  */
-export type CampAction = 'enter' | 'exit' | 'gear' | 'look' | 'mailbox' | 'training' | 'races' | 'career'
-export const CAMP_ACTIONS: readonly CampAction[] = ['enter', 'exit', 'gear', 'look', 'mailbox', 'training', 'races', 'career']
+export type CampAction = 'enter' | 'exit' | 'gear' | 'look' | 'mailbox' | 'training' | 'races' | 'career' | 'chat'
+export const CAMP_ACTIONS: readonly CampAction[] = ['enter', 'exit', 'gear', 'look', 'mailbox', 'training', 'races', 'career', 'chat']
 /**
  * The action a scene must offer with its free pieces: the door outside. Inside nothing is forced
  * (owner request, 17 November 2026: he picks each background's button; "Go out" is in the header).

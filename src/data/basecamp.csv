@@ -33,24 +33,24 @@ exterior-15,exterior,decor,1,0,coins,exterior_15,,,,,,,0.359:0.53:2,Mountain Hou
 exterior-16,exterior,decor,1,0,coins,exterior_16,mailbox,,,,,,0.082:0.792:3,Mailbox,Buzón,Boîte aux lettres,Cassetta delle lettere,Briefkasten,beach-house,exterior-1,
 exterior-17,exterior,decor,1,0,coins,exterior_17,mailbox,,,,,,0.076:0.765:3,Mailbox,Buzón,Boîte aux lettres,Cassetta delle lettere,Briefkasten,desert-house,exterior-2,
 exterior-18,exterior,decor,2,0,coins,exterior_18,mailbox,,,,,,0.064:0.755:3,Mailbox lvl2,Buzón lvl2,Boîte aux lettres lvl2,Cassetta delle lettere lvl2,Briefkasten lvl2,beach-house,exterior-8 exterior-16,exterior-16
-exterior-19,exterior,decor,2,0,coins,exterior_19,,,,,,,0.717:0.888:2.5,Firepit,Fogón,Foyer,Braciere,Feuerstelle,beach-house,,
-exterior-20,exterior,decor,3,0,coins,exterior_20,,,,,,,0.717:0.888:2.5,Firepit lvl2,Fogón lvl2,Foyer lvl2,Braciere lvl2,Feuerstelle lvl2,beach-house,exterior-19 exterior-8,exterior-19
+exterior-19,exterior,decor,2,0,coins,exterior_19,chat,,,,,,0.717:0.888:2.5,Firepit,Fogón,Foyer,Braciere,Feuerstelle,beach-house,,
+exterior-20,exterior,decor,3,0,coins,exterior_20,chat,,,,,,0.717:0.888:2.5,Firepit lvl2,Fogón lvl2,Foyer lvl2,Braciere lvl2,Feuerstelle lvl2,beach-house,exterior-19 exterior-8,exterior-19
 exterior-21,exterior,decor,2,0,coins,exterior_21,mailbox,,,,,,0.076:0.765:3,Mailbox lvl2,Buzón lvl2,Boîte aux lettres lvl2,Cassetta delle lettere lvl2,Briefkasten lvl2,desert-house,exterior-17,exterior-17
-exterior-22,exterior,decor,2,0,coins,exterior_22,,,,,,,0.605:0.756:3,Firepit,Fogón,Foyer,Braciere,Feuerstelle,desert-house,exterior-2 exterior-10,
-exterior-23,exterior,decor,3,0,coins,exterior_23,,,,,,,0.678:0.883:3,Firepit lvl2,Fogón lvl2,Foyer lvl2,Braciere lvl2,Feuerstelle lvl2,desert-house,exterior-22 exterior-9,exterior-22
+exterior-22,exterior,decor,2,0,coins,exterior_22,chat,,,,,,0.605:0.756:3,Firepit,Fogón,Foyer,Braciere,Feuerstelle,desert-house,exterior-2 exterior-10,
+exterior-23,exterior,decor,3,0,coins,exterior_23,chat,,,,,,0.678:0.883:3,Firepit lvl2,Fogón lvl2,Foyer lvl2,Braciere lvl2,Feuerstelle lvl2,desert-house,exterior-22 exterior-9,exterior-22
 exterior-6,exterior,decor,2,0,coins,exterior_6,enter,,,,,,0.367:0.543:1.5,Mountain House lvl3,Casa de Montaña lvl3,Maison de montagne lvl3,Casa di montagna lvl3,Berghaus lvl3,mountain-house,exterior-15,exterior-15
 exterior-24,exterior,decor,1,0,coins,exterior_24,mailbox,,,,,,0.088:0.719:3,Mailbox,Buzón,Boîte aux lettres,Cassetta delle lettere,Briefkasten,lake-house,exterior-3,
 exterior-25,exterior,decor,3,0,coins,exterior_25,mailbox,,,,,,0.101:0.716:3,Mailbox lvl2,Buzón lvl2,Boîte aux lettres lvl2,Cassetta delle lettere lvl2,Briefkasten lvl2,lake-house,exterior-24 exterior-11,exterior-24
-exterior-26,exterior,decor,2,0,coins,exterior_26,,,,,,,0.785:0.961:3,Firepit,Fogón,Foyer,Braciere,Feuerstelle,lake-house,exterior-3,
-exterior-27,exterior,decor,3,0,coins,exterior_27,,,,,,,0.767:0.916:3,Firepit lvl2,Fogón lvl2,Foyer lvl2,Braciere lvl2,Feuerstelle lvl2,lake-house,exterior-26 exterior-12,exterior-26
+exterior-26,exterior,decor,2,0,coins,exterior_26,chat,,,,,,0.785:0.961:3,Firepit,Fogón,Foyer,Braciere,Feuerstelle,lake-house,exterior-3,
+exterior-27,exterior,decor,3,0,coins,exterior_27,chat,,,,,,0.767:0.916:3,Firepit lvl2,Fogón lvl2,Foyer lvl2,Braciere lvl2,Feuerstelle lvl2,lake-house,exterior-26 exterior-12,exterior-26
 exterior-28,exterior,decor,1,0,coins,exterior_28,mailbox,,,,,,0.08:0.755:3,Mailbox,Buzón,Boîte aux lettres,Cassetta delle lettere,Briefkasten,mountain-house,exterior-4,
 exterior-29,exterior,decor,3,0,coins,exterior_29,mailbox,,,,,,0.08:0.755:3,Mailbox lvl2,Buzón lvl2,Boîte aux lettres lvl2,Cassetta delle lettere lvl2,Briefkasten lvl2,mountain-house,exterior-28 exterior-15,exterior-28
-exterior-30,exterior,decor,2,0,coins,exterior_30,,,,,,,0.67:0.915:3,Firepit,Fogón,Foyer,Braciere,Feuerstelle,mountain-house,exterior-4,
-exterior-31,exterior,decor,3,0,coins,exterior_31,,,,,,,0.67:0.915:3,Firepit lvl2,Fogón lvl2,Foyer lvl2,Braciere lvl2,Feuerstelle lvl2,mountain-house,exterior-30 exterior-6,exterior-30
+exterior-30,exterior,decor,2,0,coins,exterior_30,chat,,,,,,0.67:0.915:3,Firepit,Fogón,Foyer,Braciere,Feuerstelle,mountain-house,exterior-4,
+exterior-31,exterior,decor,3,0,coins,exterior_31,chat,,,,,,0.67:0.915:3,Firepit lvl2,Fogón lvl2,Foyer lvl2,Braciere lvl2,Feuerstelle lvl2,mountain-house,exterior-30 exterior-6,exterior-30
 exterior-32,exterior,decor,1,0,coins,exterior_32,mailbox,,,,,,0.085:0.757:3,Mailbox,Buzón,Boîte aux lettres,Cassetta delle lettere,Briefkasten,river-house,exterior-5,
 exterior-33,exterior,decor,3,0,coins,exterior_33,mailbox,,,,,,0.077:0.735:3,Mailbox lvl2,Buzón lvl2,Boîte aux lettres lvl2,Cassetta delle lettere lvl2,Briefkasten lvl2,river-house,exterior-32 exterior-13,exterior-32
-exterior-34,exterior,decor,2,0,coins,exterior_34,,,,,,,0.385:0.921:4,Firepit,Fogón,Foyer,Braciere,Feuerstelle,river-house,exterior-5,
-exterior-35,exterior,decor,3,0,coins,exterior_35,,,,,,,0.376:0.915:3.5,Firepit lvl2,Fogón lvl2,Foyer lvl2,Braciere lvl2,Feuerstelle lvl2,river-house,exterior-34 exterior-14,exterior-34
+exterior-34,exterior,decor,2,0,coins,exterior_34,chat,,,,,,0.385:0.921:4,Firepit,Fogón,Foyer,Braciere,Feuerstelle,river-house,exterior-5,
+exterior-35,exterior,decor,3,0,coins,exterior_35,chat,,,,,,0.376:0.915:3.5,Firepit lvl2,Fogón lvl2,Foyer lvl2,Braciere lvl2,Feuerstelle lvl2,river-house,exterior-34 exterior-14,exterior-34
 exterior-36,exterior,decor,4,0,coins,exterior_36,,,,,,,0.267:0.39:2.5,Flagpole,Mástil,Mât,Pennone,Fahnenmast,beach-house,exterior-20 exterior-8,
 exterior-37,exterior,decor,4,0,coins,exterior_37,,,,,,,0.082:0.352:3,Flagpole,Mástil,Mât,Pennone,Fahnenmast,desert-house,exterior-23 exterior-10,
 exterior-38,exterior,decor,4,0,coins,exterior_38,,,,,,,0.301:0.262:3,Flagpole,Mástil,Mât,Pennone,Fahnenmast,lake-house,exterior-27 exterior-12,

@@ -27,7 +27,13 @@ as $$
 $$;
 
 alter table public.major_events add column race_ids text[];
+-- The backfill touches finished and published events, which the guard (and updated_at) would refuse
+-- or stamp: both triggers are off for this one statement.
+alter table public.major_events disable trigger major_events_guard;
+alter table public.major_events disable trigger major_events_set_updated_at;
 update public.major_events set race_ids = array[race_id];
+alter table public.major_events enable trigger major_events_guard;
+alter table public.major_events enable trigger major_events_set_updated_at;
 alter table public.major_events alter column race_ids set not null;
 alter table public.major_events add constraint major_events_race_ids check (public.major_race_ids_valid(race_ids) and race_ids[1] = race_id);
 

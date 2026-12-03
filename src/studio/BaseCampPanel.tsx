@@ -49,6 +49,7 @@ const ACTIONS = [
   { value: 'gear', label: 'Gear (Equipment)' },
   { value: 'look', label: 'Look (apariencia)' },
   { value: 'mailbox', label: 'Mailbox (congratulations and visits)' },
+  { value: 'chat', label: 'Firepit chat (public, run by the owner)' },
   { value: 'training', label: 'Training' },
   { value: 'races', label: 'Races' },
   { value: 'career', label: 'Career' },

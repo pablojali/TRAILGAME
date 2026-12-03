@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { BalancePanel } from './BalancePanel'
 import { MajorsPanel } from './MajorsPanel'
 import { RunnersPanel } from './RunnersPanel'
+import { ChatPanel } from './ChatPanel'
 import { CoachPanel } from './CoachPanel'
 import { EquipmentPanel } from './EquipmentPanel'
 import { NotificationsPanel } from './NotificationsPanel'
@@ -53,7 +54,7 @@ const MEDIA_TABS: { id: MediaTab; label: string }[] = [
 ]
 
 const DRAFT_KEY = 'trailgame.studio.draft'
-type Tab = 'races' | 'media' | 'coach' | 'notifications' | 'texts' | 'balance' | 'runners' | 'changes'
+type Tab = 'races' | 'media' | 'coach' | 'notifications' | 'texts' | 'balance' | 'runners' | 'chat' | 'changes'
 
 /** Races (owner request, 25 November 2026): NPC races, Majors and the race engine's art, in sub-tabs. */
 type RaceTab = 'npc' | 'majors' | 'motor'
@@ -226,6 +227,9 @@ export function App() {
           <button type="button" aria-pressed={tab === 'runners'} onClick={() => setTab('runners')}>
             Runners
           </button>
+          <button type="button" aria-pressed={tab === 'chat'} onClick={() => setTab('chat')}>
+            Chat
+          </button>
           <button type="button" aria-pressed={tab === 'changes'} onClick={() => setTab('changes')}>
             Proposals{pending ? ` (${pending})` : ''}
           </button>
@@ -278,6 +282,8 @@ export function App() {
           </>
         ) : tab === 'runners' ? (
           <RunnersPanel />
+        ) : tab === 'chat' ? (
+          <ChatPanel />
         ) : !ws ? (
           <p className="loading">Reading the game's tables…</p>
         ) : tab === 'media' ? (

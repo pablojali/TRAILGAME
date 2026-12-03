@@ -23,6 +23,8 @@ import { useSecond } from './useSecond'
 import { LiveRace } from './LiveRace'
 import { useImmersive } from '../../app/immersive'
 import { majorPhase, useMajors } from './useMajors'
+import chatStyles from '../chat/Chat.module.css'
+import { ChatSheet } from '../chat/ChatSheet'
 import styles from './Majors.module.css'
 
 type Tab = 'event' | 'plan'
@@ -32,6 +34,9 @@ type Tab = 'event' | 'plan'
  * the course, the categories, registering, the aid-station plan and READY. The live race comes in
  * the next phases; until then a locked grid says so.
  */
+/** The statuses with a chat room (read-only a day after the finish: the server says so). */
+const CHAT_STATUSES: readonly string[] = ['REGISTRATION_OPEN', 'LOCKED', 'STARTING', 'RUNNING', 'FINISHED']
+
 export function MajorScreen() {
   const { majorId = '' } = useParams()
   const now = useSecond()
@@ -43,6 +48,7 @@ export function MajorScreen() {
   const [planOpen, setPlanOpen] = useState(false)
   /** The distance looked at (owner request, 2 December 2026): the player's own until they pick another. */
   const [picked, setPicked] = useState<string | null>(null)
+  const [chatOpen, setChatOpen] = useState(false)
   const major = majors?.find((m) => m.id === majorId)
   // On the grid the race takes the whole screen: no app bars (owner request, 15 November 2026).
   useImmersive(major?.registration?.status === 'RACING')
@@ -148,6 +154,13 @@ export function MajorScreen() {
           <Actions major={major} phase={phase} busy={busy} distance={distance} run={run} />
         </div>
       </div>
+      {/* The Major's chat (owner request, 3 December 2026): from registration until a day after the finish, also while racing. */}
+      {CHAT_STATUSES.includes(major.status) && (
+        <button type="button" className={chatStyles.fab} onClick={() => setChatOpen(true)}>
+          {t('chat.majorButton')}
+        </button>
+      )}
+      {chatOpen && <ChatSheet kind="major" roomKey={major.id} title={t('chat.majorTitle', { name: major.name })} onClose={() => setChatOpen(false)} />}
     </Screen>
   )
 }

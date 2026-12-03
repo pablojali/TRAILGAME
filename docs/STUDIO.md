@@ -286,3 +286,10 @@ request, no code publish.
     for 8 files, men and women in tones 1–4; the layer name has `{sex}` and `{tone}`.
   - Glasses and watches take one file per sex. The men's file serves both while there is no
     women's one.
+
+## Chat (3 December 2026)
+
+The Chat tab (administrators only, signed in as for the Majors) reviews the messages runners reported
+in the firepits and the Majors' rooms (keep, hide, or hide and ban the author from every chat), lists
+the banned runners (lift a ban), and edits the word filter. Its changes go straight to the database
+(no proposal). See `docs/CHAT.md`.

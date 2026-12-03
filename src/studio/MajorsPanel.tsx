@@ -127,7 +127,8 @@ interface Draft {
   id: string | null
   name: string
   description: string
-  raceId: string
+  /** The distances (owner request, 2 December 2026): the first is the course; up to 3, '' = none. */
+  raceIds: [string, string, string]
   /** yyyy-mm-dd (UTC). */
   date: string
   /** HH:MM (UTC). */
@@ -172,12 +173,13 @@ function MajorsAdmin() {
 
   const newDraft = () => {
     const start = new Date(nextSundayStart(Date.now(), config?.startTimeUtc ?? '18:00'))
-    setDraft({ id: null, name: '', description: '', raceId: RACES[0]!.id, date: start.toISOString().slice(0, 10), time: start.toISOString().slice(11, 16) })
+    setDraft({ id: null, name: '', description: '', raceIds: [RACES[0]!.id, '', ''], date: start.toISOString().slice(0, 10), time: start.toISOString().slice(11, 16) })
   }
 
   const save = async () => {
     if (!draft) return
-    const event = { name: draft.name, description: draft.description, raceId: draft.raceId, scheduledStartAt: `${draft.date}T${draft.time}:00Z` }
+    const raceIds = draft.raceIds.filter(Boolean)
+    const event = { name: draft.name, description: draft.description, raceId: raceIds[0] ?? '', raceIds, scheduledStartAt: `${draft.date}T${draft.time}:00Z` }
     const result = await call(draft.id ? { action: 'event-update', id: draft.id, event } : { action: 'event-create', event })
     if (result) {
       setDraft(null)
@@ -277,12 +279,16 @@ function MajorsAdmin() {
                       {event.categories.length > 0 && (
                         <span className="hint">
                           {' · '}
-                          {event.categories.map((c) => `${c.name} (${c.maxLevel === null ? `${c.minLevel}+` : `${c.minLevel}–${c.maxLevel}`})`).join(', ')}
+                          {event.categories
+                            .filter((c) => c.raceId === event.raceIds[0])
+                            .map((c) => `${c.name} (${c.maxLevel === null ? `${c.minLevel}+` : `${c.minLevel}–${c.maxLevel}`})`)
+                            .join(', ')}
+                          {event.raceIds.length > 1 && ` × ${event.raceIds.length} distances`}
                         </span>
                       )}
                       {event.cancelReason && <span className="hint"> · Reason: {event.cancelReason}</span>}
                     </td>
-                    <td>{raceName(event.raceId)}</td>
+                    <td>{event.raceIds.map(raceName).join(' · ')}</td>
                     <td>
                       {bothTimes(event.scheduledStartAt)}
                       {event.registrationOpenAt && event.readyOpenAt && (
@@ -307,7 +313,7 @@ function MajorsAdmin() {
                                 id: event.id,
                                 name: event.name,
                                 description: event.description,
-                                raceId: event.raceId,
+                                raceIds: [event.raceIds[0] ?? event.raceId, event.raceIds[1] ?? '', event.raceIds[2] ?? ''],
                                 date: event.scheduledStartAt.slice(0, 10),
                                 time: new Date(event.scheduledStartAt).toISOString().slice(11, 16),
                               })
@@ -383,28 +389,43 @@ function EventForm({
           <label htmlFor="m-desc">Description</label>
           <textarea id="m-desc" value={draft.description} maxLength={500} rows={2} onChange={(e) => onChange({ ...draft, description: e.target.value })} />
         </div>
-        <div className="field">
-          <label htmlFor="m-race">Course (race from the catalog)</label>
-          <select id="m-race" value={draft.raceId} onChange={(e) => onChange({ ...draft, raceId: e.target.value })}>
-            {/* The Majors' own courses first (owner design, 18 November 2026), then the NPC races. */}
-            {[
-              { label: 'Major courses', races: RACES.filter((race) => race.major) },
-              { label: 'NPC races', races: RACES.filter((race) => !race.major && !race.retired) },
-              // A retired race only for a Major that already runs it.
-              { label: 'Retired', races: RACES.filter((race) => race.retired && race.id === draft.raceId) },
-            ]
-              .filter((group) => group.races.length > 0)
-              .map((group) => (
-                <optgroup key={group.label} label={group.label}>
-                  {group.races.map((race) => (
-                    <option key={race.id} value={race.id}>
-                      {race.name} · {race.distanceKm} km · +{race.elevationGainM} m
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-          </select>
-        </div>
+        {/* Up to three distances (owner request, 2 December 2026): each runs every band, and the player picks one. */}
+        {[0, 1, 2].map((i) => (
+          <div className="field" key={i}>
+            <label htmlFor={`m-race-${i}`}>{i === 0 ? 'Distance 1 (the course)' : `Distance ${i + 1} (optional)`}</label>
+            <select
+              id={`m-race-${i}`}
+              value={draft.raceIds[i]}
+              onChange={(e) => {
+                const raceIds = [...draft.raceIds] as Draft['raceIds']
+                raceIds[i] = e.target.value
+                onChange({ ...draft, raceIds })
+              }}
+            >
+              {i > 0 && <option value="">—</option>}
+              {/* The Majors' own courses first (owner design, 18 November 2026), then the NPC races. */}
+              {[
+                { label: 'Major courses', races: RACES.filter((race) => race.major) },
+                { label: 'NPC races', races: RACES.filter((race) => !race.major && !race.retired) },
+                // A retired race only for a Major that already runs it.
+                { label: 'Retired', races: RACES.filter((race) => race.retired && race.id === draft.raceIds[i]) },
+              ]
+                .filter((group) => group.races.length > 0)
+                .map((group) => (
+                  <optgroup key={group.label} label={group.label}>
+                    {group.races
+                      // A race is one distance only.
+                      .filter((race) => race.id === draft.raceIds[i] || !draft.raceIds.includes(race.id))
+                      .map((race) => (
+                        <option key={race.id} value={race.id}>
+                          {race.name} · {race.distanceKm} km · +{race.elevationGainM} m
+                        </option>
+                      ))}
+                  </optgroup>
+                ))}
+            </select>
+          </div>
+        ))}
         <div className="field">
           <label htmlFor="m-date">Date (UTC)</label>
           <input id="m-date" type="date" value={draft.date} onChange={(e) => onChange({ ...draft, date: e.target.value })} />

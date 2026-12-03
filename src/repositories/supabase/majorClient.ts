@@ -13,7 +13,8 @@ import { loadSupabaseClient } from './supabaseLoader'
  */
 export type MajorAction =
   | { action: 'majors' }
-  | { action: 'register'; id: string }
+  | { action: 'register'; id: string; raceId?: string }
+  | { action: 'change-distance'; id: string; raceId: string }
   | { action: 'withdraw'; id: string }
   | { action: 'save-plan'; id: string; plan: MajorPlan }
   | { action: 'ready'; id: string }

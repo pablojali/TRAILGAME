@@ -13,6 +13,30 @@ says what is built, phase by phase.
 - Administration lives in Trail Studio → Majors (see `docs/STUDIO.md`) and goes through the Edge
   Function `major-ops`, which checks the admin rights.
 
+### Distances (owner request, 2 December 2026)
+
+A Major may offer up to three distances (`major_events.race_ids`, 1 to 3 catalog races; `race_id`
+stays the first, the course). Owner decisions:
+
+- **Distance × band:** every distance has the event's level bands, and each pair is a category of
+  its own (`major_categories.race_id`): its grid of `participant_limit` runners, its NPCs, its
+  classification. Publishing makes distance 1's bands first, then distance 2's (up to 36
+  categories; bibs stay unique, a block of `participant_limit` per category).
+- **The player chooses** the distance when registering (`major_register(..., p_race)`; none named:
+  the first). The band still follows the level, and READY moves the band within the same distance.
+- **Changing distance** (`major_change_distance`) while registration is open (until READY opens):
+  the same band in the other distance, its main list if it has room, else its waiting list; the
+  place left on the old main list goes to the first of its waiting list; the plan is cleared (the
+  segments differ).
+- **Rewards and points** follow the distance's own race (its prizes and ranking points, with the
+  Major multiplier), as with one course.
+- At the start each category runs its own course and number of segments (`major_start(...,
+  p_category_segments)`); the live race, the plan and the clips use the player's distance (clips are
+  per segment number, shared by the distances).
+- In the game the Major's page shows the distances (shortest first) when there are several; the
+  categories, the course line and Register follow the one looked at, and a registered player sees
+  "Switch to …" on another one.
+
 ## Phase 2: registration, plan, READY, grid
 
 - **Clock:** `major_advance(now)` opens registration at `registration_open_at` and locks the grids

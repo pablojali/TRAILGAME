@@ -28,14 +28,14 @@ function fakeStore() {
   let decided: { stop: AidStop; intensity: Intensity; source: 'PLAYER' | 'AUTO' } | null = null
   const closed = false
   const make = (id: string, input: MajorEventInput): MajorEvent => ({
-    id, ...input, status: 'DRAFT', registrationOpenAt: null, readyOpenAt: null, decisionWindowS: null, runningS: null,
+    id, ...input, raceIds: input.raceIds ?? [input.raceId], status: 'DRAFT', registrationOpenAt: null, readyOpenAt: null, decisionWindowS: null, runningS: null,
     participantLimit: null, bands: null, publishedAt: null, cancelReason: null, bannerPath: null, clips: {}, categories: [],
   })
   const store: MajorStore = {
     isAdmin: async (user) => user === ADMIN,
     report: async () => ({
       categories: [
-        { idx: 1, name: 'Banda 1', phase: 'FINISHED', players: 1, npcs: 1, rows: [
+        { idx: 1, name: 'Banda 1', raceId: 'RACE-002', phase: 'FINISHED', players: 1, npcs: 1, rows: [
           { slot: 2, kind: 'NPC', name: 'Bo.', country: 'FR', level: 4, position: 1, timeS: 3600, claimed: null },
           { slot: 1, kind: 'PLAYER', name: 'Ana', country: 'AR', level: 3, position: 2, timeS: 3610, claimed: true },
         ] },
@@ -71,9 +71,15 @@ function fakeStore() {
     advance: async () => { advanced++ },
     playerMajors: async (userId) =>
       [...events.values()].filter((e) => e.status !== 'DRAFT').map((e) => ({ ...e, entrants: {}, registration: regs.get(`${e.id}:${userId}`) ?? null })),
-    register: async (eventId, userId, entry) => {
+    register: async (eventId, userId, entry, _now, raceId) => {
       registered.push(entry)
-      regs.set(`${eventId}:${userId}`, { categoryIdx: 1, level: entry.level, list: 'main', status: 'REGISTERED', registeredAt: '', readyAt: null, plan: null })
+      regs.set(`${eventId}:${userId}`, { categoryIdx: 1, raceId: raceId ?? events.get(eventId)!.raceId, level: entry.level, list: 'main', status: 'REGISTERED', registeredAt: '', readyAt: null, plan: null })
+    },
+    changeDistance: async (eventId, userId, raceId) => {
+      const reg = regs.get(`${eventId}:${userId}`)
+      if (!reg) throw new MajorStoreError('not-registered')
+      if (!events.get(eventId)!.raceIds.includes(raceId)) throw new MajorStoreError('no-distance')
+      regs.set(`${eventId}:${userId}`, { ...reg, raceId, plan: null })
     },
     withdraw: async (eventId, userId) => {
       if (!regs.has(`${eventId}:${userId}`)) throw new MajorStoreError('not-registered')
@@ -240,6 +246,31 @@ describe('major-ops (Sunday Major, phase 1)', () => {
     expect((await handleMajorOp(PLAYER, { action: 'withdraw', id: ID }, deps(store))).body).toMatchObject({ ok: true })
     expect((await handleMajorOp(PLAYER, { action: 'withdraw', id: ID }, deps(store))).body).toEqual({ ok: false, error: 'not-registered' })
     expect((await handleMajorOp(PLAYER, { action: 'ready', id: ID }, deps(store))).body).toEqual({ ok: false, error: 'not-registered' })
+  })
+
+  it('offers up to three distances: registering for one, changing it, and the plan following it (owner request, 2 December 2026)', async () => {
+    const fake = fakeStore()
+    const { store, events } = fake
+    const event = { ...EVENT, raceIds: ['RACE-002', 'RACE-006'] }
+    expect((await handleMajorOp(ADMIN, { action: 'event-create', event: { ...EVENT, raceIds: ['RACE-005'] } }, deps(store))).body).toEqual({ ok: false, error: 'event-distances' })
+    expect((await handleMajorOp(ADMIN, { action: 'event-create', event: { ...EVENT, raceIds: ['RACE-002', 'RACE-002'] } }, deps(store))).body).toEqual({ ok: false, error: 'event-distances' })
+    expect((await handleMajorOp(ADMIN, { action: 'event-create', event: { ...EVENT, raceIds: ['RACE-002', 'RACE-003', 'RACE-005', 'RACE-006'] } }, deps(store))).body).toEqual({ ok: false, error: 'event-distances' })
+    expect((await handleMajorOp(ADMIN, { action: 'event-create', event }, deps(store))).body).toMatchObject({ ok: true, event: { raceIds: ['RACE-002', 'RACE-006'] } })
+    events.set(ID, { ...events.get(ID)!, status: 'REGISTRATION_OPEN' })
+    // Wildwood Ascent (RACE-006) has 3 segments; its plan needs 3.
+    await handleMajorOp(PLAYER, { action: 'register', id: ID, raceId: 'RACE-006' }, deps(store))
+    expect((await handleMajorOp(PLAYER, { action: 'majors' }, deps(store))).body).toMatchObject({ majors: [{ registration: { raceId: 'RACE-006' } }] })
+    const segment = { intensity: 'target', stop: 'normal' }
+    const two = { style: 'balanced', gel: false, bar: false, segments: [segment, { intensity: 'target', stop: null }] }
+    const three = { ...two, segments: [segment, segment, { intensity: 'target', stop: null }] }
+    expect((await handleMajorOp(PLAYER, { action: 'save-plan', id: ID, plan: two }, deps(store))).body).toEqual({ ok: false, error: 'plan-invalid' })
+    expect((await handleMajorOp(PLAYER, { action: 'save-plan', id: ID, plan: three }, deps(store))).body).toMatchObject({ ok: true })
+    // The short distance: its own plan.
+    expect((await handleMajorOp(PLAYER, { action: 'change-distance', id: ID, raceId: 'RACE-002' }, deps(store))).body).toMatchObject({ ok: true, majors: [{ registration: { raceId: 'RACE-002', plan: null } }] })
+    expect((await handleMajorOp(PLAYER, { action: 'save-plan', id: ID, plan: two }, deps(store))).body).toMatchObject({ ok: true })
+    expect((await handleMajorOp(PLAYER, { action: 'change-distance', id: ID, raceId: 'RACE-009' }, deps(store))).body).toEqual({ ok: false, error: 'no-distance' })
+    expect((await handleMajorOp(PLAYER, { action: 'change-distance', id: ID, raceId: 'nope' }, deps(store))).status).toBe(400)
+    expect(refusalOf('major event x has no distance RACE-009')?.refusal).toBe('no-distance')
   })
 
   it('runs the scheduler’s tick only with its secret', async () => {

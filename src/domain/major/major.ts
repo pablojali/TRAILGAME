@@ -99,12 +99,26 @@ function inRange(value: number, min: number, max: number): boolean {
 export interface MajorEventInput {
   name: string
   description: string
+  /** The course: the first distance. */
   raceId: string
+  /**
+   * The event's distances (owner request, 2 December 2026), 1 to 3 catalog races, the first being
+   * `raceId`; missing: `raceId` alone.
+   */
+  raceIds?: string[]
   /** ISO 8601 with time zone (UTC). */
   scheduledStartAt: string
 }
 
-export type EventProblem = 'name' | 'description' | 'race' | 'start' | 'past'
+/** Up to three distances per Major (owner request, 2 December 2026). */
+export const MAX_MAJOR_DISTANCES = 3
+
+/** An event's distances, in order: `raceIds`, else its one course. */
+export function eventRaceIds(input: { raceId: string; raceIds?: readonly string[] }): string[] {
+  return input.raceIds && input.raceIds.length > 0 ? [...input.raceIds] : [input.raceId]
+}
+
+export type EventProblem = 'name' | 'description' | 'race' | 'distances' | 'start' | 'past'
 
 /** A draft's fields: a catalog race, a start in the future (any day: owner request, 12 November 2026). */
 export function validateEventInput(input: MajorEventInput, now: number): EventProblem | null {
@@ -112,6 +126,15 @@ export function validateEventInput(input: MajorEventInput, now: number): EventPr
   if (name.length < 1 || name.length > 80) return 'name'
   if (input.description.length > 500) return 'description'
   if (!getRace(input.raceId)) return 'race'
+  const distances = eventRaceIds(input)
+  if (
+    distances.length > MAX_MAJOR_DISTANCES ||
+    distances[0] !== input.raceId ||
+    new Set(distances).size !== distances.length ||
+    !distances.every((id) => getRace(id))
+  ) {
+    return 'distances'
+  }
   const start = Date.parse(input.scheduledStartAt)
   if (!Number.isFinite(start)) return 'start'
   if (start <= now) return 'past'

@@ -24,6 +24,7 @@
 #   RACE-015 Glacier Line: 57 km, 3800 m D+, 67 m/km, effort 95 km, technicality 5, level 43
 #   RACE-016 Midnight Traverse: 62 km, 4100 m D+, 66 m/km, effort 103 km, technicality 3, level 45
 #   RACE-017 Crown of the Range: 66 km, 4500 m D+, 68 m/km, effort 111 km, technicality 4, level 47
+#   RACE-018 Vertical Kilometer: 5 km, 1000 m D+, 200 m/km, effort 15 km, technicality 5, level 16 (all climb, no descent)
 kind,key,value
 setting,best_results,10
 setting,first_season,2026-11
@@ -50,6 +51,7 @@ race,RACE-014,IV
 race,RACE-015,V
 race,RACE-016,V
 race,RACE-017,V
+race,RACE-018,III
 position,1,100
 position,2,85
 position,3,75

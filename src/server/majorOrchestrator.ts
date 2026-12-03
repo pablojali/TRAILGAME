@@ -58,10 +58,11 @@ export interface StoredDecision {
 }
 
 export interface RaceStore {
-  /** LOCKED events whose start time has come. */
-  startableEvents(now: number): Promise<{ id: string; raceId: string }[]>
+  /** LOCKED events whose start time has come, with each category's distance (by category id). */
+  startableEvents(now: number): Promise<{ id: string; raceId: string; categoryRaces?: Record<string, string> }[]>
   grid(eventId: string): Promise<GridRow[]>
-  start(eventId: string, segments: number, states: { id: string; state: MajorRunnerState }[], now: number): Promise<boolean>
+  /** `segments` for every category, unless `categorySegments` (by category id) says otherwise. */
+  start(eventId: string, segments: number, states: { id: string; state: MajorRunnerState }[], now: number, categorySegments: Record<string, number>): Promise<boolean>
   /** Categories whose running phase or aid-station window has ended. */
   dueCategories(now: number): Promise<DueCategory[]>
   categoryGrid(categoryId: string): Promise<GridRow[]>
@@ -101,12 +102,18 @@ async function startEvents(store: RaceStore, now: number): Promise<number> {
     const race = getRace(event.raceId)
     if (!race) continue
     // Per category: slots (1–50) repeat in every category, so nothing is keyed by slot across them.
+    // Each category runs its own distance (owner request, 2 December 2026).
     const states: { id: string; state: MajorRunnerState }[] = []
+    const categorySegments: Record<string, number> = {}
     for (const categoryId of new Set(rows.map((row) => row.categoryId))) {
       const grid = rows.filter((row) => row.categoryId === categoryId)
-      states.push(...firstSegment(event.raceId, event.id, grid))
+      const raceId = event.categoryRaces?.[categoryId] ?? event.raceId
+      const course = getRace(raceId)
+      if (!course) throw new Error(`Major course ${raceId} is not in the catalog`)
+      categorySegments[categoryId] = majorField(course).segments.length
+      states.push(...firstSegment(raceId, event.id, grid))
     }
-    if (await store.start(event.id, majorField(race).segments.length, states, now)) started++
+    if (await store.start(event.id, majorField(race).segments.length, states, now, categorySegments)) started++
   }
   return started
 }

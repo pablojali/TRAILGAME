@@ -27,12 +27,15 @@ function memoryStore(raceId = 'RACE-007') {
   let cat = { phase: 'WAITING' as DueCategory['phase'] | 'WAITING' | 'FINISHED', segment: 0, segments: 0, endsAt: 0, version: 0 }
   const decisions = new Map<string, StoredDecision & { segment: number }>()
   const commits: string[] = []
+  const categoryRaces: Record<string, string> = {}
+  const started: { segments: Record<string, number> } = { segments: {} }
   const finish: { results: NonNullable<Parameters<RaceStore['commitStep']>[0]['results']>; rewards: NonNullable<Parameters<RaceStore['commitStep']>[0]['rewards']> } = { results: [], rewards: [] }
   const store: RaceStore = {
-    startableEvents: async (now) => (event === 'LOCKED' && now >= START ? [{ id: 'e1', raceId }] : []),
+    startableEvents: async (now) => (event === 'LOCKED' && now >= START ? [{ id: 'e1', raceId, categoryRaces }] : []),
     grid: async () => rows,
-    start: async (_e, segments, states) => {
+    start: async (_e, segments, states, _now, categorySegments) => {
       if (event !== 'LOCKED') return false
+      started.segments = categorySegments
       event = 'RUNNING'
       for (const s of states) rows.find((r) => r.id === s.id)!.state = s.state
       cat = { phase: 'RUNNING', segment: 0, segments, endsAt: START + RUN_S * 1000, version: 1 }
@@ -63,7 +66,7 @@ function memoryStore(raceId = 'RACE-007') {
     if (cat.phase !== 'PA' || cat.segment !== segment || now >= cat.endsAt) throw new Error('window closed')
     decisions.set(`p1:${segment}`, { participantId: 'p1', segment, stop, intensity, source: 'PLAYER' })
   }
-  return { store, rows, decide, commits, finish, state: () => ({ event, ...cat }) }
+  return { store, rows, decide, commits, finish, categoryRaces, started, state: () => ({ event, ...cat }) }
 }
 
 const player = (rows: GridRow[]) => rows.find((r) => r.id === 'p1')!.state as MajorRunnerState
@@ -220,5 +223,17 @@ describe('Major results in the career (phase 5)', () => {
     await advanceMajorRaces(broken.store, START + 150_000)
     expect(broken.state()).toMatchObject({ phase: 'PA', segment: 0 })
     expect(broken.rows.every((r) => r.state && (r.state as MajorRunnerState).progress.splits.length === 1)).toBe(true)
+  })
+
+  it('starts each category on its own distance (owner request, 2 December 2026)', async () => {
+    const m = memoryStore('RACE-002')
+    m.rows.push(...m.rows.map((r) => ({ ...r, id: `c2-${r.id}`, categoryId: 'c2', kind: 'NPC' as const, snapshot: null })))
+    m.categoryRaces.c1 = 'RACE-002'
+    m.categoryRaces.c2 = 'RACE-006'
+    await advanceMajorRaces(m.store, START)
+    expect(m.started.segments).toEqual({ c1: 2, c2: 3 })
+    // Each runner's first segment is their own course's.
+    const first = (id: string) => (m.rows.find((r) => r.id === id)!.state as MajorRunnerState).progress.splits[0]!.arrivalS
+    expect(first('c2-n0')).not.toBe(first('n0'))
   })
 })

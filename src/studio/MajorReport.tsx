@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { MajorReport as Report } from '../server/majorOps'
+import { getRace } from '../domain/races/races'
 import { majorOps } from './majorClient'
 
 const playersText = (n: number) => `${n} ${n === 1 ? 'player' : 'players'}`
@@ -59,7 +60,7 @@ export function MajorReport({ eventId, name, onClose }: { eventId: string; name:
           {report.categories.map((category) => (
             <details key={category.idx} open={report.categories.length === 1}>
               <summary>
-                <b>{category.name}</b> · {playersText(category.players)} · {category.npcs} NPC
+                <b>{getRace(category.raceId)?.name ?? category.raceId} · {category.name}</b> · {playersText(category.players)} · {category.npcs} NPC
                 {category.phase !== 'FINISHED' && <span className="hint"> · racing</span>}
               </summary>
               <div className="gridWrap">

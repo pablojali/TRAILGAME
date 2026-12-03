@@ -3,6 +3,7 @@ import { raceWearAtStart } from '../game-engine/raceWear'
 import {
   validateConfig,
   validateEventInput,
+  eventRaceIds,
   type MajorBand,
   type MajorConfig,
   type MajorEventInput,
@@ -38,13 +39,18 @@ export interface MajorCategory {
   name: string
   minLevel: number
   maxLevel: number | null
+  /** The distance it runs (owner request, 2 December 2026: distance × band). */
+  raceId: string
 }
 
 export interface MajorEvent {
   id: string
   name: string
   description: string
+  /** The course: the first distance. */
   raceId: string
+  /** The distances, in order (1 to 3 races; owner request, 2 December 2026). */
+  raceIds: string[]
   scheduledStartAt: string
   status: MajorStatus
   registrationOpenAt: string | null
@@ -75,6 +81,7 @@ export type MajorStoreRefusal =
   | 'already-registered'
   | 'not-registered'
   | 'no-category'
+  | 'no-distance'
 
 export class MajorStoreError extends Error {
   readonly refusal: MajorStoreRefusal
@@ -87,6 +94,8 @@ export class MajorStoreError extends Error {
 /** A player's registration to a Major (phase 2). */
 export interface MajorRegistration {
   categoryIdx: number
+  /** The distance chosen (its category's race). */
+  raceId: string
   /** The category's level: set at registration, taken again at READY (owner decision, 14 November 2026). */
   level: number
   list: 'main' | 'waitlist'
@@ -122,7 +131,10 @@ export interface MajorStore {
   /** Runs the clock (opens registration, locks grids at the start): idempotent. */
   advance(now: number): Promise<void>
   playerMajors(userId: string, now: number): Promise<PlayerMajor[]>
-  register(eventId: string, userId: string, entry: { level: number; name: string; country: string | null }, now: number): Promise<void>
+  /** For `raceId`, one of the event's distances (the first when missing). */
+  register(eventId: string, userId: string, entry: { level: number; name: string; country: string | null }, now: number, raceId?: string): Promise<void>
+  /** To another of the event's distances while registration is open (the plan is cleared). */
+  changeDistance(eventId: string, userId: string, raceId: string, now: number): Promise<void>
   withdraw(eventId: string, userId: string, now: number): Promise<void>
   savePlan(eventId: string, userId: string, plan: MajorPlan, now: number): Promise<void>
   setReady(eventId: string, userId: string, snapshot: MajorRunnerSnapshot, now: number): Promise<void>
@@ -197,7 +209,7 @@ export interface MajorReportRow {
 }
 
 export interface MajorReport {
-  categories: { idx: number; name: string; phase: string; players: number; npcs: number; rows: MajorReportRow[] }[]
+  categories: { idx: number; name: string; raceId: string; phase: string; players: number; npcs: number; rows: MajorReportRow[] }[]
 }
 
 /** A runner of the player's category, as the live race shows them (phase 3). */
@@ -224,7 +236,7 @@ export interface RunnerFace {
 /** What `race-state` needs: the player's category, its runners and the player's own decision. */
 export interface RaceView {
   category: { idx: number; name: string; phase: 'WAITING' | 'RUNNING' | 'PA' | 'FINISHED'; segment: number; segments: number | null; phaseEndsAt: string | null }
-  /** The event's course. */
+  /** The category's course (its distance). */
   raceId: string
   runners: RaceViewRunner[]
   mySlot: number
@@ -265,7 +277,8 @@ export type MajorRequest =
   | { action: 'media-upload'; id: string; kind: 'banner' | 'clip'; segment: number | null }
   | { action: 'media-set'; id: string; kind: 'banner' | 'clip'; segment: number | null; path: string | null }
   | { action: 'majors' }
-  | { action: 'register'; id: string }
+  | { action: 'register'; id: string; raceId?: string }
+  | { action: 'change-distance'; id: string; raceId: string }
   | { action: 'withdraw'; id: string }
   | { action: 'save-plan'; id: string; plan: unknown }
   | { action: 'ready'; id: string }
@@ -282,6 +295,7 @@ export interface MajorResponse {
 const MEDIA_EDITABLE: readonly MajorStatus[] = ['DRAFT', 'SCHEDULED', 'REGISTRATION_OPEN', 'LOCKED', 'STARTING']
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const RACE_ID = /^[A-Z]+-[0-9]{3}$/
 
 const ok = (body: Record<string, unknown> = {}): MajorResponse => ({ status: 200, body: { ok: true, ...body } })
 const refuse = (status: number, error: string): MajorResponse => ({ status, body: { ok: false, error } })
@@ -296,6 +310,7 @@ function isEventInput(value: unknown): value is MajorEventInput {
     typeof value.name === 'string' &&
     typeof value.description === 'string' &&
     typeof value.raceId === 'string' &&
+    (value.raceIds === undefined || (Array.isArray(value.raceIds) && value.raceIds.every((id) => typeof id === 'string'))) &&
     typeof value.scheduledStartAt === 'string'
   )
 }
@@ -338,6 +353,11 @@ export function parseMajorRequest(body: unknown): MajorRequest | null {
         ? { action: 'decide', id, segment: body.segment as number, stop: body.stop as AidStop, intensity: body.intensity as Intensity }
         : null
     case 'register':
+      if (!id) return null
+      if (body.raceId === undefined) return { action: 'register', id }
+      return typeof body.raceId === 'string' && RACE_ID.test(body.raceId) ? { action: 'register', id, raceId: body.raceId } : null
+    case 'change-distance':
+      return id && typeof body.raceId === 'string' && RACE_ID.test(body.raceId) ? { action: 'change-distance', id, raceId: body.raceId } : null
     case 'withdraw':
     case 'ready':
       return id ? { action: body.action, id } : null
@@ -429,8 +449,8 @@ export async function handleMajorOp(token: string | null, body: unknown, deps: M
         const event = await deps.store.getEvent(request.id)
         if (!MEDIA_EDITABLE.includes(event.status)) return refuse(409, 'media-closed')
         if (request.kind === 'clip') {
-          const race = getRace(event.raceId)
-          const segments = race ? getRaceSegments(race).length : 0
+          // A clip per segment number, shared by the distances: up to the longest one's segments.
+          const segments = Math.max(0, ...event.raceIds.map((id) => getRace(id)).map((race) => (race ? getRaceSegments(race).length : 0)))
           if (request.segment! < 1 || request.segment! > segments) return refuse(422, 'media-segment')
         }
         if (request.action === 'media-upload') {
@@ -512,15 +532,20 @@ async function playerOp(request: MajorRequest, userId: string, deps: MajorOpsDep
       if (gearError) return refuse(422, gearError)
       await deps.store.advance(now)
       const { athlete } = career
-      await deps.store.register(request.id, userId, { level: getLevel(athlete.xp), name: athlete.name, country: athlete.country ?? null }, now)
+      await deps.store.register(request.id, userId, { level: getLevel(athlete.xp), name: athlete.name, country: athlete.country ?? null }, now, request.raceId)
       return ok({ majors: await deps.store.playerMajors(userId, now) })
     }
+    case 'change-distance':
+      await deps.store.changeDistance(request.id, userId, request.raceId, now)
+      return ok({ majors: await deps.store.playerMajors(userId, now) })
     case 'withdraw':
       await deps.store.withdraw(request.id, userId, now)
       return ok({ majors: await deps.store.playerMajors(userId, now) })
     case 'save-plan': {
-      const event = await deps.store.getEvent(request.id)
-      const race = getRace(event.raceId)
+      // The plan follows the player's distance.
+      const mine = (await deps.store.playerMajors(userId, now)).find((m) => m.id === request.id)?.registration
+      if (!mine) return refuse(409, 'not-registered')
+      const race = getRace(mine.raceId)
       const plan = race ? validatePlan(request.plan, getRaceSegments(race).length) : null
       if (!plan) return refuse(422, 'plan-invalid')
       await deps.store.savePlan(request.id, userId, plan, now)
@@ -673,6 +698,7 @@ function cleanInput(input: MajorEventInput): MajorEventInput {
     name: input.name.trim(),
     description: input.description.trim(),
     raceId: input.raceId,
+    raceIds: eventRaceIds(input),
     scheduledStartAt: new Date(Date.parse(input.scheduledStartAt)).toISOString(),
   }
 }

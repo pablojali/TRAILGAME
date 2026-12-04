@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { createChatService, toRoom } from './chatClient'
+import { createChatService, toCard, toRoom } from './chatClient'
 
 const AT = '2026-12-03T10:00:00Z'
 
@@ -51,5 +51,14 @@ describe('Chat client (owner request, 3 December 2026)', () => {
     expect(await chat.setOpen(false)).toBe(false)
     expect(rpc).toHaveBeenCalledWith('chat_camp_mute', { p_name: 'Bo', p_mute: true })
     expect(rpc).toHaveBeenCalledWith('chat_camp_set_open', { p_open: false })
+  })
+
+  it('reads a runner’s card', async () => {
+    const player = toCard({ name: 'Ana', country: 'AR', xp: 1200, sex: 'female', appearance: {} })
+    expect(player).toMatchObject({ name: 'Ana', country: 'AR', xp: 1200, sex: 'female' })
+    expect(player?.appearance).toBeDefined()
+    expect(toCard({ name: 'Npc', country: null, xp: 5 })).toEqual({ name: 'Npc', country: null, xp: 5 })
+    expect(toCard(null)).toBeNull()
+    expect(await service({ data: null, error: { message: 'x' } }).chat.card('Ana')).toBe('offline')
   })
 })

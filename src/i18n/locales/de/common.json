@@ -271,5 +271,10 @@
   "chat.error.muted": "Der Besitzer dieser Hütte hat dich hier stummgeschaltet.",
   "chat.error.bad-message": "Schreib zwischen 1 und 200 Zeichen.",
   "chat.error.no-links": "Links sind im Chat nicht erlaubt.",
-  "chat.error.too-fast": "Warte ein paar Sekunden vor deiner nächsten Nachricht."
+  "chat.error.too-fast": "Warte ein paar Sekunden vor deiner nächsten Nachricht.",
+  "chat.card.title": "{name}",
+  "chat.card.level": "Level {level}",
+  "chat.card.xp": "{xp} XP",
+  "chat.card.visit": "Base Camp besuchen",
+  "chat.card.missing": "{name} ist nicht mehr im Spiel."
 }

@@ -271,5 +271,10 @@
   "chat.error.muted": "Il proprietario di questo rifugio ti ha silenziato qui.",
   "chat.error.bad-message": "Scrivi tra 1 e 200 caratteri.",
   "chat.error.no-links": "I link non sono ammessi nella chat.",
-  "chat.error.too-fast": "Aspetta qualche secondo prima del prossimo messaggio."
+  "chat.error.too-fast": "Aspetta qualche secondo prima del prossimo messaggio.",
+  "chat.card.title": "{name}",
+  "chat.card.level": "Livello {level}",
+  "chat.card.xp": "{xp} XP",
+  "chat.card.visit": "Visita il Base Camp",
+  "chat.card.missing": "{name} non è più nel gioco."
 }

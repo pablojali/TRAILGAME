@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { parseVillage } from '../features/majors/village/village'
+import { parseDoc } from './csvDoc'
 import type { Workspace } from './model'
 import { logoFile, VILLAGE_DATA_PATH, villageUpload, workspaceVillage } from './village'
 
@@ -13,8 +14,14 @@ vi.mock('./github', async (importOriginal) => ({
 
 const { MajorVillagePanel } = await import('./MajorVillagePanel')
 
+const EQUIPMENT = parseDoc(`id,name,type,level,price,pack
+gels-and-bars,Gels & bars,nutrition,,10,3
+poles,Poles,poles,10,0,
+utmb-shirt,UTMB shirt,shirt,1,40,
+`)
+
 function Harness({ onWs }: { onWs(ws: Workspace): void }) {
-  const [ws, setWs] = useState({ uploads: {} } as unknown as Workspace)
+  const [ws, setWs] = useState({ uploads: {}, docs: { equipment: EQUIPMENT } } as unknown as Workspace)
   return (
     <MajorVillagePanel
       token="t"
@@ -34,8 +41,28 @@ describe('Trail Studio · Major Village (owner request, 4 December 2026)', () =>
     expect(data.spots.social).toEqual({ x: 0.38, y: 0.68 })
     expect(data.sponsors).toEqual({ podium: [{ name: 'Trail Co', url: 'https://trail.co', logo: 'trail-co.png' }] })
     expect(logoFile('Montaña Pro!')).toBe('montana-pro.png')
+    expect(data.actions).toEqual({ expo: ['shop'], social: ['chat'], podium: ['podium'], info: ['info'] })
+    expect(parseVillage({ actions: { social: ['chat', 'shop', 'dance'] } }).actions.social).toEqual(['shop', 'chat'])
+    expect(parseVillage({ shop: ['gels-and-bars', 'no-such-item', 'gels-and-bars'] }).shop).toEqual(['gels-and-bars'])
     const ws = { uploads: { [VILLAGE_DATA_PATH]: villageUpload(data) } } as unknown as Workspace
     expect(workspaceVillage(ws)).toEqual(data)
+  })
+
+  it("chooses a place's actions and the shop's items, new race shirts included", async () => {
+    const user = userEvent.setup()
+    let last: Workspace | null = null
+    render(<Harness onWs={(ws) => (last = ws)} />)
+    // The Expo sells gels and poles (published); a race shirt added in this visit is put on sale, the poles taken off.
+    expect(screen.getByRole('checkbox', { name: 'Sell Poles in the village' })).toBeChecked()
+    await user.click(screen.getByRole('checkbox', { name: 'Sell UTMB shirt in the village' }))
+    await user.click(screen.getByRole('checkbox', { name: 'Sell Poles in the village' }))
+    expect(workspaceVillage(last!).shop).toEqual(['gels-and-bars', 'utmb-shirt'])
+    // The Social area gets the shop too, after its chat.
+    await user.click(screen.getByRole('button', { name: 'Social' }))
+    await user.click(screen.getByRole('checkbox', { name: 'Shop (buy items)' }))
+    expect(workspaceVillage(last!).actions.social).toEqual(['shop', 'chat'])
+    await user.click(screen.getByRole('checkbox', { name: "Chat (the Major's public chat)" }))
+    expect(workspaceVillage(last!).actions.social).toEqual(['shop'])
   })
 
   it('moves a place and adds a sponsor to it, saved as the village file', async () => {

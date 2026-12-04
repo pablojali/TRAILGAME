@@ -62,6 +62,6 @@ describe('Appearance', () => {
     seedCareer()
     await renderApp('/appearance')
     await user.click(screen.getByRole('tab', { name: 'Accessories' }))
-    expect(screen.getByText(/Glasses and caps, bought with coins/)).toBeInTheDocument()
+    expect(screen.getByText(/Glasses, caps and race shirts, bought with coins/)).toBeInTheDocument()
   })
 })

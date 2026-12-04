@@ -1,19 +1,20 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { Link } from 'react-router'
 import button from '../../../components/Button.module.css'
 import { Chips } from '../../../components/Tabs'
+import { getEquipmentItem } from '../../../domain/equipment/items'
 import { getRace } from '../../../domain/races/races'
 import { majorField } from '../../../game-engine/majorRace'
 import { useI18n, type MessageKey } from '../../../i18n/i18n'
 import { getMajorService } from '../../../repositories/supabase/majorClient'
 import type { LiveRace as LiveRaceView, PlayerMajor } from '../../../server/majorOps'
+import { ItemCard, ItemDetail } from '../../equipment/EquipmentScreen'
 import { CourseProfile } from '../../races/CourseProfile'
 import { courseMapping } from '../../races/profile'
 import { raceTimeText } from '../../races/raceText'
 import { CourseMap } from '../CourseMap'
 import { Standings } from '../LiveRace'
 import { VillageDrawing } from './VillageDrawing'
-import { sponsorLink, sponsorLogo, VILLAGE_ZONES, villageArt, villageOf, type VillageScene, type VillageSponsor, type VillageZone } from './village'
+import { sponsorLink, sponsorLogo, VILLAGE_ZONES, villageArt, villageOf, zoneMedia, type VillageAction, type VillageScene, type VillageSponsor, type VillageZone } from './village'
 import styles from './Village.module.css'
 
 const ZONE_LABELS: Record<VillageZone, MessageKey> = {
@@ -23,9 +24,16 @@ const ZONE_LABELS: Record<VillageZone, MessageKey> = {
   info: 'major.village.zone.info',
 }
 
-const ZONE_TEXTS: Record<VillageZone, MessageKey> = {
-  expo: 'major.village.expo.text',
-  social: 'major.village.social.text',
+const ACTION_LABELS: Record<VillageAction, MessageKey> = {
+  shop: 'major.village.action.shop',
+  chat: 'major.village.action.chat',
+  podium: 'major.village.action.podium',
+  info: 'major.village.action.info',
+}
+
+const ACTION_TEXTS: Record<VillageAction, MessageKey> = {
+  shop: 'major.village.expo.text',
+  chat: 'major.village.social.text',
   podium: 'major.village.podium.text',
   info: 'major.village.info.text',
 }
@@ -63,16 +71,23 @@ export function MajorVillage({
         <h2 id="village-zone-title" className={styles.zoneTitle}>
           {t(ZONE_LABELS[zone])}
         </h2>
-        <p className={styles.hint}>{t(ZONE_TEXTS[zone])}</p>
-        {zone === 'expo' ? (
-          <ExpoZone />
-        ) : zone === 'social' ? (
-          <SocialZone chatOpen={chatOpen} onChat={onChat} />
-        ) : zone === 'podium' ? (
-          <PodiumZone major={major} />
-        ) : (
-          <InfoZone major={major} distance={distance} />
-        )}
+        <ZoneMediaView zone={zone} />
+        {/* What the place offers, as the owner chose it in Trail Studio (owner request, 4 December 2026). */}
+        {scene.actions[zone].map((action) => (
+          <section key={action} className={styles.action} aria-label={t(ACTION_LABELS[action])}>
+            {scene.actions[zone].length > 1 && <h3 className={styles.subTitle}>{t(ACTION_LABELS[action])}</h3>}
+            <p className={styles.hint}>{t(ACTION_TEXTS[action])}</p>
+            {action === 'shop' ? (
+              <ShopAction items={scene.shop} />
+            ) : action === 'chat' ? (
+              <SocialZone chatOpen={chatOpen} onChat={onChat} />
+            ) : action === 'podium' ? (
+              <PodiumZone major={major} />
+            ) : (
+              <InfoZone major={major} distance={distance} />
+            )}
+          </section>
+        ))}
         <Sponsors sponsors={scene.sponsors[zone] ?? []} />
       </section>
     )
@@ -178,12 +193,65 @@ function Sponsors({ sponsors }: { sponsors: readonly VillageSponsor[] }) {
   )
 }
 
-function ExpoZone() {
+/** A place's picture or video, at the top of it. */
+function ZoneMediaView({ zone }: { zone: VillageZone }) {
+  const media = zoneMedia(zone)
+  if (!media) return null
+  return media.kind === 'video' ? (
+    <video className={styles.media} src={media.src} poster={media.poster} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" />
+  ) : (
+    <img className={styles.media} src={media.src} alt="" />
+  )
+}
+
+/**
+ * The village's shop (owner request, 4 December 2026): the items the owner put on sale here (gels
+ * and bars, poles, packs, shoes, race shirts…), bought exactly as in the shop or Look, with the same
+ * cards; the same items are sold there too.
+ */
+function ShopAction({ items }: { items: readonly string[] }) {
   const { t } = useI18n()
+  const [open, setOpen] = useState<string | null>(null)
+  const [message, setMessage] = useState('')
+  const list = items.flatMap((id) => {
+    const item = getEquipmentItem(id)
+    return item ? [item] : []
+  })
+  const item = open ? list.find((i) => i.id === open) : undefined
+  const note = message && (
+    <p role="status" className={styles.note}>
+      {message}
+    </p>
+  )
+  if (item) {
+    return (
+      <>
+        <ItemDetail item={item} backLabel={t('major.village.zone.expo')} onBack={() => setOpen(null)} onMessage={setMessage} />
+        {note}
+      </>
+    )
+  }
   return (
-    <Link to="/equipment" className={`${button.button} ${button.secondary}`}>
-      {t('major.village.expo.shop')}
-    </Link>
+    <>
+      {note}
+      {list.length === 0 ? (
+        <p className={styles.note}>{t('major.village.shop.empty')}</p>
+      ) : (
+        <ul className={styles.shop} aria-label={t('major.village.action.shop')}>
+          {list.map((i) => (
+            <li key={i.id}>
+              <ItemCard
+                item={i}
+                onOpen={(id) => {
+                  setMessage('')
+                  setOpen(id)
+                }}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
   )
 }
 

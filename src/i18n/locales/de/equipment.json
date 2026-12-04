@@ -90,5 +90,6 @@
   "effect.technical.worse": "technische Abstiege {percent} schwerer",
   "effect.wear.better": "{percent} weniger Verschleiß über die Distanz",
   "effect.wear.worse": "{percent} mehr Verschleiß über die Distanz",
-  "effect.but": ", aber "
+  "effect.but": ", aber ",
+  "slot.shirt": "Rennshirt"
 }

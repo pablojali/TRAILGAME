@@ -90,5 +90,6 @@
   "effect.technical.worse": "bajadas técnicas {percent} más difíciles",
   "effect.wear.better": "{percent} menos desgaste con la distancia",
   "effect.wear.worse": "{percent} más desgaste con la distancia",
-  "effect.but": ", pero "
+  "effect.but": ", pero ",
+  "slot.shirt": "Remera de carrera"
 }

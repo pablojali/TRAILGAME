@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import villageData from '../data/major_village.json'
 import { VillageDrawing } from '../features/majors/village/VillageDrawing'
-import { DEFAULT_SPOTS, MAX_SPONSORS, parseVillage, sponsorLink, sponsorLogo, VILLAGE_ZONES, type VillageData, type VillageSponsor, type VillageZone } from '../features/majors/village/village'
-import { photoJpeg, squarePng, type Upload } from './media'
-import { logoFile, sponsorLogoPath, VILLAGE_DATA_PATH, VILLAGE_PICTURE_PATH, villageUpload, workspaceVillage } from './village'
+import { DEFAULT_ACTIONS, DEFAULT_SPOTS, MAX_SPONSORS, sponsorLink, sponsorLogo, VILLAGE_ACTIONS, VILLAGE_ZONES, type VillageAction, type VillageData, type VillageSponsor, type VillageZone } from '../features/majors/village/village'
+import { rows } from './csvDoc'
+import { isMp4, LARGE_VIDEO_BYTES, MAX_VIDEO_BYTES, megabytes, photoJpeg, squarePng, videoPoster, type Upload } from './media'
+import { logoFile, sponsorLogoPath, VILLAGE_DATA_PATH, VILLAGE_PICTURE_PATH, publishedVillage, villageUpload, workspaceVillage, zoneMediaPath } from './village'
 import { Picker } from './MediaPanels'
 import type { Workspace } from './model'
 import { asUpload, withUploads } from './uploads'
@@ -11,6 +11,24 @@ import { useFolder } from './useFolder'
 
 const ZONE_NAMES: Record<VillageZone, string> = { expo: 'Expo', social: 'Social', podium: 'Podium', info: 'Race info' }
 const RATIO = 21 / 9
+const ACTION_NAMES: Record<VillageAction, string> = {
+  shop: 'Shop (buy items)',
+  chat: "Chat (the Major's public chat)",
+  podium: 'Podium (top three and standings)',
+  info: 'Race info (course, profile, aid stations)',
+}
+const TYPE_NAMES: Record<string, string> = {
+  shoes: 'Shoes',
+  pack: 'Pack',
+  poles: 'Poles',
+  nutrition: 'Gels and bars',
+  gel: 'Gels',
+  bar: 'Bars',
+  watch: 'Watch',
+  glasses: 'Glasses (Look)',
+  cap: 'Cap (Look)',
+  shirt: 'Race shirt (Look)',
+}
 
 /**
  * The Major Village (owner request, 4 December 2026): the panorama every Major opens on, its four
@@ -21,11 +39,12 @@ const RATIO = 21 / 9
 export function MajorVillagePanel({ token, ws, setWs }: { token: string; ws: Workspace; setWs(ws: Workspace): void }) {
   const backgrounds = useFolder(token, 'assets/ui/backgrounds')
   const logos = useFolder(token, 'assets/ui/sponsors')
+  const zoneFiles = useFolder(token, 'assets/ui/village')
   const [zone, setZone] = useState<VillageZone>('expo')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const data = workspaceVillage(ws)
-  const published = parseVillage(villageData)
+  const published = publishedVillage(ws)
   const changed = JSON.stringify(data) !== JSON.stringify(published)
 
   const picturePending = ws.uploads[VILLAGE_PICTURE_PATH]
@@ -75,6 +94,60 @@ export function MajorVillagePanel({ token, ws, setWs }: { token: string; ws: Wor
         { [sponsorLogoPath(name)]: upload },
       )
     })
+
+  // The place's picture or video: this visit's upload (or removal), else main's.
+  const mediaPaths = (z: VillageZone) => [zoneMediaPath(z, 'jpg'), zoneMediaPath(z, 'mp4'), zoneMediaPath(z, 'poster')]
+  const pendingMedia = mediaPaths(zone).some((p) => ws.uploads[p])
+  const onMain = (zoneFiles ?? []).filter((f) => f.name.replace(/\.\w+$/, '') === zone || f.name.replace(/\.\w+$/, '') === `${zone}-poster`)
+  const shown = pendingMedia
+    ? ws.uploads[zoneMediaPath(zone, 'mp4')]?.base64
+      ? { kind: 'video' as const, url: ws.uploads[zoneMediaPath(zone, 'mp4')]!.previewUrl }
+      : ws.uploads[zoneMediaPath(zone, 'jpg')]?.base64
+        ? { kind: 'photo' as const, url: ws.uploads[zoneMediaPath(zone, 'jpg')]!.previewUrl }
+        : null
+    : onMain.find((f) => f.name.endsWith('.mp4'))
+      ? { kind: 'video' as const, url: onMain.find((f) => f.name.endsWith('.mp4'))!.url }
+      : onMain.find((f) => !f.name.includes('-poster'))
+        ? { kind: 'photo' as const, url: onMain.find((f) => !f.name.includes('-poster'))!.url }
+        : null
+  /** Removes the place's other files on main, and this visit's uploads of it. */
+  const clearMedia = (keep: string[]): Record<string, Upload | undefined> => {
+    const changes: Record<string, Upload | undefined> = {}
+    for (const p of mediaPaths(zone)) if (!keep.includes(p)) changes[p] = undefined
+    for (const f of onMain) if (!keep.includes(f.path)) changes[f.path] = { base64: null, label: `Remove ${f.name}` }
+    return changes
+  }
+  const uploadZonePhoto = (file: File) =>
+    run(async () => {
+      const path = zoneMediaPath(zone, 'jpg')
+      setWs(withUploads(ws, { ...clearMedia([path]), [path]: await asUpload(await photoJpeg(file, 1600), `Major Village: ${ZONE_NAMES[zone]} photo`) }))
+    })
+  const uploadZoneVideo = (file: File) =>
+    run(async () => {
+      const bytes = new Uint8Array(await file.arrayBuffer())
+      if (!isMp4(bytes)) throw new Error('That file is not an MP4 video. Export it as MP4 (H.264), e.g. from InShot or CapCut at 720p.')
+      if (file.size > MAX_VIDEO_BYTES) throw new Error(`The video weighs ${megabytes(file.size)}: Cloudflare does not publish files over 25 MB. Export it at 720p.`)
+      const path = zoneMediaPath(zone, 'mp4')
+      const poster = zoneMediaPath(zone, 'poster')
+      const changes: Record<string, Upload | undefined> = { ...clearMedia([path, poster]), [path]: await asUpload(file, `Major Village: ${ZONE_NAMES[zone]} video`) }
+      try {
+        changes[poster] = await asUpload(await videoPoster(file), `Major Village: ${ZONE_NAMES[zone]} video poster`)
+      } catch {
+        // No poster: the game shows the video directly.
+      }
+      setWs(withUploads(ws, changes))
+    })
+  const videoBytes = ws.uploads[zoneMediaPath(zone, 'mp4')]?.bytes
+
+  const actions = data.actions[zone]
+  const setActions = (next: VillageAction[]) => save({ ...data, actions: { ...data.actions, [zone]: VILLAGE_ACTIONS.filter((a) => next.includes(a)) } })
+  const items = ws.docs?.equipment ? rows(ws.docs.equipment).map((r) => r.values).filter((v) => v.id) : []
+  const setShop = (id: string, on: boolean) => {
+    const chosen = new Set(data.shop)
+    if (on) chosen.add(id)
+    else chosen.delete(id)
+    save({ ...data, shop: items.map((v) => v.id!).filter((i) => chosen.has(i)) })
+  }
 
   const logoUrl = (file?: string) => (file ? (ws.uploads[sponsorLogoPath(file)]?.previewUrl ?? logos?.find((f) => f.name === file)?.url ?? sponsorLogo(file)) : undefined)
 
@@ -139,6 +212,81 @@ export function MajorVillagePanel({ token, ws, setWs }: { token: string; ws: Wor
           Back to the drawn village&apos;s place
         </button>
       </p>
+
+      <h2>Photo or video · {ZONE_NAMES[zone]}</h2>
+      <p className="hint">Shown at the top of the place. A photo (saved as a 1600 px wide JPEG) or a short MP4 video (720p, best under 3 MB; it plays muted, on a loop).</p>
+      <div className="mediaItem wide">
+        <div className="mediaFrame photo">
+          {shown?.kind === 'video' ? (
+            <video src={shown.url} controls muted playsInline preload="metadata" />
+          ) : shown?.kind === 'photo' ? (
+            <img src={shown.url} alt="" />
+          ) : (
+            <span className="muted">No photo or video</span>
+          )}
+        </div>
+        {videoBytes !== undefined && videoBytes > LARGE_VIDEO_BYTES && <span className="hint warn">It weighs {megabytes(videoBytes)}: better under 3 MB (720p).</span>}
+        <div className="mediaActions">
+          <Picker accept="image/*" label={busy ? 'Preparing…' : 'Upload photo'} onFile={uploadZonePhoto} disabled={busy} />
+          <Picker accept="video/mp4" label={busy ? 'Preparing…' : 'Upload video'} onFile={uploadZoneVideo} disabled={busy} />
+          {(shown || pendingMedia) && (
+            <button type="button" className="link" onClick={() => setWs(withUploads(ws, clearMedia([])))}>
+              {pendingMedia && onMain.length === 0 ? 'Undo' : 'Remove'}
+            </button>
+          )}
+        </div>
+      </div>
+
+      <h2>Actions · {ZONE_NAMES[zone]}</h2>
+      <p className="hint">What the place offers, in this order. None: its photo or video and its sponsors only.</p>
+      <p>
+        {VILLAGE_ACTIONS.map((a) => (
+          <label key={a} style={{ display: 'block' }}>
+            <input type="checkbox" checked={actions.includes(a)} onChange={(e) => setActions(e.target.checked ? [...actions, a] : actions.filter((x) => x !== a))} /> {ACTION_NAMES[a]}
+          </label>
+        ))}
+        <button type="button" className="link" onClick={() => setActions(DEFAULT_ACTIONS[zone])}>
+          Back to the place&apos;s own action
+        </button>
+      </p>
+
+      {actions.includes('shop') && (
+        <>
+          <h2>Shop items</h2>
+          <p className="hint">
+            The items sold in the village&apos;s shop (the same for every place with Shop). They are bought exactly as in the game&apos;s shop or Look, and stay on sale
+            there too. Race shirts: add them in Multimedia › Equipment with the type «Race shirt (Look)».
+          </p>
+          {items.length === 0 ? (
+            <p className="muted">Reading the equipment table…</p>
+          ) : (
+            <table className="grid">
+              <thead>
+                <tr>
+                  <th>Sold here</th>
+                  <th>Item</th>
+                  <th>Type</th>
+                  <th>Price</th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((v) => (
+                  <tr key={v.id}>
+                    <td>
+                      <input type="checkbox" aria-label={`Sell ${v.name || v.id} in the village`} checked={data.shop.includes(v.id!)} onChange={(e) => setShop(v.id!, e.target.checked)} />
+                    </td>
+                    <td>
+                      {v.name || v.id} <small className="muted">{v.id}</small>
+                    </td>
+                    <td>{TYPE_NAMES[v.type ?? ''] ?? v.type}</td>
+                    <td>{v.price ? `${v.price} coins` : <span className="muted">not for sale</span>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </>
+      )}
 
       <h2>Sponsors · {ZONE_NAMES[zone]}</h2>
       <p className="hint">

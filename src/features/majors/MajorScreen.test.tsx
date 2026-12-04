@@ -336,7 +336,7 @@ describe('Sunday Major for the player (phase 2)', () => {
 
   it('opens on the Major Village: four places, each opening over it (owner request, 4 December 2026)', async () => {
     const user = userEvent.setup()
-    seedCareer()
+    seedCareer({ ...newGame(), coins: 100 })
     chatRead.mockResolvedValue({ state: 'open', moderator: false, muted: false, banned: false, messages: [], silenced: [] })
     call.mockImplementation(async () => ({ ok: true, majors: [major()] }))
     await renderApp(`/majors/${ID}`)
@@ -355,10 +355,17 @@ describe('Sunday Major for the player (phase 2)', () => {
     expect(within(info).getByText('Sponsor stands coming soon.')).toBeInTheDocument()
     await user.click(within(info).getByRole('button', { name: '← Village' }))
 
-    // The expo leads to the gear shop; the podium waits for the race; the social area opens the chat.
+    // The expo's shop: the items the owner put on sale, bought as in the shop (owner request, 4 December 2026).
     await user.click(screen.getByRole('button', { name: 'Expo' }))
-    expect(screen.getByRole('link', { name: 'Go to the gear shop' })).toHaveAttribute('href', '/equipment')
+    const shop = within(screen.getByRole('list', { name: 'Shop' }))
+    await user.click(shop.getByRole('button', { name: /^Gels & bars/ }))
+    expect(screen.getByRole('heading', { name: 'Gels & bars' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /^Buy pack of 3/ }))
+    expect(await screen.findByText(/bought for 10 coins\./)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /Expo/ }))
+    expect(screen.getByRole('list', { name: 'Shop' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: '← Village' }))
+    // The podium waits for the race; the social area opens the chat.
     await user.click(screen.getByRole('button', { name: 'Podium' }))
     expect(screen.getByText(/The podium is set once the race is run/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: '← Village' }))

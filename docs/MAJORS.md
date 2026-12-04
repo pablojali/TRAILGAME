@@ -270,7 +270,10 @@ every Major (`DEFAULT_VILLAGE` in `src/features/majors/village/village.ts`; the 
 `assets/ui/backgrounds/major-village.*`, otherwise drawn in code). Four hotspots open a place over
 the village, growing out of the spot tapped (no animation with reduced motion):
 
-- **Expo**: the brands' tents; for now a way to the gear shop (Equipment).
+- **Expo**: the brands' tents and the village's **shop** (owner request, 4 December 2026): the
+  items the owner puts on sale there (gels and bars, poles, packs, shoes, race shirts…), with the
+  shop's own cards and buying (the server's `buy`, as in Equipment and Look). The same items stay
+  on sale in Equipment (or Look, for glasses, caps and race shirts).
 - **Social**: the tables and the fire; it opens the Major's public chat (docs/CHAT.md) while its
   room is open, from registration until a day after the finish.
 - **Podium**: once the race is run, the top three of the player's category and its standings (the
@@ -282,8 +285,18 @@ the village, growing out of the spot tapped (no animation with reduced motion):
   of aid stations, the course profile, the course map with the aid stations, and where each aid
   station is (km).
 
+Those are each place's own **actions**; the owner may give a place others, several or none (Trail
+Studio), shown in a fixed order: Shop, Chat, Podium, Race info. A place may also have a **photo or
+video** (`assets/ui/village/{place}.jpg`, or `{place}.mp4` with `{place}-poster.jpg`) at its top;
+a video plays muted, on a loop.
+
+**Race shirts** (owner request, 4 December 2026) are a cosmetic item type of the equipment table,
+`shirt`, like glasses and caps: bought with coins (Look or the village's shop), put on in Look,
+worn over the body in place of the runner's own shirt; no race effect.
+
 Every place has a **Sponsors** slot ("Sponsor stands coming soon" while it is empty). The picture,
 the places' positions and the sponsors (name, link, logo) are edited in Trail Studio (Multimedia ›
-Major Village, docs/STUDIO.md) and saved in `src/data/major_village.json`. A Major's own scene later
+Major Village, docs/STUDIO.md) and saved in `src/data/major_village.json` (with the actions and the
+shop's items). A Major's own scene later
 means choosing another `VillageScene` in `villageOf()`; nothing else changes. The Event and Plan tabs are as before.
 

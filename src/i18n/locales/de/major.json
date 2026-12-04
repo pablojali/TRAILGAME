@@ -137,8 +137,7 @@
   "major.village.zone.social": "Treffpunkt",
   "major.village.zone.podium": "Podium",
   "major.village.zone.info": "Renninfo",
-  "major.village.expo.text": "Die Zelte der Marken und der Ausrüstungsshop.",
-  "major.village.expo.shop": "Zum Ausrüstungsshop",
+  "major.village.expo.text": "Ausrüstung, Verpflegung und Rennshirts, mit deinen Münzen bezahlt.",
   "major.village.social.text": "Tische am Feuer und der öffentliche Chat des Majors.",
   "major.village.social.open": "Zum Chat",
   "major.village.social.closed": "Der Chat öffnet mit der Anmeldung.",
@@ -157,5 +156,10 @@
   "major.village.info.finish": "Ziel",
   "major.village.sponsors": "Sponsoren",
   "major.village.sponsors.none": "Die Stände der Sponsoren kommen bald.",
-  "major.village.go": "Zum Major Village"
+  "major.village.go": "Zum Major Village",
+  "major.village.action.shop": "Shop",
+  "major.village.action.chat": "Chat",
+  "major.village.action.podium": "Podium",
+  "major.village.action.info": "Strecke",
+  "major.village.shop.empty": "Die Stände werden noch aufgebaut."
 }

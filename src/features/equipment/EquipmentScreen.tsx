@@ -64,6 +64,8 @@ const ICON_PATHS: Record<EquipmentSlot, string> = {
   watch: 'M9 2h6l1 4H8zM9 22h6l1-4H8zM6 9a6 6 0 1 0 12 0 6 6 0 1 0-12 0M12 9v3l2 1',
   glasses: 'M2 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0M14 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0M10 12h4',
   cap: 'M4 15a8 8 0 0 1 16 0zM12 7V5M4 15h18l-2 3H4z',
+  // Race shirt (owner request, 4 December 2026).
+  shirt: 'M8 3l-5 3 2 5 3-1v11h8V10l3 1 2-5-5-3a4 4 0 0 1-8 0z',
 }
 
 /**
@@ -82,6 +84,7 @@ const SLOT_LABELS: Record<EquipmentSlot, MessageKey> = {
   watch: 'slot.watch',
   glasses: 'slot.glasses',
   cap: 'slot.cap',
+  shirt: 'slot.shirt',
 }
 
 /** The box or shop filter an item is under: gel, bar and gels-and-bars packs are all under Gels & bars. */

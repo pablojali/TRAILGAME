@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useI18n, type MessageKey } from '../../i18n/i18n'
 import { CHAT_MAX, getChatService, type ChatKind, type ChatRoom, type ChatSendError, type ChatService } from '../../repositories/supabase/chatClient'
 import styles from './Chat.module.css'
@@ -101,7 +102,9 @@ export function ChatSheet({
           : null
   const time = (at: number) => new Date(at).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
 
-  return (
+  // Over the whole app, the bottom navigation included: the screen's content is its own layer
+  // (z-index 1), so a sheet inside it would sit under the navigation and hide the writing box.
+  return createPortal(
     <div className={styles.back} role="presentation" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <section className={styles.sheet} role="dialog" aria-modal="true" aria-labelledby="chat-title">
         <header className={styles.head}>
@@ -215,6 +218,7 @@ export function ChatSheet({
           </form>
         )}
       </section>
-    </div>
+    </div>,
+    document.body,
   )
 }

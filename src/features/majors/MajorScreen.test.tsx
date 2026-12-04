@@ -7,10 +7,10 @@ import { newGame, withAthlete } from '../../test/gameFixtures'
 import { renderApp, seedCareer } from '../../test/renderApp'
 
 const { call, race } = vi.hoisted(() => ({ call: vi.fn(), race: vi.fn() }))
-const { runnerCard } = vi.hoisted(() => ({ runnerCard: vi.fn() }))
+const { runnerCard, chatRead } = vi.hoisted(() => ({ runnerCard: vi.fn(), chatRead: vi.fn() }))
 vi.mock('../../repositories/supabase/chatClient', async (original) => ({
   ...(await original<typeof import('../../repositories/supabase/chatClient')>()),
-  getChatService: () => ({ card: runnerCard }),
+  getChatService: () => ({ card: runnerCard, read: chatRead }),
 }))
 vi.mock('../../repositories/supabase/majorClient', () => ({
   getMajorService: () => ({ call, race, mediaUrl: (path: string) => `https://media/${path}` }),
@@ -40,6 +40,8 @@ describe('Sunday Major for the player (phase 2)', () => {
   beforeEach(() => {
     call.mockReset()
     race.mockReset()
+    // A live race left polling by an earlier test gets an answer.
+    race.mockResolvedValue({ ok: false, error: 'offline' })
   })
 
   it('shows the next Major above the races, registers, saves the plan and confirms READY', async () => {
@@ -55,6 +57,8 @@ describe('Sunday Major for the player (phase 2)', () => {
 
     await renderApp('/races')
     await user.click(await screen.findByRole('link', { name: /Major de Noviembre/ }))
+    // The Major opens on its village (owner request, 4 December 2026); the event is the next tab.
+    await user.click(await screen.findByRole('tab', { name: 'Event' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Major de Noviembre' })).toBeInTheDocument()
     expect(screen.getByText('Registration open')).toBeInTheDocument()
     expect(screen.getByText('Riverside Trail · 8 km · +220 m')).toBeInTheDocument()
@@ -106,6 +110,7 @@ describe('Sunday Major for the player (phase 2)', () => {
       return { ok: true, majors: [current] }
     })
     await renderApp(`/majors/${ID}`)
+    await user.click(await screen.findByRole('tab', { name: 'Event' }))
     // The distances, shortest first; the first one is looked at.
     const distances = within(await screen.findByRole('radiogroup', { name: 'Distances' }))
     expect(distances.getAllByRole('radio').map((r) => r.textContent)).toEqual(['Riverside Trail8 km · +220 m', 'Wildwood Ascent18 km · +950 m'])
@@ -140,6 +145,7 @@ describe('Sunday Major for the player (phase 2)', () => {
       return { ok: true, majors: [current] }
     })
     const first = await renderApp(`/majors/${ID}`)
+    await user.click(await screen.findByRole('tab', { name: 'Event' }))
     expect(await screen.findByText('READY window open')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: "I'm READY" }))
     expect(call).toHaveBeenCalledWith({ action: 'ready', id: ID })
@@ -148,6 +154,7 @@ describe('Sunday Major for the player (phase 2)', () => {
 
     current = { ...major({ status: 'LOCKED' }), registration: { ...current.registration!, status: 'ABSENT' } }
     await renderApp(`/majors/${ID}`)
+    await user.click(await screen.findByRole('tab', { name: 'Event' }))
     expect(await screen.findByText('Grid locked')).toBeInTheDocument()
     expect(screen.getByText("Absent: you weren't READY at the start")).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: "I'm READY" })).not.toBeInTheDocument()
@@ -325,5 +332,72 @@ describe('Sunday Major for the player (phase 2)', () => {
     expect(within(tracker).getByText('Ahead · Rival 2.')).toBeInTheDocument()
     expect(within(tracker).getAllByText('+1:40')).toHaveLength(2)
     expect(within(tracker).getByText('Behind · Bea')).toBeInTheDocument()
+  })
+
+  it('opens on the Major Village: four places, each opening over it (owner request, 4 December 2026)', async () => {
+    const user = userEvent.setup()
+    seedCareer()
+    chatRead.mockResolvedValue({ state: 'open', moderator: false, muted: false, banned: false, messages: [], silenced: [] })
+    call.mockImplementation(async () => ({ ok: true, majors: [major()] }))
+    await renderApp(`/majors/${ID}`)
+    expect(await screen.findByRole('tab', { name: 'Village' })).toHaveAttribute('aria-selected', 'true')
+    const village = screen.getByRole('group', { name: 'Major de Noviembre village: swipe and tap a place' })
+    for (const place of ['Expo', 'Social', 'Podium', 'Race info']) expect(within(village).getByRole('button', { name: place })).toBeInTheDocument()
+
+    // Race info: the course's figures and its aid stations, then back to the village.
+    await user.click(within(village).getByRole('button', { name: 'Race info' }))
+    const info = screen.getByRole('region', { name: 'Race info' })
+    expect(within(info).getByText('Riverside Trail')).toBeInTheDocument()
+    expect(within(info).getByText('8 km')).toBeInTheDocument()
+    expect(within(info).getByText('+220 m')).toBeInTheDocument()
+    expect(within(info).getByText('Aid station 1')).toBeInTheDocument()
+    expect(within(info).getByText('Finish')).toBeInTheDocument()
+    expect(within(info).getByText('Sponsor stands coming soon.')).toBeInTheDocument()
+    await user.click(within(info).getByRole('button', { name: '← Village' }))
+
+    // The expo leads to the gear shop; the podium waits for the race; the social area opens the chat.
+    await user.click(screen.getByRole('button', { name: 'Expo' }))
+    expect(screen.getByRole('link', { name: 'Go to the gear shop' })).toHaveAttribute('href', '/equipment')
+    await user.click(screen.getByRole('button', { name: '← Village' }))
+    await user.click(screen.getByRole('button', { name: 'Podium' }))
+    expect(screen.getByText(/The podium is set once the race is run/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '← Village' }))
+    await user.click(screen.getByRole('button', { name: 'Social' }))
+    await user.click(screen.getByRole('button', { name: 'Join the chat' }))
+    expect(await screen.findByRole('dialog', { name: 'Major de Noviembre · chat' })).toBeInTheDocument()
+    expect(chatRead).toHaveBeenCalledWith('major', ID)
+  })
+
+  it("shows a finished Major's podium in the village to its runners", async () => {
+    const user = userEvent.setup()
+    seedCareer()
+    const done = major({ status: 'FINISHED', scheduledStartAt: new Date(Date.now() - 2 * hour).toISOString(), registration: { categoryIdx: 1, raceId: 'RACE-002', level: 1, list: 'main', status: 'RACING', registeredAt: '', readyAt: 'x', plan: null } })
+    call.mockImplementation(async () => ({ ok: true, majors: [done] }))
+    const row = (slot: number, position: number, timeS: number, name: string, me = false) => ({ slot, position, timeS, gapS: timeS - 1300, name, country: 'FR', me, face: null, intensity: 'target', auto: false })
+    race.mockResolvedValue({
+      ok: true,
+      now: new Date().toISOString(),
+      race: {
+        category: { idx: 1, name: 'Banda 1', phase: 'FINISHED', segment: 1, segments: 2, phaseEndsAt: null },
+        standings: [row(2, 1, 1300, 'Bea'), row(1, 2, 1310, 'Demo Runner', true), row(3, 3, 1330, 'Rival 3.'), row(4, 4, 1400, 'Rival 4.')],
+        me: null,
+        myDecision: null,
+        planned: null,
+        runningS: 150,
+        windowS: 90,
+      },
+    })
+    try {
+      window.localStorage.setItem(`major-awards-seen:${ID}`, '1')
+    } catch {
+      // No storage: the awards show over the race, closed below.
+    }
+    await renderApp(`/majors/${ID}`)
+    await user.click(await screen.findByRole('button', { name: 'Go to the Major Village →' }))
+    await user.click(screen.getByRole('button', { name: 'Podium' }))
+    expect(await screen.findByText('Podium · Banda 1')).toBeInTheDocument()
+    const podium = within(screen.getByRole('list', { name: 'Podium' }))
+    expect(podium.getAllByRole('listitem').map((li) => li.textContent)).toEqual(['1Bea0:21:40', '2Demo Runner0:21:50', '3Rival 3.0:22:10'])
+    expect(within(screen.getByRole('list', { name: 'Standings' })).getAllByRole('listitem')).toHaveLength(4)
   })
 })

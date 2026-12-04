@@ -1,0 +1,310 @@
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Link } from 'react-router'
+import button from '../../../components/Button.module.css'
+import { Chips } from '../../../components/Tabs'
+import { getRace } from '../../../domain/races/races'
+import { majorField } from '../../../game-engine/majorRace'
+import { useI18n, type MessageKey } from '../../../i18n/i18n'
+import { getMajorService } from '../../../repositories/supabase/majorClient'
+import type { LiveRace as LiveRaceView, PlayerMajor } from '../../../server/majorOps'
+import { CourseProfile } from '../../races/CourseProfile'
+import { courseMapping } from '../../races/profile'
+import { raceTimeText } from '../../races/raceText'
+import { CourseMap } from '../CourseMap'
+import { Standings } from '../LiveRace'
+import { VillageDrawing } from './VillageDrawing'
+import { sponsorLink, sponsorLogo, VILLAGE_ZONES, villageArt, villageOf, type VillageScene, type VillageSponsor, type VillageZone } from './village'
+import styles from './Village.module.css'
+
+const ZONE_LABELS: Record<VillageZone, MessageKey> = {
+  expo: 'major.village.zone.expo',
+  social: 'major.village.zone.social',
+  podium: 'major.village.zone.podium',
+  info: 'major.village.zone.info',
+}
+
+const ZONE_TEXTS: Record<VillageZone, MessageKey> = {
+  expo: 'major.village.expo.text',
+  social: 'major.village.social.text',
+  podium: 'major.village.podium.text',
+  info: 'major.village.info.text',
+}
+
+/**
+ * The Major Village (owner request, 4 December 2026): a big race's village in one still panorama,
+ * the same for every Major, with four places to go: the Expo (the brands' tents and the gear shop),
+ * the Social area (the tables, the fire and the Major's public chat), the Podium (awards and
+ * standings) and Race Info (course, profile, distance, gain and aid stations). Each opens over the
+ * village, growing out of the place tapped; every zone keeps room for its sponsors.
+ */
+export function MajorVillage({
+  major,
+  distance,
+  chatOpen,
+  onChat,
+}: {
+  major: PlayerMajor
+  /** The distance looked at on the Event tab: Race Info starts on it. */
+  distance: string
+  /** Whether the Major's chat room is open (from registration until a day after the finish). */
+  chatOpen: boolean
+  onChat(): void
+}) {
+  const { t } = useI18n()
+  const scene = villageOf()
+  const [zone, setZone] = useState<VillageZone | null>(null)
+  if (zone) {
+    const spot = scene.spots[zone]
+    return (
+      <section className={styles.zone} style={{ transformOrigin: `${spot.x * 100}% 0` }} aria-labelledby="village-zone-title">
+        <button type="button" className={styles.back} onClick={() => setZone(null)}>
+          ← {t('major.village.back')}
+        </button>
+        <h2 id="village-zone-title" className={styles.zoneTitle}>
+          {t(ZONE_LABELS[zone])}
+        </h2>
+        <p className={styles.hint}>{t(ZONE_TEXTS[zone])}</p>
+        {zone === 'expo' ? (
+          <ExpoZone />
+        ) : zone === 'social' ? (
+          <SocialZone chatOpen={chatOpen} onChat={onChat} />
+        ) : zone === 'podium' ? (
+          <PodiumZone major={major} />
+        ) : (
+          <InfoZone major={major} distance={distance} />
+        )}
+        <Sponsors sponsors={scene.sponsors[zone] ?? []} />
+      </section>
+    )
+  }
+  return (
+    <VillagePanorama scene={scene} label={t('major.village.label', { name: major.name })}>
+      {VILLAGE_ZONES.map((id) => (
+        <button
+          key={id}
+          type="button"
+          className={styles.spot}
+          style={{ left: `${scene.spots[id].x * 100}%`, top: `${scene.spots[id].y * 100}%` }}
+          onClick={() => setZone(id)}
+        >
+          <span className={styles.ring} aria-hidden="true" />
+          <span className={styles.spotLabel}>{t(ZONE_LABELS[id])}</span>
+        </button>
+      ))}
+    </VillagePanorama>
+  )
+}
+
+/**
+ * The village picture, wider than the screen and swiped sideways, at most `screensWide` screens
+ * wide; the places sit on it at their share of its width and height. Without the owner's picture,
+ * the village drawn in code.
+ */
+function VillagePanorama({ scene, label, children }: { scene: VillageScene; label: string; children: ReactNode }) {
+  const art = villageArt(scene)
+  const [ratio, setRatio] = useState(scene.ratio)
+  const scroller = useRef<HTMLDivElement>(null)
+  const [box, setBox] = useState<{ width: number; height: number } | null>(null)
+  useLayoutEffect(() => {
+    const el = scroller.current
+    if (!el) return
+    const measure = () => setBox({ width: el.clientWidth, height: el.clientHeight })
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+  const height = box && box.width > 0 && box.height > 0 ? Math.min(box.height, (box.width * scene.screensWide) / ratio) : null
+  // It opens on the middle of the village.
+  useLayoutEffect(() => {
+    const el = scroller.current
+    if (el && height !== null) el.scrollLeft = Math.max(0, (height * ratio - el.clientWidth) / 2)
+  }, [height, ratio])
+  const size: CSSProperties = height === null ? { aspectRatio: String(ratio), height: '100%' } : { height, width: height * ratio }
+  return (
+    <div className={styles.village}>
+      {art && <div className={styles.blur} style={{ backgroundImage: `url(${art})` }} aria-hidden="true" />}
+      <div ref={scroller} className={styles.scroller} tabIndex={0} role="group" aria-label={label}>
+        <div className={styles.scene} style={size}>
+          {art ? (
+            <img
+              className={styles.picture}
+              src={art}
+              alt=""
+              draggable={false}
+              onLoad={(e) => {
+                const { naturalWidth: w, naturalHeight: h } = e.currentTarget
+                if (w > 0 && h > 0 && Math.abs(w / h - ratio) > 0.01) setRatio(w / h)
+              }}
+            />
+          ) : (
+            <VillageDrawing className={styles.picture} />
+          )}
+          {children}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function Sponsors({ sponsors }: { sponsors: readonly VillageSponsor[] }) {
+  const { t } = useI18n()
+  return (
+    <section className={styles.sponsors} aria-label={t('major.village.sponsors')}>
+      <h3>{t('major.village.sponsors')}</h3>
+      {sponsors.length === 0 ? (
+        <p className={styles.hint}>{t('major.village.sponsors.none')}</p>
+      ) : (
+        <ul>
+          {sponsors.map((s) => {
+            const logo = sponsorLogo(s.logo)
+            const face = logo ? <img src={logo} alt={s.name} /> : <span>{s.name}</span>
+            return (
+              <li key={s.name}>
+                {sponsorLink(s) ? (
+                  <a href={sponsorLink(s)} target="_blank" rel="noreferrer noopener">
+                    {face}
+                  </a>
+                ) : (
+                  face
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+function ExpoZone() {
+  const { t } = useI18n()
+  return (
+    <Link to="/equipment" className={`${button.button} ${button.secondary}`}>
+      {t('major.village.expo.shop')}
+    </Link>
+  )
+}
+
+function SocialZone({ chatOpen, onChat }: { chatOpen: boolean; onChat(): void }) {
+  const { t } = useI18n()
+  return chatOpen ? (
+    <button type="button" className={`${button.button} ${button.primary}`} onClick={onChat}>
+      {t('major.village.social.open')}
+    </button>
+  ) : (
+    <p className={styles.note}>{t('major.village.social.closed')}</p>
+  )
+}
+
+/**
+ * The podium: the top three of the player's category and its standings, once the race has run.
+ * The server shows a race to the runners on its grid only, so others are told so.
+ */
+function PodiumZone({ major }: { major: PlayerMajor }) {
+  const { t } = useI18n()
+  const raced = major.registration?.status === 'RACING'
+  const [race, setRace] = useState<LiveRaceView | null>(null)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    if (!raced) return
+    let alive = true
+    const service = getMajorService()
+    if (!service) {
+      setError('offline')
+      return
+    }
+    void service.race({ action: 'race-state', id: major.id }).then((answer) => {
+      if (!alive) return
+      if (answer.ok) setRace(answer.race)
+      else setError(answer.error)
+    })
+    return () => {
+      alive = false
+    }
+  }, [raced, major.id])
+  if (!raced) return <p className={styles.note}>{t(major.status === 'FINISHED' ? 'major.village.podium.notRaced' : 'major.village.podium.later')}</p>
+  if (!race) return <p className={styles.note}>{error ? t(`major.error.${error}` as MessageKey) : t('major.loading')}</p>
+  if (race.category.phase !== 'FINISHED') return <p className={styles.note}>{t('major.village.podium.later')}</p>
+  const top = race.standings.filter((row) => !row.dnf).slice(0, 3)
+  return (
+    <>
+      <h3 className={styles.subTitle}>{t('major.village.podium.title', { category: race.category.name })}</h3>
+      <ol className={styles.podium} aria-label={t('major.village.zone.podium')}>
+        {top.map((row) => (
+          <li key={row.slot} className={styles[`step${row.position}`]} aria-current={row.me || undefined}>
+            <span className={styles.stepPlace}>{row.position}</span>
+            <strong>{row.name}</strong>
+            <span>{raceTimeText(row.timeS)}</span>
+          </li>
+        ))}
+      </ol>
+      <Standings race={race} />
+    </>
+  )
+}
+
+/** The course of one of the Major's distances: its figures, profile, map and aid stations. */
+function InfoZone({ major, distance }: { major: PlayerMajor; distance: string }) {
+  const { t, locale } = useI18n()
+  const [picked, setPicked] = useState(distance)
+  const races = major.raceIds.flatMap((id) => {
+    const race = getRace(id)
+    return race ? [race] : []
+  })
+  const race = getRace(picked) ?? races[0]
+  if (!race) return null
+  const segments = majorField(race).segments
+  // Where each aid station is, in km from the start; the last cut is the finish.
+  const cuts = segments.reduce<number[]>((at, s) => [...at, (at.at(-1) ?? 0) + s.distanceM], [])
+  const aidM = cuts.slice(0, -1)
+  const mapping = courseMapping(race.id)
+  const km = (m: number) => (m / 1000).toLocaleString(locale, { maximumFractionDigits: 1 })
+  return (
+    <>
+      {races.length > 1 && (
+        <Chips
+          label={t('major.distances')}
+          options={[...races].sort((a, b) => a.distanceKm - b.distanceKm).map((r) => ({ id: r.id, label: r.name }))}
+          value={race.id}
+          onChange={setPicked}
+        />
+      )}
+      <h3 className={styles.subTitle}>{race.name}</h3>
+      <dl className={styles.facts}>
+        <div>
+          <dt>{t('major.village.info.distance')}</dt>
+          <dd>{race.distanceKm.toLocaleString(locale)} km</dd>
+        </div>
+        <div>
+          <dt>{t('major.village.info.gain')}</dt>
+          <dd>+{race.elevationGainM.toLocaleString(locale)} m</dd>
+        </div>
+        <div>
+          <dt>{t('major.village.info.technicality')}</dt>
+          <dd>{race.technicality} / 5</dd>
+        </div>
+        <div>
+          <dt>{t('major.village.info.aid')}</dt>
+          <dd>{aidM.length}</dd>
+        </div>
+      </dl>
+      <CourseProfile raceId={race.id} drawn />
+      {mapping && <CourseMap course={mapping.course} runners={[]} label={t('major.village.info.map', { race: race.name })} aidKm={aidM.map((m) => mapping.toCourseKm(m))} />}
+      <h3 className={styles.subTitle}>{t('major.village.info.aidList')}</h3>
+      <ol className={styles.aidList}>
+        {aidM.map((m, i) => (
+          <li key={m}>
+            <span>{t('major.village.info.aidAt', { n: i + 1 })}</span>
+            <span>km {km(m)}</span>
+          </li>
+        ))}
+        <li>
+          <span>{t('major.village.info.finish')}</span>
+          <span>km {km(cuts.at(-1) ?? 0)}</span>
+        </li>
+      </ol>
+    </>
+  )
+}

@@ -318,7 +318,7 @@ function Decision({ major, race, open, onSent }: { major: PlayerMajor; race: Liv
 }
 
 /** The category's 50 runners in order, NPCs and automatic decisions marked, the player's row highlighted. */
-function Standings({ race }: { race: LiveRaceView }) {
+export function Standings({ race }: { race: LiveRaceView }) {
   const { t } = useI18n()
   // The runner whose card is open (owner request, 4 December 2026).
   const [cardOf, setCardOf] = useState<string | null>(null)

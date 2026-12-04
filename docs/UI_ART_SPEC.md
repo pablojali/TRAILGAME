@@ -27,6 +27,23 @@ a little so text stays readable; avoid busy detail where cards sit (listed per s
 | `career.jpg` | Career | Starry night, a lone runner on a summit with a flag | The summit should sit in the top third (between the title and the Season card); the rest is under cards |
 | `settings.jpg` | Settings (optional) | Anything calm | Everything: it is a list screen |
 
+### The Major Village: `major-village.jpg` (owner request, 4 December 2026)
+
+Unlike the screen backgrounds, a **landscape panorama**, about **3150 × 1350 px (21 : 9)**: the
+village of a big trail race, the same for every Major. It is shown as a strip that is swiped
+sideways (up to two screens wide) on the Major's Village tab. Four places are tapped on it; their
+positions are fractions of the picture's width and height, set in Trail Studio (Multimedia › Major
+Village: upload the picture there, then click where each place goes). The drawn village's spots:
+
+| Place | Spot (x, y) | Scene |
+|---|---|---|
+| Expo | 0.14, 0.60 | The brands' tents, a gear shop |
+| Social | 0.38, 0.68 | Tables around a fire |
+| Podium | 0.62, 0.56 | The awards stage |
+| Race info | 0.86, 0.60 | The start/finish arch and a course board |
+
+Until the file exists the village is drawn in code (`VillageDrawing.tsx`) with the same layout.
+
 ## Race photos: `assets/ui/races/`
 
 Square, **600 × 600 px**, one per race, named by the race id. Shown at about 76 px on the race

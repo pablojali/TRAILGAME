@@ -40,6 +40,14 @@ export function backgroundImage(scene: BackdropScene): string | undefined {
   return byName(BACKGROUNDS, scene)
 }
 
+/**
+ * Any of the owner's backgrounds by file name (e.g. `major-village`): for scenes that are not a
+ * section of the app, such as the Major Village (owner request, 4 December 2026).
+ */
+export function backgroundNamed(name: string): string | undefined {
+  return byName(BACKGROUNDS, name)
+}
+
 /** The owner's photo of a race, if there is one (e.g. `RACE-001.webp`). */
 export function racePhoto(raceId: string): string | undefined {
   return byName(RACE_PHOTOS, raceId)

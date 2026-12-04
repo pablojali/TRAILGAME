@@ -25,9 +25,10 @@ import { useImmersive } from '../../app/immersive'
 import { majorPhase, useMajors } from './useMajors'
 import chatStyles from '../chat/Chat.module.css'
 import { ChatSheet } from '../chat/ChatSheet'
+import { MajorVillage } from './village/MajorVillage'
 import styles from './Majors.module.css'
 
-type Tab = 'event' | 'plan'
+type Tab = 'village' | 'event' | 'plan'
 
 /**
  * A Sunday Major for the player (owner specification, phase 2): when it starts in their time,
@@ -43,15 +44,17 @@ export function MajorScreen() {
   const [fast, setFast] = useState(false)
   const { majors, error, busy, act, mediaUrl, available } = useMajors(fast)
   const { t, locale } = useI18n()
-  const [tab, setTab] = useState<Tab>('event')
+  const [tab, setTab] = useState<Tab>('village')
   const [message, setMessage] = useState('')
   const [planOpen, setPlanOpen] = useState(false)
   /** The distance looked at (owner request, 2 December 2026): the player's own until they pick another. */
   const [picked, setPicked] = useState<string | null>(null)
   const [chatOpen, setChatOpen] = useState(false)
+  /** After the Major, a runner may leave the race screen for the village (its podium shows their results). */
+  const [inVillage, setInVillage] = useState(false)
   const major = majors?.find((m) => m.id === majorId)
   // On the grid the race takes the whole screen: no app bars (owner request, 15 November 2026).
-  useImmersive(major?.registration?.status === 'RACING')
+  useImmersive(major?.registration?.status === 'RACING' && !inVillage)
   // Around the start (the last minute, until the runner is on the grid): ask every 3 seconds.
   const toStart = major ? Date.parse(major.scheduledStartAt) - now : Infinity
   const nearStart = !!major && toStart < 60_000 && major.registration?.status !== 'RACING' && !['FINISHED', 'CANCELLED'].includes(major.status)
@@ -68,7 +71,8 @@ export function MajorScreen() {
   const race = getRace(distance)
   const phase = majorPhase(major, now)
   // On the grid: the live race (phase 4) in place of the event and plan.
-  const racing = major.registration?.status === 'RACING'
+  const onGrid = major.registration?.status === 'RACING'
+  const racing = onGrid && !inVillage
   // The start room (owner request, 12 November 2026): READY or registered in the last 5 minutes,
   // the clock until the start; the race opens by itself when the grid is set.
   const mine = major.registration?.status
@@ -88,7 +92,21 @@ export function MajorScreen() {
     >
       <div className={styles.screen}>
         {racing ? (
-          <LiveRace major={major} mediaUrl={mediaUrl} />
+          <>
+            {major.status === 'FINISHED' && (
+              <button
+                type="button"
+                className={styles.back}
+                onClick={() => {
+                  setInVillage(true)
+                  setTab('village')
+                }}
+              >
+                {t('major.village.go')} →
+              </button>
+            )}
+            <LiveRace major={major} mediaUrl={mediaUrl} />
+          </>
         ) : waiting && !planOpen ? (
           <StartRoom major={major} toStart={toStart} onPlan={() => setPlanOpen(true)} />
         ) : waiting ? (
@@ -102,13 +120,17 @@ export function MajorScreen() {
           <Tabs<Tab>
             label={major.name}
             tabs={[
+              { id: 'village', label: t('major.tab.village') },
               { id: 'event', label: t('major.tab.event') },
               { id: 'plan', label: t('major.tab.plan') },
             ]}
             value={tab}
             onChange={setTab}
           >
-            {tab === 'event' ? (
+            {tab === 'village' ? (
+              // The Major Village (owner request, 4 December 2026): the place the Major opens on.
+              <MajorVillage major={major} distance={distance} chatOpen={CHAT_STATUSES.includes(major.status)} onChat={() => setChatOpen(true)} />
+            ) : tab === 'event' ? (
               <div className={styles.panel}>
                 <div className={styles.hero}>
                   {major.bannerPath ? (

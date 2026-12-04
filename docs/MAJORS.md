@@ -262,3 +262,27 @@ and rewards once). Three test players and 47 NPCs on RACE-007:
    account's history, coins and ranking.
 6. What to watch in the database: `major_log` (every step), `net._http_response` (the tick every
    10 seconds), `major_results`, `major_rewards.claimed_at`.
+
+## The Major Village (owner request, 4 December 2026)
+
+A Major opens on its **Village** tab: one still panorama of a big race's village, the same scene for
+every Major (`DEFAULT_VILLAGE` in `src/features/majors/village/village.ts`; the owner's picture
+`assets/ui/backgrounds/major-village.*`, otherwise drawn in code). Four hotspots open a place over
+the village, growing out of the spot tapped (no animation with reduced motion):
+
+- **Expo**: the brands' tents; for now a way to the gear shop (Equipment).
+- **Social**: the tables and the fire; it opens the Major's public chat (docs/CHAT.md) while its
+  room is open, from registration until a day after the finish.
+- **Podium**: once the race is run, the top three of the player's category and its standings (the
+  same standings as the live race, names open the runner's card). The server shows a race to the
+  runners on its grid only, so the others are told the results are for the runners of the race.
+  After a finished Major, its runners leave the race screen for the village with **Go to the Major
+  Village**.
+- **Race info**: each of the Major's distances: distance, elevation gain, technicality, the number
+  of aid stations, the course profile, the course map with the aid stations, and where each aid
+  station is (km).
+
+Every place has a **Sponsors** slot (`VillageScene.sponsors`, empty for now: "Sponsor stands coming
+soon"). A Major's own scene or sponsors later means filling `VillageScene` from the event
+(`villageOf()`); nothing else changes. The Event and Plan tabs are as before.
+

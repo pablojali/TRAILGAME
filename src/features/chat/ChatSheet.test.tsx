@@ -39,6 +39,8 @@ describe('The chat sheet (owner request, 3 December 2026)', () => {
     const send = vi.fn(async () => [...room().messages, { id: 2, name: 'Me', body: 'Buenas', at: Date.now(), mine: true }])
     show(fake({ send }))
     expect(await screen.findByText('Hola Ana')).toBeInTheDocument()
+    // Drawn on the page itself, over the bottom navigation (not inside the screen's layer).
+    expect(screen.getByRole('dialog').parentElement!.parentElement).toBe(document.body)
     await user.type(screen.getByLabelText('Your message'), 'Buenas')
     await user.click(screen.getByRole('button', { name: 'Send' }))
     expect(send).toHaveBeenCalledWith('camp', 'Ana', 'Buenas')

@@ -41,6 +41,16 @@ built from this repository (`studio/index.html`, code in `src/studio`). Its inte
     it is published. Do not change a race while a Sunday Major on it is running.
 - **Multimedia** (16 November 2026): the game's art in sub-tabs, so the top bar stays short:
   Equipamiento, Avatares, Base Camp (ext) and Base Camp (int) (each described below).
+- **Major Village** (Multimedia, 4 December 2026): the panorama every Major opens on.
+  - «Upload picture»: a landscape picture, about 3150 × 1350 (21 : 9), saved as
+    `assets/ui/backgrounds/major-village.jpg` (at most 3150 px wide). Without it the game draws the
+    village; «Remove picture» goes back to the drawing.
+  - The four places (Expo, Social, Podium, Race info): pick one, then click the preview where it
+    goes, or type its x and y (0 to 1 of the picture's width and height).
+  - Sponsors of the chosen place (up to 6): name, link (a full `https://` address, else it is not
+    a link) and an optional logo (256 × 256 PNG in `assets/ui/sponsors/`, named after the sponsor).
+  - The places and sponsors are saved in `src/data/major_village.json`; everything goes out with
+    the next proposal.
 - **Base Camp (ext) / (int)** (16 November 2026): the pieces of the player's cabin, one sub-tab per
   scene, from `src/data/basecamp.csv`.
   - Kinds: background (the whole scene), cabin (drawn over the background) and decor (seats,

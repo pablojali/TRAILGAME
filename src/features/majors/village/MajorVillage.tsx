@@ -13,7 +13,7 @@ import { raceTimeText } from '../../races/raceText'
 import { CourseMap } from '../CourseMap'
 import { Standings } from '../LiveRace'
 import { VillageDrawing } from './VillageDrawing'
-import { VILLAGE_ZONES, villageArt, villageOf, type VillageScene, type VillageSponsor, type VillageZone } from './village'
+import { sponsorLink, sponsorLogo, VILLAGE_ZONES, villageArt, villageOf, type VillageScene, type VillageSponsor, type VillageZone } from './village'
 import styles from './Village.module.css'
 
 const ZONE_LABELS: Record<VillageZone, MessageKey> = {
@@ -158,11 +158,12 @@ function Sponsors({ sponsors }: { sponsors: readonly VillageSponsor[] }) {
       ) : (
         <ul>
           {sponsors.map((s) => {
-            const face = s.logo ? <img src={s.logo} alt={s.name} /> : <span>{s.name}</span>
+            const logo = sponsorLogo(s.logo)
+            const face = logo ? <img src={logo} alt={s.name} /> : <span>{s.name}</span>
             return (
               <li key={s.name}>
-                {s.url ? (
-                  <a href={s.url} target="_blank" rel="noreferrer noopener">
+                {sponsorLink(s) ? (
+                  <a href={sponsorLink(s)} target="_blank" rel="noreferrer noopener">
                     {face}
                   </a>
                 ) : (

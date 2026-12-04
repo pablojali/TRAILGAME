@@ -43,14 +43,16 @@ import { AvatarsPanel } from './AvatarsPanel'
 import { RacesPanel } from './RacesPanel'
 import { MotorPanel } from './MotorPanel'
 import { BaseCampPanel } from './BaseCampPanel'
+import { MajorVillagePanel } from './MajorVillagePanel'
 
 /** Multimedia (owner request, 16 November 2026): the art of the game, in sub-tabs. */
-type MediaTab = 'equipment' | 'avatars' | 'camp-exterior' | 'camp-interior'
+type MediaTab = 'equipment' | 'avatars' | 'camp-exterior' | 'camp-interior' | 'village'
 const MEDIA_TABS: { id: MediaTab; label: string }[] = [
   { id: 'equipment', label: 'Equipment' },
   { id: 'avatars', label: 'Avatars' },
   { id: 'camp-exterior', label: 'Base Camp (ext)' },
   { id: 'camp-interior', label: 'Base Camp (int)' },
+  { id: 'village', label: 'Major Village' },
 ]
 
 const DRAFT_KEY = 'trailgame.studio.draft'
@@ -299,6 +301,8 @@ export function App() {
               <EquipmentPanel ws={ws} setWs={setWs} selected={itemId} select={setItemId} />
             ) : mediaTab === 'avatars' ? (
               <AvatarsPanel token={token} ws={ws} setWs={setWs} />
+            ) : mediaTab === 'village' ? (
+              <MajorVillagePanel token={token} ws={ws} setWs={setWs} />
             ) : (
               <BaseCampPanel key={mediaTab} token={token} ws={ws} setWs={setWs} scene={mediaTab === 'camp-exterior' ? 'exterior' : 'interior'} />
             )}

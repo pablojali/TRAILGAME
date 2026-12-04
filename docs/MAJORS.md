@@ -282,7 +282,8 @@ the village, growing out of the spot tapped (no animation with reduced motion):
   of aid stations, the course profile, the course map with the aid stations, and where each aid
   station is (km).
 
-Every place has a **Sponsors** slot (`VillageScene.sponsors`, empty for now: "Sponsor stands coming
-soon"). A Major's own scene or sponsors later means filling `VillageScene` from the event
-(`villageOf()`); nothing else changes. The Event and Plan tabs are as before.
+Every place has a **Sponsors** slot ("Sponsor stands coming soon" while it is empty). The picture,
+the places' positions and the sponsors (name, link, logo) are edited in Trail Studio (Multimedia ›
+Major Village, docs/STUDIO.md) and saved in `src/data/major_village.json`. A Major's own scene later
+means choosing another `VillageScene` in `villageOf()`; nothing else changes. The Event and Plan tabs are as before.
 

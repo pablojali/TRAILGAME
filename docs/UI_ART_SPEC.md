@@ -32,8 +32,8 @@ a little so text stays readable; avoid busy detail where cards sit (listed per s
 Unlike the screen backgrounds, a **landscape panorama**, about **3150 × 1350 px (21 : 9)**: the
 village of a big trail race, the same for every Major. It is shown as a strip that is swiped
 sideways (up to two screens wide) on the Major's Village tab. Four places are tapped on it; their
-positions are fractions of the picture's width and height in `DEFAULT_VILLAGE`
-(`src/features/majors/village/village.ts`), so keep each place near its spot or move the spot:
+positions are fractions of the picture's width and height, set in Trail Studio (Multimedia › Major
+Village: upload the picture there, then click where each place goes). The drawn village's spots:
 
 | Place | Spot (x, y) | Scene |
 |---|---|---|

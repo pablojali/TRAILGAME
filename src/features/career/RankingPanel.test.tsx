@@ -7,6 +7,11 @@ import { renderApp, seedCareer } from '../../test/renderApp'
 
 const { fetchRanking } = vi.hoisted(() => ({ fetchRanking: vi.fn() }))
 vi.mock('../../repositories/supabase/rankingClient', () => ({ getRankingService: () => ({ fetch: fetchRanking }) }))
+const { runnerCard } = vi.hoisted(() => ({ runnerCard: vi.fn() }))
+vi.mock('../../repositories/supabase/chatClient', async (original) => ({
+  ...(await original<typeof import('../../repositories/supabase/chatClient')>()),
+  getChatService: () => ({ card: runnerCard }),
+}))
 const fetch = fetchRanking as unknown as ReturnType<typeof vi.fn<(query: RankingQuery) => Promise<RankingRow[] | 'offline'>>>
 
 describe('Career ranking (owner design, 5 November 2026)', () => {
@@ -70,5 +75,21 @@ describe('Career ranking (owner design, 5 November 2026)', () => {
     expect(within(list).getByText('Demo Runner')).toBeInTheDocument()
     expect(within(list).queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Your position' })).toHaveTextContent('#30')
+  })
+
+  it('a runner’s name opens their card, whose button visits their Base Camp (owner request, 4 December 2026)', async () => {
+    const user = userEvent.setup()
+    seedCareer()
+    fetch.mockResolvedValue([{ rank: 1, name: 'MountainWolf', country: 'FR', sex: 'male', xp: 23200, points: 12450, isMe: false }])
+    runnerCard.mockResolvedValue({ name: 'MountainWolf', country: 'FR', xp: 23200, sex: 'male' })
+    await renderApp('/career?tab=ranking')
+    await user.click(await screen.findByRole('button', { name: 'MountainWolf' }))
+    const card = await screen.findByRole('dialog', { name: 'MountainWolf' })
+    expect(runnerCard).toHaveBeenCalledWith('MountainWolf')
+    expect(card).toHaveTextContent('23,200 XP')
+    expect(within(card).getByRole('img', { name: 'FR' })).toBeInTheDocument()
+    await user.click(within(card).getByRole('link', { name: 'Visit Base Camp' }))
+    expect(await screen.findByRole('heading', { name: /MountainWolf/ })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'MountainWolf' })).not.toBeInTheDocument()
   })
 })

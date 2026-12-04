@@ -36,7 +36,7 @@ owner, and a big chat for each Sunday Major.
 
 ## Runner card (owner request, 4 December 2026)
 
-Tapping a name in a chat opens that runner's card: their avatar's face, country flag, name, level
+Tapping a name in a chat, or another runner's name in the Career ranking, opens that runner's card: their avatar's face, country flag, name, level
 and XP, and a "Visit Base Camp" button that opens their refuge. Database function `runner_card`
 (migration `20261204100000_runner_card.sql`, tested by `supabase/tests/runner_card.test.sql`)
 answers only those fields: a player's avatar (sex and appearance), or an NPC's sex.

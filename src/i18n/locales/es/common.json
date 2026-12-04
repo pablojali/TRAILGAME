@@ -271,5 +271,10 @@
   "chat.error.muted": "El dueño de este refugio te silenció aquí.",
   "chat.error.bad-message": "Escribe entre 1 y 200 caracteres.",
   "chat.error.no-links": "No se permiten enlaces en el chat.",
-  "chat.error.too-fast": "Espera unos segundos antes del siguiente mensaje."
+  "chat.error.too-fast": "Espera unos segundos antes del siguiente mensaje.",
+  "chat.card.title": "{name}",
+  "chat.card.level": "Nivel {level}",
+  "chat.card.xp": "{xp} XP",
+  "chat.card.visit": "Visitar Base Camp",
+  "chat.card.missing": "{name} ya no está en el juego."
 }

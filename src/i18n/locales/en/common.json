@@ -271,5 +271,10 @@
   "chat.error.muted": "The owner of this refuge silenced you here.",
   "chat.error.bad-message": "Write between 1 and 200 characters.",
   "chat.error.no-links": "Links are not allowed in the chat.",
-  "chat.error.too-fast": "Wait a few seconds before your next message."
+  "chat.error.too-fast": "Wait a few seconds before your next message.",
+  "chat.card.title": "{name}",
+  "chat.card.level": "Level {level}",
+  "chat.card.xp": "{xp} XP",
+  "chat.card.visit": "Visit Base Camp",
+  "chat.card.missing": "{name} is no longer in the game."
 }

@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter, Route, Routes } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { I18nProvider } from '../../i18n/i18n'
 import type { ChatRoom, ChatService } from '../../repositories/supabase/chatClient'
@@ -22,13 +23,19 @@ const fake = (overrides: Partial<ChatService>): ChatService => ({
   report: async () => true,
   setOpen: async (open) => open,
   mute: async () => true,
+  card: async () => null,
   ...overrides,
 })
 
 function show(service: ChatService, kind: 'camp' | 'major' = 'camp') {
   render(
     <I18nProvider>
-      <ChatSheet kind={kind} roomKey="Ana" title="Ana's firepit" onClose={() => {}} service={service} />
+      <MemoryRouter initialEntries={['/']}>
+        <Routes>
+          <Route path="/" element={<ChatSheet kind={kind} roomKey="Ana" title="Ana's firepit" onClose={() => {}} service={service} />} />
+          <Route path="/base-camp/visit/:name" element={<p>Visiting refuge</p>} />
+        </Routes>
+      </MemoryRouter>
     </I18nProvider>,
   )
 }
@@ -88,5 +95,19 @@ describe('The chat sheet (owner request, 3 December 2026)', () => {
     await user.click(screen.getByRole('button', { name: 'Report' }))
     expect(report).toHaveBeenCalledWith(1)
     expect(await screen.findByText(/moderators will review/)).toBeInTheDocument()
+  })
+
+  it('a name opens the runner’s card, and its button visits their Base Camp', async () => {
+    const user = userEvent.setup()
+    const card = vi.fn(async () => ({ name: 'Bo', country: 'AR', xp: 1500, sex: 'male' as const }))
+    show(fake({ card }))
+    await user.click(await screen.findByRole('button', { name: 'Bo' }))
+    expect(card).toHaveBeenCalledWith('Bo')
+    const popup = await screen.findByRole('dialog', { name: 'Bo' })
+    expect(popup).toHaveTextContent('Bo')
+    expect(popup).toHaveTextContent(/Level \d+ · 1,500 XP/)
+    expect(screen.getByRole('img', { name: 'AR' })).toBeInTheDocument()
+    await user.click(screen.getByRole('link', { name: 'Visit Base Camp' }))
+    expect(await screen.findByText('Visiting refuge')).toBeInTheDocument()
   })
 })

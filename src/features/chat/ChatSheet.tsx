@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { Link } from 'react-router'
+import { Avatar } from '../../components/avatar/Avatar'
+import { defaultAppearance } from '../../domain/athlete/appearance'
+import { countryFlag } from '../../domain/athlete/countries'
+import { getLevel } from '../../domain/athlete/levels'
 import { useI18n, type MessageKey } from '../../i18n/i18n'
-import { CHAT_MAX, getChatService, type ChatKind, type ChatRoom, type ChatSendError, type ChatService } from '../../repositories/supabase/chatClient'
+import { CHAT_MAX, getChatService, type ChatKind, type ChatRoom, type ChatSendError, type ChatService, type RunnerCard } from '../../repositories/supabase/chatClient'
+import { visitPath } from '../basecamp/visits'
 import styles from './Chat.module.css'
 
 /** How often an open chat asks for new messages. */
@@ -33,6 +39,8 @@ export function ChatSheet({
   const [problem, setProblem] = useState<ChatSendError | null>(null)
   const [note, setNote] = useState('')
   const list = useRef<HTMLOListElement>(null)
+  // The runner whose name was tapped (owner request, 4 December 2026).
+  const [who, setWho] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     if (!service) return
@@ -143,7 +151,10 @@ export function ChatSheet({
             {room.messages.map((m) => (
               <li key={m.id} className={m.mine ? `${styles.message} ${styles.mine}` : styles.message}>
                 <span className={styles.meta}>
-                  <strong>{m.name}</strong> <time dateTime={new Date(m.at).toISOString()}>{time(m.at)}</time>
+                  <button type="button" className={styles.who} onClick={() => setWho(m.name)}>
+                    {m.name}
+                  </button>{' '}
+                  <time dateTime={new Date(m.at).toISOString()}>{time(m.at)}</time>
                 </span>
                 <span className={styles.body}>{m.body}</span>
                 <span className={styles.tools}>
@@ -217,8 +228,60 @@ export function ChatSheet({
             </button>
           </form>
         )}
+        {who && service && <CardPopup name={who} service={service} onClose={() => setWho(null)} onVisit={onClose} />}
       </section>
     </div>,
     document.body,
+  )
+}
+
+/**
+ * A runner's card over the chat (owner request, 4 December 2026): their avatar's face, country flag,
+ * name, level and XP, and a button to visit their Base Camp.
+ */
+function CardPopup({ name, service, onClose, onVisit }: { name: string; service: ChatService; onClose(): void; onVisit(): void }) {
+  const { t, locale } = useI18n()
+  const [card, setCard] = useState<RunnerCard | null | 'offline' | 'loading'>('loading')
+  useEffect(() => {
+    let live = true
+    setCard('loading')
+    void service.card(name).then((answer) => live && setCard(answer))
+    return () => {
+      live = false
+    }
+  }, [service, name])
+  return (
+    <div className={styles.cardBack} role="presentation" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <section className={styles.card} role="dialog" aria-modal="true" aria-label={t('chat.card.title', { name })}>
+        {card === 'loading' ? (
+          <p role="status">{t('chat.loading')}</p>
+        ) : card === 'offline' ? (
+          <p role="alert">{t('chat.error.offline')}</p>
+        ) : card === null ? (
+          <p role="status">{t('chat.card.missing', { name })}</p>
+        ) : (
+          <>
+            <div className={styles.face}>{card.sex && <Avatar sex={card.sex} appearance={card.appearance ?? defaultAppearance()} crop="head" label={card.name} />}</div>
+            <p className={styles.cardName}>
+              {card.country && (
+                <span className={styles.flag} role="img" aria-label={card.country}>
+                  {countryFlag(card.country)}
+                </span>
+              )}{' '}
+              <strong>{card.name}</strong>
+            </p>
+            <p className={styles.cardStats}>
+              {t('chat.card.level', { level: getLevel(card.xp) })} · {t('chat.card.xp', { xp: card.xp.toLocaleString(locale) })}
+            </p>
+            <Link className={styles.send} to={visitPath(card.name)} onClick={onVisit}>
+              {t('chat.card.visit')}
+            </Link>
+          </>
+        )}
+        <button type="button" className={styles.small} onClick={onClose}>
+          {t('chat.close')}
+        </button>
+      </section>
+    </div>
   )
 }

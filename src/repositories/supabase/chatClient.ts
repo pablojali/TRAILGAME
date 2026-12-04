@@ -1,3 +1,5 @@
+import type { Sex } from '../../domain/athlete/athlete'
+import { parseAppearance, type Appearance } from '../../domain/athlete/appearance'
 import { getPlayerIdentity } from './playerIdentity'
 import { supabaseConfigFromEnv } from './supabaseEnv'
 import { loadSupabaseClient } from './supabaseLoader'
@@ -37,6 +39,18 @@ export interface ChatRoom {
 export type ChatSendError = 'offline' | 'no-career' | 'no-room' | 'closed' | 'banned' | 'muted' | 'bad-message' | 'no-links' | 'too-fast'
 export const CHAT_SEND_ERRORS: readonly ChatSendError[] = ['no-career', 'no-room', 'closed', 'banned', 'muted', 'bad-message', 'no-links', 'too-fast']
 
+/**
+ * A runner's card (owner request, 4 December 2026): tapping a name in the chat. A player has their
+ * avatar; an NPC of the rankings its sex only (drawn with the default looks).
+ */
+export interface RunnerCard {
+  name: string
+  country: string | null
+  xp: number
+  sex?: Sex
+  appearance?: Appearance
+}
+
 /** Most characters of a message (the database's limit). */
 export const CHAT_MAX = 200
 
@@ -51,6 +65,8 @@ export interface ChatService {
   setOpen(open: boolean): Promise<boolean | 'offline'>
   /** Silences (or hears again) a runner at the player's firepit. */
   mute(name: string, mute: boolean): Promise<boolean | 'offline'>
+  /** Who a runner is, by name: null if nobody has it. */
+  card(name: string): Promise<RunnerCard | null | 'offline'>
 }
 
 interface RpcClient {
@@ -81,6 +97,18 @@ export function toRoom(value: unknown): ChatRoom | 'offline' {
     messages: toMessages(v.messages),
     silenced: Array.isArray(v.silenced) ? v.silenced.filter((n): n is string => typeof n === 'string') : [],
   }
+}
+
+export function toCard(value: unknown): RunnerCard | null {
+  if (typeof value !== 'object' || value === null) return null
+  const v = value as Record<string, unknown>
+  if (typeof v.name !== 'string') return null
+  const card: RunnerCard = { name: v.name, country: typeof v.country === 'string' ? v.country : null, xp: typeof v.xp === 'number' ? v.xp : 0 }
+  if (v.sex === 'male' || v.sex === 'female') {
+    card.sex = v.sex
+    card.appearance = parseAppearance(v.appearance, v.sex)
+  }
+  return card
 }
 
 export function createChatService(client: () => Promise<RpcClient>, ensureSession: () => Promise<unknown>): ChatService {
@@ -114,6 +142,10 @@ export function createChatService(client: () => Promise<RpcClient>, ensureSessio
       return error ? 'offline' : open
     },
     mute: (name, mute) => flag('chat_camp_mute', { p_name: name, p_mute: mute }),
+    async card(name) {
+      const { data, error } = await rpc('runner_card', { p_name: name })
+      return error ? 'offline' : toCard(data)
+    },
   }
 }
 

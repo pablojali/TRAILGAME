@@ -19,7 +19,7 @@ import { intensityKey, intensityOptions, STOP_IDS, stopKey } from '../races/race
 import { durationText, ordinal, raceTimeText } from '../races/raceText'
 import { AwardCeremony } from './AwardCeremony'
 import { LiveTracker } from './LiveTracker'
-import { visitPath } from '../basecamp/visits'
+import { RunnerCardPopup } from '../chat/RunnerCardPopup'
 import styles from './Majors.module.css'
 
 type Tab = 'race' | 'standings'
@@ -320,28 +320,33 @@ function Decision({ major, race, open, onSent }: { major: PlayerMajor; race: Liv
 /** The category's 50 runners in order, NPCs and automatic decisions marked, the player's row highlighted. */
 function Standings({ race }: { race: LiveRaceView }) {
   const { t } = useI18n()
+  // The runner whose card is open (owner request, 4 December 2026).
+  const [cardOf, setCardOf] = useState<string | null>(null)
   return (
-    <ol className={styles.standings} aria-label={t('major.live.tab.standings')}>
-      {race.standings.map((row) => (
-        <li key={row.slot} aria-current={row.me || undefined}>
-          {/* A retired runner (B-6b) is listed after everyone still racing, as DNF. */}
-          <span className={styles.pos}>{row.dnf ? t('wear.dnf') : row.position}</span>
-          <span className={styles.who}>
-            {/* Another runner's name opens their refuge (owner design, 17 November 2026). */}
-            {row.me ? (
-              row.name
-            ) : (
-              <Link to={visitPath(row.name)} className={styles.nameLink}>
-                {row.name}
-              </Link>
-            )}
-            {row.me && <em> · {t('major.live.you')}</em>}
-          </span>
-          {row.auto && <span className={styles.tagAuto}>{t('major.live.auto')}</span>}
-          <span className={styles.gap}>{row.dnf ? '—' : row.gapS === 0 ? raceTimeText(row.timeS) : `+${durationText(row.gapS)}`}</span>
-        </li>
-      ))}
-    </ol>
+    <>
+      <ol className={styles.standings} aria-label={t('major.live.tab.standings')}>
+        {race.standings.map((row) => (
+          <li key={row.slot} aria-current={row.me || undefined}>
+            {/* A retired runner (B-6b) is listed after everyone still racing, as DNF. */}
+            <span className={styles.pos}>{row.dnf ? t('wear.dnf') : row.position}</span>
+            <span className={styles.who}>
+              {/* Another runner's name opens their card, which visits their refuge (owner request, 4 December 2026). */}
+              {row.me ? (
+                row.name
+              ) : (
+                <button type="button" className={styles.nameLink} onClick={() => setCardOf(row.name)}>
+                  {row.name}
+                </button>
+              )}
+              {row.me && <em> · {t('major.live.you')}</em>}
+            </span>
+            {row.auto && <span className={styles.tagAuto}>{t('major.live.auto')}</span>}
+            <span className={styles.gap}>{row.dnf ? '—' : row.gapS === 0 ? raceTimeText(row.timeS) : `+${durationText(row.gapS)}`}</span>
+          </li>
+        ))}
+      </ol>
+      {cardOf && <RunnerCardPopup name={cardOf} onClose={() => setCardOf(null)} />}
+    </>
   )
 }
 

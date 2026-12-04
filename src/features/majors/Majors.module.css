@@ -1334,3 +1334,18 @@
     animation: none;
   }
 }
+
+/* The name is a button that opens the runner's card (owner request, 4 December 2026). */
+button.nameLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.nameLink:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}

@@ -8,7 +8,7 @@ import { getLevel } from '../../domain/athlete/levels'
 import { firstSeason, RANKING, rankingSeason, seasonBounds, seasonParts, shiftSeason } from '../../domain/ranking/ranking'
 import { useI18n } from '../../i18n/i18n'
 import type { RankingRow, RankingService } from '../../repositories/supabase/rankingClient'
-import { visitPath } from '../basecamp/visits'
+import { RunnerCardPopup } from '../chat/RunnerCardPopup'
 import styles from './RankingPanel.module.css'
 
 type Mode = 'season' | 'annual'
@@ -29,6 +29,8 @@ export function RankingPanel({ service }: { service: RankingService | null }) {
   const current = Math.max(firstSeason(), rankingSeason(Date.now()))
   const [mode, setMode] = useState<Mode>('season')
   const [showAll, setShowAll] = useState(false)
+  // The runner whose card is open (owner request, 4 December 2026).
+  const [cardOf, setCardOf] = useState<string | null>(null)
   const [scope, setScope] = useState<Scope>('world')
   const [season, setSeason] = useState(current)
   const [rows, setRows] = useState<RankingRow[] | 'offline' | null>(null)
@@ -160,13 +162,13 @@ export function RankingPanel({ service }: { service: RankingService | null }) {
                       <li key={`${row.rank}-${row.name}`} className={`${styles.row} ${row.isMe ? styles.rowMe : ''}`}>
                         <span className={`${styles.rank} ${row.rank <= 3 ? styles.rankTop : ''}`}>{row.rank}</span>
                         <span className={styles.who}>
-                          {/* Another runner's name opens their refuge (owner design, 17 November 2026). */}
+                          {/* Another runner's name opens their card, which visits their refuge (owner request, 4 December 2026). */}
                           {row.isMe ? (
                             <span className={styles.name}>{row.name}</span>
                           ) : (
-                            <Link to={visitPath(row.name)} className={`${styles.name} ${styles.nameLink}`}>
+                            <button type="button" className={`${styles.name} ${styles.nameLink}`} onClick={() => setCardOf(row.name)}>
                               {row.name}
-                            </Link>
+                            </button>
                           )}
                           <span className={styles.meta}>
                             {row.country && `${countryFlag(row.country)} ${countryName(row.country, locale)} · `}
@@ -204,6 +206,7 @@ export function RankingPanel({ service }: { service: RankingService | null }) {
           </section>
         </>
       )}
+      {cardOf && <RunnerCardPopup name={cardOf} onClose={() => setCardOf(null)} />}
     </div>
   )
 }

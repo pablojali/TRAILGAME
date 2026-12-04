@@ -90,5 +90,6 @@
   "effect.technical.worse": "discese tecniche {percent} più difficili",
   "effect.wear.better": "{percent} di usura in meno sulla distanza",
   "effect.wear.worse": "{percent} di usura in più sulla distanza",
-  "effect.but": ", ma "
+  "effect.but": ", ma ",
+  "slot.shirt": "Maglia della gara"
 }

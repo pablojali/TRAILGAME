@@ -47,9 +47,16 @@ built from this repository (`studio/index.html`, code in `src/studio`). Its inte
     village; «Remove picture» goes back to the drawing.
   - The four places (Expo, Social, Podium, Race info): pick one, then click the preview where it
     goes, or type its x and y (0 to 1 of the picture's width and height).
+  - Photo or video of the chosen place (owner request, 4 December 2026): a photo (1600 px wide JPEG)
+    or an MP4 (720p, under 25 MB, best under 3 MB) with its poster, in `assets/ui/village/`.
+  - Actions of the chosen place: Shop, Chat, Podium, Race info (any number, or none); «Back to the
+    place's own action» restores the default.
+  - Shop items (shown while the place has Shop): the equipment table's items sold in the village,
+    new ones of this visit included. Race shirts are added in Equipment with the type «Race shirt
+    (Look)»: cosmetic, a picture per sex on the runner's canvas, put on in Look.
   - Sponsors of the chosen place (up to 6): name, link (a full `https://` address, else it is not
     a link) and an optional logo (256 × 256 PNG in `assets/ui/sponsors/`, named after the sponsor).
-  - The places and sponsors are saved in `src/data/major_village.json`; everything goes out with
+  - The places, actions, shop items and sponsors are saved in `src/data/major_village.json`; everything goes out with
     the next proposal.
 - **Base Camp (ext) / (int)** (16 November 2026): the pieces of the player's cabin, one sub-tab per
   scene, from `src/data/basecamp.csv`.

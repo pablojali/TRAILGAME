@@ -48,5 +48,10 @@ describe('equipment table (src/data/equipment.csv, owner request 3 November 2026
     expect(isLookAccessory(watch!)).toBe(false)
     expect([glasses, cap].map((item) => isLookAccessory(item!))).toEqual([true, true])
     expect(cap!.avatarLayer).toBe('accessories/lvl3_{sex}_cap_c_tone{tone}.webp')
+    // Race shirts (owner request, 4 December 2026): cosmetic too, worn from the look.
+    const [shirt] = parseEquipment(`${HEADER}\ns,UTMB shirt,shirt,1,40,,,accessories/lvl1_{sex}_raceshirt_s.webp,,,,,,,,,,,,,\n`)
+    expect(shirt!.slot).toBe('shirt')
+    expect(isLookAccessory(shirt!)).toBe(true)
+    expect(() => parseEquipment(`${HEADER}\ns,S,shirt,1,40,,,,1,,,,,,,,,,,,\n`)).toThrow(/cosmetic/)
   })
 })

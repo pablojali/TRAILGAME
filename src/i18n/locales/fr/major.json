@@ -137,8 +137,7 @@
   "major.village.zone.social": "Social",
   "major.village.zone.podium": "Podium",
   "major.village.zone.info": "Infos course",
-  "major.village.expo.text": "Les tentes des marques et la boutique d'équipement.",
-  "major.village.expo.shop": "Aller à la boutique d'équipement",
+  "major.village.expo.text": "Équipement, nutrition et t-shirts de course, payés avec tes pièces.",
   "major.village.social.text": "Des tables autour du feu et le chat public du Major.",
   "major.village.social.open": "Rejoindre le chat",
   "major.village.social.closed": "Le chat ouvre avec les inscriptions.",
@@ -157,5 +156,10 @@
   "major.village.info.finish": "Arrivée",
   "major.village.sponsors": "Sponsors",
   "major.village.sponsors.none": "Les stands des sponsors arrivent bientôt.",
-  "major.village.go": "Aller au Major Village"
+  "major.village.go": "Aller au Major Village",
+  "major.village.action.shop": "Boutique",
+  "major.village.action.chat": "Chat",
+  "major.village.action.podium": "Podium",
+  "major.village.action.info": "Parcours",
+  "major.village.shop.empty": "Les stands sont encore en montage."
 }

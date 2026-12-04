@@ -90,5 +90,6 @@
   "effect.technical.worse": "technical descents {percent} harder",
   "effect.wear.better": "{percent} less wear over distance",
   "effect.wear.worse": "{percent} more wear over distance",
-  "effect.but": ", but "
+  "effect.but": ", but ",
+  "slot.shirt": "Race shirt"
 }

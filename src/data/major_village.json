@@ -5,5 +5,12 @@
     "podium": { "x": 0.62, "y": 0.56 },
     "info": { "x": 0.86, "y": 0.6 }
   },
+  "actions": {
+    "expo": ["shop"],
+    "social": ["chat"],
+    "podium": ["podium"],
+    "info": ["info"]
+  },
+  "shop": ["gels-and-bars", "starter-shoes", "hydration-backpack", "hydration-backpack-2", "hydration-backpack-3", "poles", "poles-2"],
   "sponsors": {}
 }

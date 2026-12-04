@@ -137,8 +137,7 @@
   "major.village.zone.social": "Social",
   "major.village.zone.podium": "Podium",
   "major.village.zone.info": "Race info",
-  "major.village.expo.text": "The brands' tents and the gear shop.",
-  "major.village.expo.shop": "Go to the gear shop",
+  "major.village.expo.text": "Gear, nutrition and race shirts, paid with your coins.",
   "major.village.social.text": "Tables around the fire, and the Major's public chat.",
   "major.village.social.open": "Join the chat",
   "major.village.social.closed": "The chat opens with registration.",
@@ -157,5 +156,10 @@
   "major.village.info.finish": "Finish",
   "major.village.sponsors": "Sponsors",
   "major.village.sponsors.none": "Sponsor stands coming soon.",
-  "major.village.go": "Go to the Major Village"
+  "major.village.go": "Go to the Major Village",
+  "major.village.action.shop": "Shop",
+  "major.village.action.chat": "Chat",
+  "major.village.action.podium": "Podium",
+  "major.village.action.info": "Course",
+  "major.village.shop.empty": "The stands are still being set up."
 }

@@ -23,6 +23,7 @@ const TYPES: { value: string; label: string }[] = [
   { value: 'watch', label: 'Watch' },
   { value: 'glasses', label: 'Glasses (Look)' },
   { value: 'cap', label: 'Cap (Look)' },
+  { value: 'shirt', label: 'Race shirt (Look)' },
 ]
 const TYPE_LABEL = Object.fromEntries(TYPES.map((t) => [t.value, t.label]))
 const ATTRIBUTE_LABELS: Record<string, string> = {

@@ -144,7 +144,9 @@ function EquipmentLayer({ id, href }: { id: string; href: string }) {
 export function Avatar({ sex, appearance, equipment = [], label, crop = 'full', focus, alive = false, className }: AvatarProps) {
   const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true }
   const bySlot = (slot: string) => equipment.filter((id) => getEquipmentItem(id)?.slot === slot)
-  const shirt = getShirt(sex, appearance.outfit)
+  // A race shirt put on (Look) is worn in place of the runner's own shirt (owner request, 4 December 2026).
+  const raceShirt = bySlot('shirt').map((id) => ({ id, href: layerOf(id, sex) })).find((layer) => layer.href)
+  const shirt = raceShirt ? undefined : getShirt(sex, appearance.outfit)
   const tone = Number(appearance.skin.slice('tone-'.length))
   // A cap is drawn with its own face (owner request, 15 November 2026): it replaces the head.
   const cap = bySlot('cap').map((id) => ({ id, href: layerOf(id, sex, tone) })).find((layer) => layer.href)
@@ -157,7 +159,7 @@ export function Avatar({ sex, appearance, equipment = [], label, crop = 'full', 
     ...bySlot('glasses').map((id) => ({ id, href: layerOf(id, sex, tone) })),
     // Shoes: the art the equipment table names for each item (avatar_layer).
     ...bySlot('shoes').map((id) => ({ id, href: layerOf(id, sex) })),
-    ...(shirt ? [{ id: shirt.id, href: art(`clothing/${shirt.file}`) }] : []),
+    ...(raceShirt ? [raceShirt] : shirt ? [{ id: shirt.id, href: art(`clothing/${shirt.file}`) }] : []),
     ...bySlot('watch').map((id) => ({ id, href: layerOf(id, sex, tone) })),
   ]
   const zoomed = focus === 'face' && crop === 'full'

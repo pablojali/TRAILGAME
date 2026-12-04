@@ -1,5 +1,6 @@
 import { backgroundNamed } from '../../../components/backdrop/backdrops'
 import villageData from '../../../data/major_village.json'
+import { getEquipmentItem } from '../../../domain/equipment/items'
 
 /**
  * The Major Village (owner request, 4 December 2026): one panoramic scene of a big race's village,
@@ -11,6 +12,21 @@ export type VillageZone = 'expo' | 'social' | 'podium' | 'info'
 
 /** The zones in reading order (left to right on the default scene). */
 export const VILLAGE_ZONES: readonly VillageZone[] = ['expo', 'social', 'podium', 'info']
+
+/**
+ * What a place offers (owner request, 4 December 2026: chosen per place in Trail Studio): the Expo's
+ * shop, the Major's chat, the podium and standings, and the course.
+ */
+export type VillageAction = 'shop' | 'chat' | 'podium' | 'info'
+export const VILLAGE_ACTIONS: readonly VillageAction[] = ['shop', 'chat', 'podium', 'info']
+
+/** Each place's own action until the owner picks others. */
+export const DEFAULT_ACTIONS: Record<VillageZone, VillageAction[]> = {
+  expo: ['shop'],
+  social: ['chat'],
+  podium: ['podium'],
+  info: ['info'],
+}
 
 /** A sponsor shown in a zone: a name, and its logo and link when there are. */
 export interface VillageSponsor {
@@ -27,9 +43,13 @@ export interface VillageSpot {
   y: number
 }
 
-/** What the owner edits: the places and their sponsors. */
+/** What the owner edits: the places, what each offers, the shop's items and the sponsors. */
 export interface VillageData {
   spots: Record<VillageZone, VillageSpot>
+  /** What each place offers, in order (none: its picture or video and its sponsors only). */
+  actions: Record<VillageZone, VillageAction[]>
+  /** The items of the equipment table sold in the village's shop, in order. */
+  shop: string[]
   sponsors: Partial<Record<VillageZone, VillageSponsor[]>>
 }
 
@@ -69,13 +89,28 @@ export function sponsorLink(sponsor: VillageSponsor): string | undefined {
   return sponsor.url && /^https:\/\/[^\s/]+\.[^\s]+$/.test(sponsor.url) ? sponsor.url : undefined
 }
 
-/** The village's data as the owner saved it; anything missing or wrong takes the default. */
-export function parseVillage(value: unknown): VillageData {
+const knownItem = (id: string) => getEquipmentItem(id) !== undefined
+
+/**
+ * The village's data as the owner saved it; anything missing or wrong takes the default. `known`
+ * says which shop items exist (Trail Studio also knows the items added in its visit).
+ */
+export function parseVillage(value: unknown, known: (itemId: string) => boolean = knownItem): VillageData {
   const data = isRecord(value) ? value : {}
   const spots = isRecord(data.spots) ? data.spots : {}
   const sponsors = isRecord(data.sponsors) ? data.sponsors : {}
-  const out: VillageData = { spots: { ...DEFAULT_SPOTS }, sponsors: {} }
+  const actions = isRecord(data.actions) ? data.actions : {}
+  const shop = Array.isArray(data.shop) ? data.shop : []
+  const out: VillageData = {
+    spots: { ...DEFAULT_SPOTS },
+    actions: { ...DEFAULT_ACTIONS },
+    // Only items the game knows, once each.
+    shop: [...new Set(shop.filter((id): id is string => typeof id === 'string' && known(id)))],
+    sponsors: {},
+  }
   for (const zone of VILLAGE_ZONES) {
+    const chosen = actions[zone]
+    if (Array.isArray(chosen)) out.actions[zone] = VILLAGE_ACTIONS.filter((a) => chosen.includes(a))
     const spot = spots[zone]
     if (isRecord(spot)) out.spots[zone] = { x: share(spot.x, DEFAULT_SPOTS[zone].x), y: share(spot.y, DEFAULT_SPOTS[zone].y) }
     const list = sponsors[zone]
@@ -114,4 +149,22 @@ const SPONSOR_LOGOS = import.meta.glob<string>('/assets/ui/sponsors/*.{webp,png,
 /** A sponsor's logo, if its file is in `assets/ui/sponsors/`. */
 export function sponsorLogo(file: string | undefined): string | undefined {
   return file ? SPONSOR_LOGOS[`/assets/ui/sponsors/${file}`] : undefined
+}
+
+const ZONE_MEDIA = import.meta.glob<string>('/assets/ui/village/*.{webp,jpg,jpeg,png,mp4}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+})
+
+/** A place's picture or video (owner request, 4 December 2026), from `assets/ui/village/{zone}.*`. */
+export type ZoneMedia = { kind: 'photo'; src: string } | { kind: 'video'; src: string; poster?: string }
+
+export function zoneMedia(zone: VillageZone): ZoneMedia | undefined {
+  const find = (name: string, video: boolean) =>
+    Object.entries(ZONE_MEDIA).find(([path]) => path.slice(path.lastIndexOf('/') + 1).replace(/\.\w+$/, '') === name && path.endsWith('.mp4') === video)?.[1]
+  const video = find(zone, true)
+  if (video) return { kind: 'video', src: video, poster: find(`${zone}-poster`, false) }
+  const photo = find(zone, false)
+  return photo ? { kind: 'photo', src: photo } : undefined
 }

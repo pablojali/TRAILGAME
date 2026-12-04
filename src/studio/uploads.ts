@@ -56,6 +56,8 @@ export function layerStem(itemId: string, type: string, level: string, current: 
   // watches per sex (the men's file serves both while there is no women's one).
   if (type === 'cap') return `${lvl}_{sex}_cap_${id}_tone{tone}`
   if (type === 'glasses' || type === 'watch') return `${lvl}_{sex}_${type}_${id}`
+  // Race shirts (4 December 2026): per sex, on the runner's canvas like the owner's shirts.
+  if (type === 'shirt') return `${lvl}_{sex}_raceshirt_${id}`
   return `${lvl}_${clean(type) || 'item'}_${id}`
 }
 

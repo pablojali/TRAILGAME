@@ -7,6 +7,11 @@ import { newGame, withAthlete } from '../../test/gameFixtures'
 import { renderApp, seedCareer } from '../../test/renderApp'
 
 const { call, race } = vi.hoisted(() => ({ call: vi.fn(), race: vi.fn() }))
+const { runnerCard } = vi.hoisted(() => ({ runnerCard: vi.fn() }))
+vi.mock('../../repositories/supabase/chatClient', async (original) => ({
+  ...(await original<typeof import('../../repositories/supabase/chatClient')>()),
+  getChatService: () => ({ card: runnerCard }),
+}))
 vi.mock('../../repositories/supabase/majorClient', () => ({
   getMajorService: () => ({ call, race, mediaUrl: (path: string) => `https://media/${path}` }),
 }))
@@ -236,6 +241,13 @@ describe('Sunday Major for the player (phase 2)', () => {
     // NPCs are not identifiable: no tag on anyone else's row.
     expect(table.queryByText('NPC')).toBeNull()
     expect(within(table.getByText('Bea').closest('li')!).queryByText('auto')).toBeNull()
+    // A runner's name opens their card (owner request, 4 December 2026).
+    runnerCard.mockResolvedValue({ name: 'Bea', country: 'ES', xp: 900, sex: 'female' })
+    await user.click(table.getByRole('button', { name: 'Bea' }))
+    const card = await screen.findByRole('dialog', { name: 'Bea' })
+    expect(runnerCard).toHaveBeenCalledWith('Bea')
+    expect(within(card).getByRole('link', { name: 'Visit Base Camp' })).toHaveAttribute('href', '/base-camp/visit/Bea')
+    expect(table.queryByRole('button', { name: 'Demo Runner' })).toBeNull()
   })
 
   it('ends with the awards: the category podium with the player\'s face, their place and prize, once', async () => {

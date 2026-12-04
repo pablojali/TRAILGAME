@@ -1727,3 +1727,14 @@ button.danger {
   color: #e5675f;
   border-color: currentColor;
 }
+
+/* Major Village: the chosen place's settings, in one box (owner feedback, 4 December 2026). */
+.villagePlace {
+  max-width: 960px;
+  margin: 12px 0;
+  padding: 4px 16px 12px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  background: var(--raised);
+}

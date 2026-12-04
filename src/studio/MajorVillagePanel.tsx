@@ -156,10 +156,11 @@ export function MajorVillagePanel({ token, ws, setWs }: { token: string; ws: Wor
       <h1>Major Village</h1>
       <p className="hint">
         The panorama every Major opens on, with four places: Expo, Social (the Major&apos;s chat), Podium and Race info. A landscape picture, about 3150 × 1350
-        (21 : 9); until there is one, the game draws the village. Pick a place, then click the picture where it goes.
+        (21 : 9); until there is one, the game draws the village.
       </p>
       {error && <p className="error">{error}</p>}
 
+      <h2>1 · The village panorama</h2>
       <div className="mediaActions">
         <Picker accept="image/*" label={busy ? 'Preparing…' : picture ? 'Change picture' : 'Upload picture'} onFile={uploadPicture} disabled={busy} />
         {picturePending && (
@@ -174,6 +175,10 @@ export function MajorVillagePanel({ token, ws, setWs }: { token: string; ws: Wor
         )}
       </div>
 
+      <h2>2 · The places</h2>
+      <p className="hint">
+        Pick a place: click the picture where it goes. Below the picture, the chosen place&apos;s own photo or video, its actions, its shop and its sponsors.
+      </p>
       <nav className="subtabs" aria-label="Village places">
         {VILLAGE_ZONES.map((z) => (
           <button key={z} type="button" aria-pressed={zone === z} onClick={() => setZone(z)}>
@@ -200,6 +205,8 @@ export function MajorVillagePanel({ token, ws, setWs }: { token: string; ws: Wor
         ))}
       </div>
 
+      <div className="villagePlace">
+      <h3>{ZONE_NAMES[zone]} · position</h3>
       <p>
         <label>
           {ZONE_NAMES[zone]} x{' '}
@@ -213,7 +220,7 @@ export function MajorVillagePanel({ token, ws, setWs }: { token: string; ws: Wor
         </button>
       </p>
 
-      <h2>Photo or video · {ZONE_NAMES[zone]}</h2>
+      <h3>{ZONE_NAMES[zone]} · photo or video</h3>
       <p className="hint">Shown at the top of the place. A photo (saved as a 1600 px wide JPEG) or a short MP4 video (720p, best under 3 MB; it plays muted, on a loop).</p>
       <div className="mediaItem wide">
         <div className="mediaFrame photo">
@@ -237,7 +244,7 @@ export function MajorVillagePanel({ token, ws, setWs }: { token: string; ws: Wor
         </div>
       </div>
 
-      <h2>Actions · {ZONE_NAMES[zone]}</h2>
+      <h3>{ZONE_NAMES[zone]} · actions</h3>
       <p className="hint">What the place offers, in this order. None: its photo or video and its sponsors only.</p>
       <p>
         {VILLAGE_ACTIONS.map((a) => (
@@ -252,7 +259,7 @@ export function MajorVillagePanel({ token, ws, setWs }: { token: string; ws: Wor
 
       {actions.includes('shop') && (
         <>
-          <h2>Shop items</h2>
+          <h3>{ZONE_NAMES[zone]} · shop items</h3>
           <p className="hint">
             The items sold in the village&apos;s shop (the same for every place with Shop). They are bought exactly as in the game&apos;s shop or Look, and stay on sale
             there too. Race shirts: add them in Multimedia › Equipment with the type «Race shirt (Look)».
@@ -288,7 +295,7 @@ export function MajorVillagePanel({ token, ws, setWs }: { token: string; ws: Wor
         </>
       )}
 
-      <h2>Sponsors · {ZONE_NAMES[zone]}</h2>
+      <h3>{ZONE_NAMES[zone]} · sponsors</h3>
       <p className="hint">
         Shown at the bottom of the place (up to {MAX_SPONSORS}). The logo is optional (a PNG with a transparent background reads best); the link must start
         with https://.
@@ -339,6 +346,7 @@ export function MajorVillagePanel({ token, ws, setWs }: { token: string; ws: Wor
           + Add sponsor
         </button>
       </p>
+      </div>
       {changed && <p className="hint">Changed in this visit: send it as a proposal (Changes tab) to publish it.</p>}
     </div>
   )

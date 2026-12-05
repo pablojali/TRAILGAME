@@ -268,8 +268,9 @@ and rewards once). Three test players and 47 NPCs on RACE-007:
 A Major opens straight on its **Village**, on the whole screen with no app bars, as the race does
 (owner feedback, 5 December 2026: no tabs, immersive). Its name, the clock, the way back to Races and
 Chat sit over the village. Race Info holds the **Event** (with Register / Withdraw / READY), the
-**Plan** and the course. Tapping a place first shows its picture or video on the whole screen
-("Tap to enter"); a tap on it opens the place. A place without media opens at once. The start
+**Plan** and the course. Tapping a place first shows its picture or video on the whole screen,
+as tall as the screen and swiped left and right, opening on its middle ("Tap to enter"); a tap on
+it opens the place. A place without media opens at once. The start
 room keeps the app bars. The village is one still panorama of a big race's village, the same scene for
 every Major (`DEFAULT_VILLAGE` in `src/features/majors/village/village.ts`; the owner's picture
 `assets/ui/backgrounds/major-village.*`, otherwise drawn in code). It fills the screen's height and

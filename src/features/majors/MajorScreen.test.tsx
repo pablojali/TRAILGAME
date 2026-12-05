@@ -36,8 +36,15 @@ function major(overrides: Partial<PlayerMajor> = {}): PlayerMajor {
   }
 }
 
+/** Opens a place of the village: its picture on the whole screen first, then a tap goes in (owner request, 5 December 2026). */
+async function enter(user: ReturnType<typeof userEvent.setup>, place: string) {
+  await user.click(await screen.findByRole('button', { name: place }))
+  const door = screen.queryByRole('button', { name: `Enter ${place}` })
+  if (door) await user.click(door)
+}
+
 async function openEvent(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(await screen.findByRole('button', { name: 'Race info' }))
+  await enter(user, 'Race info')
   expect(screen.getByRole('tab', { name: 'Event' })).toHaveAttribute('aria-selected', 'true')
 }
 
@@ -193,7 +200,8 @@ describe('Sunday Major for the player (phase 2)', () => {
     seedCareer()
     call.mockImplementation(async (request: MajorAction = { action: "majors" }) => (request.action === 'register' ? { ok: false, error: 'closed' } : { ok: true, majors: [major()] }))
     await renderApp(`/majors/${ID}`)
-    await user.click(await screen.findByRole('button', { name: 'Register (free)' }))
+    await openEvent(user)
+    await user.click(screen.getByRole('button', { name: 'Register (free)' }))
     expect(await screen.findByText('Registration is closed.')).toBeInTheDocument()
   })
 
@@ -347,15 +355,16 @@ describe('Sunday Major for the player (phase 2)', () => {
     chatRead.mockResolvedValue({ state: 'open', moderator: false, muted: false, banned: false, messages: [], silenced: [] })
     call.mockImplementation(async () => ({ ok: true, majors: [major()] }))
     await renderApp(`/majors/${ID}`)
-    // Edge to edge, no tabs: the village is the screen, with the Major's name and its Register below.
+    // The whole screen, no tabs and no app bars: the village, the Major's name; Register is in Race info.
     const village = await screen.findByRole('group', { name: 'Major de Noviembre village: swipe and tap a place' })
     expect(screen.queryByRole('tab')).not.toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1, name: 'Major de Noviembre' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Register (free)' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Register (free)' })).not.toBeInTheDocument()
     for (const place of ['Expo', 'Social', 'Podium', 'Race info']) expect(within(village).getByRole('button', { name: place })).toBeInTheDocument()
 
     // Race info: the course's figures and its aid stations, then back to the village.
-    await user.click(within(village).getByRole('button', { name: 'Race info' }))
+    await enter(user, 'Race info')
     const info = screen.getByRole('region', { name: 'Race info' })
     // It opens on the Event, then the Plan, then the course.
     expect(within(info).getByRole('tab', { name: 'Event' })).toHaveAttribute('aria-selected', 'true')
@@ -370,7 +379,7 @@ describe('Sunday Major for the player (phase 2)', () => {
     await user.click(within(info).getByRole('button', { name: '← Village' }))
 
     // The expo's shop: the items the owner put on sale, bought as in the shop (owner request, 4 December 2026).
-    await user.click(screen.getByRole('button', { name: 'Expo' }))
+    await enter(user, 'Expo')
     const shop = within(screen.getByRole('list', { name: 'Shop' }))
     await user.click(shop.getByRole('button', { name: /^Gels & bars/ }))
     expect(screen.getByRole('heading', { name: 'Gels & bars' })).toBeInTheDocument()
@@ -380,10 +389,10 @@ describe('Sunday Major for the player (phase 2)', () => {
     expect(screen.getByRole('list', { name: 'Shop' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: '← Village' }))
     // The podium waits for the race; the social area opens the chat.
-    await user.click(screen.getByRole('button', { name: 'Podium' }))
+    await enter(user, 'Podium')
     expect(screen.getByText(/The podium is set once the race is run/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: '← Village' }))
-    await user.click(screen.getByRole('button', { name: 'Social' }))
+    await enter(user, 'Social')
     await user.click(screen.getByRole('button', { name: 'Join the chat' }))
     expect(await screen.findByRole('dialog', { name: 'Major de Noviembre · chat' })).toBeInTheDocument()
     expect(chatRead).toHaveBeenCalledWith('major', ID)
@@ -415,7 +424,7 @@ describe('Sunday Major for the player (phase 2)', () => {
     }
     await renderApp(`/majors/${ID}`)
     await user.click(await screen.findByRole('button', { name: 'Go to the Major Village →' }))
-    await user.click(screen.getByRole('button', { name: 'Podium' }))
+    await enter(user, 'Podium')
     expect(await screen.findByText('Podium · Banda 1')).toBeInTheDocument()
     const podium = within(screen.getByRole('list', { name: 'Podium' }))
     expect(podium.getAllByRole('listitem').map((li) => li.textContent)).toEqual(['1Bea0:21:40', '2Demo Runner0:21:50', '3Rival 3.0:22:10'])

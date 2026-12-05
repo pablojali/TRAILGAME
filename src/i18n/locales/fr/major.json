@@ -162,5 +162,7 @@
   "major.village.action.podium": "Podium",
   "major.village.action.info": "Parcours",
   "major.village.shop.empty": "Les stands sont encore en montage.",
-  "major.village.toRace": "← Retour à la course"
+  "major.village.toRace": "← Retour à la course",
+  "major.village.enter": "Entrer : {place}",
+  "major.village.tapToEnter": "Touchez pour entrer"
 }

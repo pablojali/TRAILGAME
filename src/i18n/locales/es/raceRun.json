@@ -162,5 +162,14 @@
   "raceRun.live.toAid": "Ir al PA",
   "raceRun.live.skip": "Saltar",
   "raceRun.live.description": "Así va el tramo, punto a punto.",
-  "raceRun.live.toFinish": "Ir a la meta"
+  "raceRun.live.toFinish": "Ir a la meta",
+  "raceRun.side.label": "Posición",
+  "raceRun.side.gained": {
+    "one": "{count} puesto ganado",
+    "other": "{count} puestos ganados"
+  },
+  "raceRun.side.lost": {
+    "one": "{count} puesto perdido",
+    "other": "{count} puestos perdidos"
+  }
 }

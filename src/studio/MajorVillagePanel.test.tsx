@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { parseVillage } from '../features/majors/village/village'
+import { DEFAULT_VILLAGE, parseVillage } from '../features/majors/village/village'
 import { parseDoc } from './csvDoc'
 import type { Workspace } from './model'
 import { logoFile, VILLAGE_DATA_PATH, villageUpload, workspaceVillage } from './village'
@@ -77,7 +77,8 @@ describe('Trail Studio · Major Village (owner request, 4 December 2026)', () =>
     await user.click(screen.getByRole('button', { name: 'Podium' }))
     expect(screen.getByRole('button', { name: 'Podium' })).toHaveAttribute('aria-pressed', 'true')
     fireEvent.change(screen.getByLabelText('Podium x'), { target: { value: '0.5' } })
-    expect(workspaceVillage(last!).spots.podium).toEqual({ x: 0.5, y: 0.56 })
+    // Only x changes; y stays where the published village file has it (the owner moves places in Studio).
+    expect(workspaceVillage(last!).spots.podium).toEqual({ x: 0.5, y: DEFAULT_VILLAGE.spots.podium.y })
 
     await user.click(screen.getByRole('button', { name: '+ Add sponsor' }))
     const row = within(screen.getByRole('table'))
@@ -90,7 +91,7 @@ describe('Trail Studio · Major Village (owner request, 4 December 2026)', () =>
 
     // Back as published: nothing left to propose.
     await user.click(row.getByRole('button', { name: 'Remove' }))
-    fireEvent.change(screen.getByLabelText('Podium x'), { target: { value: '0.62' } })
+    fireEvent.change(screen.getByLabelText('Podium x'), { target: { value: String(DEFAULT_VILLAGE.spots.podium.x) } })
     expect(last!.uploads[VILLAGE_DATA_PATH]).toBeUndefined()
   })
 

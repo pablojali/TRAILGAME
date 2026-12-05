@@ -125,8 +125,10 @@ export function parseVillage(value: unknown, known: (itemId: string) => boolean 
 /** The scene every Major uses. */
 export const DEFAULT_VILLAGE: VillageScene = {
   art: 'major-village',
-  ratio: 21 / 9,
-  screensWide: 2,
+  ratio: 16 / 9,
+  // Up to 3.5 screens wide, so on a phone held upright it fills the screen's height and is swiped
+  // sideways (owner feedback, 5 December 2026: the village was a small strip between tabs).
+  screensWide: 3.5,
   ...parseVillage(villageData),
 }
 

@@ -161,5 +161,6 @@
   "major.village.action.chat": "Chat",
   "major.village.action.podium": "Podio",
   "major.village.action.info": "Percorso",
-  "major.village.shop.empty": "Gli stand sono ancora in allestimento."
+  "major.village.shop.empty": "Gli stand sono ancora in allestimento.",
+  "major.village.toRace": "← Torna alla gara"
 }

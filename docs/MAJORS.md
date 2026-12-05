@@ -265,10 +265,14 @@ and rewards once). Three test players and 47 NPCs on RACE-007:
 
 ## The Major Village (owner request, 4 December 2026)
 
-A Major opens on its **Village** tab: one still panorama of a big race's village, the same scene for
+A Major opens straight on its **Village**, edge to edge like the Base Camp (owner feedback,
+5 December 2026: no tabs). Its name and the clock sit above the village, Register / Withdraw / READY
+below it, and Chat at the top right. Race Info holds the **Event** and **Plan** (they were tabs
+before), plus the course. The village is one still panorama of a big race's village, the same scene for
 every Major (`DEFAULT_VILLAGE` in `src/features/majors/village/village.ts`; the owner's picture
-`assets/ui/backgrounds/major-village.*`, otherwise drawn in code). Four hotspots open a place over
-the village, growing out of the spot tapped (no animation with reduced motion):
+`assets/ui/backgrounds/major-village.*`, otherwise drawn in code). It fills the screen's height and
+is swiped sideways (up to 3.5 screens wide). Four hotspots open a place as a sheet over the village,
+growing out of the spot tapped (no animation with reduced motion):
 
 - **Expo**: the brands' tents and the village's **shop** (owner request, 4 December 2026): the
   items the owner puts on sale there (gels and bars, poles, packs, shoes, race shirts…), with the
@@ -298,5 +302,5 @@ Every place has a **Sponsors** slot ("Sponsor stands coming soon" while it is em
 the places' positions and the sponsors (name, link, logo) are edited in Trail Studio (Multimedia ›
 Major Village, docs/STUDIO.md) and saved in `src/data/major_village.json` (with the actions and the
 shop's items). A Major's own scene later
-means choosing another `VillageScene` in `villageOf()`; nothing else changes. The Event and Plan tabs are as before.
+means choosing another `VillageScene` in `villageOf()`; nothing else changes.
 

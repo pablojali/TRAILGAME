@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { artUrl } from './assets'
 import { backLayers, drawnFrames, frameArt, strideFrames, topRow } from './backSprites'
 import { coverRect, playbackRate } from './videoBackdrop'
+import { EYE_CYCLE, EYE_GROWTH, EYE_TREELINE_SHARE, eyePictureIsFull, eyePlacement, eyeZoom, treelineZoom } from './eyeTrail'
 import { sponsorKey } from './aidStation'
 import { decorKey, groundLine, hasTransparency, levelFor, opaqueBounds } from './decorArt'
 import { whiteToAlpha } from './sceneArt'
@@ -440,5 +441,52 @@ describe('race back view: a clip as the background', () => {
     expect(moved.y).toBeLessThanOrEqual(0)
     expect(moved.y + moved.height).toBeGreaterThanOrEqual(540)
     expect(moved.y).toBeGreaterThan(coverRect(1920, 1080, 960, 540, -0.1).y)
+  })
+})
+
+describe('eye-level trail', () => {
+  it('grows the picture over a cycle and starts again, the next start fading in at the end', () => {
+    const most = EYE_GROWTH
+    expect(eyeZoom(0)).toEqual({ zoom: 1, next: 1 / most, fade: 0 })
+    const mid = eyeZoom(EYE_CYCLE / 2)
+    expect(mid.zoom).toBeCloseTo(Math.sqrt(most))
+    expect(mid.fade).toBe(0)
+    const end = eyeZoom(EYE_CYCLE * 0.999)
+    expect(end.zoom).toBeCloseTo(most, 2)
+    expect(end.next).toBeCloseTo(1, 2)
+    expect(end.fade).toBeCloseTo(1, 2)
+    expect(eyeZoom(EYE_CYCLE * 3 + 0.2).zoom).toBeCloseTo(eyeZoom(0.2).zoom)
+    // A longer cycle grows as much, over more metres.
+    expect(eyeZoom(5, 10).zoom).toBeCloseTo(Math.sqrt(most))
+  })
+
+  it('puts the vanishing point on the horizon and covers the screen below it', () => {
+    for (const [w, h] of [[1280, 720], [390, 844]] as const) {
+      const cam = makeCamera(w, h)
+      const place = eyePlacement(cam, 1024, 581)
+      expect(place.x).toBe(w / 2)
+      expect(place.y).toBe(cam.horizonY)
+      expect(place.x - place.vanishX * place.scale).toBeLessThanOrEqual(0)
+      expect(place.x + (1024 - place.vanishX) * place.scale).toBeGreaterThanOrEqual(w)
+      expect(place.y + (581 - place.vanishY) * place.scale).toBeGreaterThanOrEqual(h)
+    }
+  })
+
+  it('takes a picture whose horizon is below its top edge as the whole view, and covers the screen above it too', () => {
+    expect(eyePictureIsFull({ x: 0.5, y: 0.01 })).toBe(false)
+    const vanish = { x: 0.5, y: 0.4 }
+    expect(eyePictureIsFull(vanish)).toBe(true)
+    for (const [w, h] of [[1280, 720], [390, 844]] as const) {
+      const cam = makeCamera(w, h)
+      const place = eyePlacement(cam, 1376, 1268, vanish)
+      expect(place.y - place.vanishY * place.scale).toBeLessThanOrEqual(0)
+      expect(place.y + (1268 - place.vanishY) * place.scale).toBeGreaterThanOrEqual(h)
+    }
+  })
+
+  it('brings the tree line nearer by a share of the trail, easing back as the next start fades in', () => {
+    expect(treelineZoom(1, 0)).toBe(1)
+    expect(treelineZoom(1.4, 0)).toBeCloseTo(1 + 0.4 * EYE_TREELINE_SHARE)
+    expect(treelineZoom(EYE_GROWTH, 1)).toBe(1)
   })
 })

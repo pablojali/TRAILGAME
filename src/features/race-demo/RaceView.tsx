@@ -15,6 +15,9 @@ export function RaceView({
   framing,
   video,
   density = 1,
+  photoTrail = false,
+  eyeTrail = false,
+  eyeCycle,
 }: {
   source: RaceViewSource
   onFps?: (fps: number) => void
@@ -24,6 +27,12 @@ export function RaceView({
   video?: { url: string | null; shift: number }
   /** How dense the forest is: 1 as designed, more or fewer pines, bushes and grass. */
   density?: number
+  /** The ground is the owner's photo of a narrow trail, laid flat and repeated. */
+  photoTrail?: boolean
+  /** The ground is one eye-level picture of the trail, growing and starting again (eyeTrail.ts). */
+  eyeTrail?: boolean
+  /** Metres run before the eye-level picture starts again. */
+  eyeCycle?: number
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const engineRef = useRef<RaceViewEngine | null>(null)
@@ -62,6 +71,14 @@ export function RaceView({
   useEffect(() => {
     engineRef.current?.setDensity(density)
   }, [density])
+
+  useEffect(() => {
+    engineRef.current?.setPhotoTrail(photoTrail)
+  }, [photoTrail])
+
+  useEffect(() => {
+    engineRef.current?.setEyeTrail(eyeTrail, eyeCycle)
+  }, [eyeTrail, eyeCycle])
 
   const videoUrl = video?.url ?? null
   const videoShift = video?.shift ?? 0

@@ -14,20 +14,18 @@ touch the game's races.
 
 **Debug panel (top left):**
 - **Speed:** the player's speed in m/s; 0 stops the runner.
-- **Forest density:** more or fewer pines, bushes and grass (100% as designed).
+- **Forest density:** more or fewer pines, bushes and grass, down to none (100% as designed).
+- **Ground:** the meadow and trail textures, the **photo trail from above** (one photo for the
+  trail and its sides), or the **photo trail at eye level** (one picture that loops); switching to
+  either photo keeps five rivals.
 - **Run to the aid station (6 s):** plays a segment (see below); **Leave the aid station** runs on.
-- **Background:** the drawn scene, or a clip (owner, 30 November 2026: to compare a filmed or
-  generated video with the drawn scene). Bundled clips are `assets/race/back-view/video/{name}.mp4`;
-  **Try a clip from this device** plays one from the phone or computer without uploading it.
-  **Clip horizon** moves the clip up or down to line its horizon up with the runners'.
+- **Picture loops every … m:** with the eye-level picture, how many metres run before it starts again.
 - **Runner size:** how much of the screen's height the player takes (50% by default, the owner's
   choice of 28 November 2026; it was 60%), from the top of the head to the
   bottom edge, which cuts the legs at mid-thigh (owner, 24 November 2026: like the reference GIF, but
   smaller). The camera moves to match.
 - **Rivals:** the demo starts with eight, one for each sex and skin tone, or more when a sex has
   more than four shirts or pairs of shoes, so every kit is on someone (`startingCast`).
-- **+ rival / − rival:** adds a rival (far ahead, or now and then coming from behind) or removes the
-  selected one. Both fade in or out; nothing pops.
 - **Rival + Gap:** holds the selected rival at a gap. Negative means ahead, positive means behind.
   **Let it run** releases it.
 - **fps:** frames per second, measured by the view.
@@ -66,6 +64,9 @@ until the aid-station report takes over. The last segment will end at a finish a
   demo shows the placeholders "Main sponsor" and "2nd sponsor".
 
 ## A clip as the background (`videoBackdrop.ts`)
+
+The panel no longer offers it (owner, 1 December 2026: the picture that loops replaces it, and
+adding or removing rivals went with it); the engine keeps it (`RaceView`'s `video`).
 
 With a clip, the engine draws it over the whole screen (covering it without stretching) in place of
 the sky, hills, ground, trail and scenery; the runners and the aid station are drawn on top as
@@ -143,7 +144,7 @@ transparency (owner, 28 November 2026). The engine lays them on the ground in pe
 screen row (or, near the camera, a strip of rows) at a time: the meadow over the whole ground, the
 trail over the trail, the texture's centre on the trail's centre. They slide with the distance run,
 so the ground runs at the camera, and fade into the meadow's average colour toward the horizon,
-where a photo would only flicker. The trail is 1.7 m wide. The engine shrinks each photo to at most 768 px wide; a texture that tiles
+where a photo would only flicker. The trail is 1.7 m wide. The engine shrinks each photo to at most 1024 px wide; a texture that tiles
 seamlessly hides the joins, and the engine lays each photo four times, mirrored across and along, so even a
 photo that does not tile repeats with no seam (one width of the mirrored tile: 6 m of meadow,
 4.8 m of trail). For speed (owner, 28 November 2026: the textured ground took the demo to 48 fps)
@@ -151,6 +152,53 @@ the ground is drawn at half the screen's resolution and stretched, and each text
 copies (mipmaps) for the far rows, so the distance is a smooth blend instead of flickering pixels.
 A lighter file only helps loading; the drawing cost is the same once it is shrunk. The owner's first two were uploaded as `decor/grass-0` (meadow) and
 `decor/grass-1` (dirt) and moved here by Claude.
+
+**`ground/photo-trail`:** an experiment (owner, 30 November 2026): a photo of a narrow, stony
+trail seen from straight above (1024 × 1024, the trail running up its middle), saved as a webp. It
+is the whole ground, trail and sides, in place of the meadow and trail textures (owner: one
+picture, not a trail and a meadow); the engine gives it its depth, like any ground texture. It
+spans 14 m across (the trail about 1.2 m of it), repeats ahead mirrored only along the trail, and
+side by side beyond 7 m each way. On it the runners keep 35% of their usual distance from the
+trail's middle. Photos taken at eye level do not work: their own perspective would have to be
+undone first, and the ground next to the camera is missing from them.
+
+**`ground/eye-trail`:** the eye-level trail (owner, 30 November 2026: simpler for the engine and
+for the art, the trail designed whole in one picture): a picture of a straight trail seen from a
+runner's eyes, its sides and its grass and rocks its own. The engine adds only the sky, the hills, a
+few trees (at least 5 m from the trail, gone 9 m from the camera) and the runners, and the trail
+runs straight (no bends). The picture's vanishing point goes on the horizon, in the middle; it is
+sized to cover the screen (only scaled, never stretched).
+To run, it grows from its vanishing point, as the ground does when one walks toward it: over 5 m
+run (owner: several metres; the panel's "Picture loops every" changes it) it grows 1.5 times, which
+moves the ground 15 m ahead exactly as far as the runner ran, and then starts again, the next start
+fading in over the last 30% of each cycle. The longer the cycle, the farther the matched ground.
+Faster running loops faster; standing still, it stops. The ground near the camera moves a little
+slower than it should, the far ground a little faster: it is not real motion, only its feel.
+For a new picture: a straight trail to a vanishing point in the middle of the picture's width and
+at (or just above) its top edge, ground only (the engine draws the sky), any size; its vanishing
+point and camera are in `eyeTrail.ts` (`EYE_VANISH`, `EYE_CAMERA`). The current one is the owner's
+picture of 30 November 2026, 1376 × 768, horizon and vanishing point at (690, 12). (Replaced by the layers below.) It is drawn
+whole, only scaled (never stretched one way more than the other); on a screen narrower than the
+picture its sides are cut. The next start, fading in, has its edges faded, so they never show as
+lines.
+
+**The whole view in one picture** (owner, 1 December 2026): a picture with its own sky and far hills
+above its horizon works the same way. When its horizon (`EYE_VANISH.y`) is lower than 5% of its
+height, the engine draws no sky, hills or far forest of its own, sizes the picture to cover the
+screen above the horizon too, and the whole picture grows and starts again; the engine adds only the
+trees (the forest density, down to none) and the runners.
+
+**The eye-level view in layers** (owner, 1 December 2026), all three the same size (1080 × 1920,
+9:16), laid one over the other with the trail's vanishing point (580, 830) on the horizon:
+`scene/eye-back` (sky and far hills, still), `scene/eye-treeline` (the forest at the horizon,
+cut out; it comes nearer at 8% of the trail's pace (owner: a quarter was dizzying) and eases back while the trail's next start
+fades in, so it never jumps) and `ground/eye-trail` (the trail and its sides, see-through above;
+it grows and starts again). With `scene/eye-back` the engine draws no sky or hills of its own. In this mode
+the engine's horizon moves to the picture's (43% of the screen's height instead of 38%), so the
+layers are cut as little as can be. They are only scaled, never stretched: as small as covers the
+screen. Guide for new layers (1080 × 1920): horizon and vanishing point at (540, 768), 40%; sky and
+hills opaque down to y = 820; trees from y = 620 (tops) to 800 (foot); the trail see-through above
+about y = 700; nothing important outside x = 97 to 983 (tall phones cut the sides).
 
 **`scene/mountains`:** the far hills, on the horizon. A picture without transparency is taken as
 painted on white: the engine turns the white into sky (the mist becomes a thin veil) and cuts the

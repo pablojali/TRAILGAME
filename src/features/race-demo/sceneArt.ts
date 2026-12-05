@@ -10,7 +10,9 @@ import { opaqueBounds } from './decorArt'
  */
 
 /** The widest a ground photo is kept at, before it is mirrored into a tile twice as wide. */
-const GROUND_MAX_WIDTH = 768
+const GROUND_MAX_WIDTH = 1024
+/** The share of the eye-level picture's width over which its edges fade, in its feathered copy. */
+const FEATHER = 0.06
 /** The widest the hills are kept at. */
 const HILLS_MAX_WIDTH = 2048
 
@@ -57,11 +59,22 @@ export class SceneArt {
    * is laid four times, mirrored across and along, so the tile repeats with no seam (owner,
    * 28 November 2026: a photo's edge showed as a line across the ground).
    */
-  ground(name: 'meadow' | 'trail'): HTMLCanvasElement | null {
+  ground(name: 'meadow' | 'trail' | 'photo-trail'): HTMLCanvasElement | null {
     return this.prepared(`ground/${name}`, (image) => {
       const scale = Math.min(1, GROUND_MAX_WIDTH / image.naturalWidth)
       const w = Math.round(image.naturalWidth * scale)
       const h = Math.round(image.naturalHeight * scale)
+      if (name === 'photo-trail') {
+        // The photo trail is the whole ground, the trail in its middle: mirrored only along the
+        // trail, so it repeats ahead with no seam and the trail stays in the middle.
+        const out = canvas(w, h * 2)
+        const ctx = out?.getContext('2d')
+        if (!out || !ctx) return null
+        ctx.drawImage(image, 0, 0, w, h)
+        ctx.setTransform(1, 0, 0, -1, 0, h * 2)
+        ctx.drawImage(image, 0, 0, w, h)
+        return out
+      }
       const out = canvas(w * 2, h * 2)
       const ctx = out?.getContext('2d')
       if (!out || !ctx) return null
@@ -74,7 +87,7 @@ export class SceneArt {
   }
 
   /** The average colour of a ground texture (a CSS colour), grey until it is ready. */
-  tone(name: 'meadow' | 'trail'): string {
+  tone(name: 'meadow' | 'trail' | 'photo-trail'): string {
     const key = `ground/${name}`
     const known = this.tones.get(key)
     if (known) return known
@@ -96,7 +109,64 @@ export class SceneArt {
     return tone
   }
 
-  /** The far hills, cut to the drawing, or null while they load or when there are none. */
+  /**
+   * The eye-level trail (`ground/eye-trail`, eyeTrail.ts), shrunk to at most 2048 px wide, or null
+   * while it loads or when there is none. `feathered`: its left, right and bottom edges fade out, for
+   * the next start fading in over a cycle's end, whose edges would otherwise show as lines.
+   */
+  eyeTrail(feathered = false): HTMLCanvasElement | null {
+    if (feathered) {
+      const plain = this.eyeTrail()
+      if (!plain) return null
+      const key = 'ground/eye-trail|feathered'
+      const known = this.ready.get(key)
+      if (known !== undefined) return known
+      const made = (() => {
+        const out = canvas(plain.width, plain.height)
+        const ctx = out?.getContext('2d')
+        if (!out || !ctx) return null
+        ctx.drawImage(plain, 0, 0)
+        ctx.globalCompositeOperation = 'destination-out'
+        const edge = Math.round(plain.width * FEATHER)
+        const across = ctx.createLinearGradient(0, 0, plain.width, 0)
+        across.addColorStop(0, 'rgba(0,0,0,1)')
+        across.addColorStop(edge / plain.width, 'rgba(0,0,0,0)')
+        across.addColorStop(1 - edge / plain.width, 'rgba(0,0,0,0)')
+        across.addColorStop(1, 'rgba(0,0,0,1)')
+        ctx.fillStyle = across
+        ctx.fillRect(0, 0, plain.width, plain.height)
+        const down = ctx.createLinearGradient(0, plain.height - edge, 0, plain.height)
+        down.addColorStop(0, 'rgba(0,0,0,0)')
+        down.addColorStop(1, 'rgba(0,0,0,1)')
+        ctx.fillStyle = down
+        ctx.fillRect(0, plain.height - edge, plain.width, edge)
+        return out
+      })()
+      this.ready.set(key, made)
+      return made
+    }
+    return this.prepared('ground/eye-trail', (image) => {
+      const scale = Math.min(1, 2048 / image.naturalWidth)
+      const out = canvas(Math.round(image.naturalWidth * scale), Math.round(image.naturalHeight * scale))
+      out?.getContext('2d')?.drawImage(image, 0, 0, out.width, out.height)
+      return out
+    })
+  }
+
+  /**
+   * A layer of the eye-level view (owner, 1 December 2026): `back` (sky and far hills, still) or
+   * `treeline` (the forest at the horizon, coming nearer slowly), the same size as the trail's
+   * picture; at most 2048 px wide. Null while it loads or when there is none.
+   */
+  eyeLayer(name: 'back' | 'treeline'): HTMLCanvasElement | null {
+    return this.prepared(`scene/eye-${name}`, (image) => {
+      const scale = Math.min(1, 2048 / image.naturalWidth)
+      const out = canvas(Math.round(image.naturalWidth * scale), Math.round(image.naturalHeight * scale))
+      out?.getContext('2d')?.drawImage(image, 0, 0, out.width, out.height)
+      return out
+    })
+  }
+
   /** The owner's sky (`scene/sky`), shrunk to at most 2048 px wide, or null while it loads or when there is none. */
   sky(): HTMLCanvasElement | null {
     return this.prepared('scene/sky', (image) => {
@@ -107,6 +177,7 @@ export class SceneArt {
     })
   }
 
+  /** The far hills, cut to the drawing, or null while they load or when there are none. */
   mountains(): HTMLCanvasElement | null {
     return this.prepared('scene/mountains', (image) => {
       const scale = Math.min(1, HILLS_MAX_WIDTH / image.naturalWidth)

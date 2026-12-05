@@ -1,11 +1,143 @@
-/* The Major Village (owner request, 4 December 2026): a still panorama with four places to go. */
-.village {
-  position: relative;
-  height: min(58dvh, 460px);
-  margin-top: var(--space-2);
+/* The Major Village (owner request, 4 December 2026; edge to edge since 5 December 2026, like the
+   Base Camp): the village is the screen, between the top bar and the bottom navigation. */
+.stage {
+  position: absolute;
+  inset: 0 0 calc(var(--bottom-nav-height) + env(safe-area-inset-bottom)) 0;
   overflow: hidden;
-  border-radius: var(--radius-md);
+  background: #0b0d0e;
+}
+
+@media (min-width: 768px) {
+  .stage {
+    inset: 0;
+  }
+}
+
+.village {
+  position: absolute;
+  inset: 0;
+}
+
+/* The Major's name and clock over the village. */
+.top {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-5);
+  background: linear-gradient(rgb(6 8 9 / 0.85), rgb(6 8 9 / 0));
+  pointer-events: none;
+}
+
+.heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--font-size-lg);
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 0.7);
+  white-space: nowrap;
+}
+
+.top > :not(.heading) {
+  flex: none;
+  pointer-events: auto;
+}
+
+.topActions {
+  position: absolute;
+  top: 72px;
+  right: var(--space-3);
+  z-index: 3;
+  display: flex;
+  gap: var(--space-2);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid rgb(255 255 255 / 0.25);
+  border-radius: 999px;
   background: rgb(10 12 14 / 0.6);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  text-decoration: none;
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.pill:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.swipe {
+  position: absolute;
+  bottom: 96px;
+  left: 50%;
+  z-index: 3;
+  margin: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgb(10 12 14 / 0.6);
+  color: var(--text-muted);
+  font-size: 12px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: fadeHint 6s ease forwards;
+}
+
+@keyframes fadeHint {
+  0%,
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Register, Withdraw, READY: below the village. */
+.footer {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-3) var(--space-3);
+  background: linear-gradient(rgb(6 8 9 / 0), rgb(6 8 9 / 0.85) 40%);
+}
+
+.sheetFooter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
 }
 
 .blur {
@@ -43,6 +175,7 @@
   position: relative;
   flex: none;
   margin: auto;
+  mask-image: linear-gradient(to bottom, transparent 0, #000 6%, #000 94%, transparent 100%);
   animation: settle 0.6s ease-out both;
 }
 
@@ -88,7 +221,7 @@
 }
 
 .spotLabel {
-  padding: 3px 10px;
+  padding: 4px 12px;
   border: 1px solid rgb(255 214 150 / 0.6);
   border-radius: 999px;
   background: rgb(14 10 6 / 0.78);
@@ -116,17 +249,46 @@
   }
 }
 
-/* A place of the village, growing out of the spot tapped. */
+/* A place of the village: a sheet over it, growing out of the spot tapped. */
+.sheetBack {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-top: var(--space-6);
+  background: rgb(4 6 7 / 0.55);
+}
+
 .zone {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
-  padding: var(--space-3);
+  width: min(100%, 760px);
+  max-height: 100%;
   border: 1px solid rgb(255 214 150 / 0.25);
-  border-radius: var(--radius-md);
-  background: rgb(14 16 18 / 0.88);
+  border-bottom: 0;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: rgb(14 16 18 / 0.96);
   animation: enter 0.35s ease-out both;
+}
+
+.zoneHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-2);
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+}
+
+.zoneBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 0;
+  padding: var(--space-3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 @keyframes enter {
@@ -140,7 +302,8 @@
 @media (prefers-reduced-motion: reduce) {
   .scene,
   .ring,
-  .zone {
+  .zone,
+  .swipe {
     animation: none;
   }
 }

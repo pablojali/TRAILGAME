@@ -161,5 +161,6 @@
   "major.village.action.chat": "Chat",
   "major.village.action.podium": "Podium",
   "major.village.action.info": "Strecke",
-  "major.village.shop.empty": "Die Stände werden noch aufgebaut."
+  "major.village.shop.empty": "Die Stände werden noch aufgebaut.",
+  "major.village.toRace": "← Zurück zum Rennen"
 }

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import button from '../../../components/Button.module.css'
-import { Chips } from '../../../components/Tabs'
+import { Chips, Tabs } from '../../../components/Tabs'
 import { getEquipmentItem } from '../../../domain/equipment/items'
 import { getRace } from '../../../domain/races/races'
 import { majorField } from '../../../game-engine/majorRace'
@@ -38,75 +39,151 @@ const ACTION_TEXTS: Record<VillageAction, MessageKey> = {
   info: 'major.village.info.text',
 }
 
+type InfoTab = 'event' | 'plan' | 'course'
+
 /**
  * The Major Village (owner request, 4 December 2026): a big race's village in one still panorama,
  * the same for every Major, with four places to go: the Expo (the brands' tents and the gear shop),
  * the Social area (the tables, the fire and the Major's public chat), the Podium (awards and
- * standings) and Race Info (course, profile, distance, gain and aid stations). Each opens over the
- * village, growing out of the place tapped; every zone keeps room for its sponsors.
+ * standings) and Race Info (the event, the plan and the course). Since 5 December 2026 (owner
+ * feedback: "like the Base Camp") the Major opens straight on it, edge to edge: its name and clock
+ * above, Register / READY below, and each place opens as a sheet over the village. Race Info holds
+ * the Event and Plan that were tabs before.
  */
 export function MajorVillage({
   major,
   distance,
   chatOpen,
   onChat,
+  clock,
+  footer,
+  event,
+  plan,
+  onRace,
 }: {
   major: PlayerMajor
-  /** The distance looked at on the Event tab: Race Info starts on it. */
+  /** The distance looked at on the Event tab: the course starts on it. */
   distance: string
   /** Whether the Major's chat room is open (from registration until a day after the finish). */
   chatOpen: boolean
   onChat(): void
+  /** The countdown to the start, at the top. */
+  clock?: ReactNode
+  /** Register, Withdraw, READY and their messages: below the village, and at the end of the Event. */
+  footer: ReactNode
+  /** Race Info's Event and Plan. */
+  event: ReactNode
+  plan: ReactNode
+  /** On the grid of a finished Major: back to its race and results. */
+  onRace?: () => void
 }) {
   const { t } = useI18n()
   const scene = villageOf()
   const [zone, setZone] = useState<VillageZone | null>(null)
-  if (zone) {
-    const spot = scene.spots[zone]
-    return (
-      <section className={styles.zone} style={{ transformOrigin: `${spot.x * 100}% 0` }} aria-labelledby="village-zone-title">
-        <button type="button" className={styles.back} onClick={() => setZone(null)}>
-          ← {t('major.village.back')}
-        </button>
-        <h2 id="village-zone-title" className={styles.zoneTitle}>
-          {t(ZONE_LABELS[zone])}
-        </h2>
-        <ZoneMediaView zone={zone} />
-        {/* What the place offers, as the owner chose it in Trail Studio (owner request, 4 December 2026). */}
-        {scene.actions[zone].map((action) => (
-          <section key={action} className={styles.action} aria-label={t(ACTION_LABELS[action])}>
-            {scene.actions[zone].length > 1 && <h3 className={styles.subTitle}>{t(ACTION_LABELS[action])}</h3>}
-            <p className={styles.hint}>{t(ACTION_TEXTS[action])}</p>
-            {action === 'shop' ? (
-              <ShopAction items={scene.shop} />
-            ) : action === 'chat' ? (
-              <SocialZone chatOpen={chatOpen} onChat={onChat} />
-            ) : action === 'podium' ? (
-              <PodiumZone major={major} />
-            ) : (
-              <InfoZone major={major} distance={distance} />
-            )}
-          </section>
-        ))}
-        <Sponsors sponsors={scene.sponsors[zone] ?? []} />
-      </section>
-    )
-  }
+  const [infoTab, setInfoTab] = useState<InfoTab>('event')
   return (
-    <VillagePanorama scene={scene} label={t('major.village.label', { name: major.name })}>
-      {VILLAGE_ZONES.map((id) => (
-        <button
-          key={id}
-          type="button"
-          className={styles.spot}
-          style={{ left: `${scene.spots[id].x * 100}%`, top: `${scene.spots[id].y * 100}%` }}
-          onClick={() => setZone(id)}
-        >
-          <span className={styles.ring} aria-hidden="true" />
-          <span className={styles.spotLabel}>{t(ZONE_LABELS[id])}</span>
-        </button>
-      ))}
-    </VillagePanorama>
+    <section className={styles.stage} aria-labelledby="major-title">
+      <title>{`${major.name} · Trail Manager`}</title>
+      <VillagePanorama scene={scene} label={t('major.village.label', { name: major.name })}>
+        {VILLAGE_ZONES.map((id) => (
+          <button
+            key={id}
+            type="button"
+            className={styles.spot}
+            style={{ left: `${scene.spots[id].x * 100}%`, top: `${scene.spots[id].y * 100}%` }}
+            onClick={() => {
+              setInfoTab('event')
+              setZone(id)
+            }}
+          >
+            <span className={styles.ring} aria-hidden="true" />
+            <span className={styles.spotLabel}>{t(ZONE_LABELS[id])}</span>
+          </button>
+        ))}
+      </VillagePanorama>
+      <header className={styles.top}>
+        <Link to="/races" className={styles.pill} aria-label={t('races.title')}>
+          ‹
+        </Link>
+        <div className={styles.heading}>
+          <p className={styles.eyebrow}>{t('major.eyebrow')}</p>
+          <h1 id="major-title" className={styles.title}>
+            {major.name}
+          </h1>
+        </div>
+        {clock}
+      </header>
+      <div className={styles.topActions}>
+        {onRace && (
+          <button type="button" className={styles.pill} onClick={onRace}>
+            {t('major.village.toRace')}
+          </button>
+        )}
+        {chatOpen && (
+          <button type="button" className={styles.pill} onClick={onChat}>
+            {t('chat.majorButton')}
+          </button>
+        )}
+      </div>
+      <p className={styles.swipe} aria-hidden="true">
+        {t('basecamp.swipe')}
+      </p>
+      {!zone && <div className={styles.footer}>{footer}</div>}
+      {zone && (
+        <div className={styles.sheetBack} role="presentation" onClick={(e) => e.target === e.currentTarget && setZone(null)}>
+          <section className={styles.zone} style={{ transformOrigin: `${scene.spots[zone].x * 100}% ${scene.spots[zone].y * 100}%` }} aria-labelledby="village-zone-title">
+            <header className={styles.zoneHead}>
+              <button type="button" className={styles.back} onClick={() => setZone(null)}>
+                ← {t('major.village.back')}
+              </button>
+              <h2 id="village-zone-title" className={styles.zoneTitle}>
+                {t(ZONE_LABELS[zone])}
+              </h2>
+            </header>
+            <div className={styles.zoneBody}>
+              <ZoneMediaView zone={zone} />
+              {/* What the place offers, as the owner chose it in Trail Studio (owner request, 4 December 2026). */}
+              {scene.actions[zone].map((action) => (
+                <section key={action} className={styles.action} aria-label={t(ACTION_LABELS[action])}>
+                  {scene.actions[zone].length > 1 && <h3 className={styles.subTitle}>{t(ACTION_LABELS[action])}</h3>}
+                  {action !== 'info' && <p className={styles.hint}>{t(ACTION_TEXTS[action])}</p>}
+                  {action === 'shop' ? (
+                    <ShopAction items={scene.shop} />
+                  ) : action === 'chat' ? (
+                    <SocialZone chatOpen={chatOpen} onChat={onChat} />
+                  ) : action === 'podium' ? (
+                    <PodiumZone major={major} />
+                  ) : (
+                    <Tabs<InfoTab>
+                      label={t('major.village.zone.info')}
+                      tabs={[
+                        { id: 'event', label: t('major.tab.event') },
+                        { id: 'plan', label: t('major.tab.plan') },
+                        { id: 'course', label: t('major.village.action.info') },
+                      ]}
+                      value={infoTab}
+                      onChange={setInfoTab}
+                    >
+                      {infoTab === 'event' ? (
+                        <>
+                          {event}
+                          <div className={styles.sheetFooter}>{footer}</div>
+                        </>
+                      ) : infoTab === 'plan' ? (
+                        plan
+                      ) : (
+                        <InfoZone major={major} distance={distance} />
+                      )}
+                    </Tabs>
+                  )}
+                </section>
+              ))}
+              <Sponsors sponsors={scene.sponsors[zone] ?? []} />
+            </div>
+          </section>
+        </div>
+      )}
+    </section>
   )
 }
 

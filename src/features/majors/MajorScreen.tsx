@@ -4,7 +4,7 @@ import { useCareer } from '../../app/game/gameContext'
 import button from '../../components/Button.module.css'
 import { racePhoto } from '../../components/backdrop/backdrops'
 import { Screen } from '../../components/Screen'
-import { Chips, Tabs } from '../../components/Tabs'
+import { Chips } from '../../components/Tabs'
 import { getLevel } from '../../domain/athlete/levels'
 import { bandOfLevel, defaultPlan, type MajorPlan } from '../../domain/major/major'
 import { getRace } from '../../domain/races/races'
@@ -28,8 +28,6 @@ import { ChatSheet } from '../chat/ChatSheet'
 import { MajorVillage } from './village/MajorVillage'
 import styles from './Majors.module.css'
 
-type Tab = 'village' | 'event' | 'plan'
-
 /**
  * A Sunday Major for the player (owner specification, phase 2): when it starts in their time,
  * the course, the categories, registering, the aid-station plan and READY. The live race comes in
@@ -44,7 +42,6 @@ export function MajorScreen() {
   const [fast, setFast] = useState(false)
   const { majors, error, busy, act, mediaUrl, available } = useMajors(fast)
   const { t, locale } = useI18n()
-  const [tab, setTab] = useState<Tab>('village')
   const [message, setMessage] = useState('')
   const [planOpen, setPlanOpen] = useState(false)
   /** The distance looked at (owner request, 2 December 2026): the player's own until they pick another. */
@@ -83,12 +80,77 @@ export function MajorScreen() {
     setMessage(problem ? t(`major.error.${problem}` as MessageKey) : done)
   }
 
+  const clock = toStart > 0 ? <span className={styles.clock} role="timer" aria-label={t('major.clock')}>{clockText(toStart / 1000)}</span> : undefined
+  const chat = chatOpen && <ChatSheet kind="major" roomKey={major.id} title={t('chat.majorTitle', { name: major.name })} onClose={() => setChatOpen(false)} />
+
+  if (!racing && !waiting) {
+    // The Major opens on its village, edge to edge (owner feedback, 5 December 2026: "like the Base
+    // Camp"); Race Info holds the Event and the Plan.
+    return (
+      <>
+        <MajorVillage
+          major={major}
+          distance={distance}
+          chatOpen={CHAT_STATUSES.includes(major.status)}
+          onChat={() => setChatOpen(true)}
+          clock={clock}
+          onRace={onGrid ? () => setInVillage(false) : undefined}
+          footer={
+            <>
+              {message && (
+                <p role="status" className={styles.message}>
+                  {message}
+                </p>
+              )}
+              <div className={styles.actionBar}>
+                <Actions major={major} phase={phase} busy={busy} distance={distance} run={run} />
+              </div>
+            </>
+          }
+          event={
+              <div className={styles.panel}>
+              <div className={styles.hero}>
+                {major.bannerPath ? (
+                  <img src={mediaUrl(major.bannerPath)} alt="" />
+                ) : race && racePhoto(race.id) ? (
+                  <img src={racePhoto(race.id)} alt="" />
+                ) : null}
+                <span className={`${styles.chip} ${styles[`phase-${phase}`] ?? ''}`}>
+                  {phase === 'SCHEDULED' && major.registrationOpenAt
+                    ? t('major.status.SCHEDULED', { when: whenText(major.registrationOpenAt, locale) })
+                    : t(`major.status.${phase}` as MessageKey)}
+                </span>
+              </div>
+              <div className={styles.info}>
+              <p className={styles.start}>
+                {t('major.start', { when: `${whenText(major.scheduledStartAt, locale)} · ${untilText(major.scheduledStartAt, now, locale)}` })}
+              </p>
+              {race && (
+                <p className={styles.course}>
+                  {t('major.course', { race: race.name, km: race.distanceKm, gain: race.elevationGainM.toLocaleString(locale) })}
+                </p>
+              )}
+              {major.raceIds.length > 1 && <Distances major={major} distance={distance} onPick={setPicked} />}
+              {major.description && <p className={styles.description}>{major.description}</p>}
+              {major.status === 'CANCELLED' && major.cancelReason && <p className={styles.warning}>{t('major.cancelReason', { reason: major.cancelReason })}</p>}
+              </div>
+              <Categories major={major} distance={distance} />
+              <YourEntry major={major} phase={phase} now={now} />
+            </div>
+          }
+          plan={<PlanPanel key={major.registration?.raceId} major={major} onSave={(plan) => run({ action: 'save-plan', id: major.id, plan })} />}
+        />
+        {chat}
+      </>
+    )
+  }
+
   return (
     <Screen
       eyebrow={t('major.eyebrow')}
       title={major.name}
       description={t('major.start', { when: `${whenText(major.scheduledStartAt, locale)} · ${untilText(major.scheduledStartAt, now, locale)}` })}
-      aside={!racing && toStart > 0 ? <span className={styles.clock} role="timer" aria-label={t('major.clock')}>{clockText(toStart / 1000)}</span> : undefined}
+      aside={!racing ? clock : undefined}
     >
       <div className={styles.screen}>
         {racing ? (
@@ -97,10 +159,7 @@ export function MajorScreen() {
               <button
                 type="button"
                 className={styles.back}
-                onClick={() => {
-                  setInVillage(true)
-                  setTab('village')
-                }}
+                onClick={() => setInVillage(true)}
               >
                 {t('major.village.go')} →
               </button>
@@ -116,55 +175,7 @@ export function MajorScreen() {
             </button>
             <PlanPanel key={major.registration?.raceId} major={major} onSave={(plan) => run({ action: 'save-plan', id: major.id, plan })} />
           </>
-        ) : (
-          <Tabs<Tab>
-            label={major.name}
-            tabs={[
-              { id: 'village', label: t('major.tab.village') },
-              { id: 'event', label: t('major.tab.event') },
-              { id: 'plan', label: t('major.tab.plan') },
-            ]}
-            value={tab}
-            onChange={setTab}
-          >
-            {tab === 'village' ? (
-              // The Major Village (owner request, 4 December 2026): the place the Major opens on.
-              <MajorVillage major={major} distance={distance} chatOpen={CHAT_STATUSES.includes(major.status)} onChat={() => setChatOpen(true)} />
-            ) : tab === 'event' ? (
-              <div className={styles.panel}>
-                <div className={styles.hero}>
-                  {major.bannerPath ? (
-                    <img src={mediaUrl(major.bannerPath)} alt="" />
-                  ) : race && racePhoto(race.id) ? (
-                    <img src={racePhoto(race.id)} alt="" />
-                  ) : null}
-                  <span className={`${styles.chip} ${styles[`phase-${phase}`] ?? ''}`}>
-                    {phase === 'SCHEDULED' && major.registrationOpenAt
-                      ? t('major.status.SCHEDULED', { when: whenText(major.registrationOpenAt, locale) })
-                      : t(`major.status.${phase}` as MessageKey)}
-                  </span>
-                </div>
-                <div className={styles.info}>
-                <p className={styles.start}>
-                  {t('major.start', { when: `${whenText(major.scheduledStartAt, locale)} · ${untilText(major.scheduledStartAt, now, locale)}` })}
-                </p>
-                {race && (
-                  <p className={styles.course}>
-                    {t('major.course', { race: race.name, km: race.distanceKm, gain: race.elevationGainM.toLocaleString(locale) })}
-                  </p>
-                )}
-                {major.raceIds.length > 1 && <Distances major={major} distance={distance} onPick={setPicked} />}
-                {major.description && <p className={styles.description}>{major.description}</p>}
-                {major.status === 'CANCELLED' && major.cancelReason && <p className={styles.warning}>{t('major.cancelReason', { reason: major.cancelReason })}</p>}
-                </div>
-                <Categories major={major} distance={distance} />
-                <YourEntry major={major} phase={phase} now={now} />
-              </div>
-            ) : (
-              <PlanPanel key={major.registration?.raceId} major={major} onSave={(plan) => run({ action: 'save-plan', id: major.id, plan })} />
-            )}
-          </Tabs>
-        )}
+        ) : null}
 
         <div className={styles.grow} />
         {message && (
@@ -182,7 +193,7 @@ export function MajorScreen() {
           {t('chat.majorButton')}
         </button>
       )}
-      {chatOpen && <ChatSheet kind="major" roomKey={major.id} title={t('chat.majorTitle', { name: major.name })} onClose={() => setChatOpen(false)} />}
+      {chat}
     </Screen>
   )
 }

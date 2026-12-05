@@ -36,6 +36,11 @@ function major(overrides: Partial<PlayerMajor> = {}): PlayerMajor {
   }
 }
 
+async function openEvent(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole('button', { name: 'Race info' }))
+  expect(screen.getByRole('tab', { name: 'Event' })).toHaveAttribute('aria-selected', 'true')
+}
+
 describe('Sunday Major for the player (phase 2)', () => {
   beforeEach(() => {
     call.mockReset()
@@ -57,8 +62,9 @@ describe('Sunday Major for the player (phase 2)', () => {
 
     await renderApp('/races')
     await user.click(await screen.findByRole('link', { name: /Major de Noviembre/ }))
-    // The Major opens on its village (owner request, 4 December 2026); the event is the next tab.
-    await user.click(await screen.findByRole('tab', { name: 'Event' }))
+    // The Major opens on its village (owner request, 4 December 2026); Race info holds the event
+    // and the plan (owner feedback, 5 December 2026).
+    await openEvent(user)
     expect(await screen.findByRole('heading', { level: 1, name: 'Major de Noviembre' })).toBeInTheDocument()
     expect(screen.getByText('Registration open')).toBeInTheDocument()
     expect(screen.getByText('Riverside Trail · 8 km · +220 m')).toBeInTheDocument()
@@ -89,7 +95,8 @@ describe('Sunday Major for the player (phase 2)', () => {
     await user.click(screen.getByRole('tab', { name: 'Segment 2' }))
     expect(screen.getByText('Aid station 1 → Finish')).toBeInTheDocument()
 
-    // Withdrawing is offered until the start.
+    // Withdrawing is offered until the start, below the Event.
+    await user.click(screen.getByRole('tab', { name: 'Event' }))
     expect(screen.getByRole('button', { name: 'Withdraw' })).toBeInTheDocument()
   })
 
@@ -110,7 +117,7 @@ describe('Sunday Major for the player (phase 2)', () => {
       return { ok: true, majors: [current] }
     })
     await renderApp(`/majors/${ID}`)
-    await user.click(await screen.findByRole('tab', { name: 'Event' }))
+    await openEvent(user)
     // The distances, shortest first; the first one is looked at.
     const distances = within(await screen.findByRole('radiogroup', { name: 'Distances' }))
     expect(distances.getAllByRole('radio').map((r) => r.textContent)).toEqual(['Riverside Trail8 km · +220 m', 'Wildwood Ascent18 km · +950 m'])
@@ -145,7 +152,7 @@ describe('Sunday Major for the player (phase 2)', () => {
       return { ok: true, majors: [current] }
     })
     const first = await renderApp(`/majors/${ID}`)
-    await user.click(await screen.findByRole('tab', { name: 'Event' }))
+    await openEvent(user)
     expect(await screen.findByText('READY window open')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: "I'm READY" }))
     expect(call).toHaveBeenCalledWith({ action: 'ready', id: ID })
@@ -154,7 +161,7 @@ describe('Sunday Major for the player (phase 2)', () => {
 
     current = { ...major({ status: 'LOCKED' }), registration: { ...current.registration!, status: 'ABSENT' } }
     await renderApp(`/majors/${ID}`)
-    await user.click(await screen.findByRole('tab', { name: 'Event' }))
+    await openEvent(user)
     expect(await screen.findByText('Grid locked')).toBeInTheDocument()
     expect(screen.getByText("Absent: you weren't READY at the start")).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: "I'm READY" })).not.toBeInTheDocument()
@@ -340,13 +347,20 @@ describe('Sunday Major for the player (phase 2)', () => {
     chatRead.mockResolvedValue({ state: 'open', moderator: false, muted: false, banned: false, messages: [], silenced: [] })
     call.mockImplementation(async () => ({ ok: true, majors: [major()] }))
     await renderApp(`/majors/${ID}`)
-    expect(await screen.findByRole('tab', { name: 'Village' })).toHaveAttribute('aria-selected', 'true')
-    const village = screen.getByRole('group', { name: 'Major de Noviembre village: swipe and tap a place' })
+    // Edge to edge, no tabs: the village is the screen, with the Major's name and its Register below.
+    const village = await screen.findByRole('group', { name: 'Major de Noviembre village: swipe and tap a place' })
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Major de Noviembre' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Register (free)' })).toBeInTheDocument()
     for (const place of ['Expo', 'Social', 'Podium', 'Race info']) expect(within(village).getByRole('button', { name: place })).toBeInTheDocument()
 
     // Race info: the course's figures and its aid stations, then back to the village.
     await user.click(within(village).getByRole('button', { name: 'Race info' }))
     const info = screen.getByRole('region', { name: 'Race info' })
+    // It opens on the Event, then the Plan, then the course.
+    expect(within(info).getByRole('tab', { name: 'Event' })).toHaveAttribute('aria-selected', 'true')
+    expect(within(info).getByText('Registration open')).toBeInTheDocument()
+    await user.click(within(info).getByRole('tab', { name: 'Course' }))
     expect(within(info).getByText('Riverside Trail')).toBeInTheDocument()
     expect(within(info).getByText('8 km')).toBeInTheDocument()
     expect(within(info).getByText('+220 m')).toBeInTheDocument()
@@ -362,7 +376,7 @@ describe('Sunday Major for the player (phase 2)', () => {
     expect(screen.getByRole('heading', { name: 'Gels & bars' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /^Buy pack of 3/ }))
     expect(await screen.findByText(/bought for 10 coins\./)).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: /Expo/ }))
+    await user.click(within(screen.getByRole('region', { name: 'Expo' })).getByRole('button', { name: /Expo/ }))
     expect(screen.getByRole('list', { name: 'Shop' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: '← Village' }))
     // The podium waits for the race; the social area opens the chat.

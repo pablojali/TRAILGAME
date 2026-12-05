@@ -161,5 +161,6 @@
   "major.village.action.chat": "Chat",
   "major.village.action.podium": "Podium",
   "major.village.action.info": "Course",
-  "major.village.shop.empty": "The stands are still being set up."
+  "major.village.shop.empty": "The stands are still being set up.",
+  "major.village.toRace": "← Back to the race"
 }

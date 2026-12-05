@@ -11,6 +11,11 @@ vi.mock('./github', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./github')>()),
   listFolder: async () => [],
 }))
+vi.mock('./media', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./media')>()),
+  photoJpeg: async (file: Blob) => file,
+  fileBase64: async () => 'AAAA',
+}))
 
 const { MajorVillagePanel } = await import('./MajorVillagePanel')
 
@@ -87,5 +92,20 @@ describe('Trail Studio · Major Village (owner request, 4 December 2026)', () =>
     await user.click(row.getByRole('button', { name: 'Remove' }))
     fireEvent.change(screen.getByLabelText('Podium x'), { target: { value: '0.62' } })
     expect(last!.uploads[VILLAGE_DATA_PATH]).toBeUndefined()
+  })
+
+  it('takes a photo for each of the four places, all shown together (owner request, 5 December 2026)', async () => {
+    URL.createObjectURL = vi.fn(() => 'blob:preview')
+    URL.revokeObjectURL = vi.fn()
+    const user = userEvent.setup()
+    let last: Workspace | null = null
+    render(<Harness onWs={(ws) => (last = ws)} />)
+    const file = new File(['x'], 'place.jpg', { type: 'image/jpeg' })
+    for (const place of ['Expo', 'Social', 'Podium', 'Race info']) {
+      await user.upload(screen.getByLabelText(`Upload ${place} photo`), file)
+      await screen.findByLabelText(`Change ${place} photo`)
+    }
+    expect(Object.keys(last!.uploads).sort()).toEqual(['assets/ui/village/expo.jpg', 'assets/ui/village/info.jpg', 'assets/ui/village/podium.jpg', 'assets/ui/village/social.jpg'])
+    expect(screen.getByRole('group', { name: 'Podium photo or video' }).querySelector('img')).toHaveAttribute('src', 'blob:preview')
   })
 })

@@ -162,5 +162,14 @@
   "raceRun.live.toAid": "Weiter zur Verpflegung",
   "raceRun.live.skip": "Überspringen",
   "raceRun.live.description": "Das Feld auf diesem Abschnitt, Punkt für Punkt.",
-  "raceRun.live.toFinish": "Weiter zum Ziel"
+  "raceRun.live.toFinish": "Weiter zum Ziel",
+  "raceRun.side.label": "Platz",
+  "raceRun.side.gained": {
+    "one": "{count} Platz gewonnen",
+    "other": "{count} Plätze gewonnen"
+  },
+  "raceRun.side.lost": {
+    "one": "{count} Platz verloren",
+    "other": "{count} Plätze verloren"
+  }
 }

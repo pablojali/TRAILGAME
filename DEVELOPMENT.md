@@ -986,10 +986,14 @@ Fitness 0 by week 6:
   not started within 5 s. Format and naming: `assets/race/clips/README.md`. The server step is
   sent once from the tap; the clip only delays showing its result. The screen also waits for the
   last step before moving to the result, so the level-up note reaches the result screen.
+- **Position badge in NPC races** (owner request, 5 December 2026): `PositionBadge`
+  (`features/races/PositionBadge.tsx`) keeps the player's place fixed on the right side of the live
+  segment and of the aid station. During the segment, each change of place pops up a green +n or a
+  red −n for 3 s; at the aid station, the change since the previous aid station stays on show.
 - **Segment live tracking in NPC races** (owner request, 30 November 2026): after each segment
   (and its clip), the segment is followed live as in the Majors: `SegmentTracker`
   (`features/majors/LiveTracker.tsx`, shared with the Majors) shows the profile with its 8
-  checkpoints, the map, the top 5 and the gaps, revealed over about 15 s (Skip shows the end), then
+  checkpoints, the map, the top 5 and the gaps, revealed over about 30 s (15 s until the owner doubled it on 5 December 2026; Skip shows the end), then
   "On to the aid station" / "On to the finish", or on by itself 5 s later. The field comes from `segmentRunners`
   (`game-engine/races.ts`): the edition's rivals (shown by bib, shuffled so bibs do not give the
   finishing order away) and the player's splits; at the last checkpoint the order is the official one.

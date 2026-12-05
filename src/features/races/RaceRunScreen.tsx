@@ -31,7 +31,7 @@ import {
   type RaceStepError,
 } from '../../game-engine/races'
 import type { ActiveRace } from '../../game-engine/gameState'
-import { LIVE_CHECKPOINTS } from '../../game-engine/majorRace'
+import { checkpointShares, liveStandings, LIVE_CHECKPOINTS } from '../../game-engine/majorRace'
 import { SegmentTracker } from '../majors/LiveTracker'
 import majorStyles from '../majors/Majors.module.css'
 import type { ServerError } from '../../repositories/supabase/careerOpsClient'
@@ -51,6 +51,7 @@ import { RACE_STYLES, type RaceStyle } from '../../game-engine/racePlan'
 import { loadRacePlan, saveRacePlan } from './racePlanStore'
 import { prepAdvice } from './prepAdvice'
 import { courseDetail } from './courseText'
+import { PositionBadge } from './PositionBadge'
 import { RaceClipPlayer } from './RaceClipPlayer'
 import { raceClip } from './raceClips'
 import { durationText, ordinal, raceTimeText } from './raceText'
@@ -562,8 +563,8 @@ function Meter({ label, value, tone }: { label: string; value: number; tone: 'en
   )
 }
 
-/** Time between two checkpoints of the live segment, ms: about 15 s a segment (owner, 30 November 2026). */
-const LIVE_STEP_MS = 15000 / LIVE_CHECKPOINTS
+/** Time between two checkpoints of the live segment, ms: about 30 s a segment (owner, 5 December 2026: twice the 15 s of 30 November). */
+const LIVE_STEP_MS = 30000 / LIVE_CHECKPOINTS
 /** The runners move this often (ms), between checkpoints too, so they glide instead of jumping (owner report, 2 December 2026). */
 const LIVE_TICK_MS = 100
 const LIVE_TICKS = (LIVE_CHECKPOINTS * LIVE_STEP_MS) / LIVE_TICK_MS
@@ -572,8 +573,8 @@ const LIVE_HOLD_MS = 5000
 
 /**
  * The segment just run, followed live as in the Majors (owner request, 30 November 2026): the
- * tracking (profile with its checkpoints, the map, the top 5 and the gaps), revealed over about 15
- * s; Skip shows the end. Then on to the aid station or the finish, with a tap or by itself
+ * tracking (profile with its checkpoints, the map, the top 5 and the gaps), revealed over about 30
+ * s (owner, 5 December 2026); Skip shows the end. Then on to the aid station or the finish, with a tap or by itself
  * shortly after (owner report, 30 November 2026: the button below the map was missed). The clock
  * follows the player, who reaches the aid station at the end; those ahead are already there, those
  * behind still running (owner report, 2 December 2026).
@@ -604,10 +605,16 @@ function SegmentLive({
   }, [tick, done, onDone])
   const step = (Math.min(tick, LIVE_TICKS) / LIVE_TICKS) * LIVE_CHECKPOINTS
   const tracked = (runners ?? []).map((r) => ({ ...r, name: r.me ? name : t('raceRun.live.bib', { bib: r.bib ?? 0 }) }))
+  const shares = useMemo(() => (info ? checkpointShares(info.pieces) : []), [info])
+  // The player's live place for the side badge, on the same clock as the tracker (it follows the player).
+  const me = runners?.find((r) => r.me)
+  const myPlace =
+    me && shares.length ? liveStandings(runners!, shares, step, { fromS: me.departS, toS: me.arriveS }).find((row) => row.slot === me.slot)?.position : undefined
   return (
     <Screen eyebrow={race.name} title={clipTitle(race, segment, t)} description={t('raceRun.live.description')}>
       <div className={majorStyles.panel}>
         {info && runners && <SegmentTracker raceId={race.id} segment={info} number={segment} runners={tracked} step={step} follow />}
+        {myPlace !== undefined && <PositionBadge position={myPlace} field={runners!.length} />}
         <button
           type="button"
           className={`${button.button} ${done ? button.primary : button.secondary}`}
@@ -761,6 +768,8 @@ function AidStation({ race, present }: { race: Race; present: Present }) {
           ? t('raceRun.gapLead', { behind: spoken(report.gapBehindS) })
           : ''
   const portrait = coachPortrait(state.athlete.sex, state.athlete.appearance.skin)
+  // Places gained or lost since the previous aid station, for the side badge (owner request, 5 December 2026).
+  const previousPlace = active.splits.at(-2)?.position
 
   function timeText(seconds: number): string {
     const delta = roughDelta(seconds)
@@ -793,6 +802,7 @@ function AidStation({ race, present }: { race: Race; present: Present }) {
       title={t('raceRun.positionTitle', { position: ordinal(report.position, locale), field: report.fieldSize })}
       description={t('raceRun.aidDescription', { time: raceTimeText(report.elapsedS), segment: station, count: report.segmentCount })}
     >
+      <PositionBadge position={report.position} field={report.fieldSize} since={previousPlace === undefined ? undefined : previousPlace - report.position} />
       <div className={styles.aidLayout}>
         <div className={styles.aidPanel} role="region" aria-label={t('raceRun.report')}>
           <h2 ref={heading} tabIndex={-1} className={styles.srOnly}>

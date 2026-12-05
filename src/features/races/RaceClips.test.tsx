@@ -50,9 +50,12 @@ describe('race clips (owner request, 3 November 2026)', () => {
     await user.click(screen.getByRole('button', { name: 'Skip' }))
     // Then the segment followed live (owner request, 30 November 2026), and the aid station.
     expect(await screen.findByRole('heading', { level: 1, name: /^Forest First Steps · Segment 1 of 2/ })).toBeInTheDocument()
+    // The player's place on the side, live (owner request, 5 December 2026).
+    expect(screen.getByRole('complementary', { name: 'Position' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Skip' }))
     await user.click(screen.getByRole('button', { name: 'On to the aid station' }))
     expect(await screen.findByText(/Aid station 1 of 1/)).toBeInTheDocument()
+    expect(screen.getByRole('complementary', { name: 'Position' })).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 
     // The last segment's clip ends at the finish, then the result.

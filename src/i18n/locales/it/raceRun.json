@@ -162,5 +162,14 @@
   "raceRun.live.toAid": "Vai al ristoro",
   "raceRun.live.skip": "Salta",
   "raceRun.live.description": "La gara su questo tratto, punto per punto.",
-  "raceRun.live.toFinish": "Vai al traguardo"
+  "raceRun.live.toFinish": "Vai al traguardo",
+  "raceRun.side.label": "Posizione",
+  "raceRun.side.gained": {
+    "one": "{count} posizione guadagnata",
+    "other": "{count} posizioni guadagnate"
+  },
+  "raceRun.side.lost": {
+    "one": "{count} posizione persa",
+    "other": "{count} posizioni perse"
+  }
 }

@@ -162,5 +162,14 @@
   "raceRun.live.toAid": "Aller au ravito",
   "raceRun.live.skip": "Passer",
   "raceRun.live.description": "La course sur ce tronçon, point par point.",
-  "raceRun.live.toFinish": "Aller à l'arrivée"
+  "raceRun.live.toFinish": "Aller à l'arrivée",
+  "raceRun.side.label": "Place",
+  "raceRun.side.gained": {
+    "one": "{count} place gagnée",
+    "other": "{count} places gagnées"
+  },
+  "raceRun.side.lost": {
+    "one": "{count} place perdue",
+    "other": "{count} places perdues"
+  }
 }

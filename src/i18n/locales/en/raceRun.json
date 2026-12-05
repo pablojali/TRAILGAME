@@ -162,5 +162,14 @@
   "raceRun.live.toAid": "On to the aid station",
   "raceRun.live.skip": "Skip",
   "raceRun.live.description": "The field on this segment, checkpoint by checkpoint.",
-  "raceRun.live.toFinish": "On to the finish"
+  "raceRun.live.toFinish": "On to the finish",
+  "raceRun.side.label": "Position",
+  "raceRun.side.gained": {
+    "one": "{count} place gained",
+    "other": "{count} places gained"
+  },
+  "raceRun.side.lost": {
+    "one": "{count} place lost",
+    "other": "{count} places lost"
+  }
 }

@@ -95,49 +95,49 @@ export function MajorVillagePanel({ token, ws, setWs }: { token: string; ws: Wor
       )
     })
 
-  // The place's picture or video: this visit's upload (or removal), else main's.
+  // Each place's picture or video (owner request, 5 December 2026: all four side by side): this
+  // visit's upload (or removal), else main's.
   const mediaPaths = (z: VillageZone) => [zoneMediaPath(z, 'jpg'), zoneMediaPath(z, 'mp4'), zoneMediaPath(z, 'poster')]
-  const pendingMedia = mediaPaths(zone).some((p) => ws.uploads[p])
-  const onMain = (zoneFiles ?? []).filter((f) => f.name.replace(/\.\w+$/, '') === zone || f.name.replace(/\.\w+$/, '') === `${zone}-poster`)
-  const shown = pendingMedia
-    ? ws.uploads[zoneMediaPath(zone, 'mp4')]?.base64
-      ? { kind: 'video' as const, url: ws.uploads[zoneMediaPath(zone, 'mp4')]!.previewUrl }
-      : ws.uploads[zoneMediaPath(zone, 'jpg')]?.base64
-        ? { kind: 'photo' as const, url: ws.uploads[zoneMediaPath(zone, 'jpg')]!.previewUrl }
-        : null
-    : onMain.find((f) => f.name.endsWith('.mp4'))
-      ? { kind: 'video' as const, url: onMain.find((f) => f.name.endsWith('.mp4'))!.url }
-      : onMain.find((f) => !f.name.includes('-poster'))
-        ? { kind: 'photo' as const, url: onMain.find((f) => !f.name.includes('-poster'))!.url }
-        : null
+  const pendingOf = (z: VillageZone) => mediaPaths(z).some((p) => ws.uploads[p])
+  const onMainOf = (z: VillageZone) => (zoneFiles ?? []).filter((f) => f.name.replace(/\.\w+$/, '') === z || f.name.replace(/\.\w+$/, '') === `${z}-poster`)
+  const shownOf = (z: VillageZone): { kind: 'photo' | 'video'; url?: string } | null => {
+    if (pendingOf(z)) {
+      const video = ws.uploads[zoneMediaPath(z, 'mp4')]
+      const photo = ws.uploads[zoneMediaPath(z, 'jpg')]
+      return video?.base64 ? { kind: 'video', url: video.previewUrl } : photo?.base64 ? { kind: 'photo', url: photo.previewUrl } : null
+    }
+    const files = onMainOf(z)
+    const video = files.find((f) => f.name.endsWith('.mp4'))
+    const photo = files.find((f) => !f.name.endsWith('.mp4') && !f.name.includes('-poster'))
+    return video ? { kind: 'video', url: video.url } : photo ? { kind: 'photo', url: photo.url } : null
+  }
   /** Removes the place's other files on main, and this visit's uploads of it. */
-  const clearMedia = (keep: string[]): Record<string, Upload | undefined> => {
+  const clearMedia = (z: VillageZone, keep: string[]): Record<string, Upload | undefined> => {
     const changes: Record<string, Upload | undefined> = {}
-    for (const p of mediaPaths(zone)) if (!keep.includes(p)) changes[p] = undefined
-    for (const f of onMain) if (!keep.includes(f.path)) changes[f.path] = { base64: null, label: `Remove ${f.name}` }
+    for (const p of mediaPaths(z)) if (!keep.includes(p)) changes[p] = undefined
+    for (const f of onMainOf(z)) if (!keep.includes(f.path)) changes[f.path] = { base64: null, label: `Remove ${f.name}` }
     return changes
   }
-  const uploadZonePhoto = (file: File) =>
+  const uploadZonePhoto = (z: VillageZone, file: File) =>
     run(async () => {
-      const path = zoneMediaPath(zone, 'jpg')
-      setWs(withUploads(ws, { ...clearMedia([path]), [path]: await asUpload(await photoJpeg(file, 1600), `Major Village: ${ZONE_NAMES[zone]} photo`) }))
+      const path = zoneMediaPath(z, 'jpg')
+      setWs(withUploads(ws, { ...clearMedia(z, [path]), [path]: await asUpload(await photoJpeg(file, 1600), `Major Village: ${ZONE_NAMES[z]} photo`) }))
     })
-  const uploadZoneVideo = (file: File) =>
+  const uploadZoneVideo = (z: VillageZone, file: File) =>
     run(async () => {
       const bytes = new Uint8Array(await file.arrayBuffer())
       if (!isMp4(bytes)) throw new Error('That file is not an MP4 video. Export it as MP4 (H.264), e.g. from InShot or CapCut at 720p.')
       if (file.size > MAX_VIDEO_BYTES) throw new Error(`The video weighs ${megabytes(file.size)}: Cloudflare does not publish files over 25 MB. Export it at 720p.`)
-      const path = zoneMediaPath(zone, 'mp4')
-      const poster = zoneMediaPath(zone, 'poster')
-      const changes: Record<string, Upload | undefined> = { ...clearMedia([path, poster]), [path]: await asUpload(file, `Major Village: ${ZONE_NAMES[zone]} video`) }
+      const path = zoneMediaPath(z, 'mp4')
+      const poster = zoneMediaPath(z, 'poster')
+      const changes: Record<string, Upload | undefined> = { ...clearMedia(z, [path, poster]), [path]: await asUpload(file, `Major Village: ${ZONE_NAMES[z]} video`) }
       try {
-        changes[poster] = await asUpload(await videoPoster(file), `Major Village: ${ZONE_NAMES[zone]} video poster`)
+        changes[poster] = await asUpload(await videoPoster(file), `Major Village: ${ZONE_NAMES[z]} video poster`)
       } catch {
         // No poster: the game shows the video directly.
       }
       setWs(withUploads(ws, changes))
     })
-  const videoBytes = ws.uploads[zoneMediaPath(zone, 'mp4')]?.bytes
 
   const actions = data.actions[zone]
   const setActions = (next: VillageAction[]) => save({ ...data, actions: { ...data.actions, [zone]: VILLAGE_ACTIONS.filter((a) => next.includes(a)) } })
@@ -175,9 +175,43 @@ export function MajorVillagePanel({ token, ws, setWs }: { token: string; ws: Wor
         )}
       </div>
 
-      <h2>2 · The places</h2>
+      <h2>2 · A photo or video for each place</h2>
+      <p className="hint">Shown at the top of the place when a player opens it. A photo (saved as a 1600 px wide JPEG) or a short MP4 video (720p, best under 3 MB; it plays muted, on a loop).</p>
+      <div className="media">
+        {VILLAGE_ZONES.map((z) => {
+          const shown = shownOf(z)
+          const pending = pendingOf(z)
+          const bytes = ws.uploads[zoneMediaPath(z, 'mp4')]?.bytes
+          return (
+            <div className="mediaItem" key={z} role="group" aria-label={`${ZONE_NAMES[z]} photo or video`}>
+              <span className="mediaTitle">{ZONE_NAMES[z]}</span>
+              <div className="mediaFrame clip">
+                {shown?.kind === 'video' ? (
+                  <video src={shown.url} controls muted playsInline preload="metadata" />
+                ) : shown?.kind === 'photo' ? (
+                  <img src={shown.url} alt="" />
+                ) : (
+                  <span className="muted">No photo or video</span>
+                )}
+              </div>
+              {bytes !== undefined && bytes > LARGE_VIDEO_BYTES && <span className="hint warn">It weighs {megabytes(bytes)}: better under 3 MB (720p).</span>}
+              <div className="mediaActions">
+                <Picker accept="image/*" label={busy ? 'Preparing…' : `${shown ? 'Change' : 'Upload'} ${ZONE_NAMES[z]} photo`} onFile={(f) => uploadZonePhoto(z, f)} disabled={busy} />
+                <Picker accept="video/mp4" label={busy ? 'Preparing…' : `${ZONE_NAMES[z]} video`} onFile={(f) => uploadZoneVideo(z, f)} disabled={busy} />
+                {(shown || pending) && (
+                  <button type="button" className="link" onClick={() => setWs(withUploads(ws, clearMedia(z, [])))}>
+                    {pending && onMainOf(z).length === 0 ? 'Undo' : 'Remove'}
+                  </button>
+                )}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+
+      <h2>3 · The places</h2>
       <p className="hint">
-        Pick a place: click the picture where it goes. Below the picture, the chosen place&apos;s own photo or video, its actions, its shop and its sponsors.
+        Pick a place: click the picture where it goes. Below the picture, the chosen place&apos;s actions, its shop and its sponsors.
       </p>
       <nav className="subtabs" aria-label="Village places">
         {VILLAGE_ZONES.map((z) => (
@@ -219,30 +253,6 @@ export function MajorVillagePanel({ token, ws, setWs }: { token: string; ws: Wor
           Back to the drawn village&apos;s place
         </button>
       </p>
-
-      <h3>{ZONE_NAMES[zone]} · photo or video</h3>
-      <p className="hint">Shown at the top of the place. A photo (saved as a 1600 px wide JPEG) or a short MP4 video (720p, best under 3 MB; it plays muted, on a loop).</p>
-      <div className="mediaItem wide">
-        <div className="mediaFrame photo">
-          {shown?.kind === 'video' ? (
-            <video src={shown.url} controls muted playsInline preload="metadata" />
-          ) : shown?.kind === 'photo' ? (
-            <img src={shown.url} alt="" />
-          ) : (
-            <span className="muted">No photo or video</span>
-          )}
-        </div>
-        {videoBytes !== undefined && videoBytes > LARGE_VIDEO_BYTES && <span className="hint warn">It weighs {megabytes(videoBytes)}: better under 3 MB (720p).</span>}
-        <div className="mediaActions">
-          <Picker accept="image/*" label={busy ? 'Preparing…' : 'Upload photo'} onFile={uploadZonePhoto} disabled={busy} />
-          <Picker accept="video/mp4" label={busy ? 'Preparing…' : 'Upload video'} onFile={uploadZoneVideo} disabled={busy} />
-          {(shown || pendingMedia) && (
-            <button type="button" className="link" onClick={() => setWs(withUploads(ws, clearMedia([])))}>
-              {pendingMedia && onMain.length === 0 ? 'Undo' : 'Remove'}
-            </button>
-          )}
-        </div>
-      </div>
 
       <h3>{ZONE_NAMES[zone]} · actions</h3>
       <p className="hint">What the place offers, in this order. None: its photo or video and its sponsors only.</p>

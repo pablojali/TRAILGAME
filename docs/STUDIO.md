@@ -47,7 +47,7 @@ built from this repository (`studio/index.html`, code in `src/studio`). Its inte
     village; «Remove picture» goes back to the drawing.
   - The four places (Expo, Social, Podium, Race info): pick one, then click the preview where it
     goes, or type its x and y (0 to 1 of the picture's width and height).
-  - Photo or video of the chosen place (owner request, 4 December 2026): a photo (1600 px wide JPEG)
+  - A photo or video for each place (4 December 2026; since 5 December the four side by side): a photo (1600 px wide JPEG)
     or an MP4 (720p, under 25 MB, best under 3 MB) with its poster, in `assets/ui/village/`.
   - Actions of the chosen place: Shop, Chat, Podium, Race info (any number, or none); «Back to the
     place's own action» restores the default.

@@ -139,13 +139,16 @@ export function MajorVillage({
       </p>
       {zone && media && (
         <div className={styles.place}>
-          <ZoneMediaView zone={zone} className={styles.placeMedia ?? ''} />
+          {/* The place's picture as tall as the screen, swiped sideways (owner request, 5 December 2026); a tap goes in. */}
+          <PlaceScroller zone={zone} label={t(ZONE_LABELS[zone])} onTap={() => setInside(true)} />
           {!inside && (
             <>
-              <button type="button" className={styles.placeEnter} aria-label={t('major.village.enter', { place: t(ZONE_LABELS[zone]) })} onClick={() => setInside(true)}>
+              <div className={styles.placeEnter}>
                 <span className={styles.placeName}>{t(ZONE_LABELS[zone])}</span>
-                <span className={styles.placeHint}>{t('major.village.tapToEnter')}</span>
-              </button>
+                <button type="button" className={styles.placeHint} aria-label={t('major.village.enter', { place: t(ZONE_LABELS[zone]) })} onClick={() => setInside(true)}>
+                  {t('major.village.tapToEnter')}
+                </button>
+              </div>
               <button type="button" className={`${styles.pill} ${styles.placeBack}`} onClick={close}>
                 ← {t('major.village.back')}
               </button>
@@ -293,14 +296,27 @@ function Sponsors({ sponsors }: { sponsors: readonly VillageSponsor[] }) {
   )
 }
 
-/** A place's picture or video, at the top of it. */
-function ZoneMediaView({ zone, className }: { zone: VillageZone; className: string }) {
+/**
+ * A place's picture or video as tall as the screen and wider than it, swiped left and right
+ * (owner request, 5 December 2026), opening on its middle. A tap (not a swipe) goes in.
+ */
+function PlaceScroller({ zone, label, onTap }: { zone: VillageZone; label: string; onTap(): void }) {
   const media = zoneMedia(zone)
+  const scroller = useRef<HTMLDivElement>(null)
+  const center = () => {
+    const el = scroller.current
+    if (el) el.scrollLeft = Math.max(0, (el.scrollWidth - el.clientWidth) / 2)
+  }
+  useLayoutEffect(center, [zone])
   if (!media) return null
-  return media.kind === 'video' ? (
-    <video className={className} src={media.src} poster={media.poster} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" />
-  ) : (
-    <img className={className} src={media.src} alt="" />
+  return (
+    <div ref={scroller} className={styles.placeScroller} tabIndex={0} role="group" aria-label={label} onClick={onTap}>
+      {media.kind === 'video' ? (
+        <video className={styles.placeMedia} src={media.src} poster={media.poster} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" onLoadedMetadata={center} />
+      ) : (
+        <img className={styles.placeMedia} src={media.src} alt="" draggable={false} onLoad={center} />
+      )}
+    </div>
   )
 }
 

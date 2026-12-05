@@ -1,16 +1,44 @@
 {
   "spots": {
-    "expo": { "x": 0.14, "y": 0.6 },
-    "social": { "x": 0.38, "y": 0.68 },
-    "podium": { "x": 0.62, "y": 0.56 },
-    "info": { "x": 0.86, "y": 0.6 }
+    "expo": {
+      "x": 0.289,
+      "y": 0.693
+    },
+    "social": {
+      "x": 0.728,
+      "y": 0.846
+    },
+    "podium": {
+      "x": 0.706,
+      "y": 0.526
+    },
+    "info": {
+      "x": 0.528,
+      "y": 0.414
+    }
   },
   "actions": {
-    "expo": ["shop"],
-    "social": ["chat"],
-    "podium": ["podium"],
-    "info": ["info"]
+    "expo": [
+      "shop"
+    ],
+    "social": [
+      "chat"
+    ],
+    "podium": [
+      "podium"
+    ],
+    "info": [
+      "info"
+    ]
   },
-  "shop": ["gels-and-bars", "starter-shoes", "hydration-backpack", "hydration-backpack-2", "hydration-backpack-3", "poles", "poles-2"],
+  "shop": [
+    "gels-and-bars",
+    "starter-shoes",
+    "hydration-backpack",
+    "hydration-backpack-2",
+    "hydration-backpack-3",
+    "poles",
+    "poles-2"
+  ],
   "sponsors": {}
 }

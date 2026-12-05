@@ -69,7 +69,7 @@ export function MajorVillage({
   onChat(): void
   /** The countdown to the start, at the top. */
   clock?: ReactNode
-  /** Register, Withdraw, READY and their messages: below the village, and at the end of the Event. */
+  /** Register, Withdraw, READY and their messages: at the end of Race info's Event. */
   footer: ReactNode
   /** Race Info's Event and Plan. */
   event: ReactNode
@@ -80,6 +80,14 @@ export function MajorVillage({
   const { t } = useI18n()
   const scene = villageOf()
   const [zone, setZone] = useState<VillageZone | null>(null)
+  // A place first shows its picture or video on the whole screen; a tap on it goes in (owner
+  // request, 5 December 2026). A place without one opens at once.
+  const [inside, setInside] = useState(false)
+  const media = zone ? zoneMedia(zone) : null
+  const close = () => {
+    setZone(null)
+    setInside(false)
+  }
   const [infoTab, setInfoTab] = useState<InfoTab>('event')
   return (
     <section className={styles.stage} aria-labelledby="major-title">
@@ -93,6 +101,7 @@ export function MajorVillage({
             style={{ left: `${scene.spots[id].x * 100}%`, top: `${scene.spots[id].y * 100}%` }}
             onClick={() => {
               setInfoTab('event')
+              setInside(!zoneMedia(id))
               setZone(id)
             }}
           >
@@ -128,12 +137,27 @@ export function MajorVillage({
       <p className={styles.swipe} aria-hidden="true">
         {t('basecamp.swipe')}
       </p>
-      {!zone && <div className={styles.footer}>{footer}</div>}
-      {zone && (
-        <div className={styles.sheetBack} role="presentation" onClick={(e) => e.target === e.currentTarget && setZone(null)}>
+      {zone && media && (
+        <div className={styles.place}>
+          <ZoneMediaView zone={zone} className={styles.placeMedia ?? ''} />
+          {!inside && (
+            <>
+              <button type="button" className={styles.placeEnter} aria-label={t('major.village.enter', { place: t(ZONE_LABELS[zone]) })} onClick={() => setInside(true)}>
+                <span className={styles.placeName}>{t(ZONE_LABELS[zone])}</span>
+                <span className={styles.placeHint}>{t('major.village.tapToEnter')}</span>
+              </button>
+              <button type="button" className={`${styles.pill} ${styles.placeBack}`} onClick={close}>
+                ← {t('major.village.back')}
+              </button>
+            </>
+          )}
+        </div>
+      )}
+      {zone && inside && (
+        <div className={styles.sheetBack} role="presentation" onClick={(e) => e.target === e.currentTarget && (media ? setInside(false) : close())}>
           <section className={styles.zone} style={{ transformOrigin: `${scene.spots[zone].x * 100}% ${scene.spots[zone].y * 100}%` }} aria-labelledby="village-zone-title">
             <header className={styles.zoneHead}>
-              <button type="button" className={styles.back} onClick={() => setZone(null)}>
+              <button type="button" className={styles.back} onClick={close}>
                 ← {t('major.village.back')}
               </button>
               <h2 id="village-zone-title" className={styles.zoneTitle}>
@@ -141,7 +165,6 @@ export function MajorVillage({
               </h2>
             </header>
             <div className={styles.zoneBody}>
-              <ZoneMediaView zone={zone} />
               {/* What the place offers, as the owner chose it in Trail Studio (owner request, 4 December 2026). */}
               {scene.actions[zone].map((action) => (
                 <section key={action} className={styles.action} aria-label={t(ACTION_LABELS[action])}>
@@ -271,13 +294,13 @@ function Sponsors({ sponsors }: { sponsors: readonly VillageSponsor[] }) {
 }
 
 /** A place's picture or video, at the top of it. */
-function ZoneMediaView({ zone }: { zone: VillageZone }) {
+function ZoneMediaView({ zone, className }: { zone: VillageZone; className: string }) {
   const media = zoneMedia(zone)
   if (!media) return null
   return media.kind === 'video' ? (
-    <video className={styles.media} src={media.src} poster={media.poster} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" />
+    <video className={className} src={media.src} poster={media.poster} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" />
   ) : (
-    <img className={styles.media} src={media.src} alt="" />
+    <img className={className} src={media.src} alt="" />
   )
 }
 

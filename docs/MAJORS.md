@@ -265,13 +265,15 @@ and rewards once). Three test players and 47 NPCs on RACE-007:
 
 ## The Major Village (owner request, 4 December 2026)
 
-A Major opens straight on its **Village**, edge to edge like the Base Camp (owner feedback,
-5 December 2026: no tabs). Its name and the clock sit above the village, Register / Withdraw / READY
-below it, and Chat at the top right. Race Info holds the **Event** and **Plan** (they were tabs
-before), plus the course. The village is one still panorama of a big race's village, the same scene for
+A Major opens straight on its **Village**, on the whole screen with no app bars, as the race does
+(owner feedback, 5 December 2026: no tabs, immersive). Its name, the clock, the way back to Races and
+Chat sit over the village. Race Info holds the **Event** (with Register / Withdraw / READY), the
+**Plan** and the course. Tapping a place first shows its picture or video on the whole screen
+("Tap to enter"); a tap on it opens the place. A place without media opens at once. The start
+room keeps the app bars. The village is one still panorama of a big race's village, the same scene for
 every Major (`DEFAULT_VILLAGE` in `src/features/majors/village/village.ts`; the owner's picture
 `assets/ui/backgrounds/major-village.*`, otherwise drawn in code). It fills the screen's height and
-is swiped sideways (up to 3.5 screens wide). Four hotspots open a place as a sheet over the village,
+is swiped sideways (up to 3.5 screens wide). Four hotspots open a place as a sheet,
 growing out of the spot tapped (no animation with reduced motion):
 
 - **Expo**: the brands' tents and the village's **shop** (owner request, 4 December 2026): the

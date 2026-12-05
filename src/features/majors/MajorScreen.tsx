@@ -50,10 +50,13 @@ export function MajorScreen() {
   /** After the Major, a runner may leave the race screen for the village (its podium shows their results). */
   const [inVillage, setInVillage] = useState(false)
   const major = majors?.find((m) => m.id === majorId)
-  // On the grid the race takes the whole screen: no app bars (owner request, 15 November 2026).
-  useImmersive(major?.registration?.status === 'RACING' && !inVillage)
   // Around the start (the last minute, until the runner is on the grid): ask every 3 seconds.
   const toStart = major ? Date.parse(major.scheduledStartAt) - now : Infinity
+  // No app bars (owner request, 15 November 2026 for the race; 5 December 2026 for the village):
+  // the race or the village takes the whole screen. The start room keeps them.
+  const entry = major?.registration?.status
+  const inRoom = !!major && (entry === 'READY' || entry === 'REGISTERED') && toStart < 5 * 60_000 && !['FINISHED', 'CANCELLED'].includes(major.status)
+  useImmersive(!!major && (entry === 'RACING' || !inRoom))
   const nearStart = !!major && toStart < 60_000 && major.registration?.status !== 'RACING' && !['FINISHED', 'CANCELLED'].includes(major.status)
   useEffect(() => {
     // Polling speed follows the clock.

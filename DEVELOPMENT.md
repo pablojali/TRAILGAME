@@ -292,7 +292,7 @@ On mobile, use a persistent bottom navigation bar. On larger screens, adapt to a
 - Multiplayer or live races.
 - Payments, subscriptions, ads or premium currency.
 - Native-only features.
-- Fully playable offline mode with robust synchronization.
+- Fully playable offline mode with robust synchronization (planned later: offline training and NPC races in M7, owner decision of 6 December 2026).
 - Real-world official race names/logos unless licensing and data rights are confirmed.
 - Medical advice or real training prescriptions.
 
@@ -1497,6 +1497,55 @@ Acceptance criteria:
 - iOS build path and signing requirements documented (requires Apple tooling/account as applicable).
 - Native plugin needs identified.
 - No commitment to app-store submission until installation, persistence, navigation and privacy behavior are validated.
+
+### M7 — Android app: hybrid assets, launch screen and offline play (owner decisions, 6 December 2026)
+
+**Goal:** the Android app (Capacitor, after M6) opens fast, keeps up with what the owner publishes in
+Trail Studio without a store release each time, and lets the player train and run NPC races without
+a connection, with no way to cheat.
+
+**Assets: hybrid.**
+- Inside the app: the code, the logo, the interface and the main pictures.
+- On the server: the heavy media and what Trail Studio changes often (race clips, the Major Village
+  and its places, sponsors, new backgrounds). Each file is downloaded the first time it is needed and
+  kept on the phone.
+- The app checks for a new game version at launch, downloads it in the background and applies it at
+  the next launch (a Capacitor live-update tool, e.g. Capgo or Appflow; to be chosen).
+- Closing and opening the app does not download everything again: only what changed. The build is
+  about 92 MB today.
+
+**Launch.**
+- A native splash: the logo on a plain background, shown at once by Android (Capacitor's splash
+  plugin).
+- Then the game's loading screen: the logo with "Loading…" or a progress bar below. Meanwhile the
+  app checks the version, loads the career from the server and downloads new content, if any
+  ("Downloading updates 3/12").
+
+**Offline: training and NPC races.** Everything else stays online only: the shop, the Majors, chat,
+friends' Base Camps and the rankings.
+- **The phone sends decisions, never results.** Offline, the device runs the same engine so the
+  player sees each result at once, but marks it provisional. It keeps the list of decisions: each
+  day's training, each race's entry, intensities, stops and nutrition.
+- **Replay on reconnect.** Back online, the device sends that list. The server replays it step by
+  step from its own copy of the career, validating each step as today: level, items in stock,
+  calendar. It stores its own results; where they differ from the device's, the server wins and the
+  device is corrected.
+- **Same luck.** Before going offline the server hands out the random seeds for the days ahead.
+  Replaying a day, or reinstalling, gives the same luck, so results cannot be re-rolled.
+- **At most 7 days offline** (owner decision). The game calendar is the server's, never the phone's
+  clock. After 7 days the player must connect to go on.
+- **One offline device at a time.** Only one device of a career may hold the offline mode. If another
+  device's offline actions come in, they are dropped and the player is told.
+- Rankings and every online view count only results the server has confirmed.
+
+Acceptance criteria:
+- A tampered app or local save gains nothing: the server recomputes every offline step.
+- Re-playing an offline day gives the same result.
+- An eighth offline day is refused until the device reconnects.
+- A second device's offline actions are refused with a clear message.
+- A media file changed in Trail Studio reaches an installed app without a store release, and only the
+  changed files are downloaded.
+- The launch shows the native splash, then the loading screen with its progress.
 
 ### M8 — Strava / VTL integrations
 

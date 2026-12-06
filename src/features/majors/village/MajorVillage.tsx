@@ -18,6 +18,9 @@ import { VillageDrawing } from './VillageDrawing'
 import { sponsorLink, sponsorLogo, VILLAGE_ZONES, villageArt, villageOf, zoneMedia, type VillageAction, type VillageScene, type VillageSponsor, type VillageZone } from './village'
 import styles from './Village.module.css'
 
+/** How many screens wide a place's picture is at most (as the village's, about the Base Camp's). */
+const PLACE_SCREENS_WIDE = 2.8
+
 const ZONE_LABELS: Record<VillageZone, MessageKey> = {
   expo: 'major.village.zone.expo',
   social: 'major.village.zone.social',
@@ -297,26 +300,60 @@ function Sponsors({ sponsors }: { sponsors: readonly VillageSponsor[] }) {
 }
 
 /**
- * A place's picture or video as tall as the screen and wider than it, swiped left and right
- * (owner request, 5 December 2026), opening on its middle. A tap (not a swipe) goes in.
+ * A place's picture or video, wider than the screen and swiped left and right (owner request,
+ * 5 December 2026), opening on its middle. Like the village and the Base Camp it is at most
+ * `PLACE_SCREENS_WIDE` screens wide (owner request, 6 December 2026: zoomed out, everything looked
+ * too close); what is left above and below shows the picture blurred. A tap (not a swipe) goes in.
  */
 function PlaceScroller({ zone, label, onTap }: { zone: VillageZone; label: string; onTap(): void }) {
   const media = zoneMedia(zone)
   const scroller = useRef<HTMLDivElement>(null)
-  const center = () => {
+  const [ratio, setRatio] = useState(16 / 9)
+  const [box, setBox] = useState<{ width: number; height: number } | null>(null)
+  useLayoutEffect(() => {
     const el = scroller.current
-    if (el) el.scrollLeft = Math.max(0, (el.scrollWidth - el.clientWidth) / 2)
-  }
-  useLayoutEffect(center, [zone])
+    if (!el) return
+    const measure = () => setBox({ width: el.clientWidth, height: el.clientHeight })
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+  const height = box && box.width > 0 && box.height > 0 ? Math.min(box.height, (box.width * PLACE_SCREENS_WIDE) / ratio) : null
+  useLayoutEffect(() => {
+    const el = scroller.current
+    if (el && height !== null) el.scrollLeft = Math.max(0, (height * ratio - el.clientWidth) / 2)
+  }, [height, ratio, zone])
   if (!media) return null
+  const size: CSSProperties = height === null ? { height: '100%' } : { height, width: height * ratio }
+  const still = media.kind === 'video' ? media.poster : media.src
+  const shape = (w: number, h: number) => {
+    if (w > 0 && h > 0 && Math.abs(w / h - ratio) > 0.01) setRatio(w / h)
+  }
   return (
-    <div ref={scroller} className={styles.placeScroller} tabIndex={0} role="group" aria-label={label} onClick={onTap}>
-      {media.kind === 'video' ? (
-        <video className={styles.placeMedia} src={media.src} poster={media.poster} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" onLoadedMetadata={center} />
-      ) : (
-        <img className={styles.placeMedia} src={media.src} alt="" draggable={false} onLoad={center} />
-      )}
-    </div>
+    <>
+      {still && <div className={styles.blur} style={{ backgroundImage: `url(${still})` }} aria-hidden="true" />}
+      <div ref={scroller} className={styles.placeScroller} tabIndex={0} role="group" aria-label={label} onClick={onTap}>
+        {media.kind === 'video' ? (
+          <video
+            className={styles.placeMedia}
+            style={size}
+            src={media.src}
+            poster={media.poster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-hidden="true"
+            onLoadedMetadata={(e) => shape(e.currentTarget.videoWidth, e.currentTarget.videoHeight)}
+          />
+        ) : (
+          <img className={styles.placeMedia} style={size} src={media.src} alt="" draggable={false} onLoad={(e) => shape(e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)} />
+        )}
+      </div>
+    </>
   )
 }
 

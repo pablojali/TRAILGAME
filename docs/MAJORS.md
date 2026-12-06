@@ -269,12 +269,12 @@ A Major opens straight on its **Village**, on the whole screen with no app bars,
 (owner feedback, 5 December 2026: no tabs, immersive). Its name, the clock, the way back to Races and
 Chat sit over the village. Race Info holds the **Event** (with Register / Withdraw / READY), the
 **Plan** and the course. Tapping a place first shows its picture or video on the whole screen,
-at most 2.2 screens wide (the rest blurred) and swiped left and right, opening on its middle ("Tap to enter"); a tap on
+at most 2.8 screens wide (the rest softly blurred) and swiped left and right, opening on its middle ("Tap to enter"); a tap on
 it opens the place. A place without media opens at once. The start
 room keeps the app bars. The village is one still panorama of a big race's village, the same scene for
 every Major (`DEFAULT_VILLAGE` in `src/features/majors/village/village.ts`; the owner's picture
 `assets/ui/backgrounds/major-village.*`, otherwise drawn in code). It is swiped sideways and, like the
-Base Camp, at most 2.2 screens wide (owner request, 6 December 2026: zoomed out); what is left above
+Base Camp, at most 2.8 screens wide (owner requests, 6 December 2026: zoomed out, softly blurred); what is left above
 and below shows the village blurred. Four hotspots open a place as a sheet,
 growing out of the spot tapped (no animation with reduced motion):
 

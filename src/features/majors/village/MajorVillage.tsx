@@ -19,7 +19,7 @@ import { sponsorLink, sponsorLogo, VILLAGE_ZONES, villageArt, villageOf, zoneMed
 import styles from './Village.module.css'
 
 /** How many screens wide a place's picture is at most (as the village's, about the Base Camp's). */
-const PLACE_SCREENS_WIDE = 2.2
+const PLACE_SCREENS_WIDE = 2.8
 
 const ZONE_LABELS: Record<VillageZone, MessageKey> = {
   expo: 'major.village.zone.expo',

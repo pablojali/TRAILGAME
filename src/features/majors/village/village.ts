@@ -126,9 +126,9 @@ export function parseVillage(value: unknown, known: (itemId: string) => boolean 
 export const DEFAULT_VILLAGE: VillageScene = {
   art: 'major-village',
   ratio: 16 / 9,
-  // Up to 2.2 screens wide, about the Base Camp's 1.8 (owner request, 6 December 2026: zoomed out,
-  // 3.5 screens looked too close); what is left above and below shows the village blurred.
-  screensWide: 2.2,
+  // Up to 2.8 screens wide (owner requests, 6 December 2026: zoomed out from 3.5, which looked too
+  // close, but not as far as 2.2); what is left above and below shows the village softly blurred.
+  screensWide: 2.8,
   ...parseVillage(villageData),
 }
 

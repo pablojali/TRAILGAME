@@ -91,11 +91,6 @@ export function trailCenter(bend: number, z: number): number {
   return bend * 0.0015 * z * z
 }
 
-/** The trail's bend for a distance run: a slow, irregular left and right. */
-export function bendAt(odometer: number): number {
-  return Math.sin(odometer / 90) * 0.6 + Math.sin(odometer / 37 + 1) * 0.25
-}
-
 export function clamp01(v: number): number {
   return v < 0 ? 0 : v > 1 ? 1 : v
 }

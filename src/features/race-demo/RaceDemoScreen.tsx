@@ -1,34 +1,25 @@
 import { useEffect, useRef, useState } from 'react'
-import { DEFAULT_FRAMING, type Framing } from './projection'
 import { RaceView } from './RaceView'
-import { GAP_MAX, GAP_MIN, RaceSimulation, SEGMENT_SECONDS } from './simulation'
+import { RaceSimulation, SEGMENT_SECONDS } from './simulation'
 import { EYE_CYCLE } from './eyeTrail'
 import styles from './RaceDemo.module.css'
 
 /**
- * Demo of the race back view (owner brief, 24 November 2026), at /race-demo: a made-up race and a
- * debug panel (speed, ground, forest density, move one rival, frames per second; the clip background
- * and adding or removing rivals were taken out of the panel, owner, 1 December 2026). It does not touch
- * the game's races. See docs/RACE_BACK_VIEW_DEMO.md.
+ * Demo of the race back view (owner brief, 24 November 2026), at /race-demo: a made-up race with
+ * four rivals and a small debug panel (speed, the run to an aid station, how often the trail's
+ * picture starts again, frames per second). Since 7 December 2026 the ground, forest, runner size and
+ * rival controls are gone: one scene, the runner at 50% of the screen (owner). It does not touch the
+ * game's races. See docs/RACE_BACK_VIEW_DEMO.md.
  */
-/** Rivals kept on the narrow photo trail. */
-const PHOTO_TRAIL_RIVALS = 5
-
 export function RaceDemoScreen() {
   const [sim] = useState(() => new RaceSimulation())
   const [speed, setSpeed] = useState(sim.speed)
-  const [ids, setIds] = useState(sim.ids)
-  const [selected, setSelected] = useState<string | null>(sim.ids[0] ?? null)
-  const [gap, setGap] = useState<number | null>(null)
   const [fps, setFps] = useState(0)
   const [open, setOpen] = useState(true)
-  const [framing, setFraming] = useState<Framing>(DEFAULT_FRAMING)
   const lastStep = useRef<number | null>(null)
   const [phase, setPhase] = useState(sim.phase)
   const phaseRef = useRef(sim.phase)
-  const [density, setDensity] = useState(1)
   const [eyeCycle, setEyeCycle] = useState(EYE_CYCLE)
-  const [groundKind, setGroundKind] = useState<'drawn' | 'photo' | 'eye'>('drawn')
 
   // The simulation moves on in step with the view's frames: it is stepped when the view reads it.
   const source = () => {
@@ -48,11 +39,9 @@ export function RaceDemoScreen() {
     sim.speed = speed
   }, [sim, speed])
 
-  const shownGap = gap ?? (selected ? Math.round(sim.gapOf(selected) ?? 0) : 0)
-
   return (
     <main className={styles.screen}>
-      <RaceView source={source} onFps={setFps} label="Race seen from behind the runner" framing={framing} density={density} photoTrail={groundKind === 'photo'} eyeTrail={groundKind === 'eye'} eyeCycle={eyeCycle} />
+      <RaceView source={source} onFps={setFps} label="Race seen from behind the runner" eyeCycle={eyeCycle} />
       <section className={styles.panel} aria-label="Debug panel">
         <header className={styles.panelHead}>
           <strong>Race view demo</strong>
@@ -88,93 +77,9 @@ export function RaceDemoScreen() {
               <span>{phase === 'segment' ? 'On the way…' : phase === 'aid-station' ? 'At the aid station' : ''}</span>
             </div>
             <label>
-              Ground
-              <select
-                value={groundKind}
-                onChange={(e) => {
-                  const kind = e.target.value as 'drawn' | 'photo' | 'eye'
-                  setGroundKind(kind)
-                  // A narrow trail holds fewer runners (owner, 30 November 2026).
-                  if (kind !== 'drawn') {
-                    while (sim.ids.length > PHOTO_TRAIL_RIVALS) sim.remove()
-                    setIds(sim.ids)
-                    setSelected(sim.ids[0] ?? null)
-                  }
-                }}
-              >
-                <option value="drawn">Meadow and trail textures</option>
-                <option value="photo">Photo trail, from above</option>
-                <option value="eye">Photo trail, eye level (loops)</option>
-              </select>
+              Picture loops every {eyeCycle} m
+              <input type="range" min={1} max={15} step={0.5} value={eyeCycle} onChange={(e) => setEyeCycle(Number(e.target.value))} />
             </label>
-            {groundKind === 'eye' && (
-              <label>
-                Picture loops every {eyeCycle} m
-                <input type="range" min={1} max={15} step={0.5} value={eyeCycle} onChange={(e) => setEyeCycle(Number(e.target.value))} />
-              </label>
-            )}
-            <label>
-              Forest density {Math.round(density * 100)}%
-              <input type="range" min={0} max={200} step={5} value={Math.round(density * 100)} onChange={(e) => setDensity(Number(e.target.value) / 100)} />
-            </label>
-            <label>
-              Runner size {Math.round((1 - framing.headTop) * 100)}% of the screen
-              <input
-                type="range"
-                min={20}
-                max={75}
-                step={1}
-                value={Math.round((1 - framing.headTop) * 100)}
-                onChange={(e) => setFraming({ ...framing, headTop: 1 - Number(e.target.value) / 100 })}
-              />
-            </label>
-            {ids.length > 0 && (
-              <>
-                <label>
-                  Rival
-                  <select
-                    value={selected ?? ''}
-                    onChange={(e) => {
-                      setSelected(e.target.value)
-                      setGap(null)
-                    }}
-                  >
-                    {ids.map((id) => (
-                      <option key={id} value={id}>
-                        {id}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Gap {shownGap} m {gap === null ? '(running)' : '(held)'}
-                  <input
-                    type="range"
-                    min={GAP_MIN}
-                    max={GAP_MAX}
-                    step={1}
-                    value={shownGap}
-                    onChange={(e) => {
-                      const value = Number(e.target.value)
-                      setGap(value)
-                      if (selected) sim.setGap(selected, value)
-                    }}
-                  />
-                </label>
-                <p className={styles.hint}>Negative gap: ahead of you. Positive: behind.</p>
-                {gap !== null && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (selected) sim.setGap(selected, null)
-                      setGap(null)
-                    }}
-                  >
-                    Let it run
-                  </button>
-                )}
-              </>
-            )}
           </div>
         )}
       </section>

@@ -1,9 +1,11 @@
 # Race seen from behind: demo (24 November 2026)
 
-A prototype of the race screen seen from behind the runner, from the owner's brief: the trail runs
-to the horizon, trees and rocks grow and slide to the sides as they come near, the mountains stay
-almost still, and rivals can be added and removed at any time. It is a separate screen and does not
-touch the game's races.
+A prototype of the race screen seen from behind the runner, from the owner's brief. Since
+7 December 2026 (owner: one way only, everything else cleaned out) the scene is the owner's
+eye-level picture in three layers: the sky and far hills still, the tree line coming nearer slowly,
+the trail growing and starting again every few metres. Over it the engine draws only the aid
+station, four rivals and the player, at 50% of the screen's height. It is a separate screen and does
+not touch the game's races.
 
 ## How to run it
 
@@ -13,23 +15,15 @@ touch the game's races.
   `/race-demo`.
 
 **Debug panel (top left):**
-- **Speed:** the player's speed in m/s; 0 stops the runner.
-- **Forest density:** more or fewer pines, bushes and grass, down to none (100% as designed).
-- **Ground:** the meadow and trail textures, the **photo trail from above** (one photo for the
-  trail and its sides), or the **photo trail at eye level** (one picture that loops); switching to
-  either photo keeps five rivals.
+- **Speed:** the player's speed in m/s; 0 stops the runner (and the picture).
 - **Run to the aid station (6 s):** plays a segment (see below); **Leave the aid station** runs on.
-- **Picture loops every … m:** with the eye-level picture, how many metres run before it starts again.
-- **Runner size:** how much of the screen's height the player takes (50% by default, the owner's
-  choice of 28 November 2026; it was 60%), from the top of the head to the
-  bottom edge, which cuts the legs at mid-thigh (owner, 24 November 2026: like the reference GIF, but
-  smaller). The camera moves to match.
-- **Rivals:** the demo starts with eight, one for each sex and skin tone, or more when a sex has
-  more than four shirts or pairs of shoes, so every kit is on someone (`startingCast`).
-- **Rival + Gap:** holds the selected rival at a gap. Negative means ahead, positive means behind.
-  **Let it run** releases it.
+- **Picture loops every … m:** how many metres run before the trail's picture starts again (5 m).
 - **fps:** frames per second, measured by the view.
 - **Hide:** folds the panel away.
+
+Fixed (owner, 7 December 2026): the scene (no other ground, no forest, no clip), the runner at 50%
+of the screen's height (from the top of the head to the bottom edge, which cuts the legs at
+mid-thigh), and four rivals (`DEMO_RIVALS`), men and women in turn, who come and go.
 
 ## Segments and aid stations
 
@@ -44,11 +38,11 @@ until the aid-station report takes over. The last segment will end at a finish a
   works it out from the speed; the real race will give the same thing.
 - **Drawing (`aidStation.ts`):** on the right of the trail a tent with a table and a volunteer, on
   the left a sign with the label. The runner stops 1.6 m short of the table's front, so the whole
-  aid station shows ahead. Trees, bushes and rocks are kept 3 m before and 7 m after it.
+  aid station shows ahead.
 - **Art:** coded drawings until the owner's cut-outs exist (transparent, golden-hour light):
   `scene/aid-tent` (tent with its table, from the front or slightly from the side; 2.5 m tall,
   standing on the right of the trail), `scene/volunteer-1` (1.7 m), `scene/aid-flags` (the sign or
-  flags on the left, 2.2 m). Each is cut to its drawing like the decor, so margins do not matter.
+  flags on the left, 2.2 m). Each is cut to its drawing, so margins do not matter.
 - **Sponsors (owner, 29 November 2026):** `aidStation.sponsors = { main, second }`, to be set per
   race in Trail Studio. The main sponsor goes on the tent's valance, the second on the table's
   cloth. A sponsor with a logo at `scene/sponsors/{name in lower case, words joined by -}` (e.g.
@@ -63,20 +57,6 @@ until the aid-station report takes over. The last segment will end at a finish a
   changes, the areas must be measured again. The
   demo shows the placeholders "Main sponsor" and "2nd sponsor".
 
-## A clip as the background (`videoBackdrop.ts`)
-
-The panel no longer offers it (owner, 1 December 2026: the picture that loops replaces it, and
-adding or removing rivals went with it); the engine keeps it (`RaceView`'s `video`).
-
-With a clip, the engine draws it over the whole screen (covering it without stretching) in place of
-the sky, hills, ground, trail and scenery; the runners and the aid station are drawn on top as
-usual, and the trail runs straight (a clip's bends are its own). The clip loops and follows the
-runner's speed: it plays as filmed at 3.2 m/s (`CLIP_SPEED`), faster or slower between 0.25× and
-2.5×, and stops at a standstill (at the aid station). For the runners to sit right on it, a clip
-should be filmed from behind a runner at head height (about 1.7 m), looking along a straight or
-gently bending trail, at a steady jogging pace, with nobody on the trail, 6–10 seconds long and
-starting and ending alike so it loops, 16:9, mp4 (H.264) or webm.
-
 ## How it is built
 
 Everything is in `src/features/race-demo/`. It uses plain 2D canvas, with no new library.
@@ -84,26 +64,22 @@ Everything is in `src/features/race-demo/`. It uses plain 2D canvas, with no new
 | File | What it does |
 |---|---|
 | `types.ts` | The state the view draws: `{ speed, runners: [{ id, gapMetros, appearance }], player: { appearance } }`. |
-| `projection.ts` | The pseudo-3D camera. scale = FOCAL / z; a rival's z = player's z − gap; things fade in from the horizon and out near the lens; the trail's slow bends. The camera's height and the player's depth follow from the framing (where the head sits and where the bottom edge cuts the legs). |
-| `world.ts` | The scenery as a fixed pool (pines, bushes, rocks, grass, pebbles). Pieces that pass the camera go back to the horizon; none are created or destroyed per frame. Rivals ease their gap and fade in and out. |
+| `projection.ts` | The pseudo-3D camera. scale = FOCAL / z; a rival's z = player's z − gap; things fade in from the horizon and out near the lens. The camera's height and the player's depth follow from the framing (where the head sits and where the bottom edge cuts the legs); its horizon is the picture's. |
+| `eyeTrail.ts` | The scene's layers: where they go on screen, how much the trail and the tree line have grown at a distance run. |
+| `sceneArt.ts` | Prepares the three layers once (and the trail's copy with faded edges). |
+| `world.ts` | Rivals as drawn: they ease their gap, keep a side of the trail and fade in and out. |
 | `runnerRig.ts` | **Animation only:** a pose from a stride phase that follows the speed: which drawn frame to show (one per quarter stride), the bounce and the hip sway. |
 | `backSprites.ts` | The runner's art: finds each layer's pictures per frame (mirroring frames 1 and 2 for 3 and 4), and puts each look together once per size, so a runner costs one picture per frame. |
 | `drawRunner.ts` | **Drawing only:** draws a runner from behind from a pose: the art's frame moved by the bounce and sway, or coded shapes while there is no body art. |
-| `raceView.ts` | The engine: the frame loop and the layers. Sky and mountains, then the far forest, then the ground and trail, then scenery, rivals and player sorted by depth, then the light. |
+| `aidStation.ts`, `decorArt.ts` | The aid station: the tent, volunteer, flags and sponsors (the owner's cut-outs, else coded drawings). |
+| `raceView.ts` | The engine: the frame loop; the scene's layers, then the aid station, rivals and player sorted by depth, then the light. |
 | `RaceView.tsx` | The React component. It reads its state from a `source()` function once per frame, so React does not render each frame. |
 | `simulation.ts` | The made-up race for the demo. The real race simulation replaces it by giving `RaceView` the same state. |
 | `RaceDemoScreen.tsx` | The `/race-demo` screen and its debug panel. |
 
-**Performance:**
-- The scenery is about 100 pieces from one pool, and the sort reuses one list.
-- The sky, mountains and far forest are drawn once per screen size.
-- The canvas is drawn at no more than 1.5× pixel density (`maxPixelRatio`).
-- Results:
-  - **Desktop browser:** 60 fps with 10 rivals.
-  - **Headless test browser** (no GPU, CPU slowed 4×): 17–25 fps. The canvas calls themselves take
-    about 0.3 ms per frame; the time goes into painting the pixels in software.
-  - **Real phone:** not tested yet, mid-range Android included. Open `/race-demo` and watch the fps
-    counter.
+**Performance:** the scene is three pictures (four while the trail's next start fades in) and up to
+six runners a frame; the canvas is drawn at no more than 1.5× pixel density (`maxPixelRatio`).
+60 fps in the headless test browser at phone size.
 
 ## Where the final art goes
 
@@ -113,108 +89,33 @@ drawing.
 
 ### Scene
 
-**`decor/<kind>-<n>`:** scenery pieces on a transparent background, uploaded in Trail Studio ›
-Races › Motor.
-- `<kind>` is `pine`, `rock`, `bush` or `grass`.
-- `<n>` is the variant: 0, 1 or 2. A kind with fewer drawn variants than 3 reuses the ones drawn,
-  so one pine fills the whole forest; a kind with none keeps its coded drawing.
-- The engine cuts each picture to its opaque part, so empty margins in the file do not matter: the
-  bottom of the drawing stands on the ground, at its horizontal centre. It keeps the picture at most
-  640 px tall, so large files cost no more to draw.
-- Height comes from the pool's sizes (pines 5–13 m, bushes 0.4–1 m, rocks 0.25–1.1 m); width comes
-  from the picture's proportions.
-- Owner, 30 November 2026: a forest. 110 pines (trees of every kind uploaded), 50 bushes and 50
-  grass tufts, all drawings of a kind used however many there are (`variant` is any number, taken
-  modulo the drawings); pines at least 3.5 m from the trail's centre and fading out before the lens
-  (from 4.5 m), bushes 1.9 m and rocks 1.8 m away, so none overlaps the trail or its runners; 8
-  pebbles on the trail. The demo's **Forest density** slider scales the pines, bushes and grass (25%
-  to 200%) to weigh the forest against frames per second. A decor picture with no transparency (a
-  photo, not a cut-out) is skipped for the next drawing of its kind. A clump of soil and roots drawn
-  at a tree's foot is cut off (`groundLine`: below the trunk's narrowest row in the bottom fifth, when
-  what is below spreads to more than 1.6 times as wide), and three tufts of the owner's grass are
-  drawn across each tree's foot nearer than 25 m, so trees grow out of the ground instead of standing
-  on it. Each picture is kept at most 512 px tall and halved down to 24 px; the
-  halving just taller than the item on screen is drawn, so far pieces are smooth instead of grainy.
-- Pebbles on the trail stay coded.
-- In the game (28 November 2026): `pine-0`, `bush-0` and `rock-0`, the owner's golden-hour
-  cut-outs.
+Three layers, all the same size (1080 × 1920, 9:16), laid one over the other with the trail's
+vanishing point on the horizon (`EYE_VANISH` in `eyeTrail.ts`; for the current layers (580, 830)):
 
-**`ground/meadow` and `ground/trail`:** ground textures photographed from above, with no
-transparency (owner, 28 November 2026). The engine lays them on the ground in perspective, one
-screen row (or, near the camera, a strip of rows) at a time: the meadow over the whole ground, the
-trail over the trail, the texture's centre on the trail's centre. They slide with the distance run,
-so the ground runs at the camera, and fade into the meadow's average colour toward the horizon,
-where a photo would only flicker. The trail is 1.7 m wide. The engine shrinks each photo to at most 1024 px wide; a texture that tiles
-seamlessly hides the joins, and the engine lays each photo four times, mirrored across and along, so even a
-photo that does not tile repeats with no seam (one width of the mirrored tile: 6 m of meadow,
-4.8 m of trail). For speed (owner, 28 November 2026: the textured ground took the demo to 48 fps)
-the ground is drawn at half the screen's resolution and stretched, and each texture keeps halved
-copies (mipmaps) for the far rows, so the distance is a smooth blend instead of flickering pixels.
-A lighter file only helps loading; the drawing cost is the same once it is shrunk. The owner's first two were uploaded as `decor/grass-0` (meadow) and
-`decor/grass-1` (dirt) and moved here by Claude.
+- **`scene/eye-back`:** the sky and far hills, opaque. Still.
+- **`scene/eye-treeline`:** the forest at the horizon, cut out (transparent around it). It comes
+  nearer at 8% of the trail's pace (owner, 1 December 2026: a quarter was dizzying) and eases back
+  while the trail's next start fades in, so it never jumps.
+- **`ground/eye-trail`:** the trail and its sides from a runner's eyes, see-through above. It grows
+  from its vanishing point, as the ground does when one walks toward it: over 5 m run (the panel's
+  "Picture loops every" changes it) it grows 1.5 times, which moves the ground 15 m ahead exactly as
+  far as the runner ran, and then starts again, the next start (with its edges faded, so they never
+  show as lines) fading in over the last 30% of each cycle. Faster running loops faster; standing
+  still, it stops. It is not real motion, only its feel: the near ground moves a little slower than
+  it should, the far ground a little faster.
 
-**`ground/photo-trail`:** an experiment (owner, 30 November 2026): a photo of a narrow, stony
-trail seen from straight above (1024 × 1024, the trail running up its middle), saved as a webp. It
-is the whole ground, trail and sides, in place of the meadow and trail textures (owner: one
-picture, not a trail and a meadow); the engine gives it its depth, like any ground texture. It
-spans 14 m across (the trail about 1.2 m of it), repeats ahead mirrored only along the trail, and
-side by side beyond 7 m each way. On it the runners keep 35% of their usual distance from the
-trail's middle. Photos taken at eye level do not work: their own perspective would have to be
-undone first, and the ground next to the camera is missing from them.
+The engine's horizon is the picture's, so the layers are cut as little as can be. They are only
+scaled, never stretched: as small as covers the screen, so on a tall phone the sides are cut, and on
+a wide screen the top and bottom. The trail runs straight. While a layer loads, plain colours.
 
-**`ground/eye-trail`:** the eye-level trail (owner, 30 November 2026: simpler for the engine and
-for the art, the trail designed whole in one picture): a picture of a straight trail seen from a
-runner's eyes, its sides and its grass and rocks its own. The engine adds only the sky, the hills, a
-few trees (at least 5 m from the trail, gone 9 m from the camera) and the runners, and the trail
-runs straight (no bends). The picture's vanishing point goes on the horizon, in the middle; it is
-sized to cover the screen (only scaled, never stretched).
-To run, it grows from its vanishing point, as the ground does when one walks toward it: over 5 m
-run (owner: several metres; the panel's "Picture loops every" changes it) it grows 1.5 times, which
-moves the ground 15 m ahead exactly as far as the runner ran, and then starts again, the next start
-fading in over the last 30% of each cycle. The longer the cycle, the farther the matched ground.
-Faster running loops faster; standing still, it stops. The ground near the camera moves a little
-slower than it should, the far ground a little faster: it is not real motion, only its feel.
-For a new picture: a straight trail to a vanishing point in the middle of the picture's width and
-at (or just above) its top edge, ground only (the engine draws the sky), any size; its vanishing
-point and camera are in `eyeTrail.ts` (`EYE_VANISH`, `EYE_CAMERA`). The current one is the owner's
-picture of 30 November 2026, 1376 × 768, horizon and vanishing point at (690, 12). (Replaced by the layers below.) It is drawn
-whole, only scaled (never stretched one way more than the other); on a screen narrower than the
-picture its sides are cut. The next start, fading in, has its edges faded, so they never show as
-lines.
+**Guide for new layers** (1080 × 1920): horizon and vanishing point at (540, 768), 40% (then
+`EYE_VANISH` changes to match); sky and hills opaque down to y = 820; trees from y = 620 (tops) to
+800 (foot); the trail see-through above about y = 700; nothing important outside x = 97 to 983
+(tall phones cut the sides).
 
-**The whole view in one picture** (owner, 1 December 2026): a picture with its own sky and far hills
-above its horizon works the same way. When its horizon (`EYE_VANISH.y`) is lower than 5% of its
-height, the engine draws no sky, hills or far forest of its own, sizes the picture to cover the
-screen above the horizon too, and the whole picture grows and starts again; the engine adds only the
-trees (the forest density, down to none) and the runners.
-
-**The eye-level view in layers** (owner, 1 December 2026), all three the same size (1080 × 1920,
-9:16), laid one over the other with the trail's vanishing point (580, 830) on the horizon:
-`scene/eye-back` (sky and far hills, still), `scene/eye-treeline` (the forest at the horizon,
-cut out; it comes nearer at 8% of the trail's pace (owner: a quarter was dizzying) and eases back while the trail's next start
-fades in, so it never jumps) and `ground/eye-trail` (the trail and its sides, see-through above;
-it grows and starts again). With `scene/eye-back` the engine draws no sky or hills of its own. In this mode
-the engine's horizon moves to the picture's (43% of the screen's height instead of 38%), so the
-layers are cut as little as can be. They are only scaled, never stretched: as small as covers the
-screen. Guide for new layers (1080 × 1920): horizon and vanishing point at (540, 768), 40%; sky and
-hills opaque down to y = 820; trees from y = 620 (tops) to 800 (foot); the trail see-through above
-about y = 700; nothing important outside x = 97 to 983 (tall phones cut the sides).
-
-**`scene/mountains`:** the far hills, on the horizon. A picture without transparency is taken as
-painted on white: the engine turns the white into sky (the mist becomes a thin veil) and cuts the
-picture to the drawing. It stands on the horizon, at most three quarters of the sky's height, side
-by side and mirrored every other one when it is narrower than the screen, and drifts a little on
-bends. With it, the coded ridges and the coded far forest step aside; the sky stays the coded
-gradient with the sun.
-
-**`scene/sky`:** the owner's sky (30 November 2026), with no transparency: it covers the sky down
-to a little below the horizon, a fifth wider than the screen so it drifts on bends, and the hills
-stand on it. Without it, the coded gradient and sun.
-
-**Shadows:** each pine, bush and rock casts a soft round shadow at its foot (a share of its width,
-flattened like the ground at its depth), so it stands on the ground instead of floating.
-
-**Not yet wired:** `scene/forest` (the hills' picture already has its forest).
+**No longer used** (7 December 2026; the files stay until the owner removes them in Trail Studio):
+`decor/*` (pines, bushes, rocks, grass), `ground/meadow`, `ground/trail`, `ground/photo-trail`,
+`scene/mountains`, `scene/sky`, and clips in `video/`.
 
 ### Runner, seen from behind
 
@@ -292,10 +193,9 @@ in the names any more. Trail Studio uploads with `_back` at the end of the name
   hair for their skin tone (`headFor`, going round the hairs of that tone); men rivals still run
   bald.
 - The demo's player is tone 3 with the hair, the level 3 tank top and the first men's shoes. The
-  demo starts with the whole cast: eight rivals (more when there are more kits than four per sex), one for each sex and skin tone, close ahead in a
-  staggered line, bald until the hair is ready. Each rival wears the next shirt and the next pair of
-  shoes of their sex (owner, 28 November 2026), so the cast shows every kit uploaded; a new kit in
-  the art folder joins the round with no code change.
+  demo runs four rivals (owner, 7 December 2026: three or four, no more), men and women in turn,
+  close ahead in a staggered line at first. Each wears the next shirt and the next pair of shoes of
+  their sex, going round the kits uploaded (with four rivals not every kit shows).
 
 **Appearance ids:** the demo's rivals still carry placeholder ids (`red`, `short-dark`…) with no
 art. When this view is connected to the game, the appearance will use the avatar's ids (sex, skin,

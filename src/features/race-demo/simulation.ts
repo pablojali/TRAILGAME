@@ -23,15 +23,8 @@ export function kitsFor(folder: 'clothing' | 'footwear', sex: 'men' | 'women'): 
   return names.filter((name) => name.includes(`_${sex}_${item}`)).sort((a, b) => level(a) - level(b) || a.localeCompare(b))
 }
 
-/**
- * How many rivals the demo starts with: eight (one for each sex and skin tone), or more when a sex
- * has more shirts or shoes than four runners can wear, so every kit is on someone (owner,
- * 28 November 2026). Men and women alternate, so it is twice the most kits of one sex.
- */
-export function startingCast(): number {
-  const most = Math.max(...(['men', 'women'] as const).flatMap((sex) => [kitsFor('clothing', sex).length, kitsFor('footwear', sex).length]))
-  return Math.max(8, 2 * most)
-}
+/** How many rivals the demo runs with (owner, 7 December 2026: three or four, no more). */
+export const DEMO_RIVALS = 4
 
 /**
  * The hair seen from behind for a sex and skin tone (`runner/heads/lvl1_women_head_tone3`…), the k-th
@@ -90,8 +83,6 @@ interface SimRival {
   gap: number
   /** This rival's speed minus a steady 3.2 m/s, metres per second; wanders over time. */
   pace: number
-  /** Held at its gap by the debug slider. */
-  pinned: boolean
   appearance: RunnerAppearance
 }
 
@@ -144,11 +135,10 @@ export class RaceSimulation {
   private readonly random: () => number
 
   /**
-   * The demo starts with the whole cast (owner, 26 November 2026): one rival for each sex and skin
-   * tone (and for each kit, `startingCast`), close ahead in a staggered line within 40 m so all show
-   * at once, then free to come and go.
+   * The demo's rivals (`DEMO_RIVALS`), men and women in turn, close ahead in a staggered line within
+   * 40 m so all show at once, then free to come and go.
    */
-  constructor(seed = 11, rivals = startingCast()) {
+  constructor(seed = 11, rivals = DEMO_RIVALS) {
     this.random = seededRandom(seed)
     for (let i = 0; i < rivals; i++) {
       const id = this.add()
@@ -161,12 +151,8 @@ export class RaceSimulation {
     return this.rivals.map((r) => r.id)
   }
 
-  gapOf(id: string): number | undefined {
-    return this.rivals.find((r) => r.id === id)?.gap
-  }
-
   /** Adds a rival far ahead (it appears out of the distance) or, now and then, coming from behind. */
-  add(): string {
+  private add(): string {
     const pick = <T>(list: readonly T[]): T => list[Math.floor(this.random() * list.length)]!
     const n = this.next++
     const sex = n % 2 === 0 ? 'women' : 'men'
@@ -177,7 +163,6 @@ export class RaceSimulation {
       id: `rival-${n}`,
       gap: fromBehind ? 12 + this.random() * 10 : -(12 + this.random() * 70),
       pace: fromBehind ? 0.4 + this.random() * 0.3 : (this.random() - 0.5) * 0.6,
-      pinned: false,
       appearance: {
         // Men and women in turn, the skin tones 1 to 4 in pairs, so eight rivals are the whole cast
         // (owner art of 26 November 2026). Each wears the next shirt and the next pair of shoes of
@@ -196,20 +181,6 @@ export class RaceSimulation {
     }
     this.rivals.push(rival)
     return rival.id
-  }
-
-  /** Removes a rival (the last one when no id is given). */
-  remove(id?: string): void {
-    const index = id === undefined ? this.rivals.length - 1 : this.rivals.findIndex((r) => r.id === id)
-    if (index >= 0) this.rivals.splice(index, 1)
-  }
-
-  /** Puts a rival at a gap and holds it there (debug slider), or lets it run again. */
-  setGap(id: string, gap: number | null): void {
-    const rival = this.rivals.find((r) => r.id === id)
-    if (!rival) return
-    rival.pinned = gap !== null
-    if (gap !== null) rival.gap = Math.max(GAP_MIN, Math.min(GAP_MAX, gap))
   }
 
   /** Runs a segment to the next aid station at the current speed (at least a jog). */
@@ -241,7 +212,6 @@ export class RaceSimulation {
       this.speed = segmentSpeed(this.segment.speed, this.segment.t)
     }
     for (const rival of this.rivals) {
-      if (rival.pinned) continue
       rival.pace = Math.max(-0.8, Math.min(0.8, rival.pace + (this.random() - 0.5) * 0.6 * dt))
       rival.gap += (this.speed - (RIVAL_BASE_SPEED + rival.pace)) * dt
       // Out of sight at either end, a rival turns around in the field so it comes back.

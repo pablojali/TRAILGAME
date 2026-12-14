@@ -986,6 +986,15 @@ Fitness 0 by week 6:
   not started within 5 s. Format and naming: `assets/race/clips/README.md`. The server step is
   sent once from the tap; the clip only delays showing its result. The screen also waits for the
   last step before moving to the result, so the level-up note reaches the result screen.
+- **Launch screen** (owner design, 14 December 2026): the logo in the middle over a blurred, dimmed
+  picture, "Trail Manager" and its tagline, a loading bar with its percentage, and the version below
+  (`Version 0.1.0 · build a1b2c3d`: package.json's version and the commit's short id, from
+  `vite.config.ts`). `index.html` shows it at once, before the game's code arrives ("Getting the
+  latest version…", up to 60%), in the player's language (Settings, else the browser's).
+  `src/app/LaunchScreen.tsx` keeps it while the career loads ("Loading your career…", on to 95%).
+  The words of `index.html` are checked against `launch.*` in the locales by
+  `LaunchScreen.test.tsx`. Pictures: `assets/ui/brand/logo-320.webp` and `launch-bg.webp`, small
+  copies of the logo and the dashboard's picture.
 - **Position badge in NPC races** (owner request, 5 December 2026): `PositionBadge`
   (`features/races/PositionBadge.tsx`) keeps the player's place fixed on the right side of the live
   segment and of the aid station. During the segment, each change of place pops up a green +n or a

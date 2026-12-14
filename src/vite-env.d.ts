@@ -10,3 +10,7 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv
 }
+
+/** package.json's version and the build's short commit id (vite.config.ts), for the launch screen. */
+declare const __APP_VERSION__: string
+declare const __APP_BUILD__: string

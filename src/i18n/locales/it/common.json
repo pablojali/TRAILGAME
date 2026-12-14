@@ -276,5 +276,8 @@
   "chat.card.level": "Livello {level}",
   "chat.card.xp": "{xp} XP",
   "chat.card.visit": "Visita il Base Camp",
-  "chat.card.missing": "{name} non è più nel gioco."
+  "chat.card.missing": "{name} non è più nel gioco.",
+  "launch.tagline": "Carriera di trail running",
+  "launch.updating": "Scaricamento delle novità…",
+  "launch.version": "Versione {version} · build {build}"
 }

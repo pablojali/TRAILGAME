@@ -11,7 +11,7 @@ grant usage on schema public to anon, authenticated, service_role;
 
 create schema auth;
 grant usage on schema auth to anon, authenticated, service_role;
-create table auth.users (id uuid primary key, is_anonymous boolean not null default true);
+create table auth.users (id uuid primary key, is_anonymous boolean not null default true, email text);
 
 -- As in Supabase: the user id from the request's JWT claims.
 create function auth.uid() returns uuid language sql stable as $$

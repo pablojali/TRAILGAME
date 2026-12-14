@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 DB=""
 trap '[ -n "$DB" ] && dropdb --if-exists "$DB"' EXIT
 run() { psql -X -q -v ON_ERROR_STOP=1 -d "$DB" -f "$1"; }
-for test in supabase/tests/*.test.sql; do
+for test in ${DB_TESTS:-supabase/tests/*.test.sql}; do
   DB="trailgame_test_$$"
   createdb "$DB"
   run supabase/tests/supabase_stub.sql

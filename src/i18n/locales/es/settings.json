@@ -20,5 +20,8 @@
   "cloud.syncing": "Guardando en la nube…",
   "cloud.pending": "Guardado en este dispositivo; guardado en la nube pendiente (se reintentará)",
   "cloud.conflict": "Tu dispositivo y la nube tienen carreras distintas: elige una",
-  "cloud.error": "Guardado en la nube no disponible; guardado en este dispositivo"
+  "cloud.error": "Guardado en la nube no disponible; guardado en este dispositivo",
+  "settings.privacy": "Privacidad",
+  "settings.shareStats": "Compartir estadísticas de juego",
+  "settings.shareStatsHint": "Cuántas veces y cuánto tiempo juegas, ligado a tu corredor, para mejorar el juego."
 }

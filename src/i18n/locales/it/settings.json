@@ -20,5 +20,8 @@
   "cloud.syncing": "Salvataggio online…",
   "cloud.pending": "Salvato su questo dispositivo; salvataggio online in sospeso (verrà ritentato)",
   "cloud.conflict": "Il dispositivo e il salvataggio online hanno carriere diverse: scegline una",
-  "cloud.error": "Salvataggio online non disponibile; salvato su questo dispositivo"
+  "cloud.error": "Salvataggio online non disponibile; salvato su questo dispositivo",
+  "settings.privacy": "Privacy",
+  "settings.shareStats": "Condividi le statistiche di gioco",
+  "settings.shareStatsHint": "Quante volte e quanto a lungo giochi, legato al tuo corridore, per migliorare il gioco."
 }

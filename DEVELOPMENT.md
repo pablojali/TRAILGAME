@@ -1509,6 +1509,11 @@ Acceptance criteria:
 
 ### M7 — Android app: hybrid assets, launch screen and offline play (owner decisions, 6 December 2026)
 
+**First step done (14 December 2026): the tester app** (docs/ANDROID.md). A Capacitor shell opening
+the game on Cloudflare Pages, with the native splash, the game's launch screen and every merged
+change on the next launch. Its APK is built by `.github/workflows/android.yml` and published to the
+"testers" release. The hybrid assets and offline play below are still to do.
+
 **Goal:** the Android app (Capacitor, after M6) opens fast, keeps up with what the owner publishes in
 Trail Studio without a store release each time, and lets the player train and run NPC races without
 a connection, with no way to cheat.

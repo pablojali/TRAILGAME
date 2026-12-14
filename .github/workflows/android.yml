@@ -1,0 +1,70 @@
+name: Android tester app
+
+# The Android app for testers (owner request, 14 December 2026): a Capacitor shell that opens the
+# game on Cloudflare Pages (capacitor.config.ts), so content and code reach testers without a new
+# APK. The APK only needs rebuilding when the shell itself changes; it is built on pull requests that
+# touch it (to check it) and published on main to the "testers" release, whose link stays the same:
+# https://github.com/pablojali/TRAILGAME/releases/download/testers/trail-manager.apk
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - 'capacitor.config.ts'
+      - 'package.json'
+      - '.github/workflows/android.yml'
+  pull_request:
+    paths:
+      - 'android/**'
+      - 'capacitor.config.ts'
+      - 'package.json'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      # The shell opens the published game; the local build is only its offline fallback page.
+      - run: npm run build
+      - run: npx cap sync android
+      # The same signing key every time, so a new APK installs over the last one: the base64 of a
+      # keystore in the repository secret ANDROID_DEBUG_KEYSTORE (password "android", alias
+      # "androiddebugkey", as Android's debug keys). Without it each build has its own key, and a tester
+      # must uninstall the old app first.
+      - name: Signing key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_DEBUG_KEYSTORE }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then mkdir -p ~/.android && echo "$KEYSTORE" | base64 -d > ~/.android/debug.keystore; fi
+      - name: Build the APK
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk trail-manager.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trail-manager-apk
+          path: trail-manager.apk
+      - name: Publish to the testers release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view testers >/dev/null 2>&1 || gh release create testers --prerelease --title "Trail Manager for testers" --notes "The Android app for testers. Install trail-manager.apk (allow installing from this source). The game inside updates by itself; a new APK is only needed when this release says so."
+          gh release upload testers trail-manager.apk --clobber
+          gh release edit testers --notes "The Android app for testers. Install trail-manager.apk (allow installing from this source). The game inside updates by itself each time it opens. This APK: version $(node -p "require('./package.json').version"), build ${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7})."

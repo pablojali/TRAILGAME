@@ -41,11 +41,17 @@ here yet.
   was not linked (Settings › Account).
 - **With the secret:** a debug keystore stored as the repository secret `ANDROID_DEBUG_KEYSTORE`
   (its base64; password `android`, alias `androiddebugkey`) keeps the same key on every build.
-- **To make one (owner, once):**
+- **To make one (owner, once):** without Java, ask Claude Code to generate it and hand over the
+  base64 text, then do step 3. With Java:
   1. On a computer with Java: `keytool -genkeypair -keystore debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -validity 10000 -dname "CN=Android Debug"`.
   2. Then `base64 -w0 debug.keystore`.
   3. Paste the output in GitHub › Settings › Secrets and variables › Actions › New secret.
 - **Store release:** a Play Store version needs a real release key, kept off the repository.
+
+## Size
+
+The APK bundles only `android-shell/` (the "no connection" page shown by `server.errorPath`, a few
+KB), not the built game, so it stays a few MB.
 
 ## Known limits
 

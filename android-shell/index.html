@@ -1,0 +1,87 @@
+<!doctype html>
+<!--
+  The Android app's only bundled page (capacitor.config.ts webDir and server.errorPath). The app opens
+  the published game; this page shows only when it cannot load it (no connection). It stays tiny so
+  the APK does not carry a copy of the game. Texts follow the device language (en/es/fr/it/de).
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Trail Manager</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #0b0d0e;
+        color: #e9ecee;
+        font-family: system-ui, sans-serif;
+      }
+      main {
+        min-height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        padding: 24px;
+        box-sizing: border-box;
+        text-align: center;
+      }
+      img {
+        width: 128px;
+        height: 128px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 20px;
+      }
+      p {
+        margin: 0;
+        max-width: 320px;
+        color: #a9b0b5;
+        line-height: 1.4;
+      }
+      button {
+        margin-top: 8px;
+        padding: 12px 28px;
+        border: 0;
+        border-radius: 999px;
+        background: #e9ecee;
+        color: #0b0d0e;
+        font: inherit;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="logo.webp" alt="" />
+      <h1 id="title">No connection</h1>
+      <p id="body">Trail Manager needs the internet to load the game. Check your connection and try again.</p>
+      <button id="retry" type="button">Try again</button>
+    </main>
+    <script>
+      var GAME = 'https://trailgame-f01.pages.dev'
+      var TEXTS = {
+        en: ['No connection', 'Trail Manager needs the internet to load the game. Check your connection and try again.', 'Try again'],
+        es: ['Sin conexión', 'Trail Manager necesita internet para cargar el juego. Revisa tu conexión y vuelve a intentarlo.', 'Reintentar'],
+        fr: ['Pas de connexion', 'Trail Manager a besoin d’internet pour charger le jeu. Vérifie ta connexion et réessaie.', 'Réessayer'],
+        it: ['Nessuna connessione', 'Trail Manager ha bisogno di internet per caricare il gioco. Controlla la connessione e riprova.', 'Riprova'],
+        de: ['Keine Verbindung', 'Trail Manager braucht Internet, um das Spiel zu laden. Prüfe deine Verbindung und versuche es erneut.', 'Erneut versuchen'],
+      }
+      var lang = (navigator.language || 'en').slice(0, 2).toLowerCase()
+      var t = TEXTS[lang] || TEXTS.en
+      document.documentElement.lang = TEXTS[lang] ? lang : 'en'
+      document.getElementById('title').textContent = t[0]
+      document.getElementById('body').textContent = t[1]
+      document.getElementById('retry').textContent = t[2]
+      function retry() {
+        location.href = GAME
+      }
+      document.getElementById('retry').addEventListener('click', retry)
+      window.addEventListener('online', retry)
+    </script>
+  </body>
+</html>

@@ -1,0 +1,115 @@
+<!doctype html>
+<!--
+  The testers' download page (owner request, 14 December 2026), published by android.yml to the
+  Cloudflare Pages project trailmanager-descargas next to trail-manager.apk. The game's address
+  https://trailmanager.deuxdrapeaux.eu/descargas redirects here (public/_redirects). Texts follow the
+  device language (en/es/fr/it/de). %VERSION% is filled in by the workflow.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>Trail Manager · Android</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: #0b0d0e;
+        color: #e9ecee;
+        font-family: system-ui, sans-serif;
+      }
+      main {
+        max-width: 420px;
+        margin: 0 auto;
+        padding: 40px 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        text-align: center;
+      }
+      img {
+        width: 128px;
+        height: 128px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 24px;
+      }
+      .download {
+        display: inline-block;
+        padding: 14px 32px;
+        border-radius: 999px;
+        background: #e9ecee;
+        color: #0b0d0e;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .version {
+        color: #a9b0b5;
+        font-size: 13px;
+      }
+      ol {
+        text-align: left;
+        line-height: 1.5;
+        color: #c9cfd3;
+        padding-left: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="logo.webp" alt="" />
+      <h1>Trail Manager</h1>
+      <a class="download" id="download" href="trail-manager.apk" download>Download for Android</a>
+      <div class="version" id="version">%VERSION%</div>
+      <ol id="steps"></ol>
+    </main>
+    <script>
+      var TEXTS = {
+        en: ['Download for Android', [
+          'Download the APK and open it.',
+          'If asked, allow installing apps from this source.',
+          'If Play Protect warns about an unknown app: More details › Install anyway.',
+          'The game updates by itself each time you open it.',
+        ]],
+        es: ['Descargar para Android', [
+          'Descarga el APK y ábrelo.',
+          'Si te lo pide, permite instalar apps de este origen.',
+          'Si Play Protect avisa de una app desconocida: Más detalles › Instalar de todas formas.',
+          'El juego se actualiza solo cada vez que lo abres.',
+        ]],
+        fr: ['Télécharger pour Android', [
+          'Télécharge l’APK et ouvre-le.',
+          'Si demandé, autorise l’installation depuis cette source.',
+          'Si Play Protect signale une app inconnue : Plus de détails › Installer quand même.',
+          'Le jeu se met à jour tout seul à chaque ouverture.',
+        ]],
+        it: ['Scarica per Android', [
+          'Scarica l’APK e aprilo.',
+          'Se richiesto, consenti l’installazione da questa fonte.',
+          'Se Play Protect segnala un’app sconosciuta: Altri dettagli › Installa comunque.',
+          'Il gioco si aggiorna da solo ogni volta che lo apri.',
+        ]],
+        de: ['Für Android herunterladen', [
+          'Lade die APK herunter und öffne sie.',
+          'Falls gefragt, erlaube die Installation aus dieser Quelle.',
+          'Falls Play Protect vor einer unbekannten App warnt: Weitere Details › Trotzdem installieren.',
+          'Das Spiel aktualisiert sich bei jedem Öffnen von selbst.',
+        ]],
+      }
+      var lang = (navigator.language || 'en').slice(0, 2).toLowerCase()
+      var t = TEXTS[lang] || TEXTS.en
+      document.documentElement.lang = TEXTS[lang] ? lang : 'en'
+      document.getElementById('download').textContent = t[0]
+      var steps = document.getElementById('steps')
+      t[1].forEach(function (step) {
+        var li = document.createElement('li')
+        li.textContent = step
+        steps.appendChild(li)
+      })
+    </script>
+  </body>
+</html>

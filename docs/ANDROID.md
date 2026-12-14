@@ -1,7 +1,8 @@
 # Android app for testers (owner request, 14 December 2026)
 
 A Capacitor app (`android/`, `capacitor.config.ts`) that opens the game as published on Cloudflare
-Pages (`https://trailgame-f01.pages.dev`). It is the simple first step of milestone M7
+Pages at the owner's subdomain `https://trailmanager.deuxdrapeaux.eu` (a custom domain of the
+`trailgame` Pages project). It is the simple first step of milestone M7
 (DEVELOPMENT.md): the game lives on the server, so it needs a connection, and offline play is not
 here yet.
 
@@ -24,15 +25,22 @@ here yet.
 
 ## Getting the APK
 
-- **Link:** <https://github.com/pablojali/TRAILGAME/releases/download/testers/trail-manager.apk>
-  (the "testers" release; the repository is public).
+- **Download page:** <https://trailmanager.deuxdrapeaux.eu/descargas>, with the APK, install steps
+  and the version. The game's `public/_redirects` sends `/descargas` to the Cloudflare Pages project
+  `trailmanager-descargas`, which `android.yml` publishes from `downloads/`. It works with a private
+  repository. It needs two repository secrets: `CLOUDFLARE_API_TOKEN` (a token with
+  Account › Cloudflare Pages › Edit) and `CLOUDFLARE_ACCOUNT_ID`.
+- **Also:** <https://github.com/pablojali/TRAILGAME/releases/download/testers/trail-manager.apk>
+  (the "testers" release; only while the repository is public).
 - **When it is rebuilt:** the workflow `.github/workflows/android.yml` rebuilds and republishes it
-  when something under `android/`, `capacitor.config.ts` or `package.json` changes on main, or by
+  when something under `android/`, `android-shell/`, `downloads/`, `capacitor.config.ts` or
+  `package.json` changes on main, or by
   hand (Actions › Android tester app › Run workflow).
 - **Pull requests:** the APK of a pull request that changes those files is under that run's
   artifacts.
 - **Installing:** on the phone, open the link, allow installing from the browser when Android asks,
-  and install.
+  and install. If Play Protect warns about an unknown app: More details › Install anyway (it may
+  look stuck on "Installing…" while it scans).
 
 ## Signing
 
@@ -55,6 +63,9 @@ KB), not the built game, so it stays a few MB.
 
 ## Known limits
 
+- **Changing the game's address** (`server.url`) needs a new APK, and testers start a new session:
+  the WebView keeps a session per address, so link the account first (Settings › Account). Supabase
+  Auth must list the address too (docs/SUPABASE_SETUP.md).
 - **Google sign-in:** Google refuses sign-in inside an app's WebView. Use email and password to link
   an account in the app, or link with Google on the web first.
 - **Connection:** the app needs one to open (the M7 offline plan comes later).

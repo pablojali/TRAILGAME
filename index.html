@@ -5,13 +5,189 @@
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#121614" />
+    <meta name="theme-color" content="#0b0d0e" />
     <meta name="color-scheme" content="dark" />
     <meta name="description" content="Trail Manager — trail-running career management game." />
     <title>Trail Manager</title>
+    <!--
+      The launch screen (owner design, 14 December 2026): the logo in the middle, a loading bar and
+      the version below. It shows at once, before the game's code arrives; the game keeps the same
+      screen while it loads the career (src/app/LaunchScreen.tsx uses these classes).
+    -->
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #0b0d0e;
+      }
+      .launch {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 50% 44%, rgb(240 124 42 / 0.2), rgb(240 124 42 / 0) 38%),
+          radial-gradient(ellipse at 30% 18%, rgb(120 80 40 / 0.35), rgb(0 0 0 / 0) 55%),
+          linear-gradient(#17130f, #0b0d0e 70%);
+        color: #f3eee6;
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      }
+      .launch-bg {
+        position: absolute;
+        inset: -40px;
+        width: calc(100% + 80px);
+        height: calc(100% + 80px);
+        object-fit: cover;
+        filter: blur(14px) brightness(0.45) saturate(1.1);
+      }
+      .launch-shade {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 50% 42%, rgb(240 124 42 / 0.18), rgb(6 8 9 / 0.2) 35%, rgb(6 8 9 / 0.85) 80%);
+      }
+      .launch-centre {
+        position: absolute;
+        inset: 0 0 160px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        padding: 0 40px;
+      }
+      .launch-logo {
+        width: min(52vw, 220px);
+        height: auto;
+        filter: drop-shadow(0 10px 30px rgb(0 0 0 / 0.6)) drop-shadow(0 0 28px rgb(240 124 42 / 0.35));
+        animation: launch-breathe 3s ease-in-out infinite;
+      }
+      @keyframes launch-breathe {
+        50% {
+          transform: scale(1.03);
+        }
+      }
+      .launch-name {
+        margin: 10px 0 0;
+        font-size: 26px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        text-shadow: 0 2px 10px rgb(0 0 0 / 0.7);
+      }
+      .launch-tag {
+        margin: 0;
+        color: #f07c2a;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.32em;
+        text-align: center;
+        text-transform: uppercase;
+      }
+      .launch-load {
+        position: absolute;
+        right: 40px;
+        bottom: calc(96px + env(safe-area-inset-bottom));
+        left: 40px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        max-width: 520px;
+        margin: 0 auto;
+      }
+      .launch-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        color: #d9d2c6;
+        font-size: 13px;
+      }
+      .launch-row b {
+        color: #fff;
+        font-variant-numeric: tabular-nums;
+      }
+      .launch-bar {
+        height: 10px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: rgb(255 255 255 / 0.12);
+        box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.5);
+      }
+      .launch-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #c9571a, #f07c2a 60%, #ffb36b);
+        box-shadow: 0 0 14px rgb(240 124 42 / 0.7);
+        transition: width 0.25s linear;
+      }
+      .launch-version {
+        position: absolute;
+        right: 0;
+        bottom: calc(28px + env(safe-area-inset-bottom));
+        left: 0;
+        margin: 0;
+        color: rgb(243 238 230 / 0.55);
+        font-size: 12px;
+        letter-spacing: 0.04em;
+        text-align: center;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .launch-logo {
+          animation: none;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="launch" id="launch-static">
+        <img class="launch-bg" src="/assets/ui/brand/launch-bg.webp" alt="" />
+        <div class="launch-shade"></div>
+        <div class="launch-centre">
+          <img class="launch-logo" src="/assets/ui/brand/logo-320.webp" alt="" width="220" height="220" />
+          <p class="launch-name">Trail Manager</p>
+          <p class="launch-tag" id="launch-tag">Trail running career</p>
+        </div>
+        <div class="launch-load">
+          <div class="launch-row"><span id="launch-status">Getting the latest version…</span><b id="launch-step">0%</b></div>
+          <div class="launch-bar"><div class="launch-fill" id="launch-fill" style="width: 0%"></div></div>
+        </div>
+        <p class="launch-version" id="launch-version">Version %APP_VERSION% · build %APP_BUILD%</p>
+      </div>
+    </div>
+    <script>
+      // The launch screen's words in the player's language (Settings, else the browser's), and the
+      // bar moving while the game's code downloads. Kept in step with src/i18n/locales/*/common.json
+      // (launch.*) by src/app/LaunchScreen.test.tsx.
+      ;(function () {
+        var TEXTS = /* launch-texts */ {"en": {"tagline": "Trail running career", "updating": "Getting the latest version…", "version": "Version {version} · build {build}"}, "es": {"tagline": "Carrera de trail running", "updating": "Descargando novedades…", "version": "Versión {version} · build {build}"}, "fr": {"tagline": "Carrière de trail", "updating": "Téléchargement des nouveautés…", "version": "Version {version} · build {build}"}, "it": {"tagline": "Carriera di trail running", "updating": "Scaricamento delle novità…", "version": "Versione {version} · build {build}"}, "de": {"tagline": "Trailrunning-Karriere", "updating": "Neuigkeiten werden geladen…", "version": "Version {version} · Build {build}"}} /* end */
+        var locale = null
+        try {
+          locale = localStorage.getItem('trailgame.locale')
+        } catch (e) {}
+        if (!TEXTS[locale]) {
+          var languages = navigator.languages || [navigator.language || 'en']
+          for (var i = 0; i < languages.length && !TEXTS[locale]; i++) locale = String(languages[i]).split(/[-_]/)[0].toLowerCase()
+        }
+        if (!TEXTS[locale]) locale = 'en'
+        var text = TEXTS[locale]
+        document.documentElement.lang = locale
+        document.getElementById('launch-tag').textContent = text.tagline
+        document.getElementById('launch-status').textContent = text.updating
+        document.getElementById('launch-version').textContent = text.version.replace('{version}', '%APP_VERSION%').replace('{build}', '%APP_BUILD%')
+        // Up to 60% while the code downloads, slowing down as it goes; the game carries on from there.
+        var start = Date.now()
+        function step() {
+          var fill = document.getElementById('launch-fill')
+          if (!fill) return
+          var progress = Math.round(60 * (1 - Math.exp(-(Date.now() - start) / 1500)))
+          window.__launchProgress = progress
+          fill.style.width = progress + '%'
+          document.getElementById('launch-step').textContent = progress + '%'
+          setTimeout(step, 100)
+        }
+        step()
+      })()
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

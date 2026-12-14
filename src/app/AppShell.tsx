@@ -23,6 +23,7 @@ import { NAV_ITEMS } from './navigation'
 import { useImmersiveMode } from './immersive'
 import { useI18n } from '../i18n/i18n'
 import { usePresencePing } from '../features/basecamp/visits'
+import { LaunchScreen } from './LaunchScreen'
 import styles from './AppShell.module.css'
 
 export function AppShell() {
@@ -46,6 +47,16 @@ export function AppShell() {
 
   // Until a career exists the player is in a setup flow: no navigation, fixed-height layout.
   const inSetup = phase.kind !== 'playing'
+
+  // The launch screen while the career loads (owner design, 14 December 2026): full screen, no bars.
+  if (phase.kind === 'loading') {
+    return (
+      <>
+        <LaunchScreen />
+        <ConflictDialog />
+      </>
+    )
+  }
 
   // A new career meets its coach first (Trail Coach M1): full screen, no bars, until done or skipped.
   if (phase.kind === 'playing' && phase.state.coach?.welcomeDone === false) {
@@ -119,11 +130,6 @@ export function AppShell() {
           {phase.kind === 'playing' && <Outlet />}
           {phase.kind === 'incompatible' && <IncompatibleSaveScreen reason={phase.reason} />}
           {phase.kind === 'new-career' && <CareerCreationScreen replacing={phase.replacing} />}
-          {phase.kind === 'loading' && (
-            <p role="status" className={styles.loading}>
-              {t('shell.loading')}
-            </p>
-          )}
           {phase.kind === 'load-failed' && (
             <Screen title={t('shell.loadFailed')} description={t('shell.loadFailedDescription')} showDescription>
               <button type="button" className={`${button.button} ${button.primary}`} onClick={retryLoad}>

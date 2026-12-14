@@ -20,5 +20,8 @@
   "cloud.syncing": "Saving to the cloud…",
   "cloud.pending": "Saved on this device; cloud save pending (it will retry)",
   "cloud.conflict": "Your device and the cloud have different careers: choose one",
-  "cloud.error": "Cloud save unavailable; saved on this device"
+  "cloud.error": "Cloud save unavailable; saved on this device",
+  "settings.privacy": "Privacy",
+  "settings.shareStats": "Share play statistics",
+  "settings.shareStatsHint": "How often and how long you play, linked to your runner, so we can improve the game."
 }

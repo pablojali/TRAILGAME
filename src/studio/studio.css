@@ -1738,3 +1738,208 @@ button.danger {
   border-radius: 10px;
   background: var(--raised);
 }
+
+/* Analysis (owner request, 14 December 2026). */
+.analysis h2 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+.analysis h3 {
+  margin: 14px 0 6px;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.stats.two {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  margin-bottom: 10px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  text-align: center;
+}
+
+.statLabel {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.stat strong {
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.analysisCols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+.box {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.bars {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.bars td {
+  padding: 4px 6px;
+  border-top: 1px solid var(--line);
+}
+
+.barCell {
+  width: 45%;
+}
+
+.bar {
+  display: block;
+  min-width: 2px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--accent);
+}
+
+.chartLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.chartLegend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  vertical-align: middle;
+}
+
+.serieA {
+  background: var(--accent);
+}
+
+.serieB {
+  background: var(--green);
+}
+
+.serieC {
+  background: var(--gold);
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  gap: 4px;
+  height: 180px;
+}
+
+.dayCol {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 4px;
+}
+
+.dayCol small {
+  color: var(--muted);
+  font-size: 10px;
+  text-align: center;
+}
+
+.dayBars {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1px;
+}
+
+.dayBars span {
+  width: 30%;
+  min-height: 1px;
+  border-radius: 2px 2px 0 0;
+}
+
+.tableScroll {
+  overflow-x: auto;
+}
+
+.grid.compact td,
+.grid.compact th {
+  padding: 5px 6px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.grid tr.excluded td {
+  opacity: 0.5;
+}
+
+.grid tr.detailRow,
+.grid tr.detailRow:hover {
+  background: var(--bg);
+  cursor: default;
+}
+
+.grid tr.detailRow > td {
+  white-space: normal;
+}
+
+.playerDetail {
+  padding: 8px 4px 12px;
+}
+
+.plainList {
+  margin: 0;
+  padding: 0;
+  font-size: 12px;
+  list-style: none;
+}
+
+.plainList li {
+  padding: 3px 0;
+  border-top: 1px solid var(--line);
+}
+
+.seed {
+  color: var(--gold);
+  font-size: 11px;
+}
+
+.small-print {
+  font-size: 12px;
+}

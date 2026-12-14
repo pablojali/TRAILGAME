@@ -310,3 +310,38 @@ The Chat tab (administrators only, signed in as for the Majors) reviews the mess
 in the firepits and the Majors' rooms (keep, hide, or hide and ban the author from every chat), lists
 the banned runners (lift a ban), and edits the word filter. Its changes go straight to the database
 (no proposal). See `docs/CHAT.md`.
+
+## Analysis (14 December 2026)
+
+The Analysis tab (administrators only, signed in as for the Majors) shows how the public game is
+played. It refreshes every 30 seconds.
+
+- **What it shows:**
+  - Totals: players with and without an account, new players, visits, active players, playing now.
+  - Retention: came back, day 1, day 7 and day 30, in UTC days.
+  - Play time: total, per session, median and per player, with a table of sessions by length.
+  - Activity: the last 14 days.
+  - What players do: the server's actions by kind, and the equipment owned.
+  - NPC races: runs, average and best place, wins, average time and injuries per race.
+  - Majors: registered, ready, withdrew, finished and the best place of the game's players.
+  - Players: runner name, email or anonymous, level, started, last seen, active days, visits, time
+    played, trainings, races, coins and device.
+- **One player in detail** (click a row): every race entry with place, time, day form, equipment,
+  rewards and the engine's seeds: `raceId|entryId|enteredAt` for the day's form and
+  `raceId|entryId|startedAt` for the field. Also their Majors, their latest actions and their sessions.
+- **Leave out / Count again:** removes an account (testers, the owner) from every figure. It stays
+  in the list, and its game stops sending sessions. This is the only change made from this tab.
+
+**Where the data comes from:**
+- Most of it is the game's own data (careers, actions, race entries, Majors).
+- Visits and play time come from `analytics_sessions`: the game sends one row per session (when it
+  opens, then about once a minute) through `analytics_track`, from `src/app/playStats.ts`.
+- A second counts as played when the game is shown and the player tapped, clicked or typed in the
+  last 3 minutes.
+- Nothing is sent from the dev server, automated browsers, or when the player turned off
+  Settings › Privacy › "Share play statistics" (kept on that device).
+
+**Access:** nobody reads the tables directly. Trail Studio reads them through `studio_analytics`,
+`studio_analytics_player` and `studio_analytics_exclude`, and the database checks the administrator.
+Migration: `supabase/migrations/20261214120000_analytics.sql`, tested by
+`supabase/tests/analytics.test.sql`.

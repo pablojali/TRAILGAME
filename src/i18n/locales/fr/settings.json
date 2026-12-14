@@ -20,5 +20,8 @@
   "cloud.syncing": "Enregistrement en ligne…",
   "cloud.pending": "Enregistré sur cet appareil ; sauvegarde en ligne en attente (nouvel essai automatique)",
   "cloud.conflict": "Ton appareil et la sauvegarde en ligne ont des carrières différentes : choisis-en une",
-  "cloud.error": "Sauvegarde en ligne indisponible ; enregistré sur cet appareil"
+  "cloud.error": "Sauvegarde en ligne indisponible ; enregistré sur cet appareil",
+  "settings.privacy": "Confidentialité",
+  "settings.shareStats": "Partager les statistiques de jeu",
+  "settings.shareStatsHint": "Combien de fois et combien de temps tu joues, lié à ton coureur, pour améliorer le jeu."
 }

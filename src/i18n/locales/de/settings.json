@@ -20,5 +20,8 @@
   "cloud.syncing": "Speichern in der Cloud…",
   "cloud.pending": "Auf diesem Gerät gespeichert; Cloud-Speicherung ausstehend (wird erneut versucht)",
   "cloud.conflict": "Dein Gerät und die Cloud haben unterschiedliche Karrieren: Wähle eine",
-  "cloud.error": "Cloud-Speicher nicht verfügbar; auf diesem Gerät gespeichert"
+  "cloud.error": "Cloud-Speicher nicht verfügbar; auf diesem Gerät gespeichert",
+  "settings.privacy": "Datenschutz",
+  "settings.shareStats": "Spielstatistiken teilen",
+  "settings.shareStatsHint": "Wie oft und wie lange du spielst, verknüpft mit deinem Läufer, um das Spiel zu verbessern."
 }

@@ -986,6 +986,9 @@ Fitness 0 by week 6:
   not started within 5 s. Format and naming: `assets/race/clips/README.md`. The server step is
   sent once from the tap; the clip only delays showing its result. The screen also waits for the
   last step before moving to the result, so the level-up note reaches the result screen.
+- **Play statistics and Studio Analysis** (owner request, 14 December 2026): the game sends one
+  row per session (platform, build, active seconds) for Trail Studio's Analysis tab, unless the
+  player turns it off in Settings › Privacy. See docs/STUDIO.md, "Analysis".
 - **Launch screen** (owner design, 14 December 2026): the logo in the middle over a blurred, dimmed
   picture, "Trail Manager" and its tagline, a loading bar with its percentage, and the version below
   (`Version 0.1.0 · build a1b2c3d`: package.json's version and the commit's short id, from

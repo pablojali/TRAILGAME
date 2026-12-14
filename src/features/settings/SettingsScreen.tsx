@@ -8,6 +8,7 @@ import { Screen, ScrollPanel } from '../../components/Screen'
 import { getAccountService, type AccountService } from '../../repositories/supabase/accountLinking'
 import { CLOUD_STATUS_TEXT } from '../../app/cloud/cloudText'
 import { AccountCard } from './AccountCard'
+import { setSharingStats, useSharingStats } from '../../app/playStats'
 import styles from './SettingsScreen.module.css'
 
 /**
@@ -23,6 +24,7 @@ export function SettingsScreen({ accountService = getAccountService() }: { accou
         <RunnerCard />
         {accountService && <AccountCard service={accountService} />}
         <CloudSaveCard />
+        {accountService && <PrivacyCard />}
         <ResetDemo />
       </ScrollPanel>
     </Screen>
@@ -63,6 +65,25 @@ function RunnerCard() {
       </label>
       <CountrySelect id={id} className={styles.select} value={country} onChange={(code) => setCountry(code)} />
       {!country && <p className={styles.muted}>{t('settings.chooseCountry')}</p>}
+    </Card>
+  )
+}
+
+/**
+ * Play statistics (owner request, 14 December 2026): the player can stop sending how often and how
+ * long they play (src/app/playStats.ts). Kept on this device. Hidden without Supabase.
+ */
+function PrivacyCard() {
+  const sharing = useSharingStats()
+  const id = useId()
+  const { t } = useI18n()
+  return (
+    <Card title={t('settings.privacy')}>
+      <label htmlFor={id} className={styles.check}>
+        <input id={id} type="checkbox" checked={sharing} onChange={(event) => setSharingStats(event.target.checked)} />
+        {t('settings.shareStats')}
+      </label>
+      <p className={styles.muted}>{t('settings.shareStatsHint')}</p>
     </Card>
   )
 }

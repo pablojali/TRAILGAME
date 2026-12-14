@@ -11,12 +11,14 @@ on:
     paths:
       - 'android/**'
       - 'capacitor.config.ts'
+      - 'android-shell/**'
       - 'package.json'
       - '.github/workflows/android.yml'
   pull_request:
     paths:
       - 'android/**'
       - 'capacitor.config.ts'
+      - 'android-shell/**'
       - 'package.json'
       - '.github/workflows/android.yml'
   workflow_dispatch:
@@ -40,8 +42,6 @@ jobs:
           distribution: temurin
           java-version: '21'
       - run: npm ci
-      # The shell opens the published game; the local build is only its offline fallback page.
-      - run: npm run build
       - run: npx cap sync android
       # The same signing key every time, so a new APK installs over the last one: the base64 of a
       # keystore in the repository secret ANDROID_DEBUG_KEYSTORE (password "android", alias

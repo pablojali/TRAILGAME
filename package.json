@@ -24,12 +24,15 @@
     "build:functions": "node scripts/build-functions.mjs"
   },
   "dependencies": {
+    "@capacitor/android": "8.6.2",
+    "@capacitor/core": "8.6.2",
     "@supabase/supabase-js": "2.118.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-router": "7.18.4"
   },
   "devDependencies": {
+    "@capacitor/cli": "8.6.2",
     "@eslint/js": "9.39.5",
     "@testing-library/jest-dom": "6.10.0",
     "@testing-library/react": "16.3.3",

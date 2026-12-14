@@ -1,10 +1,11 @@
 name: Android tester app
 
 # The Android app for testers (owner request, 14 December 2026): a Capacitor shell that opens the
-# game on Cloudflare Pages (capacitor.config.ts), so content and code reach testers without a new
-# APK. The APK only needs rebuilding when the shell itself changes; it is built on pull requests that
-# touch it (to check it) and published on main to the "testers" release, whose link stays the same:
-# https://github.com/pablojali/TRAILGAME/releases/download/testers/trail-manager.apk
+# game at https://trailmanager.deuxdrapeaux.eu (capacitor.config.ts), so content and code reach
+# testers without a new APK. The APK only needs rebuilding when the shell itself changes; it is built
+# on pull requests that touch it (to check it) and published on main to the download page
+# https://trailmanager.deuxdrapeaux.eu/descargas (the Cloudflare Pages project trailmanager-descargas,
+# which works with a private repository) and to the "testers" GitHub release.
 on:
   push:
     branches: [main]
@@ -12,6 +13,7 @@ on:
       - 'android/**'
       - 'capacitor.config.ts'
       - 'android-shell/**'
+      - 'downloads/**'
       - 'package.json'
       - '.github/workflows/android.yml'
   pull_request:
@@ -19,6 +21,7 @@ on:
       - 'android/**'
       - 'capacitor.config.ts'
       - 'android-shell/**'
+      - 'downloads/**'
       - 'package.json'
       - '.github/workflows/android.yml'
   workflow_dispatch:
@@ -31,6 +34,11 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      # Repository secrets for the download page: an API token with Account › Cloudflare Pages › Edit,
+      # and the account id. Without them the page is not published (the GitHub release still is).
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -68,3 +76,15 @@ jobs:
           gh release view testers >/dev/null 2>&1 || gh release create testers --prerelease --title "Trail Manager for testers" --notes "The Android app for testers. Install trail-manager.apk (allow installing from this source). The game inside updates by itself; a new APK is only needed when this release says so."
           gh release upload testers trail-manager.apk --clobber
           gh release edit testers --notes "The Android app for testers. Install trail-manager.apk (allow installing from this source). The game inside updates by itself each time it opens. This APK: version $(node -p "require('./package.json').version"), build ${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7})."
+      - name: Publish the download page
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && env.CLOUDFLARE_API_TOKEN != ''
+        run: |
+          mkdir site
+          cp downloads/index.html downloads/_headers android-shell/logo.webp trail-manager.apk site/
+          VERSION="Version $(node -p "require('./package.json').version") · build ${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7})"
+          sed -i "s|%VERSION%|${VERSION}|" site/index.html
+          npx --yes wrangler@4.169.1 pages project create trailmanager-descargas --production-branch main || true
+          npx --yes wrangler@4.169.1 pages deploy site --project-name trailmanager-descargas --branch main --commit-dirty=true
+          # The game's /descargas redirect (public/_redirects) points at this address.
+          for i in $(seq 10); do curl -fsSI -o /dev/null https://trailmanager-descargas.pages.dev/trail-manager.apk && exit 0; sleep 15; done
+          echo "The download page is not at trailmanager-descargas.pages.dev; fix public/_redirects." && exit 1

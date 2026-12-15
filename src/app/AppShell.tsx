@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import logoUrl from '../../assets/ui/brand/logo-128.png'
 import { getLevel } from '../domain/athlete/levels'
@@ -10,6 +10,8 @@ import { CareerCreationScreen } from '../features/career-setup/CareerCreationScr
 import { WelcomeScreen } from '../features/coach/WelcomeScreen'
 import { CoachGuide } from '../features/coach/CoachGuide'
 import { IncompatibleSaveScreen } from '../features/career-setup/IncompatibleSaveScreen'
+import { TrailerIntro } from '../features/career-setup/TrailerIntro'
+import { trailerSeen } from '../features/career-setup/trailer'
 import button from '../components/Button.module.css'
 import { Screen } from '../components/Screen'
 import { ConflictDialog } from './cloud/ConflictDialog'
@@ -36,6 +38,9 @@ export function AppShell() {
   // A live Sunday Major takes the whole screen: no bars (owner request, 15 November 2026).
   const immersive = useImmersiveMode()
   const previousPhase = useRef(phase.kind)
+  // The trailer plays once, on the first opening, before the runner is created (owner request, 15 December 2026).
+  const [trailerDone, setTrailerDone] = useState(trailerSeen)
+  const endTrailer = useCallback(() => setTrailerDone(true), [])
   // Visitors see the player at home while the game is open (owner design, 18 November 2026).
   usePresencePing(phase.kind === 'playing')
   usePlayStats(phase.kind === 'playing')
@@ -59,6 +64,8 @@ export function AppShell() {
       </>
     )
   }
+
+  if (phase.kind === 'new-career' && !trailerDone) return <TrailerIntro onDone={endTrailer} />
 
   // A new career meets its coach first (Trail Coach M1): full screen, no bars, until done or skipped.
   if (phase.kind === 'playing' && phase.state.coach?.welcomeDone === false) {

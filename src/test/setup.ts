@@ -16,6 +16,8 @@ if (typeof HTMLMediaElement !== 'undefined') {
 // vi.setSystemTime for deterministic Fitness decay.
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: T0 })
+  // The first-opening trailer (TrailerIntro) is taken as seen; its own tests clear this.
+  if (typeof localStorage !== 'undefined') localStorage.setItem('trailgame.trailerSeen', '1')
 })
 
 afterEach(() => {

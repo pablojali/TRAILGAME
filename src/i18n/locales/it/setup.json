@@ -1,8 +1,7 @@
 {
   "setup.runnerSex": "Sesso del corridore",
   "setup.createTitle": "Crea il tuo corridore",
-  "setup.step": "Nuova carriera · Passo {step} di {count}",
-  "setup.createHelp": "Ogni corridore inizia come completo, con tutti gli attributi a {value}. L'aspetto è solo estetico.",
+  "setup.createStep": "Crea il tuo corridore {step}/{count}",
   "setup.error.offline": "Impossibile raggiungere il server per creare la tua carriera. Controlla la connessione e riprova.",
   "setup.error.server-error": "Il server non ha potuto creare la tua carriera. Riprova.",
   "setup.error.cloud-career-exists": "Il tuo account ha già una carriera. La stiamo caricando su questo dispositivo.",
@@ -18,7 +17,7 @@
   "setup.replacing": "Iniziare una nuova carriera sostituirà la carriera salvata.",
   "setup.starting": "Avvio…",
   "setup.start": "Inizia la carriera",
-  "setup.signInPrompt": "Giochi già su un altro dispositivo? Accedi",
+  "setup.signInPrompt": "Accedi / Registrati",
   "setup.signIn": "Accedi",
   "setup.close": "Chiudi",
   "incompatible.reason.legacy-v1": "La tua carriera salvata è stata creata con una versione precedente di Trail Game. Non può continuare con il nuovo modello di progressione, che usa profili iniziali e nuovi attributi.",
@@ -41,5 +40,8 @@
   "incompatible.back": "Torna alle opzioni",
   "notFound.title": "Fuori sentiero",
   "notFound.description": "Questa pagina non esiste.",
-  "notFound.back": "Torna alla home"
+  "notFound.back": "Torna alla home",
+  "setup.trailer": "Trailer di Trail Manager",
+  "setup.trailerSkip": "Salta",
+  "setup.trailerSound": "Tocca per l’audio"
 }

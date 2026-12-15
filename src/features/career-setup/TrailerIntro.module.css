@@ -1,0 +1,39 @@
+/* The first-opening trailer: the video over black, full screen, above everything. */
+.trailer {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: #000;
+}
+
+.video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.skip,
+.sound {
+  position: absolute;
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 55%);
+  color: #fff;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.skip {
+  top: calc(env(safe-area-inset-top, 0px) + var(--space-4));
+  right: var(--space-4);
+}
+
+.sound {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--space-6));
+  left: 50%;
+  transform: translateX(-50%);
+}

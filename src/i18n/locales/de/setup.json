@@ -1,8 +1,7 @@
 {
   "setup.runnerSex": "Geschlecht des Läufers",
   "setup.createTitle": "Erstelle deinen Läufer",
-  "setup.step": "Neue Karriere · Schritt {step} von {count}",
-  "setup.createHelp": "Jeder Läufer startet als Allrounder, mit jedem Attribut auf {value}. Das Aussehen ist rein kosmetisch.",
+  "setup.createStep": "Erstelle deinen Läufer {step}/{count}",
   "setup.error.offline": "Der Server zum Erstellen deiner Karriere ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
   "setup.error.server-error": "Der Server konnte deine Karriere nicht erstellen. Versuche es erneut.",
   "setup.error.cloud-career-exists": "Dein Konto hat schon eine Karriere. Sie wird auf diesem Gerät geladen.",
@@ -18,7 +17,7 @@
   "setup.replacing": "Eine neue Karriere ersetzt deine gespeicherte Karriere.",
   "setup.starting": "Start…",
   "setup.start": "Karriere starten",
-  "setup.signInPrompt": "Spielst du schon auf einem anderen Gerät? Anmelden",
+  "setup.signInPrompt": "Anmelden / Registrieren",
   "setup.signIn": "Anmelden",
   "setup.close": "Schließen",
   "incompatible.reason.legacy-v1": "Deine gespeicherte Karriere wurde mit einer älteren Version von Trail Game erstellt. Sie kann mit dem neuen Fortschrittsmodell, das Startprofile und neue Attribute nutzt, nicht weitergeführt werden.",
@@ -41,5 +40,8 @@
   "incompatible.back": "Zurück zu den Optionen",
   "notFound.title": "Vom Weg abgekommen",
   "notFound.description": "Diese Seite gibt es nicht.",
-  "notFound.back": "Zurück zur Übersicht"
+  "notFound.back": "Zurück zur Übersicht",
+  "setup.trailer": "Trailer von Trail Manager",
+  "setup.trailerSkip": "Überspringen",
+  "setup.trailerSound": "Tippen für Ton"
 }

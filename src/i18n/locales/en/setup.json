@@ -1,8 +1,7 @@
 {
   "setup.runnerSex": "Runner sex",
   "setup.createTitle": "Create your runner",
-  "setup.step": "New career · Step {step} of {count}",
-  "setup.createHelp": "Every runner starts as an All-rounder, with every attribute at {value}. Appearance is cosmetic.",
+  "setup.createStep": "Create your runner {step}/{count}",
   "setup.error.offline": "Could not reach the server to create your career. Check your connection and try again.",
   "setup.error.server-error": "The server could not create your career. Try again.",
   "setup.error.cloud-career-exists": "Your account already has a career. It is being loaded on this device.",
@@ -18,7 +17,7 @@
   "setup.replacing": "Starting a new career will replace your previous saved career.",
   "setup.starting": "Starting…",
   "setup.start": "Start career",
-  "setup.signInPrompt": "Already playing on another device? Sign in",
+  "setup.signInPrompt": "Sign in / Sign up",
   "setup.signIn": "Sign in",
   "setup.close": "Close",
   "incompatible.reason.legacy-v1": "Your saved career was created with an earlier version of Trail Game. It cannot continue under the new athlete progression model, which uses starting profiles and a new set of attributes.",
@@ -41,5 +40,8 @@
   "incompatible.back": "Back to options",
   "notFound.title": "Off trail",
   "notFound.description": "This page does not exist.",
-  "notFound.back": "Back to Dashboard"
+  "notFound.back": "Back to Dashboard",
+  "setup.trailer": "Trail Manager trailer",
+  "setup.trailerSkip": "Skip",
+  "setup.trailerSound": "Tap for sound"
 }

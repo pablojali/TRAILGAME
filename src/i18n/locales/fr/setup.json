@@ -1,8 +1,7 @@
 {
   "setup.runnerSex": "Sexe du coureur",
   "setup.createTitle": "Crée ton coureur",
-  "setup.step": "Nouvelle carrière · Étape {step} sur {count}",
-  "setup.createHelp": "Tous les coureurs commencent polyvalents, avec chaque attribut à {value}. L'apparence est purement esthétique.",
+  "setup.createStep": "Crée ton coureur {step}/{count}",
   "setup.error.offline": "Impossible de joindre le serveur pour créer ta carrière. Vérifie ta connexion et réessaie.",
   "setup.error.server-error": "Le serveur n'a pas pu créer ta carrière. Réessaie.",
   "setup.error.cloud-career-exists": "Ton compte a déjà une carrière. Elle est en cours de chargement sur cet appareil.",
@@ -18,7 +17,7 @@
   "setup.replacing": "Commencer une nouvelle carrière remplacera ta carrière enregistrée.",
   "setup.starting": "Démarrage…",
   "setup.start": "Commencer la carrière",
-  "setup.signInPrompt": "Tu joues déjà sur un autre appareil ? Connecte-toi",
+  "setup.signInPrompt": "Connexion / Inscription",
   "setup.signIn": "Se connecter",
   "setup.close": "Fermer",
   "incompatible.reason.legacy-v1": "Ta carrière enregistrée a été créée avec une ancienne version de Trail Game. Elle ne peut pas continuer avec le nouveau modèle de progression, qui utilise des profils de départ et de nouveaux attributs.",
@@ -41,5 +40,8 @@
   "incompatible.back": "Retour aux options",
   "notFound.title": "Hors sentier",
   "notFound.description": "Cette page n'existe pas.",
-  "notFound.back": "Retour à l'accueil"
+  "notFound.back": "Retour à l'accueil",
+  "setup.trailer": "Bande-annonce de Trail Manager",
+  "setup.trailerSkip": "Passer",
+  "setup.trailerSound": "Touche pour le son"
 }

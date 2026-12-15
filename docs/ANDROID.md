@@ -12,7 +12,11 @@ here yet.
 2. **The game's launch screen** (`index.html`, `src/app/LaunchScreen.tsx`):
    - the logo, a loading bar ("Getting the latest version…", then "Loading your career…");
    - the version below (`Version 0.1.0 · build a1b2c3d`), in the player's language.
-3. **The game,** as it is on main at that moment.
+3. **The trailer,** full screen, the first time only (before the runner is created; Skip). The
+   video is `public/trailer.mp4`; without it the game goes straight on.
+4. **The game,** as it is on main at that moment, always inside the app: `server.allowNavigation`
+   keeps the game's addresses (the subdomain and `trailgame-f01.pages.dev`) in the WebView, so a
+   redirect between them never opens the browser. Other links (Strava, sponsors) open in the browser.
 
 ## Updates
 

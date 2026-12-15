@@ -279,5 +279,12 @@
   "chat.card.missing": "{name} ya no está en el juego.",
   "launch.tagline": "Carrera de trail running",
   "launch.updating": "Descargando novedades…",
-  "launch.version": "Versión {version} · build {build}"
+  "launch.version": "Versión {version} · build {build}",
+  "update.title": "Nueva versión disponible",
+  "update.body": "Actualízala para seguir jugando. Tarda unos segundos.",
+  "update.button": "Actualizar",
+  "update.downloading": "Descargando…",
+  "update.permission": "Permite instalar desde Trail Manager, vuelve y toca Actualizar otra vez.",
+  "update.installing": "Android está instalando la actualización. Abre la app de nuevo cuando termine.",
+  "update.failed": "La descarga falló. Revisa tu conexión y vuelve a intentarlo."
 }

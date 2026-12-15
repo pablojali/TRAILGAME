@@ -26,6 +26,13 @@ here yet.
 - **The app keeps what it already has** (the WebView's cache) and fetches only what changed.
 - **An app left open** does not change: close it and open it again.
 - **Prices are charged by the server,** so even an old page open on a phone pays the new price.
+- **A change to the app itself** (native code, permissions, `capacitor.config.ts`) needs a new APK.
+  Raise `AppUpdatePlugin.SHELL` (`android/app/src/main/java/com/trailmanager/game/`) and
+  `REQUIRED_ANDROID_SHELL` (`src/app/appUpdate.ts`) together. An app on an older shell then shows
+  **Update** at the start, in the launch screen's look: it downloads the APK from
+  `trailmanager-descargas.pages.dev` with a progress bar and opens Android's installer (the first
+  time Android asks to allow installs from Trail Manager). Apps from before shell 2 have no in-app
+  update: their button opens the download page in the browser, once.
 
 ## Getting the APK
 

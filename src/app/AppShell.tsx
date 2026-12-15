@@ -27,6 +27,8 @@ import { useI18n } from '../i18n/i18n'
 import { usePresencePing } from '../features/basecamp/visits'
 import { usePlayStats } from './playStats'
 import { LaunchScreen } from './LaunchScreen'
+import { UpdateScreen } from './UpdateScreen'
+import { useShellStatus } from './appUpdate'
 import styles from './AppShell.module.css'
 
 export function AppShell() {
@@ -41,6 +43,8 @@ export function AppShell() {
   // The trailer plays once, on the first opening, before the runner is created (owner request, 15 December 2026).
   const [trailerDone, setTrailerDone] = useState(trailerSeen)
   const endTrailer = useCallback(() => setTrailerDone(true), [])
+  // An Android app that needs a new APK shows Update at the start (owner request, 15 December 2026).
+  const shell = useShellStatus()
   // Visitors see the player at home while the game is open (owner design, 18 November 2026).
   usePresencePing(phase.kind === 'playing')
   usePlayStats(phase.kind === 'playing')
@@ -55,8 +59,10 @@ export function AppShell() {
   // Until a career exists the player is in a setup flow: no navigation, fixed-height layout.
   const inSetup = phase.kind !== 'playing'
 
+  if (shell === 'outdated' || shell === 'legacy') return <UpdateScreen legacy={shell === 'legacy'} />
+
   // The launch screen while the career loads (owner design, 14 December 2026): full screen, no bars.
-  if (phase.kind === 'loading') {
+  if (phase.kind === 'loading' || shell === 'checking') {
     return (
       <>
         <LaunchScreen />

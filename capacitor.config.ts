@@ -19,6 +19,10 @@ const config: CapacitorConfig = {
     androidScheme: 'https',
     // Shown when the game cannot load (no connection), with a retry button.
     errorPath: 'index.html',
+    // The game's own addresses open inside the app, never in the browser (owner report, 15 December
+    // 2026: the app opened a web page after the launch screen). The Cloudflare Pages address and its
+    // previews serve the same game; a redirect to them from the subdomain must stay in the app.
+    allowNavigation: ['trailmanager.deuxdrapeaux.eu', 'trailgame-f01.pages.dev', '*.trailgame-f01.pages.dev'],
   },
   android: {
     // The pages' own links (Strava, sponsors) open in the browser; the game stays in the app.

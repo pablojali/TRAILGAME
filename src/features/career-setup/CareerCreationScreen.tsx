@@ -13,7 +13,7 @@ import {
   SEXES,
   type Sex,
 } from '../../domain/athlete/athlete'
-import { PROFILES, STARTING_PROFILE } from '../../domain/athlete/profiles'
+import { STARTING_PROFILE } from '../../domain/athlete/profiles'
 import type { IncompatibleReason } from '../../repositories/gameRepository'
 import { AppearanceEditor } from '../appearance/AppearanceEditor'
 import styles from './CareerCreation.module.css'
@@ -126,11 +126,9 @@ function AppearanceStep({ headingRef, sex, onSexChange, appearance, onAppearance
     <section className={styles.step} aria-labelledby="creation-title">
       <title>{`${t('setup.createTitle')} · Trail Manager`}</title>
       <header className={styles.header}>
-        <p className={styles.eyebrow}>{t('setup.step', { step: 1, count: STEP_COUNT })}</p>
         <h1 id="creation-title" ref={headingRef} tabIndex={-1} className={styles.title}>
-          {t('setup.createTitle')}
+          {t('setup.createStep', { step: 1, count: STEP_COUNT })}
         </h1>
-        <p className={styles.help}>{t('setup.createHelp', { value: PROFILES[STARTING_PROFILE].attributes.endurance })}</p>
         <SignInLink />
       </header>
 
@@ -183,9 +181,8 @@ function NameStep({ headingRef, sex, appearance, replacing, onBack }: NameStepPr
     <section className={styles.step} aria-labelledby="creation-title">
       <title>{`${t('setup.nameTitle')} · Trail Manager`}</title>
       <header className={styles.header}>
-        <p className={styles.eyebrow}>{t('setup.step', { step: 2, count: STEP_COUNT })}</p>
         <h1 id="creation-title" ref={headingRef} tabIndex={-1} className={styles.title}>
-          {t('setup.nameTitle')}
+          {t('setup.createStep', { step: 2, count: STEP_COUNT })}
         </h1>
         <p className={styles.help}>{t('setup.nameHelp')}</p>
       </header>

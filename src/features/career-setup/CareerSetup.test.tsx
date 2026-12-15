@@ -39,10 +39,21 @@ async function started() {
 }
 
 describe('career creation — first step', () => {
+  it('plays the trailer first on the first opening, then shows the creation', async () => {
+    const user = userEvent.setup()
+    localStorage.removeItem('trailgame.trailerSeen')
+    await renderApp('/')
+    expect(screen.getByLabelText('Trail Manager trailer')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { level: 1, name: 'Create your runner 1/2' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Skip' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Create your runner 1/2' })).toBeInTheDocument()
+    expect(localStorage.getItem('trailgame.trailerSeen')).toBe('1')
+  })
+
   it('shows the creation flow on every route, without navigation and without saving', async () => {
     for (const path of ['/', '/training', '/races', '/attributes']) {
       const view = await renderApp(path)
-      expect(screen.getByRole('heading', { level: 1, name: 'Create your runner' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { level: 1, name: 'Create your runner 1/2' })).toBeInTheDocument()
       expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument()
       view.unmount()
     }
@@ -51,8 +62,6 @@ describe('career creation — first step', () => {
 
   it('has no profile choice: every runner starts as an All-rounder with every attribute at 16', async () => {
     await renderApp('/')
-    expect(screen.getByText('New career · Step 1 of 2')).toBeInTheDocument()
-    expect(screen.getByText(/Every runner starts as an All-rounder, with every attribute at 16/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Choose / })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument()
     expect(screen.getByRole('radio', { name: 'Female' })).toBeChecked()
@@ -70,7 +79,7 @@ describe('career creation — appearance step', () => {
     await renderApp('/')
     await user.click(screen.getByRole('radio', { name: 'Male' }))
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Create your runner' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Create your runner 1/2' })).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: 'Male' })).toBeChecked()
     expect(avatar()).toHaveAccessibleName('Avatar preview: male, basic, skin tone 2, no shirt')
     expect(screen.getByRole('tab', { name: 'Skin' })).toHaveAttribute('aria-selected', 'true')
@@ -166,8 +175,7 @@ describe('career creation — name step', () => {
     await user.click(screen.getByRole('radio', { name: 'Male' }))
     await user.click(screen.getByRole('button', { name: 'Continue' }))
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Name your runner' })).toHaveFocus()
-    expect(screen.getByText('New career · Step 2 of 2')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Create your runner 2/2' })).toHaveFocus()
     expect(screen.getByText('All-rounder · Male')).toBeInTheDocument()
     expect(screen.getByRole('img')).toHaveAccessibleName('Your runner: All-rounder, male')
     expect(localStorage.getItem(SAVE_KEY)).toBeNull()
@@ -180,7 +188,7 @@ describe('career creation — name step', () => {
     await user.click(screen.getByRole('radio', { name: 'Skin tone 3' }))
     await user.click(screen.getByRole('button', { name: 'Continue' }))
     await user.click(screen.getByRole('button', { name: 'Back' }))
-    expect(screen.getByRole('heading', { level: 1, name: 'Create your runner' })).toHaveFocus()
+    expect(screen.getByRole('heading', { level: 1, name: 'Create your runner 1/2' })).toHaveFocus()
     expect(screen.getByRole('radio', { name: 'Skin tone 3' })).toBeChecked()
     expect(screen.getByRole('radio', { name: 'Male' })).toBeChecked()
   })
@@ -316,11 +324,11 @@ describe('incompatible save', () => {
     expect(proceed).toHaveAttribute('aria-disabled', 'true')
     await user.click(proceed)
     expect(screen.getByRole('alert')).toHaveTextContent('Tick the box')
-    expect(screen.queryByRole('heading', { name: 'Create your runner' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Create your runner 1/2' })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('checkbox', { name: /permanently replaced/ }))
     await user.click(proceed)
-    expect(screen.getByRole('heading', { level: 1, name: 'Create your runner' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Create your runner 1/2' })).toBeInTheDocument()
     expect(localStorage.getItem(SAVE_KEY)).toBe(M1_SAVE)
 
     await chooseAndContinue(user)

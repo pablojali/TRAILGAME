@@ -191,7 +191,7 @@ describe('DashboardScreen — Today strip (one screen, no cards)', () => {
 
     await user.click(screen.getByRole('button', { name: 'Reset demo' }))
     await user.click(screen.getByRole('button', { name: 'Confirm reset' }))
-    expect(screen.getByRole('heading', { level: 1, name: 'Create your runner' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Create your runner 1/2' })).toBeInTheDocument()
     expect(localStorage.getItem(SAVE_KEY)).toBeNull()
     expect(document.getElementById('main-content')).toHaveFocus()
   })

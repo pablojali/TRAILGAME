@@ -102,9 +102,12 @@ export interface GameContextValue {
   withdrawRace(ref: DayRef): Promise<WithdrawError | ServerError | null>
   /**
    * B-6d: watch a rewarded ad (the provider plays it) and claim its reward from the server. The
-   * outcome says whether coins were given, or why not.
+   * outcome says whether coins were given, or why not. With `raceEntryId`, the ad is for that NPC
+   * race's bonus (owner request, 16 December 2026): coins and XP on top of the race's.
    */
-  watchRewardedAd(): Promise<WatchAdResult>
+  watchRewardedAd(raceEntryId?: string): Promise<WatchAdResult>
+  /** Real ads play here (AdMob in the Android app), not the simulated stand-in: the race bonus needs them. */
+  realAds: boolean
   allocateAttributePoint(attribute: AttributeId, expectedSpent: number): Promise<AllocationError | ServerError | null>
   /** Enters a race (free; level checked) once. Server-decided with Supabase (Phase 3B.2). */
   enterRace(raceId: string): Promise<RaceEntryError | RaceGearError | ServerError | null>

@@ -51,5 +51,16 @@
   "result.prizesNote": "Prizes are gross coins by position, before the reward multiplier.",
   "result.orLower": "{position} or lower",
   "result.rankingPoints": "Ranking points",
-  "result.rankingValue": "{points} pts · Season {season} · {year}"
+  "result.rankingValue": "{points} pts · Season {season} · {year}",
+  "result.adBonus.title": "+{pct}% reward",
+  "result.adBonus.body": "Watch a short video to boost this race's rewards!",
+  "result.adBonus.watch": "Watch video",
+  "result.adBonus.playing": "Playing…",
+  "result.adBonus.note": "Optional · once per race",
+  "result.adBonus.granted": "Bonus added: +{coins} coins · +{xp} XP",
+  "result.adBonus.gone": "This race has no bonus left.",
+  "result.adBonus.offline": "No connection: the video could not play. Try again.",
+  "result.adBonus.noVideo": "No bonus: the video did not play to the end. Try again in a moment.",
+  "result.adBonus.coins": "Coins",
+  "result.adBonus.xp": "XP"
 }

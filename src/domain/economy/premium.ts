@@ -12,6 +12,8 @@ export interface Economy {
   /** Rewarded ads (owner decision D11): the coins one gives, and how many give coins per real day. */
   adRewardCoins: number
   adRewardsPerDay: number
+  /** Race ad bonus (owner request, 16 December 2026): percent of a race's coins and XP; 0 = off. */
+  raceAdBonusPct: number
 }
 
 export function parseEconomy(text: string): Economy {
@@ -25,7 +27,10 @@ export function parseEconomy(text: string): Economy {
   const adRewardCoins = values.has('ad_reward_coins') ? csvInt(values.get('ad_reward_coins'), 'economy.csv ad_reward_coins') : 20
   const adRewardsPerDay = values.has('ad_rewards_per_day') ? csvInt(values.get('ad_rewards_per_day'), 'economy.csv ad_rewards_per_day') : 2
   if (adRewardCoins < 0 || adRewardsPerDay < 0) throw new Error('economy.csv: ad_reward_coins and ad_rewards_per_day must be 0 or more')
-  return { coinsPerPremium, wearSpeed, adRewardCoins, adRewardsPerDay }
+  // Race ad bonus (owner request, 16 December 2026): missing = 0, off.
+  const raceAdBonusPct = values.has('race_ad_bonus_pct') ? csvInt(values.get('race_ad_bonus_pct'), 'economy.csv race_ad_bonus_pct') : 0
+  if (raceAdBonusPct < 0) throw new Error('economy.csv: race_ad_bonus_pct must be 0 or more')
+  return { coinsPerPremium, wearSpeed, adRewardCoins, adRewardsPerDay, raceAdBonusPct }
 }
 
 const ECONOMY = parseEconomy(economyCsv)
@@ -37,6 +42,9 @@ export const WEAR_SPEED = ECONOMY.wearSpeed
 export const AD_REWARD_COINS = ECONOMY.adRewardCoins
 /** Most coin-granting rewarded ads per real (UTC) day (economy.csv ad_rewards_per_day). */
 export const AD_REWARDS_PER_DAY = ECONOMY.adRewardsPerDay
+
+/** Percent of a race's coins and XP a rewarded ad adds after an NPC race (economy.csv race_ad_bonus_pct). */
+export const RACE_AD_BONUS_PCT = ECONOMY.raceAdBonusPct
 
 /** Most Premium Coins one exchange gives. */
 export const MAX_EXCHANGE = 1000

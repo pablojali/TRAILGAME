@@ -51,5 +51,16 @@
   "result.prizesNote": "Brutto-Münzpreise nach Platz, vor dem Belohnungsmultiplikator.",
   "result.orLower": "{position} oder schlechter",
   "result.rankingPoints": "Ranglistenpunkte",
-  "result.rankingValue": "{points} Pkt. · Saison {season} · {year}"
+  "result.rankingValue": "{points} Pkt. · Saison {season} · {year}",
+  "result.adBonus.title": "+{pct} % Belohnung",
+  "result.adBonus.body": "Sieh dir ein kurzes Video an, um die Belohnungen dieses Rennens zu erhöhen!",
+  "result.adBonus.watch": "Video ansehen",
+  "result.adBonus.playing": "Wird abgespielt…",
+  "result.adBonus.note": "Optional · einmal pro Rennen",
+  "result.adBonus.granted": "Bonus erhalten: +{coins} Münzen · +{xp} XP",
+  "result.adBonus.gone": "Dieses Rennen hat keinen Bonus mehr.",
+  "result.adBonus.offline": "Keine Verbindung: Das Video konnte nicht abgespielt werden. Versuche es erneut.",
+  "result.adBonus.noVideo": "Kein Bonus: Das Video wurde nicht bis zum Ende angesehen. Versuche es gleich noch einmal.",
+  "result.adBonus.coins": "Münzen",
+  "result.adBonus.xp": "XP"
 }

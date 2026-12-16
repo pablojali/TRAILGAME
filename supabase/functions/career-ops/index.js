@@ -600,7 +600,7 @@ var wear_bands_default = "# Shoe durability bands (owner decision, 22 November 2
 var wear_km_default = "# Equipment wear (owner decision, 22 November 2026): the km each training session wears the equipped gear by.\n# Races wear it by their own distance. Starting proposal, for the owner to change. Every session type has one row.\nsession,km\neasy-run,8\nintervals,6\nhills,6\nlong-run,18\ntrail-technique,4\nstrength,0\nrest,0\n";
 
 // raw:src/data/economy.csv
-var economy_default = "# Economy (owner decision, 16 November 2026). One row per value.\n# coins_per_premium: credits (coins) a player pays for 1 Premium Coin. The exchange goes one way only, coins to Premium.\n# wear_speed: multiplies the wear of every item with a life_km (equipment.csv). 1 = as in the table, above 1 wears faster, 0 = wear off (owner decision, 22 November 2026).\n# ad_reward_coins: coins a rewarded ad gives a runner who cannot race and cannot afford the cheapest shoes. ad_rewards_per_day: most coin-granting ads per real day (UTC); more ads can be watched but give no coins (owner decision D11, 22 November 2026).\nkey,value\ncoins_per_premium,100\nwear_speed,1\nad_reward_coins,20\nad_rewards_per_day,2\n";
+var economy_default = "# Economy (owner decision, 16 November 2026). One row per value.\n# coins_per_premium: credits (coins) a player pays for 1 Premium Coin. The exchange goes one way only, coins to Premium.\n# wear_speed: multiplies the wear of every item with a life_km (equipment.csv). 1 = as in the table, above 1 wears faster, 0 = wear off (owner decision, 22 November 2026).\n# ad_reward_coins: coins a rewarded ad gives a runner who cannot race and cannot afford the cheapest shoes. ad_rewards_per_day: most coin-granting ads per real day (UTC); more ads can be watched but give no coins (owner decision D11, 22 November 2026).\n# race_ad_bonus_pct: after an NPC race, a rewarded ad adds this percent of the race's coins and XP, once per race, within a day (owner request, 16 December 2026). 0 = off.\nkey,value\ncoins_per_premium,100\nwear_speed,1\nad_reward_coins,20\nad_rewards_per_day,2\nrace_ad_bonus_pct,50\n";
 
 // src/domain/economy/premium.ts
 function parseEconomy(text) {
@@ -612,13 +612,16 @@ function parseEconomy(text) {
   const adRewardCoins = values.has("ad_reward_coins") ? csvInt(values.get("ad_reward_coins"), "economy.csv ad_reward_coins") : 20;
   const adRewardsPerDay = values.has("ad_rewards_per_day") ? csvInt(values.get("ad_rewards_per_day"), "economy.csv ad_rewards_per_day") : 2;
   if (adRewardCoins < 0 || adRewardsPerDay < 0) throw new Error("economy.csv: ad_reward_coins and ad_rewards_per_day must be 0 or more");
-  return { coinsPerPremium, wearSpeed, adRewardCoins, adRewardsPerDay };
+  const raceAdBonusPct = values.has("race_ad_bonus_pct") ? csvInt(values.get("race_ad_bonus_pct"), "economy.csv race_ad_bonus_pct") : 0;
+  if (raceAdBonusPct < 0) throw new Error("economy.csv: race_ad_bonus_pct must be 0 or more");
+  return { coinsPerPremium, wearSpeed, adRewardCoins, adRewardsPerDay, raceAdBonusPct };
 }
 var ECONOMY = parseEconomy(economy_default);
 var COINS_PER_PREMIUM = ECONOMY.coinsPerPremium;
 var WEAR_SPEED = ECONOMY.wearSpeed;
 var AD_REWARD_COINS = ECONOMY.adRewardCoins;
 var AD_REWARDS_PER_DAY = ECONOMY.adRewardsPerDay;
+var RACE_AD_BONUS_PCT = ECONOMY.raceAdBonusPct;
 var MAX_EXCHANGE = 1e3;
 
 // src/domain/equipment/wear.ts
@@ -3267,7 +3270,18 @@ function applyMajorReward(state, payload, wear = WEAR) {
 
 // src/game-engine/adReward.ts
 var AD_MIN_SECONDS = 5;
-var AD_RULES = { coins: AD_REWARD_COINS, perDay: AD_REWARDS_PER_DAY };
+var AD_RULES = { coins: AD_REWARD_COINS, perDay: AD_REWARDS_PER_DAY, raceBonusPct: RACE_AD_BONUS_PCT };
+var RACE_AD_BONUS_HOURS = 24;
+function raceAdBonus(state, entryId, now, rules = AD_RULES) {
+  if (rules.raceBonusPct <= 0) return null;
+  const entry = state.raceEntries.find((e) => e.id === entryId && e.status === "finished");
+  if (!entry || entry.major || entry.result.adBonus) return null;
+  const finishedAt = entry.result.rankingAt ?? entry.result.startedAt;
+  if (now - finishedAt > RACE_AD_BONUS_HOURS * 3600 * 1e3) return null;
+  const coins = Math.floor(entry.result.coinsAwarded * rules.raceBonusPct / 100);
+  const xp = Math.floor(entry.result.xpAwarded * rules.raceBonusPct / 100);
+  return coins > 0 || xp > 0 ? { coins, xp } : null;
+}
 function adDay(now) {
   return new Date(now).toISOString().slice(0, 10);
 }
@@ -3284,13 +3298,18 @@ function isStuckWithoutShoes(state, config2 = WEAR) {
 function adRewardsToday(state, now) {
   return state.ads?.day === adDay(now) ? state.ads.rewarded ?? 0 : 0;
 }
-function startAd(state, adId, now, config2 = WEAR) {
+function startAd(state, adId, now, config2 = WEAR, raceEntryId, rules = AD_RULES) {
+  if (raceEntryId !== void 0) {
+    if (!raceAdBonus(state, raceEntryId, now, rules)) return { ok: false, error: "no-bonus" };
+    return { ok: true, state: { ...state, ads: { ...state.ads, pending: { id: adId, startedAt: now, raceEntryId } } } };
+  }
   if (!wearOn(config2)) return { ok: false, error: "ads-off" };
   return { ok: true, state: { ...state, ads: { ...state.ads, pending: { id: adId, startedAt: now } } } };
 }
 function claimAd(state, adId, now, config2 = WEAR, rules = AD_RULES) {
-  if (!wearOn(config2)) return { ok: false, error: "ads-off" };
   const pending = state.ads?.pending;
+  if (pending?.raceEntryId !== void 0 && pending.id === adId) return claimRaceBonus(state, pending, now, rules);
+  if (!wearOn(config2)) return { ok: false, error: "ads-off" };
   if (!pending || pending.id !== adId) return { ok: false, error: "no-ad" };
   if (now - pending.startedAt < AD_MIN_SECONDS * 1e3) return { ok: false, error: "ad-not-completed" };
   const day = adDay(now);
@@ -3303,6 +3322,22 @@ function claimAd(state, adId, now, config2 = WEAR, rules = AD_RULES) {
     state: { ...used, coins: state.coins + rules.coins, ads: { day, rewarded: today + 1 } },
     outcome: { granted: true, coins: rules.coins }
   };
+}
+function claimRaceBonus(state, pending, now, rules) {
+  if (now - pending.startedAt < AD_MIN_SECONDS * 1e3) return { ok: false, error: "ad-not-completed" };
+  const entryId = pending.raceEntryId;
+  const ads = { ...state.ads };
+  delete ads.pending;
+  const used = { ...state, ads };
+  const bonus = raceAdBonus(state, entryId, pending.startedAt, rules);
+  if (!bonus) return { ok: true, state: used, outcome: { granted: false, reason: "not-eligible" } };
+  const { state: rewarded } = applyAchievementRewards({
+    ...used,
+    coins: used.coins + bonus.coins,
+    athlete: { ...used.athlete, xp: used.athlete.xp + bonus.xp },
+    raceEntries: used.raceEntries.map((e) => e.id === entryId && e.status === "finished" ? { ...e, result: { ...e.result, adBonus: bonus } } : e)
+  });
+  return { ok: true, state: rewarded, outcome: { granted: true, coins: bonus.coins, xp: bonus.xp } };
 }
 
 // src/server/careerOps.ts
@@ -3403,7 +3438,7 @@ function compute(request, career, now) {
       return { ok: true, state: next, result: { finished: true, ...result, ...gearOf(next) } };
     }
     case "ad-start": {
-      const started = startAd(career, request.operationId, now);
+      const started = startAd(career, request.operationId, now, void 0, request.raceEntryId);
       if (!started.ok) return { ok: false, error: started.error };
       return { ok: true, state: started.state, result: { adId: request.operationId } };
     }
@@ -3475,7 +3510,7 @@ function validRequest(body) {
     case "race-step":
       return base && typeof request.operationId === "string" && UUID.test(request.operationId) && Number.isInteger(request.segment) && typeof request.stop === "string" && typeof request.intensity === "string";
     case "ad-start":
-      return base && typeof request.operationId === "string" && UUID.test(request.operationId);
+      return base && typeof request.operationId === "string" && UUID.test(request.operationId) && (request.raceEntryId === void 0 || typeof request.raceEntryId === "string" && request.raceEntryId.length <= 64);
     case "ad-claim":
       return base && typeof request.operationId === "string" && UUID.test(request.operationId) && typeof request.adId === "string" && UUID.test(request.adId);
     case "withdraw-race":

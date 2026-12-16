@@ -51,5 +51,16 @@
   "result.prizesNote": "Premi lordi in monete per posizione, prima del moltiplicatore di ricompensa.",
   "result.orLower": "{position} o peggio",
   "result.rankingPoints": "Punti classifica",
-  "result.rankingValue": "{points} pt · Stagione {season} · {year}"
+  "result.rankingValue": "{points} pt · Stagione {season} · {year}",
+  "result.adBonus.title": "+{pct}% di ricompensa",
+  "result.adBonus.body": "Guarda un breve video per aumentare le ricompense di questa gara!",
+  "result.adBonus.watch": "Guarda il video",
+  "result.adBonus.playing": "In riproduzione…",
+  "result.adBonus.note": "Facoltativo · una volta per gara",
+  "result.adBonus.granted": "Bonus aggiunto: +{coins} monete · +{xp} XP",
+  "result.adBonus.gone": "Questa gara non ha più bonus.",
+  "result.adBonus.offline": "Nessuna connessione: il video non è partito. Riprova.",
+  "result.adBonus.noVideo": "Nessun bonus: il video non è stato visto fino alla fine. Riprova tra poco.",
+  "result.adBonus.coins": "Monete",
+  "result.adBonus.xp": "XP"
 }

@@ -82,3 +82,20 @@ KB), not the built game, so it stays a few MB.
 - **Connection:** the app needs one to open (the M7 offline plan comes later).
 - **Building locally:** the Android SDK and Java 21 (Android Studio), then `npm run build`,
   `npx cap sync android`, and `cd android && ./gradlew assembleDebug`.
+
+## Rewarded ads (AdMob)
+
+After an NPC race, the result offers **+50% of the race's coins and XP** for watching a rewarded
+video (owner request, 16 December 2026; `race_ad_bonus_pct` in `src/data/economy.csv`), once per race,
+within a day of the finish. Majors have none.
+
+- **Where:** only in the Android app (shell 3, `@capacitor-community/admob`). On the web the offer is
+  not shown (except while developing, with the simulated ad).
+- **Test ads for now:** the app id (`AndroidManifest.xml`) and the rewarded unit
+  (`src/app/game/admobProvider.ts`) are Google's sample ids, which only show test ads. With the owner's
+  AdMob account: put the real app id in the manifest (a new APK: raise the shell) and the real unit id
+  in `admobProvider.ts` (no new APK).
+- **The server decides:** `ad-start` with the race's entry id, then `ad-claim` once the ad has lasted
+  its minimum; the bonus is kept on the result (`adBonus`) so it is given once. A modified client can
+  still claim without watching: AdMob's server-side verification (its signed callback to the server)
+  closes that once the real ad unit exists.

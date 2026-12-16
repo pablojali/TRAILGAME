@@ -24,6 +24,7 @@
     "build:functions": "node scripts/build-functions.mjs"
   },
   "dependencies": {
+    "@capacitor-community/admob": "8.5.1",
     "@capacitor/android": "8.6.2",
     "@capacitor/core": "8.6.2",
     "@supabase/supabase-js": "2.118.0",

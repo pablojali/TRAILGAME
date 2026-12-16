@@ -3,8 +3,8 @@ import { WEAR, type WearConfig } from '../domain/equipment/wear'
 import { parseEconomy } from '../domain/economy/premium'
 import { parseSave, SCHEMA_VERSION } from '../repositories/gameRepository'
 import { newGame, T0 } from '../test/gameFixtures'
-import { AD_MIN_SECONDS, AD_RULES, adRewardsLeft, claimAd, isStuckWithoutShoes, startAd } from './adReward'
-import type { GameState } from './gameState'
+import { AD_MIN_SECONDS, AD_RULES, adRewardsLeft, claimAd, isStuckWithoutShoes, raceAdBonus, startAd } from './adReward'
+import type { FinishedRaceEntry, GameState, RaceResult } from './gameState'
 
 /**
  * Rewarded ad for coins (brief B-6d, owner decision D11 of 22 November 2026). Test table: starter
@@ -31,7 +31,7 @@ function watch(state: GameState, now = T0, id = AD) {
 
 describe('rewarded ad: the economy values', () => {
   it('reads the reward and the daily limit from economy.csv (defaults 20 and 2)', () => {
-    expect(AD_RULES).toEqual({ coins: 20, perDay: 2 })
+    expect(AD_RULES).toEqual({ coins: 20, perDay: 2, raceBonusPct: 50 })
     expect(parseEconomy('key,value\ncoins_per_premium,100\nad_reward_coins,30\nad_rewards_per_day,3\n')).toMatchObject({ adRewardCoins: 30, adRewardsPerDay: 3 })
     expect(parseEconomy('key,value\ncoins_per_premium,100\n')).toMatchObject({ adRewardCoins: 20, adRewardsPerDay: 2 })
   })
@@ -93,5 +93,69 @@ describe('rewarded ad: saves', () => {
     const old = parseSave(serializeSave(newGame()), T0)
     expect(old.status === 'loaded' && 'ads' in old.state).toBe(false)
     expect(parseSave(serializeSave({ ...newGame(), ads: { day: 'today' } }), T0).status).toBe('incompatible')
+  })
+})
+
+describe('rewarded ad: the race bonus (owner request, 16 December 2026)', () => {
+  const FINISH = T0
+  /** A career with one finished NPC race that gave `coins` and `xp`. */
+  function raced(coins = 100, xp = 200, extra: Partial<FinishedRaceEntry> = {}): GameState {
+    const entry = {
+      id: 'entry-1',
+      raceId: 'RACE-001',
+      entryType: 'standard',
+      feePaid: 0,
+      levelAtEntry: 1,
+      enteredAt: FINISH - DAY,
+      status: 'finished',
+      result: { startedAt: FINISH - 3_600_000, rankingAt: FINISH, coinsAwarded: coins, xpAwarded: xp } as RaceResult,
+      ...extra,
+    } as FinishedRaceEntry
+    return { ...newGame(), coins: 500, raceEntries: [entry] }
+  }
+  const watchBonus = (state: GameState, now = FINISH + 60_000) => {
+    const started = startAd(state, AD, now, WEAR, 'entry-1')
+    if (!started.ok) return started
+    return claimAd(started.state, AD, now + AD_MIN_SECONDS * 1000, WEAR)
+  }
+
+  it('reads the percent from economy.csv (missing: off)', () => {
+    expect(parseEconomy('key,value\ncoins_per_premium,100\nrace_ad_bonus_pct,50\n')).toMatchObject({ raceAdBonusPct: 50 })
+    expect(parseEconomy('key,value\ncoins_per_premium,100\n')).toMatchObject({ raceAdBonusPct: 0 })
+  })
+
+  it('adds half the race coins and XP once, and keeps it on the result, even with wear off', () => {
+    const state = raced(100, 200)
+    expect(raceAdBonus(state, 'entry-1', FINISH)).toEqual({ coins: 50, xp: 100 })
+    const claimed = watchBonus(state)
+    if (!claimed.ok || !('outcome' in claimed)) throw new Error('not claimed')
+    expect(claimed.outcome).toEqual({ granted: true, coins: 50, xp: 100 })
+    expect(claimed.state.coins).toBe(550)
+    expect(claimed.state.athlete.xp).toBe(state.athlete.xp + 100)
+    const entry = claimed.state.raceEntries[0] as FinishedRaceEntry
+    expect(entry.result.adBonus).toEqual({ coins: 50, xp: 100 })
+    expect(claimed.state.ads?.pending).toBeUndefined()
+    // Once per race.
+    expect(raceAdBonus(claimed.state, 'entry-1', FINISH)).toBeNull()
+    expect(watchBonus(claimed.state)).toEqual({ ok: false, error: 'no-bonus' })
+  })
+
+  it('gives no bonus for a Major, an unknown race, a race over a day ago, or when off', () => {
+    expect(watchBonus(raced(100, 200, { major: { eventId: 'm', name: 'Sky Ridge' } }))).toEqual({ ok: false, error: 'no-bonus' })
+    expect(raceAdBonus(raced(), 'entry-9', FINISH)).toBeNull()
+    expect(watchBonus(raced(), FINISH + DAY + 1)).toEqual({ ok: false, error: 'no-bonus' })
+    expect(raceAdBonus(raced(), 'entry-1', FINISH, { ...AD_RULES, raceBonusPct: 0 })).toBeNull()
+  })
+
+  it('refuses a claim before the ad has lasted its minimum, and a claim for another ad', () => {
+    const started = startAd(raced(), AD, FINISH, WEAR, 'entry-1')
+    if (!started.ok) throw new Error(started.error)
+    expect(claimAd(started.state, AD, FINISH + 1000, WEAR)).toEqual({ ok: false, error: 'ad-not-completed' })
+    expect(claimAd(started.state, '22222222-2222-4222-8222-222222222222', FINISH + AD_MIN_SECONDS * 1000, WEAR).ok).toBe(false)
+  })
+
+  it('a race with nothing to add (a DNF with no coins and no XP) has no bonus', () => {
+    expect(raceAdBonus(raced(0, 1), 'entry-1', FINISH)).toBeNull()
+    expect(raceAdBonus(raced(0, 2), 'entry-1', FINISH)).toEqual({ coins: 0, xp: 1 })
   })
 })

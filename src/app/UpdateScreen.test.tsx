@@ -48,12 +48,27 @@ describe('UpdateScreen', () => {
     expect(await screen.findByText(/Android is installing the update/)).toBeInTheDocument()
   })
 
-  it('asks to allow installing the first time', async () => {
+  it('the first time, asks to allow installing and carries on by itself when the player comes back', async () => {
+    const user = userEvent.setup()
+    plugin.install.mockResolvedValueOnce({ status: 'permission' }).mockResolvedValueOnce({ status: 'installing' })
+    show()
+    await user.click(screen.getByRole('button', { name: 'Update' }))
+    expect(await screen.findByText(/Allow installing from Trail Manager, then come back/)).toBeInTheDocument()
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(await screen.findByText(/Android is installing the update/)).toBeInTheDocument()
+    expect(plugin.install).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not ask in a loop when installs are still not allowed', async () => {
     const user = userEvent.setup()
     plugin.install.mockResolvedValue({ status: 'permission' })
     show()
     await user.click(screen.getByRole('button', { name: 'Update' }))
-    expect(await screen.findByText(/Allow installing from Trail Manager/)).toBeInTheDocument()
+    await screen.findByText(/Allow installing from Trail Manager/)
+    document.dispatchEvent(new Event('visibilitychange'))
+    await waitFor(() => expect(plugin.install).toHaveBeenCalledTimes(2))
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(plugin.install).toHaveBeenCalledTimes(2)
     expect(screen.getByRole('button', { name: 'Update' })).toBeInTheDocument()
   })
 

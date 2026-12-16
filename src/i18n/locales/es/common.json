@@ -284,7 +284,7 @@
   "update.body": "Actualízala para seguir jugando. Tarda unos segundos.",
   "update.button": "Actualizar",
   "update.downloading": "Descargando…",
-  "update.permission": "Permite instalar desde Trail Manager, vuelve y toca Actualizar otra vez.",
+  "update.permission": "Permite instalar desde Trail Manager y vuelve: la actualización sigue sola.",
   "update.installing": "Android está instalando la actualización. Abre la app de nuevo cuando termine.",
   "update.failed": "La descarga falló. Revisa tu conexión y vuelve a intentarlo."
 }

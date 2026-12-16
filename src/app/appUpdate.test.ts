@@ -13,7 +13,8 @@ vi.mock('@capacitor/core', () => ({
     isPluginAvailable: () => core.available,
   },
   registerPlugin: () => ({
-    info: () => Promise.resolve({ shell: core.shell }),
+    // An app without the plugin: the call never answers (or fails).
+    info: () => (core.available ? Promise.resolve({ shell: core.shell }) : Promise.reject(new Error('not implemented'))),
   }),
 }))
 

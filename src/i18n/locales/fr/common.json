@@ -284,7 +284,7 @@
   "update.body": "Mets-la à jour pour continuer à jouer. Ça prend quelques secondes.",
   "update.button": "Mettre à jour",
   "update.downloading": "Téléchargement…",
-  "update.permission": "Autorise l’installation depuis Trail Manager, reviens et touche Mettre à jour à nouveau.",
+  "update.permission": "Autorise l’installation depuis Trail Manager puis reviens : la mise à jour continue toute seule.",
   "update.installing": "Android installe la mise à jour. Rouvre l’app quand c’est fini.",
   "update.failed": "Le téléchargement a échoué. Vérifie ta connexion et réessaie."
 }

@@ -1,7 +1,7 @@
 name: Android tester app
 
 # The Android app for testers (owner request, 14 December 2026): a Capacitor shell that opens the
-# game at https://trailmanager.deuxdrapeaux.eu (capacitor.config.ts), so content and code reach
+# game at https://play-trailmanager.deuxdrapeaux.eu (capacitor.config.ts), so content and code reach
 # testers without a new APK. The APK only needs rebuilding when the shell itself changes; it is built
 # on pull requests that touch it (to check it) and published on main to the download page
 # https://trailmanager.deuxdrapeaux.eu/descargas (the Cloudflare Pages project trailmanager-descargas,

@@ -1,7 +1,7 @@
 # Android app for testers (owner request, 14 December 2026)
 
 A Capacitor app (`android/`, `capacitor.config.ts`) that opens the game as published on Cloudflare
-Pages at the owner's subdomain `https://trailmanager.deuxdrapeaux.eu` (a custom domain of the
+Pages at the owner's subdomain `https://play-trailmanager.deuxdrapeaux.eu` (a custom domain of the
 `trailgame` Pages project). It is the simple first step of milestone M7
 (DEVELOPMENT.md): the game lives on the server, so it needs a connection, and offline play is not
 here yet.
@@ -37,7 +37,10 @@ here yet.
 
 ## Getting the APK
 
-- **Download page:** <https://trailmanager.deuxdrapeaux.eu/descargas>, with the APK, install steps
+- **Landing page:** <https://trailmanager.deuxdrapeaux.eu> (repository `deuxdrapeaux-web`, since
+  16 December 2026) offers Web (the game, play-trailmanager) and Android (the APK of the "testers"
+  release). The app never opens it: its server is play-trailmanager.
+- **Download page:** <https://trailmanager-descargas.pages.dev>, with the APK, install steps
   and the version. The game's `public/_redirects` sends `/descargas` to the Cloudflare Pages project
   `trailmanager-descargas`, which `android.yml` publishes from `downloads/`. It works with a private
   repository. It needs two repository secrets: `CLOUDFLARE_API_TOKEN` (a token with

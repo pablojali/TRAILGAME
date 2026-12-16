@@ -131,7 +131,7 @@ career and local progress stay as they are. It is optional and never blocks play
 4. **URL Configuration** (Authentication → URL Configuration):
    - **Site URL:** `https://trailgame-f01.pages.dev`
    - **Redirect URLs:** `https://trailgame-f01.pages.dev/**`, `https://*.trailgame-f01.pages.dev/**`
-     (Cloudflare preview deployments), `https://trailmanager.deuxdrapeaux.eu/**` (the owner's
+     (Cloudflare preview deployments), `https://play-trailmanager.deuxdrapeaux.eu/**` (the owner's
      subdomain, which the Android app opens), `http://localhost:5173/**` (`npm run dev`) and
      `http://localhost:4173/**` (`npm run preview`).
 5. **Google** (Authentication → Sign In / Providers → Google):

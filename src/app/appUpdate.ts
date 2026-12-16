@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react'
  * together with AppUpdatePlugin.SHELL (android/), and the apps still on an older one show an Update
  * button at the start.
  */
-export const REQUIRED_ANDROID_SHELL = 3
+export const REQUIRED_ANDROID_SHELL = 4
 
 /** The APK, as android.yml publishes it. */
 export const APK_URL = 'https://trailmanager-descargas.pages.dev/trail-manager.apk'

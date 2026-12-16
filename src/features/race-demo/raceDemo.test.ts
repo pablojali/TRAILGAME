@@ -1,15 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { artUrl } from './assets'
 import { backLayers, drawnFrames, frameArt, strideFrames, topRow } from './backSprites'
-import { coverRect, playbackRate } from './videoBackdrop'
+import { EYE_CYCLE, EYE_GROWTH, EYE_TREELINE_SHARE, eyePictureIsFull, eyePlacement, eyeZoom, treelineZoom } from './eyeTrail'
 import { sponsorKey } from './aidStation'
-import { decorKey, groundLine, hasTransparency, levelFor, opaqueBounds } from './decorArt'
-import { whiteToAlpha } from './sceneArt'
+import { levelFor, opaqueBounds } from './decorArt'
 import { depthAlpha, FAR_Z, gapToZ, makeCamera, NEAR_Z, PLAYER_Z, project, RUNNER_HEIGHT } from './projection'
 import { advanceGait, frameIndex, runnerPose, STANDING, strideAt, strideHz } from './runnerRig'
-import { GAP_MAX, GAP_MIN, headFor, kitsFor, packAt, packKits, PLAYER_APPEARANCE, RaceSimulation, startingCast, SEGMENT_SECONDS, segmentRemaining, segmentSpeed } from './simulation'
+import { GAP_MAX, GAP_MIN, headFor, kitsFor, packAt, packKits, PLAYER_APPEARANCE, RaceSimulation, DEMO_RIVALS, SEGMENT_SECONDS, segmentRemaining, segmentSpeed } from './simulation'
 import type { RaceViewRunner } from './types'
-import { DecorPool, laneOf, syncRunners, type ShownRunner } from './world'
+import { laneOf, syncRunners, type ShownRunner } from './world'
 
 const look = { skin: 'tone-1', hair: 'short-dark', shirt: 'red', shorts: 'black', shoes: 'white', pack: null }
 
@@ -46,19 +45,6 @@ describe('race back view: projection', () => {
     expect(depthAlpha(FAR_Z * 0.5)).toBe(1)
     expect(depthAlpha(NEAR_Z)).toBe(0)
     expect(depthAlpha(FAR_Z * 0.9)).toBeGreaterThan(0)
-  })
-})
-
-describe('race back view: scenery pool', () => {
-  it('keeps the same pieces and sends the ones passed back towards the horizon', () => {
-    const pool = new DecorPool()
-    const pieces = [...pool.items]
-    for (let odometer = 0; odometer < 500; odometer += 0.7) {
-      pool.update(odometer)
-      for (const item of pool.items) expect(item.at - odometer).toBeGreaterThan(NEAR_Z * 0.5 - 0.01)
-    }
-    expect(pool.items).toHaveLength(pieces.length)
-    pool.items.forEach((item, i) => expect(item).toBe(pieces[i]))
   })
 })
 
@@ -192,45 +178,26 @@ describe('race back view: runner art', () => {
 })
 
 describe('race back view: simulated race', () => {
-  it('adds and removes rivals, and keeps their gaps in range', () => {
-    const sim = new RaceSimulation(3, 2)
-    expect(sim.ids).toHaveLength(2)
-    for (let i = 0; i < 8; i++) sim.add()
-    expect(sim.state().runners).toHaveLength(10)
-    sim.remove()
-    sim.remove('rival-1')
-    expect(sim.ids).toHaveLength(8)
-    expect(sim.ids).not.toContain('rival-1')
+  it('runs four rivals, all close ahead at first, and keeps their gaps in range', () => {
+    const sim = new RaceSimulation()
+    const runners = sim.state().runners
+    expect(runners).toHaveLength(DEMO_RIVALS)
+    expect(DEMO_RIVALS).toBeLessThanOrEqual(4)
+    for (const r of runners) {
+      expect(r.gapMetros).toBeLessThan(0)
+      expect(r.gapMetros).toBeGreaterThan(-45)
+    }
     for (let i = 0; i < 60 * 120; i++) sim.step(1 / 60)
+    expect(sim.ids).toHaveLength(DEMO_RIVALS)
     for (const r of sim.state().runners) {
       expect(r.gapMetros).toBeGreaterThanOrEqual(GAP_MIN)
       expect(r.gapMetros).toBeLessThanOrEqual(GAP_MAX)
     }
   })
 
-  it('starts with the whole cast: one rival for each sex and skin tone, all close ahead', () => {
-    const runners = new RaceSimulation().state().runners
-    expect(runners).toHaveLength(startingCast())
-    expect(runners.length).toBeGreaterThanOrEqual(8)
-    expect(new Set(runners.map((r) => `${r.appearance.sex}-${r.appearance.skin}`)).size).toBe(8)
-    for (const r of runners) {
-      expect(r.gapMetros).toBeLessThan(0)
-      expect(r.gapMetros).toBeGreaterThan(-45)
-    }
-  })
-
   it('sorts kits by level, lvl2 before lvl10', () => {
     const levels = kitsFor('footwear', 'women').map((name) => Number(/^lvl(\d+)/.exec(name)![1]))
     expect(levels).toEqual([...levels].sort((a, b) => a - b))
-  })
-
-  it('dresses the starting cast in every shirt and every pair of shoes of each sex', () => {
-    const looks = new RaceSimulation().state().runners.map((r) => r.appearance)
-    for (const sex of ['men', 'women'] as const) {
-      const worn = looks.filter((l) => l.sex === sex).flatMap((l) => backLayers(l) ?? [])
-      for (const shirt of kitsFor('clothing', sex)) expect(worn).toContain(`runner/clothing/${shirt}`)
-      for (const shoes of kitsFor('footwear', sex)) expect(worn).toContain(`runner/footwear/${shoes}`)
-    }
   })
 
   it('runs a mixed field: half the rivals are women, each in a tank top of their sex', () => {
@@ -243,21 +210,9 @@ describe('race back view: simulated race', () => {
       expect(layers?.some((layer) => layer.startsWith('runner/clothing/') && layer.includes(`_${look.sex}_shirt`))).toBe(true)
     }
   })
-
-  it('holds a rival at the gap the debug slider sets, until it is let go', () => {
-    const sim = new RaceSimulation(3, 1)
-    const [id] = sim.ids
-    sim.setGap(id!, -4)
-    for (let i = 0; i < 120; i++) sim.step(1 / 60)
-    expect(sim.gapOf(id!)).toBe(-4)
-    sim.setGap(id!, null)
-    sim.speed = 6
-    for (let i = 0; i < 120; i++) sim.step(1 / 60)
-    expect(sim.gapOf(id!)).toBeGreaterThan(-4)
-  })
 })
 
-describe('race back view: decor art', () => {
+describe('race back view: aid station art', () => {
   it('cuts a picture to its opaque pixels', () => {
     // 4 × 3 picture with two opaque pixels at (1, 0) and (2, 1) and a faint one at (3, 2).
     const data = new Uint8ClampedArray(4 * 3 * 4)
@@ -268,55 +223,12 @@ describe('race back view: decor art', () => {
     expect(opaqueBounds(new Uint8ClampedArray(16), 2, 2)).toBeNull()
   })
 
-  it('draws a decor picture from the smallest halving still as tall as it is shown', () => {
+  it('draws a picture from the smallest halving still as tall as it is shown', () => {
     const levels = [{ height: 512 }, { height: 256 }, { height: 128 }, { height: 64 }]
     expect(levelFor(levels, 100)?.height).toBe(128)
     expect(levelFor(levels, 128)?.height).toBe(128)
     expect(levelFor(levels, 10)?.height).toBe(64)
     expect(levelFor(levels, 900)?.height).toBe(512)
-  })
-
-  it('cuts off a clump of soil drawn at a tree\'s foot, and leaves a plain foot alone', () => {
-    // 20 × 100: a trunk 4 px wide down to row 90, then a clump 16 px wide.
-    const tree = (clump: boolean) => {
-      const data = new Uint8ClampedArray(20 * 100 * 4)
-      for (let y = 0; y < 100; y++) {
-        const half = y < 90 || !clump ? 2 : 8
-        for (let x = 10 - half; x < 10 + half; x++) data[(y * 20 + x) * 4 + 3] = 255
-      }
-      return data
-    }
-    const box = { x: 0, y: 0, width: 20, height: 100 }
-    expect(groundLine(tree(true), 20, box)).toBe(90)
-    expect(groundLine(tree(false), 20, box)).toBe(100)
-  })
-
-  it('tells a cut-out (some pixel see-through) from a photo with no transparency', () => {
-    expect(hasTransparency([10, 20, 30, 255, 10, 20, 30, 0])).toBe(true)
-    expect(hasTransparency([10, 20, 30, 255, 10, 20, 30, 250])).toBe(false)
-  })
-
-  it('uses a drawn variant for every item of a kind, and the placeholder for kinds with no art', () => {
-    const keys = (prefix: string) => ['decor/pine-0', 'decor/rock-0', 'decor/rock-2'].filter((k) => k.startsWith(prefix))
-    expect(decorKey('pine', 0, keys)).toBe('decor/pine-0')
-    expect(decorKey('pine', 2, keys)).toBe('decor/pine-0')
-    expect(decorKey('rock', 2, keys)).toBe('decor/rock-2')
-    expect(decorKey('rock', 1, keys)).toBe('decor/rock-2')
-    expect(decorKey('grass', 0, keys)).toBeNull()
-  })
-})
-
-describe('race back view: scene art', () => {
-  it('turns a white background into transparency and keeps what is painted over it', () => {
-    // White, a pure dark green, and a mist: half-transparent grey over white.
-    const data = [255, 255, 255, 255, 20, 60, 30, 255, 191, 191, 191, 255]
-    whiteToAlpha(data)
-    expect(data[3]).toBe(0)
-    // Laid back over white, every pixel gives the original.
-    const overWhite = (i: number) => [0, 1, 2].map((c) => Math.round((data[i + c]! * data[i + 3]!) / 255 + 255 * (1 - data[i + 3]! / 255)))
-    expect(overWhite(4).every((v, c) => Math.abs(v - [20, 60, 30][c]!) <= 1)).toBe(true)
-    expect(overWhite(8).every((v) => Math.abs(v - 191) <= 1)).toBe(true)
-    expect(data[11]).toBe(64)
   })
 })
 
@@ -372,14 +284,6 @@ describe('race back view: packs', () => {
     expect([1, 2, 3, 4, 5].map((k) => packAt(['a', 'b', 'c'], k))).toEqual(['a', 'b', null, 'c', 'a'])
   })
 
-  it('puts every pack of each sex on someone in the starting cast', () => {
-    const looks = new RaceSimulation().state().runners.map((r) => r.appearance)
-    for (const sex of ['men', 'women'] as const) {
-      const worn = new Set(looks.filter((l) => l.sex === sex).map((l) => l.pack))
-      for (const pack of packKits(sex)) expect(worn).toContain(pack)
-    }
-  })
-
   it('dresses men and women of the starting cast in the owner\'s pack, over the shirt and under the hair', () => {
     expect(packKits('men')).toContain('lvl1_men_back')
     // Each sex wears its own pack, or borrows the other's while it has none.
@@ -421,24 +325,49 @@ describe('race back view: layers with fewer frames than the body', () => {
   })
 })
 
-describe('race back view: a clip as the background', () => {
-  it('plays the clip faster or slower with the runner, within a smooth range, and stops it at a standstill', () => {
-    expect(playbackRate(3.2)).toBe(1)
-    expect(playbackRate(1.6)).toBe(0.5)
-    expect(playbackRate(20)).toBe(2.5)
-    expect(playbackRate(0.3)).toBe(0.25)
-    expect(playbackRate(0)).toBe(0)
+describe('eye-level trail', () => {
+  it('grows the picture over a cycle and starts again, the next start fading in at the end', () => {
+    const most = EYE_GROWTH
+    expect(eyeZoom(0)).toEqual({ zoom: 1, next: 1 / most, fade: 0 })
+    const mid = eyeZoom(EYE_CYCLE / 2)
+    expect(mid.zoom).toBeCloseTo(Math.sqrt(most))
+    expect(mid.fade).toBe(0)
+    const end = eyeZoom(EYE_CYCLE * 0.999)
+    expect(end.zoom).toBeCloseTo(most, 2)
+    expect(end.next).toBeCloseTo(1, 2)
+    expect(end.fade).toBeCloseTo(1, 2)
+    expect(eyeZoom(EYE_CYCLE * 3 + 0.2).zoom).toBeCloseTo(eyeZoom(0.2).zoom)
+    // A longer cycle grows as much, over more metres.
+    expect(eyeZoom(5, 10).zoom).toBeCloseTo(Math.sqrt(most))
   })
 
-  it('covers the screen without stretching, and moves up or down to line up the horizon', () => {
-    expect(coverRect(1920, 1080, 960, 540)).toEqual({ x: 0, y: 0, width: 960, height: 540 })
-    const tall = coverRect(1920, 1080, 400, 800)
-    expect(tall.height).toBe(800)
-    expect(tall.x).toBeLessThan(0)
-    // Moved down by a tenth of the screen, it still covers it from top to bottom.
-    const moved = coverRect(1920, 1080, 960, 540, 0.1)
-    expect(moved.y).toBeLessThanOrEqual(0)
-    expect(moved.y + moved.height).toBeGreaterThanOrEqual(540)
-    expect(moved.y).toBeGreaterThan(coverRect(1920, 1080, 960, 540, -0.1).y)
+  it('puts the vanishing point on the horizon and covers the screen below it', () => {
+    for (const [w, h] of [[1280, 720], [390, 844]] as const) {
+      const cam = makeCamera(w, h)
+      const place = eyePlacement(cam, 1024, 581)
+      expect(place.x).toBe(w / 2)
+      expect(place.y).toBe(cam.horizonY)
+      expect(place.x - place.vanishX * place.scale).toBeLessThanOrEqual(0)
+      expect(place.x + (1024 - place.vanishX) * place.scale).toBeGreaterThanOrEqual(w)
+      expect(place.y + (581 - place.vanishY) * place.scale).toBeGreaterThanOrEqual(h)
+    }
+  })
+
+  it('takes a picture whose horizon is below its top edge as the whole view, and covers the screen above it too', () => {
+    expect(eyePictureIsFull({ x: 0.5, y: 0.01 })).toBe(false)
+    const vanish = { x: 0.5, y: 0.4 }
+    expect(eyePictureIsFull(vanish)).toBe(true)
+    for (const [w, h] of [[1280, 720], [390, 844]] as const) {
+      const cam = makeCamera(w, h)
+      const place = eyePlacement(cam, 1376, 1268, vanish)
+      expect(place.y - place.vanishY * place.scale).toBeLessThanOrEqual(0)
+      expect(place.y + (1268 - place.vanishY) * place.scale).toBeGreaterThanOrEqual(h)
+    }
+  })
+
+  it('brings the tree line nearer by a share of the trail, easing back as the next start fades in', () => {
+    expect(treelineZoom(1, 0)).toBe(1)
+    expect(treelineZoom(1.4, 0)).toBeCloseTo(1 + 0.4 * EYE_TREELINE_SHARE)
+    expect(treelineZoom(EYE_GROWTH, 1)).toBe(1)
   })
 })

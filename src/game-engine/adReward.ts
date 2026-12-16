@@ -1,7 +1,8 @@
 import { getEquipmentItem } from '../domain/equipment/items'
 import { durabilityPct, WEAR, wearOn, wearStatus, type WearConfig } from '../domain/equipment/wear'
-import { AD_REWARD_COINS, AD_REWARDS_PER_DAY } from '../domain/economy/premium'
-import type { GameState } from './gameState'
+import { AD_REWARD_COINS, AD_REWARDS_PER_DAY, RACE_AD_BONUS_PCT } from '../domain/economy/premium'
+import { applyAchievementRewards } from './achievements'
+import type { FinishedRaceEntry, GameState } from './gameState'
 import { cheapestShoesPrice, usedOf } from './wear'
 
 /**
@@ -22,9 +23,30 @@ export const AD_MIN_SECONDS = 5
 export interface AdRules {
   coins: number
   perDay: number
+  /** Race bonus (owner request, 16 December 2026): percent of a race's coins and XP an ad adds; 0 = off. */
+  raceBonusPct: number
 }
 
-export const AD_RULES: AdRules = { coins: AD_REWARD_COINS, perDay: AD_REWARDS_PER_DAY }
+export const AD_RULES: AdRules = { coins: AD_REWARD_COINS, perDay: AD_REWARDS_PER_DAY, raceBonusPct: RACE_AD_BONUS_PCT }
+
+/** Hours after the finish during which a race's ad bonus can still be claimed. */
+export const RACE_AD_BONUS_HOURS = 24
+
+/**
+ * The race bonus an ad can still add to a finished NPC race (owner request, 16 December 2026): the
+ * percent of its coins and XP (economy.csv race_ad_bonus_pct), once per race, within a day of the
+ * finish. Null: no bonus (a Major, already taken, too late, off, or nothing to add).
+ */
+export function raceAdBonus(state: GameState, entryId: string, now: number, rules: AdRules = AD_RULES): { coins: number; xp: number } | null {
+  if (rules.raceBonusPct <= 0) return null
+  const entry = state.raceEntries.find((e): e is FinishedRaceEntry => e.id === entryId && e.status === 'finished')
+  if (!entry || entry.major || entry.result.adBonus) return null
+  const finishedAt = entry.result.rankingAt ?? entry.result.startedAt
+  if (now - finishedAt > RACE_AD_BONUS_HOURS * 3600 * 1000) return null
+  const coins = Math.floor((entry.result.coinsAwarded * rules.raceBonusPct) / 100)
+  const xp = Math.floor((entry.result.xpAwarded * rules.raceBonusPct) / 100)
+  return coins > 0 || xp > 0 ? { coins, xp } : null
+}
 
 /** The real (UTC) day of a server time, e.g. "2026-11-22". */
 export function adDay(now: number): string {
@@ -62,14 +84,32 @@ export type AdError =
   | 'no-ad'
   /** The ad has not lasted its minimum length yet. */
   | 'ad-not-completed'
+  /** A race bonus for a race that has none to give (a Major, already taken, too late). */
+  | 'no-bonus'
 
-/** Starts an ad: the server keeps its id and when it started. */
-export function startAd(state: GameState, adId: string, now: number, config: WearConfig = WEAR): { ok: true; state: GameState } | { ok: false; error: AdError } {
+/**
+ * Starts an ad: the server keeps its id and when it started. With `raceEntryId`, the ad is for that
+ * race's bonus (any time it has one); without, it is the coin ad of a runner stuck without shoes.
+ */
+export function startAd(
+  state: GameState,
+  adId: string,
+  now: number,
+  config: WearConfig = WEAR,
+  raceEntryId?: string,
+  rules: AdRules = AD_RULES,
+): { ok: true; state: GameState } | { ok: false; error: AdError } {
+  if (raceEntryId !== undefined) {
+    if (!raceAdBonus(state, raceEntryId, now, rules)) return { ok: false, error: 'no-bonus' }
+    return { ok: true, state: { ...state, ads: { ...state.ads, pending: { id: adId, startedAt: now, raceEntryId } } } }
+  }
   if (!wearOn(config)) return { ok: false, error: 'ads-off' }
   return { ok: true, state: { ...state, ads: { ...state.ads, pending: { id: adId, startedAt: now } } } }
 }
 
-export type AdOutcome = { granted: true; coins: number } | { granted: false; reason: 'daily-limit' | 'not-eligible' }
+export type AdOutcome =
+  | { granted: true; coins: number; xp?: number }
+  | { granted: false; reason: 'daily-limit' | 'not-eligible' }
 
 /**
  * Claims the reward of a completed ad. The ad is used up whatever the outcome. Coins only when the
@@ -82,8 +122,9 @@ export function claimAd(
   config: WearConfig = WEAR,
   rules: AdRules = AD_RULES,
 ): { ok: true; state: GameState; outcome: AdOutcome } | { ok: false; error: AdError } {
-  if (!wearOn(config)) return { ok: false, error: 'ads-off' }
   const pending = state.ads?.pending
+  if (pending?.raceEntryId !== undefined && pending.id === adId) return claimRaceBonus(state, pending, now, rules)
+  if (!wearOn(config)) return { ok: false, error: 'ads-off' }
   if (!pending || pending.id !== adId) return { ok: false, error: 'no-ad' }
   if (now - pending.startedAt < AD_MIN_SECONDS * 1000) return { ok: false, error: 'ad-not-completed' }
   const day = adDay(now)
@@ -96,4 +137,28 @@ export function claimAd(
     state: { ...used, coins: state.coins + rules.coins, ads: { day, rewarded: today + 1 } },
     outcome: { granted: true, coins: rules.coins },
   }
+}
+
+/** Adds a race's ad bonus: its coins and XP, kept on the result so it is given once. */
+function claimRaceBonus(
+  state: GameState,
+  pending: { id: string; startedAt: number; raceEntryId?: string },
+  now: number,
+  rules: AdRules,
+): { ok: true; state: GameState; outcome: AdOutcome } | { ok: false; error: AdError } {
+  if (now - pending.startedAt < AD_MIN_SECONDS * 1000) return { ok: false, error: 'ad-not-completed' }
+  const entryId = pending.raceEntryId!
+  const ads = { ...state.ads }
+  delete ads.pending
+  const used: GameState = { ...state, ads }
+  // Measured when the ad started, so a race finished just under a day ago is not lost while it plays.
+  const bonus = raceAdBonus(state, entryId, pending.startedAt, rules)
+  if (!bonus) return { ok: true, state: used, outcome: { granted: false, reason: 'not-eligible' } }
+  const { state: rewarded } = applyAchievementRewards({
+    ...used,
+    coins: used.coins + bonus.coins,
+    athlete: { ...used.athlete, xp: used.athlete.xp + bonus.xp },
+    raceEntries: used.raceEntries.map((e) => (e.id === entryId && e.status === 'finished' ? { ...e, result: { ...e.result, adBonus: bonus } } : e)),
+  })
+  return { ok: true, state: rewarded, outcome: { granted: true, coins: bonus.coins, xp: bonus.xp } }
 }

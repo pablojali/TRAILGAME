@@ -248,7 +248,7 @@ var wear_bands_default = "# Shoe durability bands (owner decision, 22 November 2
 var wear_km_default = "# Equipment wear (owner decision, 22 November 2026): the km each training session wears the equipped gear by.\n# Races wear it by their own distance. Starting proposal, for the owner to change. Every session type has one row.\nsession,km\neasy-run,8\nintervals,6\nhills,6\nlong-run,18\ntrail-technique,4\nstrength,0\nrest,0\n";
 
 // raw:src/data/economy.csv
-var economy_default = "# Economy (owner decision, 16 November 2026). One row per value.\n# coins_per_premium: credits (coins) a player pays for 1 Premium Coin. The exchange goes one way only, coins to Premium.\n# wear_speed: multiplies the wear of every item with a life_km (equipment.csv). 1 = as in the table, above 1 wears faster, 0 = wear off (owner decision, 22 November 2026).\n# ad_reward_coins: coins a rewarded ad gives a runner who cannot race and cannot afford the cheapest shoes. ad_rewards_per_day: most coin-granting ads per real day (UTC); more ads can be watched but give no coins (owner decision D11, 22 November 2026).\nkey,value\ncoins_per_premium,100\nwear_speed,1\nad_reward_coins,20\nad_rewards_per_day,2\n";
+var economy_default = "# Economy (owner decision, 16 November 2026). One row per value.\n# coins_per_premium: credits (coins) a player pays for 1 Premium Coin. The exchange goes one way only, coins to Premium.\n# wear_speed: multiplies the wear of every item with a life_km (equipment.csv). 1 = as in the table, above 1 wears faster, 0 = wear off (owner decision, 22 November 2026).\n# ad_reward_coins: coins a rewarded ad gives a runner who cannot race and cannot afford the cheapest shoes. ad_rewards_per_day: most coin-granting ads per real day (UTC); more ads can be watched but give no coins (owner decision D11, 22 November 2026).\n# race_ad_bonus_pct: after an NPC race, a rewarded ad adds this percent of the race's coins and XP, once per race, within a day (owner request, 16 December 2026). 0 = off.\nkey,value\ncoins_per_premium,100\nwear_speed,1\nad_reward_coins,20\nad_rewards_per_day,2\nrace_ad_bonus_pct,50\n";
 
 // src/domain/economy/premium.ts
 function parseEconomy(text) {
@@ -260,13 +260,16 @@ function parseEconomy(text) {
   const adRewardCoins = values.has("ad_reward_coins") ? csvInt(values.get("ad_reward_coins"), "economy.csv ad_reward_coins") : 20;
   const adRewardsPerDay = values.has("ad_rewards_per_day") ? csvInt(values.get("ad_rewards_per_day"), "economy.csv ad_rewards_per_day") : 2;
   if (adRewardCoins < 0 || adRewardsPerDay < 0) throw new Error("economy.csv: ad_reward_coins and ad_rewards_per_day must be 0 or more");
-  return { coinsPerPremium, wearSpeed, adRewardCoins, adRewardsPerDay };
+  const raceAdBonusPct = values.has("race_ad_bonus_pct") ? csvInt(values.get("race_ad_bonus_pct"), "economy.csv race_ad_bonus_pct") : 0;
+  if (raceAdBonusPct < 0) throw new Error("economy.csv: race_ad_bonus_pct must be 0 or more");
+  return { coinsPerPremium, wearSpeed, adRewardCoins, adRewardsPerDay, raceAdBonusPct };
 }
 var ECONOMY = parseEconomy(economy_default);
 var COINS_PER_PREMIUM = ECONOMY.coinsPerPremium;
 var WEAR_SPEED = ECONOMY.wearSpeed;
 var AD_REWARD_COINS = ECONOMY.adRewardCoins;
 var AD_REWARDS_PER_DAY = ECONOMY.adRewardsPerDay;
+var RACE_AD_BONUS_PCT = ECONOMY.raceAdBonusPct;
 
 // src/domain/training/sessions.ts
 var TRAINING_SESSIONS = {

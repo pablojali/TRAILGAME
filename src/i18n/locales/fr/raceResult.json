@@ -51,5 +51,16 @@
   "result.prizesNote": "Prix bruts en pièces par place, avant le multiplicateur de récompense.",
   "result.orLower": "{position} ou moins",
   "result.rankingPoints": "Points de classement",
-  "result.rankingValue": "{points} pts · Saison {season} · {year}"
+  "result.rankingValue": "{points} pts · Saison {season} · {year}",
+  "result.adBonus.title": "+{pct} % de récompense",
+  "result.adBonus.body": "Regarde une courte vidéo pour augmenter les récompenses de cette course !",
+  "result.adBonus.watch": "Voir la vidéo",
+  "result.adBonus.playing": "Lecture…",
+  "result.adBonus.note": "Facultatif · une fois par course",
+  "result.adBonus.granted": "Bonus ajouté : +{coins} pièces · +{xp} XP",
+  "result.adBonus.gone": "Cette course n’a plus de bonus.",
+  "result.adBonus.offline": "Pas de connexion : la vidéo n’a pas pu être lue. Réessaie.",
+  "result.adBonus.noVideo": "Pas de bonus : la vidéo n’a pas été vue jusqu’au bout. Réessaie dans un instant.",
+  "result.adBonus.coins": "Pièces",
+  "result.adBonus.xp": "XP"
 }

@@ -1,0 +1,78 @@
+/* The race ad bonus (owner request, 16 December 2026): a card with the green +50%, before and after, and the button. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  text-align: center;
+}
+
+.title {
+  color: var(--brand-text);
+  font-size: var(--font-size-xl);
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.body {
+  color: var(--text);
+  font-size: var(--font-size-md);
+}
+
+.values {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+  text-align: left;
+}
+
+.values dt {
+  color: var(--text-muted);
+  font-size: var(--font-size-xs);
+  text-transform: uppercase;
+}
+
+.values dd {
+  font-size: var(--font-size-xl);
+  font-variant-numeric: tabular-nums;
+}
+
+.values b {
+  color: var(--brand-text);
+}
+
+.watch {
+  gap: var(--space-2);
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.play {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  background: var(--brand-text);
+  color: var(--bg);
+  font-size: 0.75em;
+}
+
+.note {
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.granted {
+  color: var(--brand-text);
+  font-weight: 700;
+}

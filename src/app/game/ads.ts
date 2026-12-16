@@ -17,12 +17,18 @@ export type AdShowResult =
   | { completed: false; reason: 'unavailable' | 'offline' | 'closed' }
 
 export interface RewardedAdProvider {
+  /**
+   * real: a network's ads (AdMob in the Android app). simulated: the stand-in, kept for the coin
+   * ad on the web; the race bonus is only offered with real ads (owner decision, 16 December 2026).
+   */
+  kind: 'real' | 'simulated'
   show(): Promise<AdShowResult>
 }
 
 /** The simulated provider: completes after `durationMs` (the server's minimum by default) when online. */
 export function simulatedAdProvider(durationMs = AD_MIN_SECONDS * 1000 + 300, wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms))): RewardedAdProvider {
   return {
+    kind: 'simulated',
     async show() {
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return { completed: false, reason: 'offline' }
       await wait(durationMs)

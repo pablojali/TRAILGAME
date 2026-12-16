@@ -51,5 +51,16 @@
   "result.prizesNote": "Premios brutos en monedas por puesto, antes del multiplicador de recompensa.",
   "result.orLower": "{position} o peor",
   "result.rankingPoints": "Puntos de ranking",
-  "result.rankingValue": "{points} pts · Temporada {season} · {year}"
+  "result.rankingValue": "{points} pts · Temporada {season} · {year}",
+  "result.adBonus.title": "+{pct}% de recompensa",
+  "result.adBonus.body": "¡Mira un video corto para aumentar las recompensas de esta carrera!",
+  "result.adBonus.watch": "Ver video",
+  "result.adBonus.playing": "Reproduciendo…",
+  "result.adBonus.note": "Opcional · una vez por carrera",
+  "result.adBonus.granted": "Bonus sumado: +{coins} monedas · +{xp} XP",
+  "result.adBonus.gone": "Esta carrera ya no tiene bonus.",
+  "result.adBonus.offline": "Sin conexión: el video no se pudo reproducir. Vuelve a intentarlo.",
+  "result.adBonus.noVideo": "Sin bonus: el video no se vio hasta el final. Vuelve a intentarlo en un momento.",
+  "result.adBonus.coins": "Monedas",
+  "result.adBonus.xp": "XP"
 }

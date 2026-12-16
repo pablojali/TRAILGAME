@@ -11,8 +11,10 @@ import type { Appearance } from '../../domain/athlete/appearance'
 import { setAppearance } from '../../game-engine/appearance'
 import { buyItem, setItemEquipped, type BuyError, type EquipError, type RaceLockError } from '../../game-engine/equipment'
 import type { RaceGearError } from '../../game-engine/wear'
+import { getLevel } from '../../domain/athlete/levels'
 import { claimAd, startAd, type AdError, type AdOutcome } from '../../game-engine/adReward'
 import { simulatedAdProvider, type RewardedAdProvider } from './ads'
+import { admobAdProvider, admobAvailable } from './admobProvider'
 import { buyCampItem, exchangePremium, setCampItemUsed, type CampBuyError, type CampUseError, type ExchangeError } from '../../game-engine/camp'
 import type { Currency } from '../../domain/basecamp/catalog'
 import {
@@ -125,7 +127,8 @@ export function GameProvider({ children, repository, clock = Date.now, identity,
   const [player] = useState(() => (identity === undefined ? getPlayerIdentity() : identity))
   const [sync] = useState(() => (cloud === undefined ? getCloudSync() : cloud))
   const [ops] = useState(() => (opsProp === undefined ? getCareerOps() : opsProp))
-  const [adProvider] = useState(() => adsProp ?? simulatedAdProvider())
+  // Real AdMob ads inside the Android app; the simulated stand-in elsewhere (owner decision, 16 December 2026).
+  const [adProvider] = useState(() => adsProp ?? (admobAvailable() ? admobAdProvider() : simulatedAdProvider()))
   /** Operation ids of server operations not yet answered, reused when the player retries. */
   const pendingOps = useRef(new Map<string, string>())
   const [syncView, setSyncView] = useState(() => ({ status: sync ? sync.status() : ('off' as const), conflict: sync?.conflict() ?? null }))
@@ -429,9 +432,10 @@ export function GameProvider({ children, repository, clock = Date.now, identity,
     [commit, currentState, ops, runServerOp, sync, noteLevels, noteChallenges],
   )
 
-  const watchRewardedAd = useCallback(async (): Promise<WatchAdResult> => {
+  const watchRewardedAd = useCallback(async (raceEntryId?: string): Promise<WatchAdResult> => {
     let state = currentState()
     if (!state) return { ok: false, error: 'server-error' }
+    const levelBefore = getLevel(state.athlete.xp)
     // 1. The server starts the ad (its id is the operation's), 2. the provider plays it, 3. the
     // server decides the reward. A fresh id each time: every ad is a new one.
     let adId: string
@@ -441,12 +445,13 @@ export function GameProvider({ children, repository, clock = Date.now, identity,
         operationId,
         baseVersion: sync?.knownVersion() ?? null,
         snapshot: state,
+        ...(raceEntryId !== undefined ? { raceEntryId } : {}),
       }))
       if (!started.ok) return { ok: false, error: serverError<AdError>(started.error) }
       adId = (started.result as { adId: string }).adId
     } else {
       adId = crypto.randomUUID()
-      const started = startAd(state, adId, clockRef.current())
+      const started = startAd(state, adId, clockRef.current(), undefined, raceEntryId)
       if (!started.ok) return { ok: false, error: started.error }
       commit({ kind: 'playing', state: started.state })
     }
@@ -462,6 +467,8 @@ export function GameProvider({ children, repository, clock = Date.now, identity,
         adId,
       }))
       if (!claimed.ok) return { ok: false, error: serverError<AdError>(claimed.error) }
+      const after = currentState()
+      if (after) noteLevels(levelBefore, getLevel(after.athlete.xp))
       return { ok: true, outcome: claimed.result as AdOutcome }
     }
     const now = currentState()
@@ -469,8 +476,9 @@ export function GameProvider({ children, repository, clock = Date.now, identity,
     const claimed = claimAd(now, adId, clockRef.current())
     if (!claimed.ok) return { ok: false, error: claimed.error }
     commit({ kind: 'playing', state: claimed.state })
+    noteLevels(levelBefore, getLevel(claimed.state.athlete.xp))
     return { ok: true, outcome: claimed.outcome }
-  }, [adProvider, commit, currentState, ops, runServerOp, sync])
+  }, [adProvider, commit, currentState, noteLevels, ops, runServerOp, sync])
 
   const allocate = useCallback(
     async (attribute: AttributeId, expectedSpent: number): Promise<AllocationError | ServerError | null> => {
@@ -763,6 +771,7 @@ export function GameProvider({ children, repository, clock = Date.now, identity,
       executeDay,
       withdrawRace,
       watchRewardedAd,
+      realAds: adProvider.kind === 'real',
       allocateAttributePoint: allocate,
       enterRace: enter,
       claimMajorResults,
@@ -797,6 +806,7 @@ export function GameProvider({ children, repository, clock = Date.now, identity,
       executeDay,
       withdrawRace,
       watchRewardedAd,
+      adProvider,
       allocate,
       enter,
       claimMajorResults,

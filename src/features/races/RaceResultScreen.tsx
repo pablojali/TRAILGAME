@@ -20,6 +20,7 @@ import { getEntry, getStandings } from '../../game-engine/races'
 import { formatChange, intensityKey, stopKey } from './raceStrategyText'
 import { bandLabel, durationText, ordinal, raceTimeText } from './raceText'
 import { kmText as wearKm } from '../wear/wearText'
+import { RaceAdBonus } from './RaceAdBonus'
 import styles from './Races.module.css'
 
 /**
@@ -102,6 +103,7 @@ function Result({ race, entry }: { race: Race; entry: FinishedRaceEntry }) {
         // Keep the router state, so the level-up message survives switching tabs.
         onChange={(next) => setParams(next === 'result' ? {} : { tab: next }, { replace: true, state: location.state })}
       >
+        {tab === 'result' && <RaceAdBonus entry={entry} />}
         {tab === 'result' && (
           // Tiles that fit the screen (owner request, 1 November 2026): no explanations.
           <dl className={styles.tiles} aria-label={t('result.result')}>
@@ -135,12 +137,13 @@ function Result({ race, entry }: { race: Race; entry: FinishedRaceEntry }) {
             </div>
             <div className={styles.tile}>
               <dt>{t('result.coins')}</dt>
-              <dd>{t('common.coins', { count: result.coinsAwarded })}</dd>
+              {/* With the ad bonus, if taken (owner request, 16 December 2026). */}
+              <dd>{t('common.coins', { count: result.coinsAwarded + (result.adBonus?.coins ?? 0) })}</dd>
             </div>
             <div className={styles.tile}>
               <dt>{t('result.xp')}</dt>
               <dd>
-                {t('result.xpValue', { xp: result.xpAwarded })}
+                {t('result.xpValue', { xp: result.xpAwarded + (result.adBonus?.xp ?? 0) })}
                 {result.injured ? t('result.injuredTag') : ''}
               </dd>
             </div>

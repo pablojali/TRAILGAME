@@ -124,7 +124,8 @@ export type CareerOpRequest =
    * is this operation's id); once the provider reports it completed, the client claims it with that
    * id. The server decides the coins: eligibility, today's limit, the ad's minimum length.
    */
-  | ({ action: 'ad-start'; operationId: string } & WithSnapshot)
+  /** `raceEntryId`: the ad is for that NPC race's bonus (owner request, 16 December 2026). */
+  | ({ action: 'ad-start'; operationId: string; raceEntryId?: string } & WithSnapshot)
   | ({ action: 'ad-claim'; operationId: string; adId: string } & WithSnapshot)
   /** `price`: the price the player saw; the catalog's price is charged, and a different one refused. */
   | ({ action: 'buy'; operationId: string; itemId: string; price: number } & WithSnapshot)
@@ -285,7 +286,7 @@ function compute(request: CareerOpRequest, career: GameState, now: number): Comp
       return { ok: true, state: next, result: { finished: true, ...result, ...gearOf(next) } }
     }
     case 'ad-start': {
-      const started = startAd(career, request.operationId, now)
+      const started = startAd(career, request.operationId, now, undefined, request.raceEntryId)
       if (!started.ok) return { ok: false, error: started.error }
       return { ok: true, state: started.state, result: { adId: request.operationId } }
     }
@@ -377,7 +378,12 @@ function validRequest(body: unknown): body is CareerOpRequest {
         typeof request.intensity === 'string'
       )
     case 'ad-start':
-      return base && typeof request.operationId === 'string' && UUID.test(request.operationId)
+      return (
+        base &&
+        typeof request.operationId === 'string' &&
+        UUID.test(request.operationId) &&
+        (request.raceEntryId === undefined || (typeof request.raceEntryId === 'string' && request.raceEntryId.length <= 64))
+      )
     case 'ad-claim':
       return base && typeof request.operationId === 'string' && UUID.test(request.operationId) && typeof request.adId === 'string' && UUID.test(request.adId)
     case 'withdraw-race':

@@ -118,7 +118,8 @@ export interface GameState {
 }
 
 export interface AdsState {
-  pending?: { id: string; startedAt: number }
+  /** `raceEntryId`: the ad is for that race's bonus (owner request, 16 December 2026). */
+  pending?: { id: string; startedAt: number; raceEntryId?: string }
   /** "YYYY-MM-DD" (UTC). */
   day?: string
   rewarded?: number
@@ -286,6 +287,11 @@ export interface RaceResult {
    * seconds lost to their reduced effect. Missing: wear off, or no shoes that wear.
    */
   shoeWear?: { itemId: string; durabilityAtStart: number; durabilityAtEnd: number; timeLostS: number }
+  /**
+   * The ad bonus added after the race (owner request, 16 December 2026): coins and XP on top of
+   * coinsAwarded and xpAwarded, once. Missing: none taken.
+   */
+  adBonus?: { coins: number; xp: number }
 }
 
 /** Deterministic plan used for the first week and every following week. */

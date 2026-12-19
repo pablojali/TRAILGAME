@@ -40,7 +40,7 @@ export function DashboardScreen() {
 
   return (
     <section className={styles.screen} aria-labelledby="dashboard-title">
-      <title>{`${t('dashboard.title')} · Trail Manager`}</title>
+      <title>{`${t('dashboard.title')} · Trail Running Manager`}</title>
       <h1 id="dashboard-title" className={styles.srOnly}>
         {t('dashboard.title')}
       </h1>

@@ -277,14 +277,14 @@
   "chat.card.xp": "{xp} XP",
   "chat.card.visit": "Visit Base Camp",
   "chat.card.missing": "{name} is no longer in the game.",
-  "launch.tagline": "Trail running career",
+  "launch.tagline": "Build your career. Conquer every trail",
   "launch.updating": "Getting the latest version…",
   "launch.version": "Version {version} · build {build}",
   "update.title": "New version available",
   "update.body": "Update it to keep playing. It takes a few seconds.",
   "update.button": "Update",
   "update.downloading": "Downloading…",
-  "update.permission": "Allow installing from Trail Manager, then come back: the update carries on by itself.",
+  "update.permission": "Allow installing from Trail Running Manager, then come back: the update carries on by itself.",
   "update.installing": "Android is installing the update. Open the app again when it finishes.",
   "update.failed": "The download failed. Check your connection and try again."
 }

@@ -19,7 +19,7 @@ describe('TrailerIntro', () => {
   it('plays the trailer and remembers it once it ends', () => {
     const onDone = show()
     expect(trailerSeen()).toBe(false)
-    const video = screen.getByLabelText('Trail Manager trailer')
+    const video = screen.getByLabelText('Trail Running Manager trailer')
     expect(video).toHaveAttribute('src', '/trailer.mp4')
     fireEvent.ended(video)
     expect(onDone).toHaveBeenCalled()
@@ -35,7 +35,7 @@ describe('TrailerIntro', () => {
 
   it('steps aside without the video, and shows next time', () => {
     const onDone = show()
-    fireEvent.error(screen.getByLabelText('Trail Manager trailer'))
+    fireEvent.error(screen.getByLabelText('Trail Running Manager trailer'))
     expect(onDone).toHaveBeenCalled()
     expect(trailerSeen()).toBe(false)
   })
@@ -48,7 +48,7 @@ describe('TrailerIntro', () => {
     show()
     fireEvent.click(await screen.findByRole('button', { name: 'Tap for sound' }))
     expect(screen.queryByRole('button', { name: 'Tap for sound' })).not.toBeInTheDocument()
-    expect((screen.getByLabelText('Trail Manager trailer') as HTMLVideoElement).muted).toBe(false)
+    expect((screen.getByLabelText('Trail Running Manager trailer') as HTMLVideoElement).muted).toBe(false)
     play.mockRestore()
   })
 })

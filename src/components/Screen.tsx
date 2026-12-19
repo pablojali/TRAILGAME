@@ -20,7 +20,7 @@ interface ScreenProps {
 export function Screen({ title, eyebrow, description, showDescription = false, aside, children }: ScreenProps) {
   return (
     <section className={styles.screen} aria-labelledby="screen-title">
-      <title>{`${title} · Trail Manager`}</title>
+      <title>{`${title} · Trail Running Manager`}</title>
       <header className={styles.header}>
         <div className={styles.heading}>
           {eyebrow && <p className={styles.eyebrow}>{eyebrow}</p>}

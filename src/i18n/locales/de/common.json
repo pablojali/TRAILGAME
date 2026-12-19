@@ -277,14 +277,14 @@
   "chat.card.xp": "{xp} XP",
   "chat.card.visit": "Base Camp besuchen",
   "chat.card.missing": "{name} ist nicht mehr im Spiel.",
-  "launch.tagline": "Trailrunning-Karriere",
+  "launch.tagline": "Bau deine Karriere auf. Erobere jeden Trail",
   "launch.updating": "Neuigkeiten werden geladen…",
   "launch.version": "Version {version} · Build {build}",
   "update.title": "Neue Version verfügbar",
   "update.body": "Aktualisiere sie, um weiterzuspielen. Das dauert ein paar Sekunden.",
   "update.button": "Aktualisieren",
   "update.downloading": "Wird geladen…",
-  "update.permission": "Erlaube Installationen von Trail Manager und komm zurück: Das Update läuft von selbst weiter.",
+  "update.permission": "Erlaube Installationen von Trail Running Manager und komm zurück: Das Update läuft von selbst weiter.",
   "update.installing": "Android installiert das Update. Öffne die App wieder, wenn es fertig ist.",
   "update.failed": "Der Download ist fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut."
 }

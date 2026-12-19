@@ -93,7 +93,7 @@ export function AppShell() {
       {!immersive && (
       <header className={styles.brandBar}>
         <img className={styles.brandMark} src={logoUrl} alt="" width="40" height="40" />
-        <span className={styles.brandName}>Trail Manager</span>
+        <span className={styles.brandName}>Trail Running Manager</span>
         {/* Level and coins side by side, small, then the Inbox bell and settings (owner requests, 4 and 6 November 2026). */}
         {phase.kind === 'playing' && (
           <div className={styles.status}>

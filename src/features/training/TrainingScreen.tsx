@@ -133,7 +133,7 @@ export function TrainingScreen() {
 
   return (
     <section className={styles.screen} aria-labelledby="training-title">
-      <title>{`${t('training.title')} · Trail Manager`}</title>
+      <title>{`${t('training.title')} · Trail Running Manager`}</title>
       <header className={styles.header}>
         <h1 id="training-title" className={styles.title}>
           {t('training.title')}

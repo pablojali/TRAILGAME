@@ -30,7 +30,7 @@ export function LaunchScreen() {
       <div className="launch-shade" />
       <div className="launch-centre">
         <img className="launch-logo" src={logo} alt="" width={220} height={220} />
-        <p className="launch-name">Trail Manager</p>
+        <p className="launch-name">Trail Running Manager</p>
         <p className="launch-tag">{t('launch.tagline')}</p>
       </div>
       <div className="launch-load">

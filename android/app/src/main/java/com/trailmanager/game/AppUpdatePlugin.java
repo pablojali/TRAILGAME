@@ -28,7 +28,7 @@ import java.net.URL;
 public class AppUpdatePlugin extends Plugin {
 
     /** This APK's shell version. */
-    static final int SHELL = 4;
+    static final int SHELL = 5;
 
     /** The only place an update may come from. */
     private static final String SOURCE = "https://trailmanager-descargas.pages.dev/";

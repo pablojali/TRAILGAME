@@ -31,7 +31,7 @@ here yet.
   `REQUIRED_ANDROID_SHELL` (`src/app/appUpdate.ts`) together. An app on an older shell then shows
   **Update** at the start, in the launch screen's look: it downloads the APK from
   `trailmanager-descargas.pages.dev` with a progress bar and opens Android's installer (the first
-  time Android asks to allow installs from Trail Manager; back from that screen the download carries
+  time Android asks to allow installs from Trail Running Manager; back from that screen the download carries
   on by itself). The game asks the app for its shell (`info`); only an app that cannot answer, from
   before shell 2, has no in-app update: its button downloads the APK in the browser, once.
 

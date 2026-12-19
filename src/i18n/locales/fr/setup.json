@@ -41,7 +41,7 @@
   "notFound.title": "Hors sentier",
   "notFound.description": "Cette page n'existe pas.",
   "notFound.back": "Retour à l'accueil",
-  "setup.trailer": "Bande-annonce de Trail Manager",
+  "setup.trailer": "Bande-annonce de Trail Running Manager",
   "setup.trailerSkip": "Passer",
   "setup.trailerSound": "Touche pour le son"
 }

@@ -10,9 +10,10 @@ import {
   type LinkResult,
 } from '../../repositories/supabase/accountLinking'
 import { SignInPanel } from './SignInPanel'
+import { usePlayGamesAvailable } from './usePlayGames'
 import styles from './SettingsScreen.module.css'
 
-const PROVIDER_NAMES: Record<string, string> = { email: 'Email', google: 'Google', apple: 'Apple' }
+const PROVIDER_NAMES: Record<string, string> = { email: 'Email', google: 'Google', apple: 'Apple', 'play-games': 'Play Games' }
 
 type Message = { kind: 'success' | 'error'; text: string; error?: AccountError } | null
 
@@ -26,6 +27,8 @@ export function AccountCard({ service }: { service: AccountService }) {
   const [working, setWorking] = useState(false)
   const [message, setMessage] = useState<Message>(null)
   const [signInOpen, setSignInOpen] = useState(false)
+  // In the Android app the account is Play Games (owner decision, 19 December 2026), not Google.
+  const playGames = usePlayGamesAvailable(service)
   const { t } = useI18n()
 
   const show = useCallback((result: LinkResult, success: string) => {
@@ -118,14 +121,18 @@ export function AccountCard({ service }: { service: AccountService }) {
           />
           <p className={styles.or}>{t('account.or')}</p>
           <div className={styles.actions}>
-            <button
-              type="button"
-              className={`${button.button} ${button.secondary}`}
-              aria-disabled={working || undefined}
-              onClick={() => run(() => service.startOAuthLink('google'), t('account.openingGoogle'))}
-            >
-              {t('account.linkGoogle')}
-            </button>
+            {playGames ? (
+              <PlayGamesButton working={working} onClick={() => run(() => service.signInWithPlayGames(true), t('account.playGamesLinked'))} />
+            ) : (
+              <button
+                type="button"
+                className={`${button.button} ${button.secondary}`}
+                aria-disabled={working || undefined}
+                onClick={() => run(() => service.startOAuthLink('google'), t('account.openingGoogle'))}
+              >
+                {t('account.linkGoogle')}
+              </button>
+            )}
           </div>
           <SignInPanel key={signInOpen ? 'open' : 'closed'} service={service} initiallyOpen={signInOpen} />
         </>
@@ -140,6 +147,11 @@ export function AccountCard({ service }: { service: AccountService }) {
               {t('account.protected')}
             </span>
           </p>
+          {playGames && !status.providers.includes('play-games') && (
+            <div className={styles.actions}>
+              <PlayGamesButton working={working} onClick={() => run(() => service.signInWithPlayGames(true), t('account.playGamesLinked'))} />
+            </div>
+          )}
           {status.email && status.providers.includes('email') && (
             <PasswordForm
               working={working}
@@ -176,6 +188,15 @@ export function AccountCard({ service }: { service: AccountService }) {
         </div>
       )}
     </Card>
+  )
+}
+
+export function PlayGamesButton({ working, onClick }: { working: boolean; onClick(): void }) {
+  const { t } = useI18n()
+  return (
+    <button type="button" className={`${button.button} ${button.primary}`} aria-disabled={working || undefined} onClick={() => !working && onClick()}>
+      {t('account.playGames')}
+    </button>
   )
 }
 

@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { functionBuildOptions, functionsBuildOptions } from '../../scripts/functionsBuild.mjs'
 import deployed from '../../supabase/functions/career-ops/index.js?raw'
 import deployedMajor from '../../supabase/functions/major-ops/index.js?raw'
+import deployedPlayGames from '../../supabase/functions/play-games/index.js?raw'
 
 describe('career-ops Edge Function bundle', () => {
   it('is up to date with src/server (run `npm run build:functions` after changing it)', async () => {
@@ -28,5 +29,17 @@ describe('major-ops Edge Function bundle', () => {
 
   it('does not contain any Supabase key', () => {
     expect(deployedMajor).not.toMatch(/sb_secret_|sb_publishable_|eyJhbGci/)
+  })
+})
+
+describe('play-games Edge Function bundle', () => {
+  it('is up to date with src/server (run `npm run build:functions` after changing it)', async () => {
+    const result = await build({ ...functionBuildOptions('src/server/edge/playGamesFunction.ts'), write: false })
+    expect(result.outputFiles[0]!.text).toBe(deployedPlayGames)
+  }, 30_000)
+
+  it('does not contain any key or secret', () => {
+    expect(deployedPlayGames).not.toMatch(/sb_secret_|sb_publishable_|eyJhbGci|GOCSPX-/)
+    expect(deployedPlayGames).toContain('Deno.env.get("PLAY_GAMES_CLIENT_SECRET")')
   })
 })

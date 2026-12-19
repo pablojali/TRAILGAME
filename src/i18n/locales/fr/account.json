@@ -61,5 +61,9 @@
   "conflict.coins": "Pièces",
   "conflict.races": "Courses",
   "account.checkInboxBefore": "Vérifie ta boîte mail : nous avons envoyé un lien de confirmation à ",
-  "account.checkInboxAfter": ". Ouvre-le pour terminer la liaison."
+  "account.checkInboxAfter": ". Ouvre-le pour terminer la liaison.",
+  "account.playGames": "Jouer avec Play Jeux",
+  "account.playGamesLinked": "Connecté à Play Jeux. Ta carrière et ta progression ne changent pas.",
+  "account.error.play-games-signed-out": "Tu n’es pas connecté à Play Jeux sur ce téléphone.",
+  "account.error.play-games-other": "Ce compte est déjà relié à un autre joueur Play Jeux. Ta carrière sur cet appareil ne change pas."
 }

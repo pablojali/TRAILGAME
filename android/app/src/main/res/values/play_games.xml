@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Google Play Games sign-in (owner decision, 19 December 2026). Neither value is secret.
+     game_services_project_id: Play Console > Play Games Services > Configuration (the project ID).
+     play_games_server_client_id: the OAuth client of type "Web application" in the same Google
+     Cloud project; the server exchanges the player's code with it (its secret lives in Supabase).
+     While either is empty, the app does not offer Play Games. -->
+<resources>
+    <string name="game_services_project_id" translatable="false"></string>
+    <string name="play_games_server_client_id" translatable="false"></string>
+</resources>

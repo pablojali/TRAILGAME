@@ -65,5 +65,10 @@
   "account.playGames": "Jouer avec Play Jeux",
   "account.playGamesLinked": "Connecté à Play Jeux. Ta carrière et ta progression ne changent pas.",
   "account.error.play-games-signed-out": "Tu n’es pas connecté à Play Jeux sur ce téléphone.",
-  "account.error.play-games-other": "Ce compte est déjà relié à un autre joueur Play Jeux. Ta carrière sur cet appareil ne change pas."
+  "account.error.play-games-other": "Ce compte est déjà relié à un autre joueur Play Jeux. Ta carrière sur cet appareil ne change pas.",
+  "account.delete": "Supprimer le compte",
+  "account.deleteWarning": "Cela supprime ton compte pour toujours : ton coureur et sa carrière, pièces, équipement, amis, messages du chat et résultats des Majeurs, sur cet appareil et sur nos serveurs. C’est irréversible.",
+  "account.deleteConfirm": "Tout supprimer",
+  "account.deleting": "Suppression…",
+  "account.deleteFailed": "Ton compte n’a pas pu être supprimé. Rien n’a été effacé ; vérifie ta connexion et réessaie."
 }

@@ -107,6 +107,12 @@ function fakeAuth() {
     functions: {
       async invoke(name, { body }) {
         calls.push(`invoke ${name}`)
+        if (name === 'account-ops') {
+          if (fail.offline) return { data: null, error: new Error('Failed to fetch') }
+          if ((body as { op?: string; confirm?: boolean }).op !== 'delete' || !(body as { confirm?: boolean }).confirm) return { data: null, error: new Error('400') }
+          users.delete(current!)
+          return { data: { ok: true }, error: null }
+        }
         if (playGamesFail.next) {
           const { status, body: answer } = playGamesFail.next
           playGamesFail.next = null
@@ -175,6 +181,7 @@ function service(
 ) {
   const navigations: string[] = []
   const reloads: number[] = []
+  const forgotten: number[] = []
   const accounts = createAccountService(async () => auth.client, {
     redirectTo: 'https://trailgame.example/settings',
     authReturn,
@@ -182,8 +189,9 @@ function service(
     navigate: (url) => navigations.push(url),
     reload: () => reloads.push(1),
     playGames,
+    forgetDevice: () => forgotten.push(1),
   })
-  return { accounts, navigations, storage, reloads }
+  return { accounts, navigations, storage, reloads, forgotten }
 }
 
 describe('account status', () => {
@@ -520,5 +528,27 @@ describe('Play Games (Android app)', () => {
     const { accounts } = service(fakeAuth())
     await expect(accounts.playGamesAvailable()).resolves.toBe(false)
     await expect(accounts.signInWithPlayGames(true)).resolves.toMatchObject({ ok: false, error: 'provider-disabled' })
+  })
+})
+
+describe('deleting the account', () => {
+  it('deletes it on the server, forgets it on this device and restarts as a new guest', async () => {
+    const auth = fakeAuth()
+    const { accounts, reloads, forgotten } = service(auth)
+    await expect(accounts.deleteAccount()).resolves.toEqual({ ok: true })
+    expect(auth.users.has('anon-1')).toBe(false)
+    expect(auth.calls).toContain('signOut')
+    expect(forgotten).toEqual([1])
+    expect(reloads).toEqual([1])
+  })
+
+  it('keeps everything when the server cannot be reached', async () => {
+    const auth = fakeAuth()
+    const { accounts, reloads, forgotten } = service(auth)
+    auth.fail.offline = true
+    await expect(accounts.deleteAccount()).resolves.toEqual({ ok: false })
+    expect(auth.users.has('anon-1')).toBe(true)
+    expect(forgotten).toEqual([])
+    expect(reloads).toEqual([])
   })
 })

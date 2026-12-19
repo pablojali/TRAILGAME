@@ -21,6 +21,7 @@ function fakeService(overrides: Partial<AccountService> = {}): AccountService {
     completeRedirect: vi.fn(async () => null),
     signOut: vi.fn(async () => {}),
     playGamesAvailable: vi.fn(async () => false),
+    deleteAccount: vi.fn(async () => ({ ok: true })),
     signInWithPlayGames: vi.fn(async (): Promise<LinkResult> => ({ ok: true, status: ANONYMOUS })),
     ...overrides,
   }
@@ -63,6 +64,18 @@ describe('Account card', () => {
     expect(await screen.findByRole('status')).toHaveTextContent('Connected to Play Games.')
     expect(screen.getByText(/^Play Games\./)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Play with Play Games' })).not.toBeInTheDocument()
+  })
+
+  it('deletes the account after a second, explicit step', async () => {
+    const user = userEvent.setup()
+    const service = fakeService({ deleteAccount: vi.fn(async () => ({ ok: false })) })
+    render(<AccountCard service={service} />)
+    await user.click(await screen.findByRole('button', { name: 'Delete account' }))
+    expect(service.deleteAccount).not.toHaveBeenCalled()
+    expect(screen.getByText(/It cannot be undone/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Delete everything' }))
+    expect(service.deleteAccount).toHaveBeenCalledTimes(1)
+    expect(await screen.findByRole('alert')).toHaveTextContent('could not be deleted')
   })
 
   it('shows a clear error and keeps the guest options when the email is already used', async () => {

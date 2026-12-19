@@ -1,4 +1,4 @@
-// Shared esbuild options for the Edge Functions (`career-ops`, `major-ops`, `play-games`): used by
+// Shared esbuild options for the Edge Functions (`career-ops`, `major-ops`, `play-games`, `account-ops`): used by
 // scripts/build-functions.mjs and by the test that checks the deployed bundles are up to date.
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
@@ -26,6 +26,7 @@ export const FUNCTIONS = [
   { name: 'career-ops', entry: 'src/server/edge/careerOpsFunction.ts', outfile: 'supabase/functions/career-ops/index.js' },
   { name: 'major-ops', entry: 'src/server/edge/majorOpsFunction.ts', outfile: 'supabase/functions/major-ops/index.js' },
   { name: 'play-games', entry: 'src/server/edge/playGamesFunction.ts', outfile: 'supabase/functions/play-games/index.js' },
+  { name: 'account-ops', entry: 'src/server/edge/accountOpsFunction.ts', outfile: 'supabase/functions/account-ops/index.js' },
 ]
 
 /** esbuild options for one function's entry point. */

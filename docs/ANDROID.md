@@ -167,3 +167,16 @@ One code, two apps (Gradle flavors in `android/app/build.gradle`):
 - **Same package as the testers' APK** (`com.trailmanager.game`) but another key: a phone with the
   testers' APK must uninstall it before installing from Google Play. An account tied to Play Games
   (or with an email) keeps its career.
+
+## Deleting an account (owner request, 19 December 2026)
+
+Google Play requires that players can delete their account, in the app and from a web page.
+
+- **In the app:** Settings › Account › Delete account, then Delete everything. The `account-ops`
+  Edge Function deletes the caller's own Auth user; the database's cascades remove everything tied
+  to it (profile, career, races, equipment, coins, friends, visits, chat, Major entries and
+  rewards, analytics, the Play Games player). The device then forgets the account (its save and
+  session; the language and the trailer flag stay) and restarts as a new guest.
+- **Web page for Play Console** (Data safety › Data deletion):
+  `https://play-trailmanager.deuxdrapeaux.eu/delete-account` (`public/delete-account.html`, also at
+  `/borrar-cuenta`). It explains the steps in the player's language and what is deleted.

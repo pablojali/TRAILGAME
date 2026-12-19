@@ -65,5 +65,10 @@
   "account.playGames": "Jugar con Play Games",
   "account.playGamesLinked": "Conectado con Play Games. Tu carrera y tu progreso no cambian.",
   "account.error.play-games-signed-out": "No has iniciado sesión en Play Games en este teléfono.",
-  "account.error.play-games-other": "Esta cuenta ya está conectada a otro jugador de Play Games. Tu carrera en este dispositivo no cambia."
+  "account.error.play-games-other": "Esta cuenta ya está conectada a otro jugador de Play Games. Tu carrera en este dispositivo no cambia.",
+  "account.delete": "Borrar cuenta",
+  "account.deleteWarning": "Esto borra tu cuenta para siempre: tu corredor y su carrera, monedas, equipamiento, amigos, mensajes del chat y resultados de los Mayores, en este dispositivo y en nuestros servidores. No se puede deshacer.",
+  "account.deleteConfirm": "Borrar todo",
+  "account.deleting": "Borrando…",
+  "account.deleteFailed": "No se pudo borrar tu cuenta. No se borró nada; revisa tu conexión y vuelve a intentarlo."
 }

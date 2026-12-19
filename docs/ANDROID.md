@@ -181,3 +181,11 @@ Google Play requires that players can delete their account, in the app and from 
   `https://play-trailmanager.deuxdrapeaux.eu/delete-account` (`public/delete-account.html`, also at
   `/borrar-cuenta`). It explains the steps in the player's language and what is deleted, and offers
   deletion by email (support@deuxdrapeaux.eu, within 30 days) for players who cannot open the app.
+
+## Privacy policy (owner request, 19 December 2026)
+
+`https://play-trailmanager.deuxdrapeaux.eu/privacy` (`public/privacy.html`, also at `/privacidad`),
+in English and Spanish: what the game collects (account, game, social, play statistics, technical
+data, AdMob), why, who processes it (Supabase, Cloudflare, Google), retention, rights and contact
+(support@deuxdrapeaux.eu). Used by Play Console and by the Google sign-in branding (OAuth consent).
+Update it when the game starts collecting something new.

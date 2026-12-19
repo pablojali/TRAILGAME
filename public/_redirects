@@ -1,4 +1,5 @@
 /descargas    https://trailmanager-descargas.pages.dev/    302
 /descargas/*  https://trailmanager-descargas.pages.dev/:splat    302
 /borrar-cuenta    /delete-account    301
+/privacidad    /privacy    301
 /*    /index.html   200

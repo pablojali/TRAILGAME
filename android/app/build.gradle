@@ -18,11 +18,11 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    // Two apps from one code (owner request, 19 December 2026): "testers", the APK on the download
+    // Two apps from one code (owner request, 19 December 2026): "direct", the testers' APK on the download
     // page, which updates itself; "play", the Google Play app (an AAB), updated by Google Play only.
     flavorDimensions = ["store"]
     productFlavors {
-        testers { dimension "store" }
+        direct { dimension "store" }
         play { dimension "store" }
     }
     // The Play Store upload key (android.yml writes it from the repository secrets); without it the

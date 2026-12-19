@@ -25,7 +25,7 @@ public class AppUpdatePlugin extends Plugin {
     public void info(PluginCall call) {
         JSObject result = new JSObject();
         result.put("shell", SHELL);
-        // "testers" (the APK, updates itself) or "play" (Google Play updates it).
+        // "direct" (the testers' APK, updates itself) or "play" (Google Play updates it).
         result.put("store", Updater.STORE);
         call.resolve(result);
     }

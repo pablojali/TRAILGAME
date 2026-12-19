@@ -14,13 +14,13 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 
 /**
- * The testers' app (the "testers" flavor, the APK on the download page): it updates itself. It
+ * The testers' app (the "direct" flavor, the APK on the download page): it updates itself. It
  * downloads the new APK from the download page and opens Android's installer (owner request,
  * 15 December 2026). The Play Store app has its own Updater (src/play), which leaves it to Google Play.
  */
 final class Updater {
 
-    static final String STORE = "testers";
+    static final String STORE = "direct";
 
     /** The only place an update may come from. */
     private static final String SOURCE = "https://trailmanager-descargas.pages.dev/";

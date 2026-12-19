@@ -76,9 +76,9 @@ jobs:
           fi
       - name: Build the testers' APK and the Google Play AAB
         working-directory: android
-        run: ./gradlew --no-daemon assembleTestersDebug bundlePlayRelease
+        run: ./gradlew --no-daemon assembleDirectDebug bundlePlayRelease
       - run: |
-          cp android/app/build/outputs/apk/testers/debug/app-testers-debug.apk trail-manager.apk
+          cp android/app/build/outputs/apk/direct/debug/app-direct-debug.apk trail-manager.apk
           cp android/app/build/outputs/bundle/playRelease/app-play-release.aab trail-manager-play.aab
       # The Play app must not be able to install apps (Google Play's rules): checked on every build.
       - name: Check the Play app's permissions

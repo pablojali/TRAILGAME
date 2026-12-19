@@ -14,8 +14,8 @@ export const REQUIRED_ANDROID_SHELL = 6
 export const APK_URL = 'https://trailmanager-descargas.pages.dev/trail-manager.apk'
 
 interface AppUpdatePlugin {
-  /** store: 'testers' (the APK, updates itself) or 'play' (Google Play updates it); absent in older testers' apps. */
-  info(): Promise<{ shell: number; store?: 'testers' | 'play' }>
+  /** store: 'direct' (the testers' APK, updates itself) or 'play' (Google Play updates it); absent in older testers' apps. */
+  info(): Promise<{ shell: number; store?: 'direct' | 'play' }>
   /** 'unavailable': the Play app, with no newer version on Google Play yet. */
   install(options: { url: string }): Promise<{ status: 'installing' | 'permission' | 'unavailable' }>
   addListener(event: 'progress', listener: (progress: { percent: number }) => void): Promise<PluginListenerHandle>

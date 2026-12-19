@@ -85,7 +85,7 @@ KB), not the built game, so it stays a few MB.
   an account in the app, or link with Google on the web first.
 - **Connection:** the app needs one to open (the M7 offline plan comes later).
 - **Building locally:** the Android SDK and Java 21 (Android Studio), then `npm run build`,
-  `npx cap sync android`, and `cd android && ./gradlew assembleTestersDebug` (the Play app: `bundlePlayRelease`).
+  `npx cap sync android`, and `cd android && ./gradlew assembleDirectDebug` (the Play app: `bundlePlayRelease`).
 
 ## Rewarded ads (AdMob)
 
@@ -147,11 +147,11 @@ In the Android app the account is the player's **Google Play Games** profile, no
 
 One code, two apps (Gradle flavors in `android/app/build.gradle`):
 
-| | testers (APK) | play (AAB) |
+| | direct (the testers' APK) | play (AAB) |
 | --- | --- | --- |
 | Where | download page and the "testers" release | Google Play |
-| Updates | itself: downloads the APK (`src/testers/.../Updater.java`) | Google Play's update screen (`src/play/.../Updater.java`) |
-| Install permission | yes (`src/testers/AndroidManifest.xml`) | none: Google Play forbids self-updates |
+| Updates | itself: downloads the APK (`src/direct/.../Updater.java`) | Google Play's update screen (`src/play/.../Updater.java`) |
+| Install permission | yes (`src/direct/AndroidManifest.xml`) | none: Google Play forbids self-updates |
 | Signed with | the testers' key (`ANDROID_DEBUG_KEYSTORE`) | the upload key (below) |
 
 - `android.yml` builds both on every change. The AAB's manifest is checked to have no install

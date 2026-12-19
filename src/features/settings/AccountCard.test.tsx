@@ -20,6 +20,8 @@ function fakeService(overrides: Partial<AccountService> = {}): AccountService {
     signInWithPassword: vi.fn(async (): Promise<LinkResult> => ({ ok: true, status: ANONYMOUS, signedIn: true })),
     completeRedirect: vi.fn(async () => null),
     signOut: vi.fn(async () => {}),
+    playGamesAvailable: vi.fn(async () => false),
+    signInWithPlayGames: vi.fn(async (): Promise<LinkResult> => ({ ok: true, status: ANONYMOUS })),
     ...overrides,
   }
 }
@@ -45,6 +47,22 @@ describe('Account card', () => {
     render(<AccountCard service={service} />)
     await user.click(await screen.findByRole('button', { name: 'Link Google account' }))
     expect(service.startOAuthLink).toHaveBeenCalledWith('google')
+  })
+
+  it('in the Android app, offers Play Games instead of Google and connects it', async () => {
+    const user = userEvent.setup()
+    const linked: AccountStatus = { kind: 'linked', userId: 'anon-1', email: null, providers: ['play-games'] }
+    const service = fakeService({
+      playGamesAvailable: vi.fn(async () => true),
+      signInWithPlayGames: vi.fn(async (): Promise<LinkResult> => ({ ok: true, status: linked })),
+    })
+    render(<AccountCard service={service} />)
+    await user.click(await screen.findByRole('button', { name: 'Play with Play Games' }))
+    expect(screen.queryByRole('button', { name: 'Link Google account' })).not.toBeInTheDocument()
+    expect(service.signInWithPlayGames).toHaveBeenCalledWith(true)
+    expect(await screen.findByRole('status')).toHaveTextContent('Connected to Play Games.')
+    expect(screen.getByText(/^Play Games\./)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Play with Play Games' })).not.toBeInTheDocument()
   })
 
   it('shows a clear error and keeps the guest options when the email is already used', async () => {

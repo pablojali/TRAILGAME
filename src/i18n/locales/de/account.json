@@ -61,5 +61,9 @@
   "conflict.coins": "Münzen",
   "conflict.races": "Rennen",
   "account.checkInboxBefore": "Sieh in dein Postfach: Wir haben einen Bestätigungslink an ",
-  "account.checkInboxAfter": " geschickt. Öffne ihn, um das Verknüpfen abzuschließen."
+  "account.checkInboxAfter": " geschickt. Öffne ihn, um das Verknüpfen abzuschließen.",
+  "account.playGames": "Mit Play Spiele spielen",
+  "account.playGamesLinked": "Mit Play Spiele verbunden. Deine Karriere und dein Fortschritt bleiben unverändert.",
+  "account.error.play-games-signed-out": "Du bist auf diesem Handy nicht bei Play Spiele angemeldet.",
+  "account.error.play-games-other": "Dieses Konto ist bereits mit einem anderen Play-Spiele-Spieler verbunden. Deine Karriere auf diesem Gerät bleibt unverändert."
 }

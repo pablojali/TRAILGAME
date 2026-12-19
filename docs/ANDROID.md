@@ -103,3 +103,42 @@ within a day of the finish. Majors have none.
   its minimum; the bonus is kept on the result (`adBonus`) so it is given once. A modified client can
   still claim without watching: AdMob's server-side verification (its signed callback to the server)
   closes that once the real ad unit exists.
+
+## Play Games sign-in (owner decision, 19 December 2026)
+
+In the Android app the account is the player's **Google Play Games** profile, not Google sign-in
+(Google refuses its sign-in page inside an app's WebView anyway). Email and password stay available.
+
+- **When the app opens,** Play Games signs the player in by itself. Without any window, the game
+  sends a one-time code from Play Games (`PlayGamesPlugin`) to the `play-games` Edge Function, which
+  exchanges it with Google and learns the player:
+  - a player seen for the first time is tied to the account on this phone (usually the guest the
+    app started with): same user, same career, and the account becomes permanent;
+  - a player already tied to another account (a new phone, a reinstall): the server opens a session
+    for that account, the app restarts as it and, if this phone has a different career, asks which
+    one to keep (the usual career choice).
+- **In Settings > Account** and in the career creation's sign-in, the button is
+  **Play with Play Games** (it opens Play Games' own sign-in when the player is signed out).
+- The player id comes only from Google, never from the app. One account holds one player
+  (`play_games_players`, migration `20261219120000_play_games.sql`).
+- A Play Games account without an email gets an internal address
+  (`<user id>@players.trailmanager.invalid`, never shown, never mailed): Supabase needs it to open a
+  session for another phone.
+
+### Setting it up (owner)
+
+1. **Play Console > Grow users > Play Games Services > Setup and management > Configuration:**
+   create the game project (new game). Its **project ID** is a number.
+2. **Credentials** in that configuration (they live in the linked Google Cloud project):
+   - **Android**, package `com.trailmanager.game`, with the SHA-1 of each certificate that signs the
+     app: the testers' APK (the keystore in the `ANDROID_DEBUG_KEYSTORE` secret) and, for the Play
+     Store, the **app signing key** (Play Console > Test and release > App integrity).
+   - **Game server**: an OAuth client of type **Web application**. Note its **client ID** and its
+     **client secret**.
+3. **Testers** (same page): add the testers' Google accounts while the game is not published.
+4. **Supabase > Edge Functions > Secrets:** `PLAY_GAMES_APP_ID` (the project ID),
+   `PLAY_GAMES_CLIENT_ID` and `PLAY_GAMES_CLIENT_SECRET` (the Web application client). The secret
+   never goes in the repository or the chat.
+5. **The app:** the project ID and the Web client ID (not secret) go in
+   `android/app/src/main/res/values/play_games.xml`. While either is empty the app does not offer
+   Play Games and works as before; filling them needs a new APK (raise the shell).

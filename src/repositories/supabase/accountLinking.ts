@@ -1,5 +1,6 @@
 import { getPlayerIdentity } from './playerIdentity'
 import { supabaseConfigFromEnv } from './supabaseEnv'
+import { playGamesBridge } from './playGamesNative'
 import { loadSupabaseClient } from './supabaseLoader'
 
 /**
@@ -19,6 +20,8 @@ export interface AccountUser {
   new_email?: string
   email_confirmed_at?: string
   identities?: { provider: string }[]
+  /** `play_games`: the Play Games player the server tied to this account (play-games function). */
+  app_metadata?: { play_games?: unknown }
 }
 
 interface AuthError {
@@ -46,8 +49,29 @@ export interface AccountClient {
       options?: { redirectTo?: string }
     }): Promise<{ data: { url?: string | null } | null; error: AuthError | null }>
     signInWithPassword(credentials: { email: string; password: string }): UserResult
+    /** Switches this device to a session the server opened (Play Games). */
+    setSession(tokens: { access_token: string; refresh_token: string }): Promise<{ error: AuthError | null }>
+  }
+  functions: {
+    invoke(name: string, options: { body: unknown }): Promise<{ data: unknown; error: (Error & { context?: unknown }) | null }>
   }
 }
+
+/**
+ * Google Play Games on the Android app (owner decision, 19 December 2026): the native side hands a
+ * one-time server code; the play-games Edge Function turns it into the player's account.
+ */
+export interface PlayGamesBridge {
+  available(): Promise<boolean>
+  /**
+   * A server code. interactive=false only uses Play Games' own sign-in (no window). Rejects with an
+   * error whose `code` is 'signed-out', 'cancelled', 'not-configured' or another failure.
+   */
+  code(interactive: boolean): Promise<string>
+}
+
+/** The address the server gives a Play Games account without an email (src/server/playGamesRest.ts): never shown. */
+const PLAY_GAMES_EMAIL = /@players\.trailmanager\.invalid$/
 
 export type LinkProvider = 'google' | 'apple'
 
@@ -78,6 +102,8 @@ export type AccountError =
   | 'busy'
   | 'wrong-credentials'
   | 'email-not-confirmed'
+  | 'play-games-signed-out'
+  | 'play-games-other'
   | 'failed'
 
 export type LinkResult =
@@ -107,6 +133,9 @@ export const ACCOUNT_ERROR_TEXT: Record<AccountError, string> = {
   busy: 'Already working on it.',
   'wrong-credentials': 'Wrong email or password.',
   'email-not-confirmed': 'Confirm your email first: open the link we sent you.',
+  'play-games-signed-out': 'You are not signed in to Play Games on this phone.',
+  'play-games-other':
+    'This account is already connected to another Play Games player. Your career on this device is unchanged.',
   failed: 'Something went wrong. Your guest account is unchanged; try again.',
 }
 
@@ -144,11 +173,15 @@ export function readAuthReturn(url: string): AuthReturn | null {
 
 function statusOf(user: AccountUser | null): AccountStatus {
   if (!user) return { kind: 'unavailable' }
-  if (user.is_anonymous) {
+  const playGames = typeof user.app_metadata?.play_games === 'string'
+  if (user.is_anonymous && !playGames) {
     return user.new_email ? { kind: 'email-pending', userId: user.id, email: user.new_email } : { kind: 'anonymous', userId: user.id }
   }
-  const providers = [...new Set((user.identities ?? []).map((identity) => identity.provider))]
-  return { kind: 'linked', userId: user.id, email: user.email ?? null, providers }
+  // A Play Games account's own address is internal: it is neither shown nor a way to sign in.
+  const ownEmail = user.email && !PLAY_GAMES_EMAIL.test(user.email) ? user.email : null
+  const identities = (user.identities ?? []).map((identity) => identity.provider).filter((provider) => provider !== 'email' || ownEmail)
+  const providers = [...new Set([...identities, ...(playGames ? ['play-games'] : [])])]
+  return { kind: 'linked', userId: user.id, email: ownEmail, providers }
 }
 
 function errorOf(error: AuthError | null | undefined): AccountError {
@@ -212,6 +245,14 @@ export interface AccountService {
   startOAuthSignIn(provider: LinkProvider): Promise<LinkResult>
   /** Signs in with email and password; on success the app restarts as that account. */
   signInWithPassword(email: string, password: string): Promise<LinkResult>
+  /** Whether this app offers Play Games (the Android app with Play Games set up). */
+  playGamesAvailable(): Promise<boolean>
+  /**
+   * Play Games: a player seen for the first time is tied to this account (it stays the same user,
+   * career and all); a player tied to another account switches this device to it and restarts the
+   * app (`signedIn`), which then asks which career to keep if this device has another one.
+   */
+  signInWithPlayGames(interactive: boolean): Promise<LinkResult>
   /** Signs out, only when the player asks (not offered in the UI yet). */
   signOut(): Promise<void>
 }
@@ -232,6 +273,28 @@ interface AccountServiceOptions {
    * opening Settings right at startup does not read the account before it exists.
    */
   ensureSession?(): Promise<unknown>
+  /** Play Games on the Android app; absent elsewhere. */
+  playGames?: PlayGamesBridge | null
+}
+
+type PlayGamesAnswer =
+  | { ok: true; result: 'linked' | 'same' | 'switch'; session?: { access_token: string; refresh_token: string } }
+  | { ok: false; error: string }
+
+/** The play-games function's answer, also when it refused (its JSON comes with the HTTP error). */
+async function playGamesAnswer(result: { data: unknown; error: (Error & { context?: unknown }) | null }): Promise<PlayGamesAnswer | null> {
+  if (!result.error) return result.data as PlayGamesAnswer
+  const context = result.error.context
+  if (context instanceof Response) {
+    try {
+      const body = (await context.json()) as PlayGamesAnswer
+      if (body && typeof body === 'object' && 'ok' in body) return body
+    } catch {
+      // Not the function's JSON: a gateway or deployment problem.
+    }
+    return { ok: false, error: 'server-error' }
+  }
+  return null
 }
 
 export function createAccountService(load: () => Promise<AccountClient>, options: AccountServiceOptions): AccountService {
@@ -412,6 +475,46 @@ export function createAccountService(load: () => Promise<AccountClient>, options
       return { ok: true, status: now }
     },
 
+    async playGamesAvailable() {
+      try {
+        return (await options.playGames?.available()) ?? false
+      } catch {
+        return false
+      }
+    },
+
+    signInWithPlayGames(interactive) {
+      return exclusive(async () => {
+        const before = await currentUser()
+        const start = statusOf(before.user)
+        if (!before.user) return { ok: false, error: errorOf(before.error), status: start }
+        if (!options.playGames) return { ok: false, error: 'provider-disabled', status: start }
+        let code: string
+        try {
+          code = await options.playGames.code(interactive)
+        } catch (error) {
+          const reason = (error as { code?: string }).code
+          const mapped: AccountError =
+            reason === 'signed-out' ? 'play-games-signed-out' : reason === 'cancelled' ? 'cancelled' : reason === 'not-configured' ? 'provider-disabled' : 'failed'
+          return { ok: false, error: mapped, status: start }
+        }
+        const client = await load()
+        const answer = await playGamesAnswer(await client.functions.invoke('play-games', { body: { code } }))
+        if (!answer) return { ok: false, error: 'offline', status: start }
+        if (!answer.ok) {
+          const error: AccountError = answer.error === 'other-player' ? 'play-games-other' : answer.error === 'not-configured' ? 'provider-disabled' : 'failed'
+          return { ok: false, error, status: start }
+        }
+        if (answer.result === 'switch' && answer.session) {
+          const { error } = await client.auth.setSession(answer.session)
+          if (error) return { ok: false, error: errorOf(error), status: start }
+          options.reload?.()
+          return { ok: true, status: await status(), signedIn: true }
+        }
+        return { ok: true, status: await status() }
+      })
+    },
+
     async signOut() {
       const client = await load()
       await client.auth.signOut()
@@ -436,6 +539,7 @@ export function getAccountService(): AccountService | null {
             navigate: (url) => window.location.assign(url),
             reload: () => window.location.reload(),
             ensureSession: () => getPlayerIdentity()?.start() ?? Promise.resolve(null),
+            playGames: playGamesBridge(),
           })
         : null
   }

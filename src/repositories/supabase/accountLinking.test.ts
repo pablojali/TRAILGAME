@@ -8,6 +8,7 @@ import {
   type AccountClient,
   type AccountUser,
   type AuthReturn,
+  type PlayGamesBridge,
 } from './accountLinking'
 
 /**
@@ -27,6 +28,9 @@ function fakeAuth() {
     offline: false,
   }
   const passwords = new Map<string, string>()
+  /** The play-games function's side: Play Games players and the accounts holding them. */
+  const players = new Map<string, string>()
+  const playGamesFail: { next: { status: number; body: unknown } | null } = { next: null }
 
   function result(user: AccountUser | null) {
     return { data: { user: user && structuredClone(user) }, error: null }
@@ -94,6 +98,36 @@ function fakeAuth() {
         current = user.id
         return result(user)
       },
+      async setSession({ access_token }) {
+        calls.push('setSession')
+        current = access_token.replace(/^token-/, '')
+        return { error: null }
+      },
+    },
+    functions: {
+      async invoke(name, { body }) {
+        calls.push(`invoke ${name}`)
+        if (playGamesFail.next) {
+          const { status, body: answer } = playGamesFail.next
+          playGamesFail.next = null
+          return { data: null, error: Object.assign(new Error('refused'), { context: new Response(JSON.stringify(answer), { status }) }) }
+        }
+        // Like the function: the code names the player (Google's answer); one player per account.
+        const playerId = (body as { code: string }).code.replace(/^code-/, '')
+        const owner = players.get(playerId)
+        if (owner && owner !== current) {
+          return { data: { ok: true, result: 'switch', playerName: 'Ana', session: { access_token: `token-${owner}`, refresh_token: 'r' } }, error: null }
+        }
+        if (owner) return { data: { ok: true, result: 'same', playerName: 'Ana' }, error: null }
+        if ([...players.values()].includes(current!)) return { data: null, error: Object.assign(new Error('409'), { context: new Response('{"ok":false,"error":"other-player"}', { status: 409 }) }) }
+        players.set(playerId, current!)
+        const user = users.get(current!)!
+        user.is_anonymous = false
+        user.email = user.email ?? `${user.id}@players.trailmanager.invalid`
+        user.identities = [...(user.identities ?? []), { provider: 'email' }]
+        user.app_metadata = { play_games: playerId }
+        return { data: { ok: true, result: 'linked', playerName: 'Ana' }, error: null }
+      },
     },
   }
 
@@ -103,6 +137,8 @@ function fakeAuth() {
     fail,
     users,
     passwords,
+    players,
+    playGamesFail,
     setCurrent: (id: string | null) => (current = id),
     /** The player opens the confirmation link: the same user becomes permanent. */
     confirmEmail(id = 'anon-1') {
@@ -135,7 +171,7 @@ function memoryStorage() {
 
 function service(
   auth: ReturnType<typeof fakeAuth>,
-  { storage = memoryStorage(), authReturn = null as AuthReturn | null } = {},
+  { storage = memoryStorage(), authReturn = null as AuthReturn | null, playGames = null as PlayGamesBridge | null } = {},
 ) {
   const navigations: string[] = []
   const reloads: number[] = []
@@ -145,6 +181,7 @@ function service(
     storage,
     navigate: (url) => navigations.push(url),
     reload: () => reloads.push(1),
+    playGames,
   })
   return { accounts, navigations, storage, reloads }
 }
@@ -422,5 +459,66 @@ describe('signing in to an existing account (another device)', () => {
       error: 'cancelled',
       status: { kind: 'anonymous', userId: 'anon-1' },
     })
+  })
+})
+
+describe('Play Games (Android app)', () => {
+  /** Play Games on the phone: signed in as `player`, or signed out (no window unless interactive). */
+  function phone(player: string | null, { cancel = false } = {}): PlayGamesBridge {
+    return {
+      available: async () => true,
+      code: async (interactive) => {
+        if (player && !(interactive && cancel)) return `code-${player}`
+        throw Object.assign(new Error('no'), { code: interactive ? 'cancelled' : 'signed-out' })
+      },
+    }
+  }
+
+  it('ties a new player to the guest account, which becomes permanent with the same id', async () => {
+    const auth = fakeAuth()
+    const { accounts, reloads } = service(auth, { playGames: phone('g1') })
+    await expect(accounts.playGamesAvailable()).resolves.toBe(true)
+    const result = await accounts.signInWithPlayGames(false)
+    expect(result).toEqual({ ok: true, status: { kind: 'linked', userId: 'anon-1', email: null, providers: ['play-games'] } })
+    expect(auth.players.get('g1')).toBe('anon-1')
+    expect(reloads).toEqual([])
+    // Next opening: the same player, nothing changes.
+    await expect(accounts.signInWithPlayGames(false)).resolves.toMatchObject({ ok: true, status: { userId: 'anon-1' } })
+    expect(reloads).toEqual([])
+  })
+
+  it('on another device, switches to the account that holds the player and restarts', async () => {
+    const auth = fakeAuth()
+    auth.players.set('g1', 'other')
+    const { accounts, reloads } = service(auth, { playGames: phone('g1') })
+    const result = await accounts.signInWithPlayGames(false)
+    expect(result).toMatchObject({ ok: true, signedIn: true, status: { kind: 'linked', userId: 'other' } })
+    expect(auth.calls).toContain('setSession')
+    expect(reloads).toEqual([1])
+  })
+
+  it('keeps the guest account when Play Games is signed out, cancelled or refused', async () => {
+    const auth = fakeAuth()
+    const signedOut = service(auth, { playGames: phone(null) }).accounts
+    await expect(signedOut.signInWithPlayGames(false)).resolves.toMatchObject({ ok: false, error: 'play-games-signed-out' })
+    await expect(signedOut.signInWithPlayGames(true)).resolves.toMatchObject({ ok: false, error: 'cancelled' })
+    const refused = service(auth, { playGames: phone('g1') }).accounts
+    auth.playGamesFail.next = { status: 400, body: { ok: false, error: 'invalid-code' } }
+    await expect(refused.signInWithPlayGames(false)).resolves.toMatchObject({ ok: false, error: 'failed' })
+    expect(auth.calls).not.toContain('setSession')
+    await expect(refused.status()).resolves.toEqual({ kind: 'anonymous', userId: 'anon-1' })
+  })
+
+  it('refuses a second player for an account', async () => {
+    const auth = fakeAuth()
+    auth.players.set('g1', 'anon-1')
+    const { accounts } = service(auth, { playGames: phone('g2') })
+    await expect(accounts.signInWithPlayGames(true)).resolves.toMatchObject({ ok: false, error: 'play-games-other' })
+  })
+
+  it('is not offered outside the Android app', async () => {
+    const { accounts } = service(fakeAuth())
+    await expect(accounts.playGamesAvailable()).resolves.toBe(false)
+    await expect(accounts.signInWithPlayGames(true)).resolves.toMatchObject({ ok: false, error: 'provider-disabled' })
   })
 })

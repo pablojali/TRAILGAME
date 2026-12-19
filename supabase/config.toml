@@ -14,3 +14,8 @@ entrypoint = "./functions/career-ops/index.js"
 # the scheduler's tick carries its own secret instead of a session, so the gateway's JWT check is off.
 verify_jwt = false
 entrypoint = "./functions/major-ops/index.js"
+
+[functions.play-games]
+# Signing in with Google Play Games: the caller must have a session (the guest the app starts with).
+verify_jwt = true
+entrypoint = "./functions/play-games/index.js"

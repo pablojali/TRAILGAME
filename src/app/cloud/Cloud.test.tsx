@@ -79,7 +79,7 @@ describe('sign-in panel', () => {
       error: 'wrong-credentials',
       status: { kind: 'anonymous', userId: 'a' },
     }))
-    const service = { signInWithPassword, startOAuthSignIn: vi.fn() } as unknown as AccountService
+    const service = { signInWithPassword, startOAuthSignIn: vi.fn(), playGamesAvailable: async () => false } as unknown as AccountService
     render(<SignInPanel service={service} />)
     await user.click(screen.getByRole('button', { name: 'Sign in to an existing account' }))
     expect(screen.getByText(/you will choose which one to keep/)).toBeInTheDocument()
@@ -95,7 +95,7 @@ describe('sign-in panel', () => {
   it('signs in with Google', async () => {
     const user = userEvent.setup()
     const startOAuthSignIn = vi.fn(async (): Promise<LinkResult> => ({ ok: true, status: { kind: 'anonymous', userId: 'a' } }))
-    render(<SignInPanel service={{ startOAuthSignIn } as unknown as AccountService} initiallyOpen />)
+    render(<SignInPanel service={{ startOAuthSignIn, playGamesAvailable: async () => false } as unknown as AccountService} initiallyOpen />)
     await user.click(screen.getByRole('button', { name: 'Sign in with Google' }))
     expect(startOAuthSignIn).toHaveBeenCalledWith('google')
   })

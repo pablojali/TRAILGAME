@@ -3,6 +3,7 @@ import { useId, useState, type FormEvent } from 'react'
 import button from '../../components/Button.module.css'
 import type { AccountService, LinkResult } from '../../repositories/supabase/accountLinking'
 import styles from './SettingsScreen.module.css'
+import { usePlayGamesAvailable } from './usePlayGames'
 
 /**
  * Sign in to an account linked on another device (Phase 2C), to play its cloud career here.
@@ -17,15 +18,20 @@ export function SignInPanel({ service, initiallyOpen = false }: { service: Accou
   const [password, setPassword] = useState('')
   const [working, setWorking] = useState(false)
   const [error, setError] = useState('')
+  const [done, setDone] = useState('')
+  const playGames = usePlayGamesAvailable(service)
   const { t } = useI18n()
 
   async function run(action: () => Promise<LinkResult>) {
     if (working) return
     setWorking(true)
     setError('')
+    setDone('')
     const result = await action()
     setWorking(false)
     if (!result.ok) setError(t(`account.error.${result.error}` as MessageKey))
+    // Play Games tied this player to the account on this device (no other account had it).
+    else if (!result.signedIn && playGames) setDone(t('account.playGamesLinked'))
   }
 
   function submit(event: FormEvent) {
@@ -50,14 +56,25 @@ export function SignInPanel({ service, initiallyOpen = false }: { service: Accou
     <section className={styles.form} aria-label={t('account.signInExisting')}>
       <p className={styles.hint}>{t('account.signInHint')}</p>
       <div className={styles.actions}>
-        <button
-          type="button"
-          className={`${button.button} ${button.secondary}`}
-          aria-disabled={working || undefined}
-          onClick={() => run(() => service.startOAuthSignIn('google'))}
-        >
-          {t('account.signInGoogle')}
-        </button>
+        {playGames ? (
+          <button
+            type="button"
+            className={`${button.button} ${button.primary}`}
+            aria-disabled={working || undefined}
+            onClick={() => run(() => service.signInWithPlayGames(true))}
+          >
+            {t('account.playGames')}
+          </button>
+        ) : (
+          <button
+            type="button"
+            className={`${button.button} ${button.secondary}`}
+            aria-disabled={working || undefined}
+            onClick={() => run(() => service.startOAuthSignIn('google'))}
+          >
+            {t('account.signInGoogle')}
+          </button>
+        )}
       </div>
       <form className={styles.form} onSubmit={submit} noValidate>
         <label htmlFor={emailId} className={styles.label}>
@@ -89,6 +106,11 @@ export function SignInPanel({ service, initiallyOpen = false }: { service: Accou
           </button>
         </div>
       </form>
+      {done && (
+        <p role="status" className={styles.success}>
+          {done}
+        </p>
+      )}
       {error && (
         <p role="alert" className={styles.error}>
           {error}

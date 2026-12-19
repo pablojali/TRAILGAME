@@ -61,5 +61,9 @@
   "conflict.coins": "Monedas",
   "conflict.races": "Carreras",
   "account.checkInboxBefore": "Revisa tu correo: enviamos un enlace de confirmación a ",
-  "account.checkInboxAfter": ". Ábrelo para terminar la vinculación."
+  "account.checkInboxAfter": ". Ábrelo para terminar la vinculación.",
+  "account.playGames": "Jugar con Play Games",
+  "account.playGamesLinked": "Conectado con Play Games. Tu carrera y tu progreso no cambian.",
+  "account.error.play-games-signed-out": "No has iniciado sesión en Play Games en este teléfono.",
+  "account.error.play-games-other": "Esta cuenta ya está conectada a otro jugador de Play Games. Tu carrera en este dispositivo no cambia."
 }

@@ -61,5 +61,9 @@
   "conflict.coins": "Coins",
   "conflict.races": "Races",
   "account.checkInboxBefore": "Check your inbox: we sent a confirmation link to ",
-  "account.checkInboxAfter": ". Open it to finish linking."
+  "account.checkInboxAfter": ". Open it to finish linking.",
+  "account.playGames": "Play with Play Games",
+  "account.playGamesLinked": "Connected to Play Games. Your career and progress are unchanged.",
+  "account.error.play-games-signed-out": "You are not signed in to Play Games on this phone.",
+  "account.error.play-games-other": "This account is already connected to another Play Games player. Your career on this device is unchanged."
 }

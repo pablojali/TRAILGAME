@@ -61,5 +61,9 @@
   "conflict.coins": "Monete",
   "conflict.races": "Gare",
   "account.checkInboxBefore": "Controlla la posta: abbiamo inviato un link di conferma a ",
-  "account.checkInboxAfter": ". Aprilo per completare il collegamento."
+  "account.checkInboxAfter": ". Aprilo per completare il collegamento.",
+  "account.playGames": "Gioca con Play Giochi",
+  "account.playGamesLinked": "Collegato a Play Giochi. La tua carriera e i tuoi progressi non cambiano.",
+  "account.error.play-games-signed-out": "Non hai effettuato l’accesso a Play Giochi su questo telefono.",
+  "account.error.play-games-other": "Questo account è già collegato a un altro giocatore di Play Giochi. La tua carriera su questo dispositivo non cambia."
 }

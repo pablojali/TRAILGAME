@@ -43,7 +43,7 @@ describe('career creation — first step', () => {
     const user = userEvent.setup()
     localStorage.removeItem('trailgame.trailerSeen')
     await renderApp('/')
-    expect(screen.getByLabelText('Trail Manager trailer')).toBeInTheDocument()
+    expect(screen.getByLabelText('Trail Running Manager trailer')).toBeInTheDocument()
     expect(screen.queryByRole('heading', { level: 1, name: 'Create your runner 1/2' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Skip' }))
     expect(screen.getByRole('heading', { level: 1, name: 'Create your runner 1/2' })).toBeInTheDocument()

@@ -41,7 +41,7 @@
   "notFound.title": "Fuera del sendero",
   "notFound.description": "Esta página no existe.",
   "notFound.back": "Volver al inicio",
-  "setup.trailer": "Tráiler de Trail Manager",
+  "setup.trailer": "Tráiler de Trail Running Manager",
   "setup.trailerSkip": "Saltar",
   "setup.trailerSound": "Toca para activar el sonido"
 }

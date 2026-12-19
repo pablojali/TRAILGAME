@@ -94,7 +94,7 @@ export function MajorVillage({
   const [infoTab, setInfoTab] = useState<InfoTab>('event')
   return (
     <section className={styles.stage} aria-labelledby="major-title">
-      <title>{`${major.name} · Trail Manager`}</title>
+      <title>{`${major.name} · Trail Running Manager`}</title>
       <VillagePanorama scene={scene} label={t('major.village.label', { name: major.name })}>
         {VILLAGE_ZONES.map((id) => (
           <button

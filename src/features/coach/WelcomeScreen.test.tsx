@@ -77,7 +77,7 @@ describe('Trail Coach welcome', () => {
     seedCareer(withoutCoach(newGame()))
     await renderApp('/')
     expect(screen.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Welcome to Trail Manager!' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Welcome to Trail Running Manager!' })).not.toBeInTheDocument()
   })
 })
 

@@ -7,8 +7,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0b0d0e" />
     <meta name="color-scheme" content="dark" />
-    <meta name="description" content="Trail Manager — trail-running career management game." />
-    <title>Trail Manager</title>
+    <meta name="description" content="Trail Running Manager — build your career, conquer every trail." />
+    <title>Trail Running Manager</title>
     <!--
       The launch screen (owner design, 14 December 2026): the logo in the middle, a loading bar and
       the version below. It shows at once, before the game's code arrives; the game keeps the same
@@ -68,9 +68,10 @@
       }
       .launch-name {
         margin: 10px 0 0;
-        font-size: 26px;
+        font-size: min(26px, 6.2vw);
         font-weight: 800;
-        letter-spacing: 0.14em;
+        letter-spacing: 0.1em;
+        text-align: center;
         text-transform: uppercase;
         text-shadow: 0 2px 10px rgb(0 0 0 / 0.7);
       }
@@ -79,7 +80,9 @@
         color: #f07c2a;
         font-size: 12px;
         font-weight: 700;
-        letter-spacing: 0.32em;
+        max-width: 300px;
+        letter-spacing: 0.2em;
+        line-height: 1.6;
         text-align: center;
         text-transform: uppercase;
       }
@@ -144,8 +147,8 @@
         <div class="launch-shade"></div>
         <div class="launch-centre">
           <img class="launch-logo" src="/assets/ui/brand/logo-320.webp" alt="" width="220" height="220" />
-          <p class="launch-name">Trail Manager</p>
-          <p class="launch-tag" id="launch-tag">Trail running career</p>
+          <p class="launch-name">Trail Running Manager</p>
+          <p class="launch-tag" id="launch-tag">Build your career. Conquer every trail</p>
         </div>
         <div class="launch-load">
           <div class="launch-row"><span id="launch-status">Getting the latest version…</span><b id="launch-step">0%</b></div>
@@ -159,7 +162,7 @@
       // bar moving while the game's code downloads. Kept in step with src/i18n/locales/*/common.json
       // (launch.*) by src/app/LaunchScreen.test.tsx.
       ;(function () {
-        var TEXTS = /* launch-texts */ {"en": {"tagline": "Trail running career", "updating": "Getting the latest version…", "version": "Version {version} · build {build}"}, "es": {"tagline": "Carrera de trail running", "updating": "Descargando novedades…", "version": "Versión {version} · build {build}"}, "fr": {"tagline": "Carrière de trail", "updating": "Téléchargement des nouveautés…", "version": "Version {version} · build {build}"}, "it": {"tagline": "Carriera di trail running", "updating": "Scaricamento delle novità…", "version": "Versione {version} · build {build}"}, "de": {"tagline": "Trailrunning-Karriere", "updating": "Neuigkeiten werden geladen…", "version": "Version {version} · Build {build}"}} /* end */
+        var TEXTS = /* launch-texts */ {"en": {"tagline": "Build your career. Conquer every trail", "updating": "Getting the latest version…", "version": "Version {version} · build {build}"}, "es": {"tagline": "Construye tu carrera. Conquista cada sendero", "updating": "Descargando novedades…", "version": "Versión {version} · build {build}"}, "fr": {"tagline": "Bâtis ta carrière. Conquiers chaque sentier", "updating": "Téléchargement des nouveautés…", "version": "Version {version} · build {build}"}, "it": {"tagline": "Costruisci la tua carriera. Conquista ogni sentiero", "updating": "Scaricamento delle novità…", "version": "Versione {version} · build {build}"}, "de": {"tagline": "Bau deine Karriere auf. Erobere jeden Trail", "updating": "Neuigkeiten werden geladen…", "version": "Version {version} · Build {build}"}} /* end */
         var locale = null
         try {
           locale = localStorage.getItem('trailgame.locale')

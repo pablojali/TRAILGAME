@@ -75,7 +75,7 @@ export function UpdateScreen({ legacy }: { legacy: boolean }) {
       <div className="launch-shade" />
       <div className="launch-centre">
         <img className="launch-logo" src={logo} alt="" width={220} height={220} />
-        <p className="launch-name">Trail Manager</p>
+        <p className="launch-name">Trail Running Manager</p>
         <h1 className="launch-tag">{t('update.title')}</h1>
       </div>
       <div className="launch-load">

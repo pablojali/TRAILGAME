@@ -12,7 +12,7 @@ describe('launch screen (owner design, 14 December 2026)', () => {
       </I18nProvider>,
     )
     expect(screen.getByRole('status')).toHaveTextContent('Cargando tu carrera…')
-    expect(screen.getByText('Carrera de trail running')).toBeInTheDocument()
+    expect(screen.getByText('Construye tu carrera. Conquista cada sendero')).toBeInTheDocument()
     expect(screen.getByRole('progressbar', { name: 'Cargando tu carrera…' })).toHaveAttribute('aria-valuenow')
     expect(screen.getByText(`Versión ${__APP_VERSION__} · build ${__APP_BUILD__}`)).toBeInTheDocument()
   })

@@ -124,7 +124,7 @@ function AppearanceStep({ headingRef, sex, onSexChange, appearance, onAppearance
   const { t } = useI18n()
   return (
     <section className={styles.step} aria-labelledby="creation-title">
-      <title>{`${t('setup.createTitle')} · Trail Manager`}</title>
+      <title>{`${t('setup.createTitle')} · Trail Running Manager`}</title>
       <header className={styles.header}>
         <h1 id="creation-title" ref={headingRef} tabIndex={-1} className={styles.title}>
           {t('setup.createStep', { step: 1, count: STEP_COUNT })}
@@ -179,7 +179,7 @@ function NameStep({ headingRef, sex, appearance, replacing, onBack }: NameStepPr
 
   return (
     <section className={styles.step} aria-labelledby="creation-title">
-      <title>{`${t('setup.nameTitle')} · Trail Manager`}</title>
+      <title>{`${t('setup.nameTitle')} · Trail Running Manager`}</title>
       <header className={styles.header}>
         <h1 id="creation-title" ref={headingRef} tabIndex={-1} className={styles.title}>
           {t('setup.createStep', { step: 2, count: STEP_COUNT })}

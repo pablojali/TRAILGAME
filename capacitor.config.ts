@@ -11,7 +11,7 @@ import type { CapacitorConfig } from '@capacitor/cli'
  */
 const config: CapacitorConfig = {
   appId: 'com.trailmanager.game',
-  appName: 'Trail Manager',
+  appName: 'Trail Running Manager',
   webDir: 'android-shell',
   backgroundColor: '#0b0d0e',
   server: {

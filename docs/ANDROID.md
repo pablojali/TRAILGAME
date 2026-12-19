@@ -179,4 +179,5 @@ Google Play requires that players can delete their account, in the app and from 
   session; the language and the trailer flag stay) and restarts as a new guest.
 - **Web page for Play Console** (Data safety › Data deletion):
   `https://play-trailmanager.deuxdrapeaux.eu/delete-account` (`public/delete-account.html`, also at
-  `/borrar-cuenta`). It explains the steps in the player's language and what is deleted.
+  `/borrar-cuenta`). It explains the steps in the player's language and what is deleted, and offers
+  deletion by email (support@deuxdrapeaux.eu, within 30 days) for players who cannot open the app.

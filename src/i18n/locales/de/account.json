@@ -65,5 +65,10 @@
   "account.playGames": "Mit Play Spiele spielen",
   "account.playGamesLinked": "Mit Play Spiele verbunden. Deine Karriere und dein Fortschritt bleiben unverändert.",
   "account.error.play-games-signed-out": "Du bist auf diesem Handy nicht bei Play Spiele angemeldet.",
-  "account.error.play-games-other": "Dieses Konto ist bereits mit einem anderen Play-Spiele-Spieler verbunden. Deine Karriere auf diesem Gerät bleibt unverändert."
+  "account.error.play-games-other": "Dieses Konto ist bereits mit einem anderen Play-Spiele-Spieler verbunden. Deine Karriere auf diesem Gerät bleibt unverändert.",
+  "account.delete": "Konto löschen",
+  "account.deleteWarning": "Damit wird dein Konto endgültig gelöscht: dein Läufer und seine Karriere, Münzen, Ausrüstung, Freunde, Chatnachrichten und Major-Ergebnisse, auf diesem Gerät und auf unseren Servern. Das lässt sich nicht rückgängig machen.",
+  "account.deleteConfirm": "Alles löschen",
+  "account.deleting": "Wird gelöscht…",
+  "account.deleteFailed": "Dein Konto konnte nicht gelöscht werden. Es wurde nichts entfernt; prüfe deine Verbindung und versuche es erneut."
 }

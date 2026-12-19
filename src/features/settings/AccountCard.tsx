@@ -180,6 +180,7 @@ export function AccountCard({ service }: { service: AccountService }) {
           </button>
         </div>
       )}
+      {status && status.kind !== 'unavailable' && <DeleteAccount service={service} />}
       {message?.error === 'email-in-use' && !signInOpen && (
         <div className={styles.actions}>
           <button type="button" className={`${button.button} ${button.primary}`} onClick={() => setSignInOpen(true)}>
@@ -188,6 +189,50 @@ export function AccountCard({ service }: { service: AccountService }) {
         </div>
       )}
     </Card>
+  )
+}
+
+/**
+ * Deleting the account for good (owner request, 19 December 2026; Google Play requires it): two
+ * steps, the second spelling out what goes. The app then restarts as a new guest.
+ */
+function DeleteAccount({ service }: { service: AccountService }) {
+  const [step, setStep] = useState<'closed' | 'confirm' | 'deleting' | 'failed'>('closed')
+  const { t } = useI18n()
+
+  async function remove() {
+    if (step === 'deleting') return
+    setStep('deleting')
+    const { ok } = await service.deleteAccount()
+    if (!ok) setStep('failed')
+  }
+
+  if (step === 'closed') {
+    return (
+      <div className={styles.actions}>
+        <button type="button" className={`${button.button} ${button.secondary}`} onClick={() => setStep('confirm')}>
+          {t('account.delete')}
+        </button>
+      </div>
+    )
+  }
+  return (
+    <section className={styles.form} aria-label={t('account.delete')}>
+      <p className={styles.notice}>{t('account.deleteWarning')}</p>
+      <div className={styles.actions}>
+        <button type="button" className={`${button.button} ${button.danger}`} aria-disabled={step === 'deleting' || undefined} onClick={remove}>
+          {step === 'deleting' ? t('account.deleting') : t('account.deleteConfirm')}
+        </button>
+        <button type="button" className={`${button.button} ${button.secondary}`} onClick={() => setStep('closed')}>
+          {t('common.cancel')}
+        </button>
+      </div>
+      {step === 'failed' && (
+        <p role="alert" className={styles.error}>
+          {t('account.deleteFailed')}
+        </p>
+      )}
+    </section>
   )
 }
 

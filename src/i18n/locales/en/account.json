@@ -65,5 +65,10 @@
   "account.playGames": "Play with Play Games",
   "account.playGamesLinked": "Connected to Play Games. Your career and progress are unchanged.",
   "account.error.play-games-signed-out": "You are not signed in to Play Games on this phone.",
-  "account.error.play-games-other": "This account is already connected to another Play Games player. Your career on this device is unchanged."
+  "account.error.play-games-other": "This account is already connected to another Play Games player. Your career on this device is unchanged.",
+  "account.delete": "Delete account",
+  "account.deleteWarning": "This deletes your account for good: your runner and career, coins, equipment, friends, chat messages and Major results, on this device and on our servers. It cannot be undone.",
+  "account.deleteConfirm": "Delete everything",
+  "account.deleting": "Deleting…",
+  "account.deleteFailed": "Your account could not be deleted. Nothing was removed; check your connection and try again."
 }

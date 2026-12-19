@@ -253,6 +253,11 @@ export interface AccountService {
    * app (`signedIn`), which then asks which career to keep if this device has another one.
    */
   signInWithPlayGames(interactive: boolean): Promise<LinkResult>
+  /**
+   * Deletes the account for good on the server (career, friends, chat, Majors, everything), then
+   * forgets it on this device and restarts the app as a new guest (owner request, 19 December 2026).
+   */
+  deleteAccount(): Promise<{ ok: boolean }>
   /** Signs out, only when the player asks (not offered in the UI yet). */
   signOut(): Promise<void>
 }
@@ -275,6 +280,8 @@ interface AccountServiceOptions {
   ensureSession?(): Promise<unknown>
   /** Play Games on the Android app; absent elsewhere. */
   playGames?: PlayGamesBridge | null
+  /** Removes what this device keeps of the account (its save and session), after a deletion. */
+  forgetDevice?(): void
 }
 
 type PlayGamesAnswer =
@@ -515,6 +522,30 @@ export function createAccountService(load: () => Promise<AccountClient>, options
       })
     },
 
+    async deleteAccount() {
+      if (busy) return { ok: false }
+      busy = true
+      try {
+        await options.ensureSession?.()
+        const client = await load()
+        const { data, error } = await client.functions.invoke('account-ops', { body: { op: 'delete', confirm: true } })
+        if (error || !(data as { ok?: boolean } | null)?.ok) return { ok: false }
+        // The account no longer exists: drop its session here (the server's is gone with it).
+        try {
+          await client.auth.signOut()
+        } catch {
+          // forgetDevice removes the stored session anyway.
+        }
+        options.forgetDevice?.()
+        options.reload?.()
+        return { ok: true }
+      } catch {
+        return { ok: false }
+      } finally {
+        busy = false
+      }
+    },
+
     async signOut() {
       const client = await load()
       await client.auth.signOut()
@@ -540,10 +571,30 @@ export function getAccountService(): AccountService | null {
             reload: () => window.location.reload(),
             ensureSession: () => getPlayerIdentity()?.start() ?? Promise.resolve(null),
             playGames: playGamesBridge(),
+            forgetDevice,
           })
         : null
   }
   return shared
+}
+
+/** What a deleted account leaves behind: everything the game keeps but the player's device settings. */
+const DEVICE_SETTINGS = new Set(['trailgame.locale', 'trailgame.trailerSeen', 'trailgame.clipSound'])
+
+function forgetDevice() {
+  for (const storage of [safeLocalStorage(), safeSessionStorage()]) {
+    if (!storage) continue
+    const keys = Array.from({ length: storage.length }, (_, index) => storage.key(index)).filter((key): key is string => Boolean(key))
+    for (const key of keys) if (key.startsWith('trailgame.') && !DEVICE_SETTINGS.has(key)) storage.removeItem(key)
+  }
+}
+
+function safeLocalStorage(): Storage | null {
+  try {
+    return window.localStorage
+  } catch {
+    return null
+  }
 }
 
 function safeSessionStorage(): Storage | null {

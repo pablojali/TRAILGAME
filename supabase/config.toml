@@ -19,3 +19,8 @@ entrypoint = "./functions/major-ops/index.js"
 # Signing in with Google Play Games: the caller must have a session (the guest the app starts with).
 verify_jwt = true
 entrypoint = "./functions/play-games/index.js"
+
+[functions.account-ops]
+# Deleting the player's account: the caller must have a session (their own account only).
+verify_jwt = true
+entrypoint = "./functions/account-ops/index.js"

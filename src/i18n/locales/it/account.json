@@ -65,5 +65,10 @@
   "account.playGames": "Gioca con Play Giochi",
   "account.playGamesLinked": "Collegato a Play Giochi. La tua carriera e i tuoi progressi non cambiano.",
   "account.error.play-games-signed-out": "Non hai effettuato l’accesso a Play Giochi su questo telefono.",
-  "account.error.play-games-other": "Questo account è già collegato a un altro giocatore di Play Giochi. La tua carriera su questo dispositivo non cambia."
+  "account.error.play-games-other": "Questo account è già collegato a un altro giocatore di Play Giochi. La tua carriera su questo dispositivo non cambia.",
+  "account.delete": "Elimina account",
+  "account.deleteWarning": "Questo elimina il tuo account per sempre: il tuo corridore e la sua carriera, monete, attrezzatura, amici, messaggi della chat e risultati dei Major, su questo dispositivo e sui nostri server. Non si può annullare.",
+  "account.deleteConfirm": "Elimina tutto",
+  "account.deleting": "Eliminazione…",
+  "account.deleteFailed": "Non è stato possibile eliminare l’account. Non è stato cancellato nulla; controlla la connessione e riprova."
 }

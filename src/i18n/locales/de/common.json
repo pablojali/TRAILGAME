@@ -286,5 +286,6 @@
   "update.downloading": "Wird geladen…",
   "update.permission": "Erlaube Installationen von Trail Running Manager und komm zurück: Das Update läuft von selbst weiter.",
   "update.installing": "Android installiert das Update. Öffne die App wieder, wenn es fertig ist.",
-  "update.failed": "Der Download ist fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut."
+  "update.failed": "Der Download ist fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.",
+  "update.store": "Die neue Version ist auf dem Weg zu Google Play. Versuch es gleich noch einmal."
 }

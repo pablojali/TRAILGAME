@@ -60,14 +60,48 @@ jobs:
           KEYSTORE: ${{ secrets.ANDROID_DEBUG_KEYSTORE }}
         run: |
           if [ -n "$KEYSTORE" ]; then mkdir -p ~/.android && echo "$KEYSTORE" | base64 -d > ~/.android/debug.keystore; fi
-      - name: Build the APK
+      # The Google Play app (owner request, 19 December 2026) is signed with the upload key: the
+      # base64 of a keystore in the secret ANDROID_UPLOAD_KEYSTORE (alias "upload") and its password
+      # in ANDROID_UPLOAD_KEYSTORE_PASSWORD. Without them the AAB is built unsigned (a check only).
+      - name: Upload key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_UPLOAD_KEYSTORE }}
+          PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE" ] && [ -n "$PASSWORD" ]; then
+            echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload.keystore"
+            echo "ANDROID_UPLOAD_KEYSTORE_FILE=$RUNNER_TEMP/upload.keystore" >> "$GITHUB_ENV"
+            echo "ANDROID_UPLOAD_STORE_PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
+            echo "ANDROID_UPLOAD_KEY_ALIAS=upload" >> "$GITHUB_ENV"
+          fi
+      - name: Build the testers' APK and the Google Play AAB
         working-directory: android
-        run: ./gradlew --no-daemon assembleDebug
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk trail-manager.apk
+        run: ./gradlew --no-daemon assembleDirectDebug bundlePlayRelease
+      - run: |
+          cp android/app/build/outputs/apk/direct/debug/app-direct-debug.apk trail-manager.apk
+          cp android/app/build/outputs/bundle/playRelease/app-play-release.aab trail-manager-play.aab
+      # The Play app must not be able to install apps (Google Play's rules): checked on every build.
+      - name: Check the Play app's permissions
+        run: |
+          unzip -p trail-manager-play.aab base/manifest/AndroidManifest.xml > play-manifest.pb
+          if grep -a -q REQUEST_INSTALL_PACKAGES play-manifest.pb; then echo "The Play app asks to install packages." && exit 1; fi
       - uses: actions/upload-artifact@v4
         with:
           name: trail-manager-apk
           path: trail-manager.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trail-manager-play-aab
+          path: trail-manager-play.aab
+      # The signed AAB to upload in Play Console, on the "play-store" release (GitHub › Releases).
+      - name: Publish the Google Play AAB
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && env.ANDROID_UPLOAD_KEYSTORE_FILE != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view play-store >/dev/null 2>&1 || gh release create play-store --prerelease --title "Trail Running Manager for Google Play" --notes "The app bundle to upload in Play Console."
+          gh release upload play-store trail-manager-play.aab --clobber
+          gh release edit play-store --notes "Upload trail-manager-play.aab in Play Console (Test and release). Version $(node -p "require('./package.json').version"), version code ${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7})."
       - name: Publish to the testers release
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:

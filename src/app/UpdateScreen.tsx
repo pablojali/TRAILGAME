@@ -5,14 +5,15 @@ import button from '../components/Button.module.css'
 import { useI18n } from '../i18n/i18n'
 import { APK_URL, AppUpdate } from './appUpdate'
 
-type Step = 'ready' | 'downloading' | 'permission' | 'installing' | 'failed'
+type Step = 'ready' | 'downloading' | 'permission' | 'installing' | 'unavailable' | 'failed'
 
 /**
  * The start when the app needs a new APK (owner request, 15 December 2026): the launch screen's look
  * with an Update button instead of the bar. The app downloads the APK itself and opens Android's
  * installer. The first time Android asks to allow installs from the app; back from that screen the
  * download goes on by itself (owner report, 16 December 2026). An app from before in-app updates
- * cannot install: its button downloads the APK file straight away, in the browser.
+ * cannot install: its button downloads the APK file straight away, in the browser. The Google Play
+ * app hands the update to Google Play's own screen (owner request, 19 December 2026).
  */
 export function UpdateScreen({ legacy }: { legacy: boolean }) {
   const { t } = useI18n()
@@ -52,6 +53,9 @@ export function UpdateScreen({ legacy }: { legacy: boolean }) {
         // Asked once and still not allowed: wait for the player's tap instead of asking in a loop.
         setStep(askedPermission.current ? 'ready' : 'permission')
         askedPermission.current = true
+      } else if (status === 'unavailable') {
+        // The Play app: the new version is not on Google Play yet.
+        setStep('unavailable')
       } else {
         setStep('installing')
       }
@@ -66,9 +70,11 @@ export function UpdateScreen({ legacy }: { legacy: boolean }) {
       ? t('update.permission')
       : step === 'installing'
         ? t('update.installing')
-        : step === 'failed'
-          ? t('update.failed')
-          : t('update.body')
+        : step === 'unavailable'
+          ? t('update.store')
+          : step === 'failed'
+            ? t('update.failed')
+            : t('update.body')
   return (
     <div className="launch">
       <img className="launch-bg" src={background} alt="" />

@@ -69,7 +69,7 @@ here yet.
   1. On a computer with Java: `keytool -genkeypair -keystore debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -validity 10000 -dname "CN=Android Debug"`.
   2. Then `base64 -w0 debug.keystore`.
   3. Paste the output in GitHub › Settings › Secrets and variables › Actions › New secret.
-- **Store release:** a Play Store version needs a real release key, kept off the repository.
+- **Store release:** the Google Play app has its own upload key (next section), kept off the repository.
 
 ## Size
 
@@ -85,7 +85,7 @@ KB), not the built game, so it stays a few MB.
   an account in the app, or link with Google on the web first.
 - **Connection:** the app needs one to open (the M7 offline plan comes later).
 - **Building locally:** the Android SDK and Java 21 (Android Studio), then `npm run build`,
-  `npx cap sync android`, and `cd android && ./gradlew assembleDebug`.
+  `npx cap sync android`, and `cd android && ./gradlew assembleTestersDebug` (the Play app: `bundlePlayRelease`).
 
 ## Rewarded ads (AdMob)
 
@@ -142,3 +142,28 @@ In the Android app the account is the player's **Google Play Games** profile, no
 5. **The app:** the project ID and the Web client ID (not secret) go in
    `android/app/src/main/res/values/play_games.xml`. While either is empty the app does not offer
    Play Games and works as before; filling them needs a new APK (raise the shell).
+
+## Google Play app (owner request, 19 December 2026)
+
+One code, two apps (Gradle flavors in `android/app/build.gradle`):
+
+| | testers (APK) | play (AAB) |
+| --- | --- | --- |
+| Where | download page and the "testers" release | Google Play |
+| Updates | itself: downloads the APK (`src/testers/.../Updater.java`) | Google Play's update screen (`src/play/.../Updater.java`) |
+| Install permission | yes (`src/testers/AndroidManifest.xml`) | none: Google Play forbids self-updates |
+| Signed with | the testers' key (`ANDROID_DEBUG_KEYSTORE`) | the upload key (below) |
+
+- `android.yml` builds both on every change. The AAB's manifest is checked to have no install
+  permission. On main, with the upload key, the signed `trail-manager-play.aab` goes to the
+  "play-store" release (GitHub › Releases) for Play Console. Its version code is the workflow's run
+  number, so each one is higher than the last.
+- **The game is the same.** Both load it from the server; only a native change needs a new
+  version (raise the shell). In the Play app, Update opens Google Play's screen; if Google Play
+  does not have the new version yet (in review), the app says to try again later.
+- **Upload key:** a keystore with the alias `upload`, as the secret `ANDROID_UPLOAD_KEYSTORE`
+  (its base64) and its password as `ANDROID_UPLOAD_KEYSTORE_PASSWORD`. Google Play re-signs the app
+  with its own app signing key (Play App Signing); a lost upload key can be reset in Play Console.
+- **Same package as the testers' APK** (`com.trailmanager.game`) but another key: a phone with the
+  testers' APK must uninstall it before installing from Google Play. An account tied to Play Games
+  (or with an email) keeps its career.

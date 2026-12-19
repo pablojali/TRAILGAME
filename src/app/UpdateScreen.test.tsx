@@ -81,6 +81,15 @@ describe('UpdateScreen', () => {
     expect(screen.getByRole('button', { name: 'Update' })).toBeInTheDocument()
   })
 
+  it('the Google Play app says when the new version is not on Google Play yet', async () => {
+    const user = userEvent.setup()
+    plugin.install.mockResolvedValue({ status: 'unavailable' })
+    show()
+    await user.click(screen.getByRole('button', { name: 'Update' }))
+    await waitFor(() => expect(screen.getByText(/on its way to Google Play/)).toBeInTheDocument())
+    expect(screen.getByRole('button', { name: 'Update' })).toBeInTheDocument()
+  })
+
   it('an app from before in-app updates does not use the plugin', () => {
     show(true)
     expect(plugin.addListener).not.toHaveBeenCalled()

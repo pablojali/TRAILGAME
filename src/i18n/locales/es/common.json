@@ -286,5 +286,6 @@
   "update.downloading": "Descargando…",
   "update.permission": "Permite instalar desde Trail Running Manager y vuelve: la actualización sigue sola.",
   "update.installing": "Android está instalando la actualización. Abre la app de nuevo cuando termine.",
-  "update.failed": "La descarga falló. Revisa tu conexión y vuelve a intentarlo."
+  "update.failed": "La descarga falló. Revisa tu conexión y vuelve a intentarlo.",
+  "update.store": "La nueva versión está llegando a Google Play. Vuelve a intentarlo en un rato."
 }

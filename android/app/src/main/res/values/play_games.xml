@@ -5,6 +5,6 @@
      Cloud project; the server exchanges the player's code with it (its secret lives in Supabase).
      While either is empty, the app does not offer Play Games. -->
 <resources>
-    <string name="game_services_project_id" translatable="false"></string>
-    <string name="play_games_server_client_id" translatable="false"></string>
+    <string name="game_services_project_id" translatable="false">821077445139</string>
+    <string name="play_games_server_client_id" translatable="false">821077445139-o18ocbakkae769octm0du7vmacjoih07.apps.googleusercontent.com</string>
 </resources>

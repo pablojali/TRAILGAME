@@ -28,7 +28,10 @@ here yet.
 - **Prices are charged by the server,** so even an old page open on a phone pays the new price.
 - **A change to the app itself** (native code, permissions, `capacitor.config.ts`) needs a new APK.
   Raise `AppUpdatePlugin.SHELL` (`android/app/src/main/java/com/trailmanager/game/`) and
-  `REQUIRED_ANDROID_SHELL` (`src/app/appUpdate.ts`) together. An app on an older shell then shows
+  `REQUIRED_ANDROID_SHELL` (`src/app/appUpdate.ts`) together when the old app must stop working
+  (an optional native feature, such as Play Games in shell 7, raises only `SHELL`: older apps keep
+  working without it, and Play testers are not blocked while Google reviews the new build). An app
+  on an older required shell then shows
   **Update** at the start, in the launch screen's look: it downloads the APK from
   `trailmanager-descargas.pages.dev` with a progress bar and opens Android's installer (the first
   time Android asks to allow installs from Trail Running Manager; back from that screen the download carries
@@ -141,7 +144,8 @@ In the Android app the account is the player's **Google Play Games** profile, no
    never goes in the repository or the chat.
 5. **The app:** the project ID and the Web client ID (not secret) go in
    `android/app/src/main/res/values/play_games.xml`. While either is empty the app does not offer
-   Play Games and works as before; filling them needs a new APK (raise the shell).
+   Play Games and works as before; filling them needs a new APK (raise the shell). Filled on
+   20 December 2026 (project 821077445139), shell 7.
 
 ## Google Play app (owner request, 19 December 2026)
 

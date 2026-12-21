@@ -1,3 +1,52 @@
+/*
+ * The whole setup, full screen over the ranking's background (owner request, 21 December 2026):
+ * cards and fields become dark glass so the scene shows through.
+ */
+.screen {
+  --surface: rgb(14 18 20 / 0.6);
+  --surface-raised: rgb(32 38 40 / 0.7);
+  --bg-sunken: rgb(8 10 12 / 0.55);
+  --border: rgb(255 255 255 / 0.14);
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--space-3) + env(safe-area-inset-top)) calc(var(--space-4) + env(safe-area-inset-right))
+    calc(var(--space-4) + env(safe-area-inset-bottom)) calc(var(--space-4) + env(safe-area-inset-left));
+  background-color: var(--color-charcoal-950);
+  overflow: hidden;
+}
+
+.screen > :not(.scene) {
+  position: relative;
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  background-position: center 30%;
+  background-size: cover;
+  transition: filter 600ms ease, transform 600ms ease;
+}
+
+/* Darkens the scene a little so text stays readable. */
+.scene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgb(8 12 10 / 0.35), rgb(8 12 10 / 0.15) 40%, rgb(8 12 10 / 0.6));
+}
+
+/* While creating the runner: more blurred and darker (scaled so the blurred edges stay outside). */
+.sceneBlurred {
+  filter: blur(10px) brightness(0.6);
+  transform: scale(1.08);
+}
+
 /* Career creation: one fixed-height column that fits the viewport without page scrolling. */
 .step {
   flex: 1;
@@ -14,6 +63,7 @@
 }
 
 .title {
+  text-align: center;
   font-size: var(--font-size-xl);
   font-weight: 900;
   line-height: 1.15;
@@ -27,10 +77,6 @@
   outline: none;
 }
 
-.help {
-  color: var(--text-muted);
-  font-size: var(--font-size-sm);
-}
 
 .srOnly,
 .srOnlyInput {
@@ -110,10 +156,6 @@
   height: 100%;
 }
 
-.previewLabel {
-  text-align: center;
-  font-weight: 700;
-}
 
 .nameForm {
   display: flex;
@@ -176,47 +218,4 @@
   .title {
     font-size: var(--font-size-lg);
   }
-}
-
-/* "Sign in / Sign up" (owner request, 15 December 2026: green, under the title), and its dialog. */
-.signInLink {
-  align-self: flex-start;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--brand-text);
-  font: inherit;
-  font-size: var(--font-size-sm);
-  font-weight: 700;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.signInBackdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-4);
-  background: rgb(0 0 0 / 0.7);
-}
-
-.signInDialog {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  width: min(100%, 440px);
-  max-height: 100%;
-  overflow-y: auto;
-  padding: var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-}
-
-.signInTitle {
-  font-size: var(--font-size-lg);
-  font-weight: 800;
 }

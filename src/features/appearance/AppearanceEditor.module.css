@@ -163,3 +163,10 @@
   font-size: var(--font-size-xs);
   text-align: center;
 }
+
+/* Creating a career: only what unlocks later, in colour (owner request, 21 December 2026). */
+.unlockNote {
+  color: var(--color-ochre);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}

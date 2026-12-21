@@ -46,6 +46,11 @@ interface AppearanceEditorProps {
    * coins (owner request, 15 November 2026).
    */
   accessories?: ReactNode
+  /**
+   * Creating a career (owner request, 21 December 2026): the note under the options says only what
+   * unlocks later, centred and in colour, without the chosen option's name.
+   */
+  unlockNoteOnly?: boolean
   className?: string
 }
 
@@ -61,6 +66,7 @@ export function AppearanceEditor({
   showLocked = false,
   equipment,
   accessories,
+  unlockNoteOnly = false,
   className,
 }: AppearanceEditorProps) {
   const APPEARANCE_TABS: readonly { id: AppearanceTab }[] = accessories ? [...LOOK_TABS, { id: 'accessories' }] : LOOK_TABS
@@ -119,8 +125,11 @@ export function AppearanceEditor({
 
   const hasLocked = outfits(sex).some((outfit) => outfitUnlockLevel(sex, outfit) > level)
   const hasLockedHair = hairs.some((hair) => hairUnlockLevel(sex, hair) > level)
-  const note =
-    tab === 'outfit'
+  const unlockNote =
+    tab === 'outfit' ? (hasLocked ? tr('look.newShirts') : '') : tab === 'hair' ? (hasLockedHair ? tr('look.newHair') : '') : ''
+  const note = unlockNoteOnly
+    ? unlockNote.trim() || undefined
+    : tab === 'outfit'
       ? `${name(outfitLabel(sex, appearance.outfit))}.${hasLocked ? tr('look.newShirts') : ''}`
       : tab === 'hair'
         ? `${name(hairStyleLabel(sex, appearance.hair))}.${hasLockedHair ? tr('look.newHair') : ''}${
@@ -217,7 +226,7 @@ export function AppearanceEditor({
           })}
         </fieldset>
         )}
-        {note && <p className={styles.tabNote}>{note}</p>}
+        {note && <p className={`${styles.tabNote} ${unlockNoteOnly ? styles.unlockNote : ''}`}>{note}</p>}
       </div>
     </div>
   )

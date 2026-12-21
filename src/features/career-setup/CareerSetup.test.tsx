@@ -20,7 +20,7 @@ async function chooseAndContinue(user: User) {
 async function createCareer(user: User, sex: Sex, name: string) {
   await user.click(screen.getByRole('radio', { name: sex === 'male' ? 'Male' : 'Female' }))
   await user.click(screen.getByRole('button', { name: 'Continue' }))
-  await user.type(screen.getByLabelText('Runner name'), name)
+  await user.type(screen.getByLabelText('Name'), name)
   await user.selectOptions(screen.getByLabelText('Country'), 'AR')
   await user.click(screen.getByRole('button', { name: 'Start career' }))
   await started()
@@ -160,7 +160,7 @@ describe('career creation — appearance step', () => {
     await user.click(screen.getByRole('radio', { name: 'Charcoal T-shirt' }))
     await user.click(screen.getByRole('button', { name: 'Continue' }))
     expect(screen.getByRole('img')).toHaveAccessibleName('Your runner: All-rounder, male')
-    await user.type(screen.getByLabelText('Runner name'), 'Leo')
+    await user.type(screen.getByLabelText('Name'), 'Leo')
     await user.click(screen.getByRole('button', { name: 'Start career' }))
     await started()
     expect(readSave()!.state.athlete.appearance).toEqual({ hair: 'natural', skin: 'tone-1', outfit: 'shirt-l1-01' })
@@ -176,7 +176,8 @@ describe('career creation — name step', () => {
     await user.click(screen.getByRole('button', { name: 'Continue' }))
 
     expect(screen.getByRole('heading', { level: 1, name: 'Create your runner 2/2' })).toHaveFocus()
-    expect(screen.getByText('All-rounder · Male')).toBeInTheDocument()
+    // No profile and sex line, no help text (owner request, 21 December 2026).
+    expect(screen.queryByText('All-rounder · Male')).not.toBeInTheDocument()
     expect(screen.getByRole('img')).toHaveAccessibleName('Your runner: All-rounder, male')
     expect(localStorage.getItem(SAVE_KEY)).toBeNull()
   })
@@ -197,10 +198,10 @@ describe('career creation — name step', () => {
     const user = userEvent.setup()
     await renderApp('/')
     await chooseAndContinue(user)
-    if (name) await user.type(screen.getByLabelText('Runner name'), name)
+    if (name) await user.type(screen.getByLabelText('Name'), name)
     await user.click(screen.getByRole('button', { name: 'Start career' }))
     expect(screen.getByRole('alert')).toHaveTextContent('Enter a name for your runner.')
-    expect(screen.getByLabelText('Runner name')).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByLabelText('Name')).toHaveAttribute('aria-invalid', 'true')
     expect(localStorage.getItem(SAVE_KEY)).toBeNull()
   })
 
@@ -208,7 +209,7 @@ describe('career creation — name step', () => {
     const user = userEvent.setup()
     await renderApp('/')
     await chooseAndContinue(user)
-    const input = screen.getByLabelText('Runner name')
+    const input = screen.getByLabelText('Name')
     expect(input).toHaveAttribute('maxLength', '16')
     expect(input).toHaveAccessibleDescription('1–16 characters.')
     await user.type(input, '  Marta  ')
@@ -253,7 +254,7 @@ describe('career creation — name step', () => {
     // jsdom's language is en-US.
     expect(screen.getByLabelText('Country')).toHaveValue('US')
     await user.selectOptions(screen.getByLabelText('Country'), 'ES')
-    await user.type(screen.getByLabelText('Runner name'), 'Marta')
+    await user.type(screen.getByLabelText('Name'), 'Marta')
     await user.click(screen.getByRole('button', { name: 'Start career' }))
     await started()
     expect(readSave()!.state.athlete.country).toBe('ES')
@@ -335,7 +336,7 @@ describe('incompatible save', () => {
     expect(screen.getByText(/will replace your previous saved career/)).toBeInTheDocument()
     expect(localStorage.getItem(SAVE_KEY)).toBe(M1_SAVE)
 
-    await user.type(screen.getByLabelText('Runner name'), 'Marta')
+    await user.type(screen.getByLabelText('Name'), 'Marta')
     await user.click(screen.getByRole('button', { name: 'Start career' }))
     await started()
     await skipWelcome(user)

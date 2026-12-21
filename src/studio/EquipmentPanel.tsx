@@ -41,7 +41,7 @@ const MULTIPLIERS: { column: string; label: string }[] = [
   { column: 'technical_penalty', label: 'Penalty on technical descents' },
   { column: 'wear', label: 'Wear with distance' },
 ]
-const LANGUAGE_LABELS: Record<string, string> = { es: 'Spanish', fr: 'French', it: 'Italian', de: 'German' }
+const LANGUAGE_LABELS: Record<string, string> = { es: 'Spanish', fr: 'French', it: 'Italian', de: 'German', 'zh-Hant': 'Traditional Chinese', ja: 'Japanese' }
 const t = (key: Parameters<typeof translate>[1], vars?: Parameters<typeof translate>[2]) => translate('en', key, vars)
 
 /** The shop picture of a thumbnail column (men's file for {sex}). */

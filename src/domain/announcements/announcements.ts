@@ -20,7 +20,7 @@ export interface Announcement {
   text: Record<Locale, string>
 }
 
-const LANGUAGES = ['es', 'fr', 'it', 'de'] as const
+const LANGUAGES = ['es', 'fr', 'it', 'de', 'zh-Hant', 'ja'] as const
 const DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?Z$/
 
 /** Reads the announcements table; throws with the row on any mistake. */

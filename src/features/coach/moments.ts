@@ -13,7 +13,7 @@ import { COACH_TARGETS, COACH_TRIGGERS } from './triggers'
  * other step has a Next button.
  */
 export type CoachLanguage = Exclude<Locale, 'en'>
-const LANGUAGES: readonly CoachLanguage[] = ['es', 'fr', 'it', 'de']
+const LANGUAGES: readonly CoachLanguage[] = ['es', 'fr', 'it', 'de', 'zh-Hant', 'ja']
 
 export interface CoachStep {
   /** `data-coach` values of the elements to point at (all those on screen are highlighted). */

@@ -1,0 +1,134 @@
+{
+  "career.title": "キャリア",
+  "career.description": "小さな一歩、大きな目標。",
+  "career.tab.achievements": "チャレンジ",
+  "career.tab.medals": "トロフィー",
+  "career.tab.bests": "ベスト",
+  "career.tab.history": "履歴",
+  "career.of": " / {count}",
+  "career.season": "{year} 年目",
+  "career.seasonProgress": "{year} 年目の進行",
+  "career.seasonValue": "第 {week} 週 / 全 {weeks} 週",
+  "career.seasonLine": "第 {week} / {weeks} 週 · {races} · {medals}",
+  "career.races": {
+    "other": "{count} レース"
+  },
+  "career.medals": {
+    "other": "メダル {count} 個"
+  },
+  "career.bestFinish": "最高順位",
+  "career.noRaces": "まだレースがありません。最初のレースのあと、メダルと結果がここに表示されます。",
+  "career.goToRaces": "レースへ",
+  "career.tabs": "キャリア",
+  "career.medalTable": "メダル表",
+  "career.difficulty": "難易度",
+  "career.racesCol": "レース",
+  "career.total": "合計",
+  "medal.gold": "金",
+  "medal.silver": "銀",
+  "medal.bronze": "銅",
+  "career.bests": "自己ベスト",
+  "career.bestsEmpty": "各レースのベスト順位とベストタイムがここに表示されます。",
+  "career.runs": {
+    "other": "{count} 回出走"
+  },
+  "career.bestPosition": "{race} のベスト順位：{position}",
+  "career.bestTime": "{race} のベストタイム：{time}",
+  "career.history": "レース履歴",
+  "career.historyEmpty": "走ったレースがすべて、新しい順にここに表示されます。",
+  "career.when": "第 {week} 週 · {day}",
+  "career.major": "日曜メジャー",
+  "career.level": "レベル {level}",
+  "career.complete": " · 達成",
+  "career.completeLabel": "達成",
+  "career.meter": "{title}、レベル {level}",
+  "career.meterValue": "{value} / {target}",
+  "achievement.first-steps": "レースデビュー",
+  "achievement.trail-explorer": "トレイル探検家",
+  "achievement.first-summit": "初登頂",
+  "achievement.elite": "エリートの仲間入り",
+  "achievement.podium": "表彰台ハンター",
+  "achievement.champion": "チャンピオン",
+  "achievement.rising-star": "期待の新星",
+  "achievement.level": "ランクアップ",
+  "achievement.dedicated": "ひたむき",
+  "achievement.desc.first-steps": {
+    "other": "{count} レースを完走する。"
+  },
+  "achievement.desc.trail-explorer": {
+    "other": "トレイルレースを {count} 回完走する。"
+  },
+  "achievement.desc.first-summit": {
+    "other": "マウンテンレースを {count} 回完走する。"
+  },
+  "achievement.desc.elite": {
+    "other": "エリートレースを {count} 回完走する。"
+  },
+  "achievement.desc.podium": {
+    "other": "3 位以内に {count} 回入る。"
+  },
+  "achievement.desc.champion": {
+    "other": "{count} レースで優勝する。"
+  },
+  "achievement.desc.rising-star": "{count} XP に到達する。",
+  "achievement.desc.level": "レベル {count} に到達する。",
+  "achievement.desc.dedicated": {
+    "other": "トレーニング週を {count} 回完了する。"
+  },
+  "career.reward": "報酬",
+  "challenge.title": "チャレンジ達成！",
+  "challenge.milestone": "キャリアの新たな節目です！",
+  "challenge.coins": "コイン",
+  "challenge.claimed": "報酬を受け取りました",
+  "achievement.done.first-steps": {
+    "other": "{count} レースを完走しました。"
+  },
+  "achievement.done.trail-explorer": {
+    "other": "トレイルレースを {count} 回完走しました。"
+  },
+  "achievement.done.first-summit": {
+    "other": "マウンテンレースを {count} 回完走しました。"
+  },
+  "achievement.done.elite": {
+    "other": "エリートレースを {count} 回完走しました。"
+  },
+  "achievement.done.podium": {
+    "other": "3 位以内に {count} 回入りました。"
+  },
+  "achievement.done.champion": {
+    "other": "{count} レースで優勝しました。"
+  },
+  "achievement.done.rising-star": "{number} XP に到達しました。",
+  "achievement.done.level": "レベル {count} に到達しました。",
+  "achievement.done.dedicated": {
+    "other": "トレーニング週を {count} 回完了しました。"
+  },
+  "career.tab.ranking": "ランキング",
+  "ranking.world": "世界",
+  "ranking.country": "国",
+  "ranking.scope": "ランキング",
+  "ranking.season": "シーズン {season} · {year}",
+  "ranking.previous": "前のシーズン",
+  "ranking.next": "次のシーズン",
+  "ranking.current": "今シーズン",
+  "ranking.points": "{points} pt",
+  "ranking.level": "レベル {level}",
+  "ranking.list": "ランキングのランナー",
+  "ranking.you": "あなたの順位",
+  "ranking.youRow": "#{rank} · {name}",
+  "ranking.notRanked": "今シーズンはまだランキングポイントがありません。レースに出てランキングに入りましょう。",
+  "ranking.empty": "今シーズンはまだ誰もランキングポイントを持っていません。",
+  "ranking.loading": "ランキングを読み込み中…",
+  "ranking.offline": "ランキングを読み込めませんでした。接続を確認してもう一度お試しください。",
+  "ranking.retry": "もう一度試す",
+  "ranking.unavailable": "ランキングはオンライン機能です。クラウドセーブが必要です。",
+  "ranking.noCountry": "設定でランナーの国を選ぶと、国別ランキングを見られます。",
+  "ranking.settings": "設定へ",
+  "ranking.modes": "ランキング",
+  "ranking.mode.season": "シーズン",
+  "ranking.mode.annual": "年間",
+  "ranking.annualPeriod": "直近 {months} か月",
+  "ranking.seasonTitle": "{scope} · シーズンランキング",
+  "ranking.annualTitle": "{scope} · 年間ランキング",
+  "ranking.showMore": "もっと見る"
+}

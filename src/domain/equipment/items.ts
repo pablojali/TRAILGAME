@@ -69,8 +69,8 @@ export interface EquipmentItem {
   lifeKm?: number
 }
 
-export type ItemLanguage = 'es' | 'fr' | 'it' | 'de'
-export const ITEM_LANGUAGES: readonly ItemLanguage[] = ['es', 'fr', 'it', 'de']
+export type ItemLanguage = 'es' | 'fr' | 'it' | 'de' | 'zh-Hant' | 'ja'
+export const ITEM_LANGUAGES: readonly ItemLanguage[] = ['es', 'fr', 'it', 'de', 'zh-Hant', 'ja']
 
 export interface ItemTexts {
   name?: string

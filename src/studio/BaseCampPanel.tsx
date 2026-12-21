@@ -40,7 +40,7 @@ const CURRENCIES = [
   { value: 'coins', label: 'Coins' },
   { value: 'premium', label: 'Premium Coins' },
 ]
-const LANGUAGE_LABELS: Record<ItemLanguage, string> = { es: 'Spanish', fr: 'French', it: 'Italian', de: 'German' }
+const LANGUAGE_LABELS: Record<ItemLanguage, string> = { es: 'Spanish', fr: 'French', it: 'Italian', de: 'German', 'zh-Hant': 'Traditional Chinese', ja: 'Japanese' }
 const SCENE_TITLE: Record<CampScene, string> = { exterior: 'Base Camp (exterior)', interior: 'Base Camp (interior)' }
 const ACTIONS = [
   { value: '', label: 'None' },

@@ -187,6 +187,8 @@ const RACE_COLUMNS: Record<string, string> = {
   terrain_fr: 'terrain (FR)',
   terrain_it: 'terrain (IT)',
   terrain_de: 'terrain (DE)',
+  'terrain_zh-Hant': 'terrain (ZH)',
+  terrain_ja: 'terrain (JA)',
   difficulty: 'difficulty',
 }
 

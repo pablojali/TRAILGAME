@@ -11,6 +11,8 @@ const LANGUAGES = [
   ['_fr', 'French'],
   ['_it', 'Italian'],
   ['_de', 'German'],
+  ['_zh-Hant', 'Traditional Chinese'],
+  ['_ja', 'Japanese'],
 ] as const
 
 interface Moment {

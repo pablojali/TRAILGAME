@@ -19,7 +19,7 @@ Then inspect the code you will touch before editing.
 - Mobile first, tested at 360x640 and 412x915. Main screens fit the height without vertical scrolling;
   extra detail goes in cards, carousels or popups. Touch targets at least 48x48 px.
 - No game value in a screen. You display what the engine and the server return.
-- Every user-facing text exists in English, Spanish, French, Italian and German (see "Language texts").
+- Every user-facing text exists in English, Spanish, French, Italian, German, Traditional Chinese and Japanese (see "Language texts").
 - Loading, empty and error states on every screen that fetches or saves.
 
 ## Current assignment

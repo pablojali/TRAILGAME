@@ -33,9 +33,9 @@ note in both logs before it is coded.
 
 ## Language texts
 
-English, Spanish, French, Italian and German on every screen. A test checks that every language has
+English, Spanish, French, Italian, German, Traditional Chinese (`zh-Hant`) and Japanese (`ja`) on every screen. A test checks that every language has
 every English key with the same placeholders. To avoid both streams editing the same JSON file:
-a new feature gets its **own** file (`<part>.json` in all five languages) and is registered in
+a new feature gets its **own** file (`<part>.json` in all seven languages) and is registered in
 `src/i18n/i18n.tsx`; edits to an existing part belong to the stream that owns that screen.
 
 ## Migrations

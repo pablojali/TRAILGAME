@@ -5,7 +5,7 @@ from the code or the docs it says "unconfirmed". Update this file only through t
 
 ## What the game contains
 
-- **Client:** React 19 + TypeScript + Vite, mobile-first, five languages. Screens in `src/features`:
+- **Client:** React 19 + TypeScript + Vite, mobile-first, seven languages (EN, ES, FR, IT, DE, zh-Hant, JA). Screens in `src/features`:
   career setup, appearance (avatar), dashboard, training, attributes, equipment (shop), races, Sunday
   Majors, career (ranking), Base Camp, coach, settings; inbox in the top bar.
 - **Backend (Supabase):** 26 migrations; Edge Functions `career-ops` and `major-ops`; anonymous

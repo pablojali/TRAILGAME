@@ -1,0 +1,134 @@
+{
+  "career.title": "生涯",
+  "career.description": "小步伐，大目標。",
+  "career.tab.achievements": "挑戰",
+  "career.tab.medals": "獎盃",
+  "career.tab.bests": "最佳",
+  "career.tab.history": "歷史",
+  "career.of": " / {count}",
+  "career.season": "第 {year} 年",
+  "career.seasonProgress": "第 {year} 年進度",
+  "career.seasonValue": "第 {week} 週，共 {weeks} 週",
+  "career.seasonLine": "第 {week} / {weeks} 週 · {races} · {medals}",
+  "career.races": {
+    "other": "{count} 場比賽"
+  },
+  "career.medals": {
+    "other": "{count} 面獎牌"
+  },
+  "career.bestFinish": "最佳名次",
+  "career.noRaces": "還沒有比賽。第一場比賽後，你的獎牌和成績會顯示在這裡。",
+  "career.goToRaces": "前往比賽",
+  "career.tabs": "生涯",
+  "career.medalTable": "獎牌榜",
+  "career.difficulty": "難度",
+  "career.racesCol": "比賽",
+  "career.total": "總計",
+  "medal.gold": "金牌",
+  "medal.silver": "銀牌",
+  "medal.bronze": "銅牌",
+  "career.bests": "個人最佳",
+  "career.bestsEmpty": "你在每場比賽的最佳名次和最佳時間會顯示在這裡。",
+  "career.runs": {
+    "other": "跑了 {count} 次"
+  },
+  "career.bestPosition": "{race} 最佳名次：{position}",
+  "career.bestTime": "{race} 最佳時間：{time}",
+  "career.history": "比賽歷史",
+  "career.historyEmpty": "你跑過的每場比賽都會顯示在這裡，最新的在最前面。",
+  "career.when": "第 {week} 週 · {day}",
+  "career.major": "週日大賽",
+  "career.level": "等級 {level}",
+  "career.complete": " · 完成",
+  "career.completeLabel": "完成",
+  "career.meter": "{title}，等級 {level}",
+  "career.meterValue": "{value} / {target}",
+  "achievement.first-steps": "比賽新手",
+  "achievement.trail-explorer": "越野探險家",
+  "achievement.first-summit": "首次登頂",
+  "achievement.elite": "躋身菁英",
+  "achievement.podium": "頒獎台獵人",
+  "achievement.champion": "冠軍",
+  "achievement.rising-star": "明日之星",
+  "achievement.level": "步步高升",
+  "achievement.dedicated": "全心投入",
+  "achievement.desc.first-steps": {
+    "other": "完成 {count} 場比賽。"
+  },
+  "achievement.desc.trail-explorer": {
+    "other": "完成 {count} 場越野比賽。"
+  },
+  "achievement.desc.first-summit": {
+    "other": "完成 {count} 場山岳比賽。"
+  },
+  "achievement.desc.elite": {
+    "other": "完成 {count} 場菁英比賽。"
+  },
+  "achievement.desc.podium": {
+    "other": "{count} 次進入前三名。"
+  },
+  "achievement.desc.champion": {
+    "other": "贏得 {count} 場比賽。"
+  },
+  "achievement.desc.rising-star": "達到 {count} 經驗值。",
+  "achievement.desc.level": "達到等級 {count}。",
+  "achievement.desc.dedicated": {
+    "other": "完成 {count} 週訓練。"
+  },
+  "career.reward": "獎勵",
+  "challenge.title": "挑戰完成！",
+  "challenge.milestone": "你的生涯又一個里程碑！",
+  "challenge.coins": "金幣",
+  "challenge.claimed": "已領取獎勵",
+  "achievement.done.first-steps": {
+    "other": "你完成了 {count} 場比賽。"
+  },
+  "achievement.done.trail-explorer": {
+    "other": "你完成了 {count} 場越野比賽。"
+  },
+  "achievement.done.first-summit": {
+    "other": "你完成了 {count} 場山岳比賽。"
+  },
+  "achievement.done.elite": {
+    "other": "你完成了 {count} 場菁英比賽。"
+  },
+  "achievement.done.podium": {
+    "other": "你 {count} 次進入前三名。"
+  },
+  "achievement.done.champion": {
+    "other": "你贏得了 {count} 場比賽。"
+  },
+  "achievement.done.rising-star": "你達到了 {number} 經驗值。",
+  "achievement.done.level": "你達到了等級 {count}。",
+  "achievement.done.dedicated": {
+    "other": "你完成了 {count} 週訓練。"
+  },
+  "career.tab.ranking": "排名",
+  "ranking.world": "世界",
+  "ranking.country": "國家",
+  "ranking.scope": "排名",
+  "ranking.season": "第 {season} 賽季 · {year}",
+  "ranking.previous": "上一賽季",
+  "ranking.next": "下一賽季",
+  "ranking.current": "本季",
+  "ranking.points": "{points} 分",
+  "ranking.level": "等級 {level}",
+  "ranking.list": "排名跑者",
+  "ranking.you": "你的名次",
+  "ranking.youRow": "#{rank} · {name}",
+  "ranking.notRanked": "本賽季還沒有排名積分：參加比賽即可進入排名。",
+  "ranking.empty": "本賽季還沒有人獲得排名積分。",
+  "ranking.loading": "正在載入排名…",
+  "ranking.offline": "無法載入排名。請檢查連線後再試一次。",
+  "ranking.retry": "再試一次",
+  "ranking.unavailable": "排名需要連線：需要雲端存檔。",
+  "ranking.noCountry": "請在設定中選擇跑者的國家，以查看你國家的排名。",
+  "ranking.settings": "前往設定",
+  "ranking.modes": "排名",
+  "ranking.mode.season": "賽季",
+  "ranking.mode.annual": "年度",
+  "ranking.annualPeriod": "最近 {months} 個月",
+  "ranking.seasonTitle": "{scope} · 賽季排名",
+  "ranking.annualTitle": "{scope} · 年度排名",
+  "ranking.showMore": "顯示更多"
+}

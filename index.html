@@ -162,14 +162,17 @@
       // bar moving while the game's code downloads. Kept in step with src/i18n/locales/*/common.json
       // (launch.*) by src/app/LaunchScreen.test.tsx.
       ;(function () {
-        var TEXTS = /* launch-texts */ {"en": {"tagline": "Build your career. Conquer every trail", "updating": "Getting the latest version…", "version": "Version {version} · build {build}"}, "es": {"tagline": "Construye tu carrera. Conquista cada sendero", "updating": "Descargando novedades…", "version": "Versión {version} · build {build}"}, "fr": {"tagline": "Bâtis ta carrière. Conquiers chaque sentier", "updating": "Téléchargement des nouveautés…", "version": "Version {version} · build {build}"}, "it": {"tagline": "Costruisci la tua carriera. Conquista ogni sentiero", "updating": "Scaricamento delle novità…", "version": "Versione {version} · build {build}"}, "de": {"tagline": "Bau deine Karriere auf. Erobere jeden Trail", "updating": "Neuigkeiten werden geladen…", "version": "Version {version} · Build {build}"}} /* end */
+        var TEXTS = /* launch-texts */ {"en": {"tagline": "Build your career. Conquer every trail", "updating": "Getting the latest version…", "version": "Version {version} · build {build}"}, "es": {"tagline": "Construye tu carrera. Conquista cada sendero", "updating": "Descargando novedades…", "version": "Versión {version} · build {build}"}, "fr": {"tagline": "Bâtis ta carrière. Conquiers chaque sentier", "updating": "Téléchargement des nouveautés…", "version": "Version {version} · build {build}"}, "it": {"tagline": "Costruisci la tua carriera. Conquista ogni sentiero", "updating": "Scaricamento delle novità…", "version": "Versione {version} · build {build}"}, "de": {"tagline": "Bau deine Karriere auf. Erobere jeden Trail", "updating": "Neuigkeiten werden geladen…", "version": "Version {version} · Build {build}"}, "zh-Hant": {"tagline": "打造你的生涯。征服每一條山徑", "updating": "正在取得最新版本…", "version": "版本 {version} · 組建 {build}"}, "ja": {"tagline": "キャリアを築け。すべてのトレイルを制覇せよ", "updating": "最新バージョンを取得中…", "version": "バージョン {version} · ビルド {build}"}} /* end */
         var locale = null
         try {
           locale = localStorage.getItem('trailgame.locale')
         } catch (e) {}
         if (!TEXTS[locale]) {
           var languages = navigator.languages || [navigator.language || 'en']
-          for (var i = 0; i < languages.length && !TEXTS[locale]; i++) locale = String(languages[i]).split(/[-_]/)[0].toLowerCase()
+          for (var i = 0; i < languages.length && !TEXTS[locale]; i++) {
+            locale = String(languages[i]).split(/[-_]/)[0].toLowerCase()
+            if (locale === 'zh') locale = 'zh-Hant'
+          }
         }
         if (!TEXTS[locale]) locale = 'en'
         var text = TEXTS[locale]

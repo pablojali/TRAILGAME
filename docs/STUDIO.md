@@ -151,7 +151,7 @@ built from this repository (`studio/index.html`, code in `src/studio`). Its inte
   and NPCs apart), player names used more than once, and a table filtered by type, country and
   name, sorted by level, name, country or last activity. No email or account id reaches the browser.
 - **Equipamiento:** every item as its shop card. The editor sets type, level, price, pack, shop
-  picture, avatar layer, attribute bonuses, time changes in percent, and texts in five languages.
+  picture, avatar layer, attribute bonuses, time changes in percent, and texts in seven languages.
   It previews the card as the shop shows it in Spanish.
 - **Coach** (owner request, 9 November 2026): the Trail Coach's moments, read from
   `src/data/coach_moments.csv`.
@@ -160,7 +160,7 @@ built from this repository (`studio/index.html`, code in `src/studio`). Its inte
   - When a moment appears is set by a trigger chosen from the game's list
     (`src/features/coach/triggers.ts`), plus "only after" and "cancelled if" other moments.
   - Each step sets what it points at (from the list of marked screen elements), whether it waits
-    for a tap, and the title and text in five languages. A preview shows the step in Spanish.
+    for a tap, and the title and text in seven languages. A preview shows the step in Spanish.
   - A moment that needs a trigger or a screen element the game does not have yet is saved with the
     trigger "pending" and never appears. Ask Claude to program it: a new trigger goes into
     `COACH_TRIGGERS`, and a new element gets a `data-coach` mark on its screen plus an entry in
@@ -168,7 +168,7 @@ built from this repository (`studio/index.html`, code in `src/studio`). Its inte
 - **Notificaciones** (owner request, 9 November 2026):
   - **Avisos a todos:** messages to every player, in `src/data/announcements.csv`.
     - Each has a start date (now by default, or later to schedule it), an optional end date, an
-      optional link to a screen, and its title and text in five languages. English is required,
+      optional link to a screen, and its title and text in seven languages. English is required,
       because empty languages show it.
     - They appear in every player's Inbox (📣) between those dates.
     - The game's build also publishes the table as `/announcements.csv`, which an open game reads
@@ -181,7 +181,7 @@ built from this repository (`studio/index.html`, code in `src/studio`). Its inte
     `common.json`), with when each appears. Their rules are code: ask Claude for a new kind. Each
     can be turned off (19 November 2026, `src/data/notifications.csv`, `on`: yes or no): the game
     stops showing it once published, and turning it back on shows it again.
-- **Textos:** every game text (`src/i18n/locales/{lang}/{screen}.json`) in the five languages side
+- **Textos:** every game text (`src/i18n/locales/{lang}/{screen}.json`) in the seven languages side
   by side, by screen or by search, with a "Solo con problemas" filter.
   - Only the wording can change. New keys need code.
   - Placeholders such as `{name}` must stay as they are in English, and empty texts are refused.

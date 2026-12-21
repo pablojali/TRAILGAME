@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { ordinal } from '../features/races/raceText'
 import { detectLocale, MESSAGES, translate, type Locale } from './i18n'
 
 const placeholders = (message: unknown): string[] =>
@@ -27,6 +28,15 @@ describe('languages (owner request, 4 November 2026)', () => {
   it('takes the first browser language the game has, else English', () => {
     expect(detectLocale(['es-AR', 'en'])).toBe('es')
     expect(detectLocale(['pt-BR', 'it-IT'])).toBe('it')
-    expect(detectLocale(['ja'])).toBe('en')
+    expect(detectLocale(['pt-BR', 'ru'])).toBe('en')
+  })
+
+  it('has Traditional Chinese and Japanese (owner request, 21 December 2026), for every Chinese browser', () => {
+    expect(detectLocale(['ja-JP'])).toBe('ja')
+    expect(detectLocale(['zh-TW'])).toBe('zh-Hant')
+    expect(detectLocale(['zh-CN', 'en'])).toBe('zh-Hant')
+    expect(translate('zh-Hant', 'common.coins', { count: 1240 })).toBe('1,240 金幣')
+    expect(translate('ja', 'inbox.race.body', { position: ordinal(3, 'ja'), field: 30, points: 12 })).toBe('30 人中 3 位 · ランキング 12 ポイント')
+    expect(translate('zh-Hant', 'inbox.race.body', { position: ordinal(3, 'zh-Hant'), field: 30, points: 12 })).toBe('30 人中第 3 名 · 12 排名積分')
   })
 })

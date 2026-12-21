@@ -1,0 +1,22 @@
+{
+  "coach.label.male": "{name} · 教練",
+  "coach.label.female": "{name} · 教練",
+  "coach.name.female.light": "怡君",
+  "coach.name.female.dark": "雅婷",
+  "coach.name.female.asian": "Keiko",
+  "coach.name.male.light": "志豪",
+  "coach.name.male.dark": "家豪",
+  "coach.name.male.asian": "Kaito",
+  "coach.skip": "略過",
+  "coach.progress": "第 {step} 步，共 {count} 步",
+  "coach.place.title": "歡迎來到你的大本營",
+  "coach.place.text": "我是你的教練。這個空蕩蕩的地方就是你的大本營：你會在這裡休息、準備裝備、迎接其他跑者。現在它一片荒涼…讓我們把它變成你的。",
+  "coach.place.action": "選擇我的小屋",
+  "coach.camp.title": "選擇你的小屋",
+  "coach.camp.text": "選擇你的大本營要座落在哪裡。你隨時都可以更換。",
+  "coach.camp.action": "就是這間小屋",
+  "coach.camp.error": "無法儲存你的小屋。請再試一次。",
+  "coach.next": "下一步",
+  "coach.gotIt": "知道了",
+  "coach.skipTips": "略過提示"
+}

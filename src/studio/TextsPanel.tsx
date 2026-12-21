@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { listFolder, readFile } from './github'
 import { jsonText, type TextFile, type TextValue, type Workspace } from './model'
 
-const LANGUAGES = ['en', 'es', 'fr', 'it', 'de'] as const
+const LANGUAGES = ['en', 'es', 'fr', 'it', 'de', 'zh-Hant', 'ja'] as const
 const SCREENS: Record<string, string> = {
   common: 'Common (menu, attributes, sessions)',
   dashboard: 'Dashboard',

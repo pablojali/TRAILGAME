@@ -16,7 +16,7 @@ import type { Workspace } from './model'
 const DIFFICULTIES = ['I', 'II', 'III', 'IV', 'V']
 const CATEGORY_LABELS: Record<string, string> = { open: 'Open', trail: 'Trail', mountain: 'Mountain', elite: 'Elite' }
 const STOP_LABELS = { quick: 'quick', normal: 'normal', slow: 'long' } as const
-const LANGUAGE_LABELS: Record<string, string> = { es: 'Spanish', fr: 'French', it: 'Italian', de: 'German' }
+const LANGUAGE_LABELS: Record<string, string> = { es: 'Spanish', fr: 'French', it: 'Italian', de: 'German', 'zh-Hant': 'Traditional Chinese', ja: 'Japanese' }
 
 /** One race read by the game's own reader, or the game's complaint about it. */
 function readRace(doc: CsvDoc, values: Record<string, string>): { race?: Race; error?: string } {

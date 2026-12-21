@@ -3,7 +3,7 @@ import racesCsv from '../../data/races.csv?raw'
 import { isRaceCategory, type RaceCategory } from './categories'
 
 /** Languages the race table has terrain texts for (English is the terrain column). */
-export const RACE_LANGUAGES = ['es', 'fr', 'it', 'de'] as const
+export const RACE_LANGUAGES = ['es', 'fr', 'it', 'de', 'zh-Hant', 'ja'] as const
 export type RaceLanguage = (typeof RACE_LANGUAGES)[number]
 
 /** Descent technicality runs from 0 (none) to this (extreme); owner decision, 5 November 2026. */

@@ -17,12 +17,12 @@ import enWear from './locales/en/wear.json'
 
 /**
  * The game's languages (owner request, 4 November 2026): English, Spanish, French, Italian and
- * German. Texts live in src/i18n/locales/{locale}/{screen}.json by key (one file per part of the
+ * German; Traditional Chinese and Japanese added 21 December 2026. Texts live in src/i18n/locales/{locale}/{screen}.json by key (one file per part of the
  * game, the same files in every language); English is the reference and the
  * fallback for any missing text. A text may hold `{name}` placeholders, and plural forms as an
  * object (`{ "one": "{count} race", "other": "{count} races" }`, chosen by `count`).
  */
-export type Locale = 'en' | 'es' | 'fr' | 'it' | 'de'
+export type Locale = 'en' | 'es' | 'fr' | 'it' | 'de' | 'zh-Hant' | 'ja'
 
 export const LOCALES: readonly { id: Locale; label: string }[] = [
   { id: 'en', label: 'English' },
@@ -30,6 +30,8 @@ export const LOCALES: readonly { id: Locale; label: string }[] = [
   { id: 'fr', label: 'Français' },
   { id: 'it', label: 'Italiano' },
   { id: 'de', label: 'Deutsch' },
+  { id: 'zh-Hant', label: '繁體中文' },
+  { id: 'ja', label: '日本語' },
 ]
 
 type Message = string | Partial<Record<Intl.LDMLPluralRule, string>>
@@ -48,7 +50,7 @@ function load(locale: Locale): Messages {
   return merged
 }
 
-export const MESSAGES: Record<Locale, Messages> = { en: load('en'), es: load('es'), fr: load('fr'), it: load('it'), de: load('de') }
+export const MESSAGES: Record<Locale, Messages> = { en: load('en'), es: load('es'), fr: load('fr'), it: load('it'), de: load('de'), 'zh-Hant': load('zh-Hant'), ja: load('ja') }
 
 export type MessageKey = keyof typeof EN
 export type Vars = Record<string, string | number>
@@ -63,6 +65,8 @@ export function isLocale(value: unknown): value is Locale {
 export function detectLocale(languages: readonly string[]): Locale {
   for (const language of languages) {
     const base = language.split(/[-_]/)[0]?.toLowerCase()
+    // Chinese: the game has Traditional Chinese only, offered for every Chinese browser.
+    if (base === 'zh') return 'zh-Hant'
     if (isLocale(base)) return base
   }
   return 'en'

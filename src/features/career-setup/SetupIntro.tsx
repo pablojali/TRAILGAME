@@ -68,7 +68,6 @@ export function SetupIntro({ service, sex, skin, onDone }: SetupIntroProps) {
         </h1>
         {stage === 'choice' ? (
           <>
-            <p className={styles.text}>{t('setup.choiceText')}</p>
             <div className={styles.choices}>
               <button type="button" className={`${button.button} ${button.primary}`} onClick={() => setStage('sign-in')}>
                 {t('setup.choiceSignIn')}
@@ -77,7 +76,6 @@ export function SetupIntro({ service, sex, skin, onDone }: SetupIntroProps) {
                 {t('setup.choiceGuest')}
               </button>
             </div>
-            <p className={styles.hint}>{t('setup.choiceGuestHint')}</p>
           </>
         ) : (
           <>

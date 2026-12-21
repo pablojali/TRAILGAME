@@ -21,7 +21,7 @@
   "setup.choiceSignIn": "Iniciar sesión / Registrarse",
   "setup.choiceGuest": "Jugar como invitado",
   "setup.coachTitle": "Creemos tu corredor",
-  "setup.coachText": "Soy tu entrenador. Antes de salir al sendero, elige cómo es tu corredor y ponle un nombre.",
+  "setup.coachText": "Antes de salir al sendero, elige cómo es tu corredor y ponle un nombre.",
   "setup.coachNext": "Siguiente",
   "incompatible.reason.legacy-v1": "Tu carrera guardada se creó con una versión anterior de Trail Game. No puede continuar con el nuevo modelo de progresión, que usa perfiles iniciales y un nuevo conjunto de atributos.",
   "incompatible.reason.unsupported-version": "Tu carrera guardada se creó con otra versión de Trail Game y esta versión no puede abrirla.",

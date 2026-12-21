@@ -32,7 +32,7 @@ describe('Trail Coach welcome', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Welcome to your Base Camp' })).toBeInTheDocument()
     expect(screen.getByText(/This empty place is your Base Camp/)).toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument()
-    expect(screen.getByRole('img', { name: 'Your coach' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /^(Emma|Olivia|Grace|Jack|James|Ethan) · Coach$/ })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Skip' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Choose my refuge' }))
 

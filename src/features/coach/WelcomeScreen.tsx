@@ -9,7 +9,7 @@ import type { GameState } from '../../game-engine/gameState'
 import { campArt } from '../basecamp/campArt'
 import button from '../../components/Button.module.css'
 import { useI18n } from '../../i18n/i18n'
-import { coachPortrait, WELCOME_STEPS } from './coach'
+import { coachLabel, coachPortrait, WELCOME_STEPS } from './coach'
 import styles from './WelcomeScreen.module.css'
 
 /** How long the empty refuge shows alone before the coach comes in (none in tests). */
@@ -62,6 +62,7 @@ export function WelcomeScreen() {
 
   if (!state) return null
   const portrait = coachPortrait(state.athlete.sex, state.athlete.appearance.skin)
+  const speaker = coachLabel(t, state.athlete.sex, state.athlete.appearance.skin)
   const options = refuges(state)
   const current = campScene(state, 'exterior').background
   const selected = options.find((item) => item.id === chosen) ?? current
@@ -81,7 +82,9 @@ export function WelcomeScreen() {
       setSaving(true)
       setError('')
       // A free refuge the level opens is taken first (free), then put in use.
-      const failure = (!ownsCampItem(state, selected) && (await buyCampItem(selected.id, { price: 0, currency: selected.currency }))) || (await setCampItemUsed(selected.id, true))
+      const failure =
+        (!ownsCampItem(state, selected) && (await buyCampItem(selected.id, { price: 0, currency: selected.currency }))) ||
+        (await setCampItemUsed(selected.id, true))
       setSaving(false)
       if (failure) return setError(t('coach.camp.error'))
     }
@@ -96,7 +99,14 @@ export function WelcomeScreen() {
       <div
         className={`${styles.scene} ${id === 'place' && !emptyCamp ? styles.desolate : ''}`}
         aria-hidden="true"
-        style={background ? { backgroundImage: `url(${background})`, ...(selected.spot ? { backgroundPosition: `${Math.round(selected.spot.x * 100)}% 40%` } : {}) } : undefined}
+        style={
+          background
+            ? {
+                backgroundImage: `url(${background})`,
+                ...(selected.spot ? { backgroundPosition: `${Math.round(selected.spot.x * 100)}% 40%` } : {}),
+              }
+            : undefined
+        }
       />
       <div className={styles.top}>
         <ol className={styles.dots} aria-label={t('coach.progress', { step: String(step + 1), count: String(WELCOME_STEPS.length) })}>
@@ -112,11 +122,11 @@ export function WelcomeScreen() {
       </div>
 
       <div className={`${styles.stage} ${id === 'camp' ? styles.stageEmpty : ''}`} hidden={!revealed}>
-        {portrait && <img className={styles.coach} src={portrait} alt={t('coach.label')} />}
+        {portrait && <img className={styles.coach} src={portrait} alt={speaker} />}
       </div>
 
       <section key={id} className={styles.panel} aria-labelledby="coach-welcome-title" hidden={!revealed}>
-        <p className={styles.speaker}>{t('coach.label')}</p>
+        <p className={styles.speaker}>{speaker}</p>
         <h1 id="coach-welcome-title" ref={heading} tabIndex={-1} className={styles.title}>
           {t(`coach.${id}.title`)}
         </h1>

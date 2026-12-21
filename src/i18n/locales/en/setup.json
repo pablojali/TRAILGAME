@@ -21,7 +21,7 @@
   "setup.choiceSignIn": "Sign in / Sign up",
   "setup.choiceGuest": "Play as guest",
   "setup.coachTitle": "Let's create your runner",
-  "setup.coachText": "I'm your coach. Before we hit the trail, choose how your runner looks and give them a name.",
+  "setup.coachText": "Before we hit the trail, choose how your runner looks and give them a name.",
   "setup.coachNext": "Next",
   "incompatible.reason.legacy-v1": "Your saved career was created with an earlier version of Trail Game. It cannot continue under the new athlete progression model, which uses starting profiles and a new set of attributes.",
   "incompatible.reason.unsupported-version": "Your saved career was created by a different version of Trail Game and cannot be opened by this version.",

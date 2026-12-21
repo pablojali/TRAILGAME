@@ -21,7 +21,7 @@
   "setup.choiceSignIn": "Accedi / Registrati",
   "setup.choiceGuest": "Gioca come ospite",
   "setup.coachTitle": "Creiamo il tuo corridore",
-  "setup.coachText": "Sono il tuo allenatore. Prima di partire sul sentiero, scegli l'aspetto del tuo corridore e dagli un nome.",
+  "setup.coachText": "Prima di partire sul sentiero, scegli l'aspetto del tuo corridore e dagli un nome.",
   "setup.coachNext": "Avanti",
   "incompatible.reason.legacy-v1": "La tua carriera salvata è stata creata con una versione precedente di Trail Game. Non può continuare con il nuovo modello di progressione, che usa profili iniziali e nuovi attributi.",
   "incompatible.reason.unsupported-version": "La tua carriera salvata è stata creata con un'altra versione di Trail Game e questa versione non può aprirla.",

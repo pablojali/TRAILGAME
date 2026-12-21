@@ -4,7 +4,7 @@ import button from '../../components/Button.module.css'
 import type { AccountService } from '../../repositories/supabase/accountLinking'
 import { useI18n } from '../../i18n/i18n'
 import { SignInPanel } from '../settings/SignInPanel'
-import { coachPortrait } from '../coach/coach'
+import { coachLabel, coachPortrait } from '../coach/coach'
 import type { Sex } from '../../domain/athlete/athlete'
 import type { SkinToneId } from '../../domain/athlete/appearance'
 import { LanguageFlag } from './LanguageFlag'
@@ -43,11 +43,12 @@ export function SetupIntro({ service, sex, skin, onDone }: SetupIntroProps) {
 
   if (stage === 'coach') {
     const portrait = coachPortrait(sex, skin)
+    const speaker = coachLabel(t, sex, skin)
     return (
       <div className={styles.coachStage}>
-        <div className={styles.stage}>{portrait && <img className={styles.coach} src={portrait} alt={t('coach.label')} />}</div>
+        <div className={styles.stage}>{portrait && <img className={styles.coach} src={portrait} alt={speaker} />}</div>
         <section className={styles.panel} aria-labelledby={titleId}>
-          <p className={styles.speaker}>{t('coach.label')}</p>
+          <p className={styles.speaker}>{speaker}</p>
           <h1 id={titleId} ref={heading} tabIndex={-1} className={styles.coachTitle}>
             {t('setup.coachTitle')}
           </h1>

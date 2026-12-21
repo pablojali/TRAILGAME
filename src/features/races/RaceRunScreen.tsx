@@ -35,18 +35,10 @@ import { checkpointShares, liveStandings, LIVE_CHECKPOINTS } from '../../game-en
 import { SegmentTracker } from '../majors/LiveTracker'
 import majorStyles from '../majors/Majors.module.css'
 import type { ServerError } from '../../repositories/supabase/careerOpsClient'
-import {
-  INTENSITY_IDS,
-  intensityHint,
-  intensityKey,
-  intensityOptions,
-  STOP_IDS,
-  stopKey,
-  stopDuration,
-} from './raceStrategyText'
+import { INTENSITY_IDS, intensityHint, intensityKey, intensityOptions, STOP_IDS, stopKey, stopDuration } from './raceStrategyText'
 import type { RaceGearError } from '../../game-engine/wear'
 import { aidAdvice, roughDelta, segmentDemand, segmentKind } from './aidStation'
-import { coachPortrait } from '../coach/coach'
+import { coachLabel, coachPortrait } from '../coach/coach'
 import { RACE_STYLES, type RaceStyle } from '../../game-engine/racePlan'
 import { loadRacePlan, saveRacePlan } from './racePlanStore'
 import { prepAdvice } from './prepAdvice'
@@ -108,7 +100,12 @@ export function RaceRunScreen() {
   const [waiting, setWaiting] = useState(false)
   // The segment clip being shown (owner request, 3 November 2026), and the finish it leads to.
   // `before`: the race in progress before the step (the finish ends it), for the live tracking.
-  const [clipRun, setClipRun] = useState<{ segment: number; ready: boolean; finished: RaceDayResult | null; before: ActiveRace | null } | null>(null)
+  const [clipRun, setClipRun] = useState<{
+    segment: number
+    ready: boolean
+    finished: RaceDayResult | null
+    before: ActiveRace | null
+  } | null>(null)
   // After the clip, the segment just run followed live as in the Majors (owner request, 30 November
   // 2026), then the aid station or the finish it leads to.
   const [live, setLive] = useState<{ segment: number; finished: RaceDayResult | null; before: ActiveRace | null } | null>(null)
@@ -162,11 +159,7 @@ export function RaceRunScreen() {
 
   if (finished) {
     return (
-      <Navigate
-        to={`/races/results/${finished.entry.id}`}
-        replace
-        state={{ levelsGained: finished.levelAfter - finished.levelBefore }}
-      />
+      <Navigate to={`/races/results/${finished.entry.id}`} replace state={{ levelsGained: finished.levelAfter - finished.levelBefore }} />
     )
   }
   if (!entry || !race) {
@@ -187,7 +180,9 @@ export function RaceRunScreen() {
     <SegmentLive
       race={race}
       segment={live.segment}
-      runners={liveActive && segmentRunners(liveActive, live.finished?.entry.result.splits ?? state.activeRace?.splits ?? [], live.segment - 1)}
+      runners={
+        liveActive && segmentRunners(liveActive, live.finished?.entry.result.splits ?? state.activeRace?.splits ?? [], live.segment - 1)
+      }
       name={state.athlete.name}
       onDone={liveDone}
     />
@@ -324,8 +319,22 @@ function Preparation({ race, entryId, present }: { race: Race; entryId: string; 
           {tab === 'strategy' ? (
             <div className={styles.prepPanel}>
               <div className={styles.choiceTiles} role="group" aria-label={t('raceRun.nutrition')} data-coach="nutrition">
-                <NutritionToggle picture={gelPicture} label={t('raceRun.gel')} effect={t('raceRun.gelEffect')} stock={consumables.gel} taken={gel} onChange={setGel} />
-                <NutritionToggle picture={barPicture} label={t('raceRun.bar')} effect={t('raceRun.barEffect')} stock={consumables.bar} taken={bar} onChange={setBar} />
+                <NutritionToggle
+                  picture={gelPicture}
+                  label={t('raceRun.gel')}
+                  effect={t('raceRun.gelEffect')}
+                  stock={consumables.gel}
+                  taken={gel}
+                  onChange={setGel}
+                />
+                <NutritionToggle
+                  picture={barPicture}
+                  label={t('raceRun.bar')}
+                  effect={t('raceRun.barEffect')}
+                  stock={consumables.bar}
+                  taken={bar}
+                  onChange={setBar}
+                />
               </div>
               {(consumables.gel === 0 || consumables.bar === 0) && (
                 <Link to="/equipment?tab=shop" className={styles.tileNote}>
@@ -352,7 +361,7 @@ function Preparation({ race, entryId, present }: { race: Race; entryId: string; 
                 <aside className={styles.coachTip} aria-label={t('raceRun.coachTip')}>
                   {portrait ? <img src={portrait} alt="" /> : <span aria-hidden="true">💡</span>}
                   <p>
-                    <strong>{t('raceRun.coachTip')}</strong>
+                    <strong>{coachLabel(t, state.athlete.sex, state.athlete.appearance.skin)}</strong>
                     {t(`raceRun.prepAdvice.${advice}` as MessageKey, {
                       n: Math.min(100, Math.round(fatigueAtFinish)),
                       fatigue: Math.round(state.athlete.fatigue),
@@ -411,7 +420,13 @@ function Preparation({ race, entryId, present }: { race: Race; entryId: string; 
                 <dl className={styles.courseTotals}>
                   <div>
                     <dt>{t('raceRun.totalDistance')}</dt>
-                    <dd>{formatKm(segments.reduce((sum, s) => sum + s.distanceM, 0), locale)} km</dd>
+                    <dd>
+                      {formatKm(
+                        segments.reduce((sum, s) => sum + s.distanceM, 0),
+                        locale,
+                      )}{' '}
+                      km
+                    </dd>
                   </div>
                   <div>
                     <dt>{t('raceRun.totalGain')}</dt>
@@ -431,7 +446,13 @@ function Preparation({ race, entryId, present }: { race: Race; entryId: string; 
             {error}
           </p>
         )}
-        <button type="button" className={`${button.button} ${button.primary}`} aria-disabled={busy || undefined} onClick={start} data-coach="start-race">
+        <button
+          type="button"
+          className={`${button.button} ${button.primary}`}
+          aria-disabled={busy || undefined}
+          onClick={start}
+          data-coach="start-race"
+        >
           {busy ? t('raceRun.starting') : t('raceRun.start')}
         </button>
       </div>
@@ -448,7 +469,6 @@ function courseKind(segment: RaceSegment): 'climb' | 'descent' | 'runnable' | 'm
 function formatKm(metres: number, locale: string): string {
   return (Math.round(metres / 100) / 10).toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 }
-
 
 /** The pictures of the equipment worn, each with its name and level; opens Equipment. */
 function WornEquipment() {
@@ -516,7 +536,11 @@ function NutritionToggle({
        */}
       <span className={styles.nutritionArt}>
         <img src={picture} alt="" />
-        {!none && taken && <span className={styles.nutritionCheck} aria-hidden="true">✓</span>}
+        {!none && taken && (
+          <span className={styles.nutritionCheck} aria-hidden="true">
+            ✓
+          </span>
+        )}
       </span>
       <span className={styles.nutritionText}>
         <span className={styles.tileLabel}>{label}</span>
@@ -539,7 +563,8 @@ export function SegmentProfile({ segment, raceId }: { segment: RaceSegment; race
   const span = Math.max(Math.max(...ys) - low, 150)
   const width = 100
   const height = 32
-  const at = ([px, py]: [number, number]) => `${((px / x) * width).toFixed(1)},${(height - 2 - ((py - low) / span) * (height - 6)).toFixed(1)}`
+  const at = ([px, py]: [number, number]) =>
+    `${((px / x) * width).toFixed(1)},${(height - 2 - ((py - low) / span) * (height - 6)).toFixed(1)}`
   const line = points.map(at).join(' ')
   return (
     <svg className={styles.segmentProfile} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true">
@@ -609,7 +634,9 @@ function SegmentLive({
   // The player's live place for the side badge, on the same clock as the tracker (it follows the player).
   const me = runners?.find((r) => r.me)
   const myPlace =
-    me && shares.length ? liveStandings(runners!, shares, step, { fromS: me.departS, toS: me.arriveS }).find((row) => row.slot === me.slot)?.position : undefined
+    me && shares.length
+      ? liveStandings(runners!, shares, step, { fromS: me.departS, toS: me.arriveS }).find((row) => row.slot === me.slot)?.position
+      : undefined
   return (
     <Screen eyebrow={race.name} title={clipTitle(race, segment, t)} description={t('raceRun.live.description')}>
       <div className={majorStyles.panel}>
@@ -757,8 +784,7 @@ function AidStation({ race, present }: { race: Race; present: Present }) {
     gapBehindS: report.gapBehindS,
     technical,
   })
-  const spoken = (seconds: number) =>
-    seconds < 60 ? t('raceRun.seconds', { count: Math.round(seconds) }) : durationText(seconds)
+  const spoken = (seconds: number) => (seconds < 60 ? t('raceRun.seconds', { count: Math.round(seconds) }) : durationText(seconds))
   const gapSentence =
     report.gapAheadS !== null && report.gapBehindS !== null
       ? t('raceRun.gapBoth', { ahead: spoken(report.gapAheadS), behind: spoken(report.gapBehindS) })
@@ -802,7 +828,11 @@ function AidStation({ race, present }: { race: Race; present: Present }) {
       title={t('raceRun.positionTitle', { position: ordinal(report.position, locale), field: report.fieldSize })}
       description={t('raceRun.aidDescription', { time: raceTimeText(report.elapsedS), segment: station, count: report.segmentCount })}
     >
-      <PositionBadge position={report.position} field={report.fieldSize} since={previousPlace === undefined ? undefined : previousPlace - report.position} />
+      <PositionBadge
+        position={report.position}
+        field={report.fieldSize}
+        since={previousPlace === undefined ? undefined : previousPlace - report.position}
+      />
       <div className={styles.aidLayout}>
         <div className={styles.aidPanel} role="region" aria-label={t('raceRun.report')}>
           <h2 ref={heading} tabIndex={-1} className={styles.srOnly}>
@@ -841,17 +871,13 @@ function AidStation({ race, present }: { race: Race; present: Present }) {
             <span className={styles.tileLabel}>{t('raceRun.situation')}</span>
             <dl className={styles.gapRow}>
               <div>
-                <dt>
-                  {report.gapAheadS === null ? t('raceRun.ahead') : t('raceRun.runnerAhead', { place: report.position - 1 })}
-                </dt>
+                <dt>{report.gapAheadS === null ? t('raceRun.ahead') : t('raceRun.runnerAhead', { place: report.position - 1 })}</dt>
                 <dd className={styles.gapAhead}>
                   {report.gapAheadS === null ? t('raceRun.youLead') : `+${durationText(report.gapAheadS)}`}
                 </dd>
               </div>
               <div>
-                <dt>
-                  {report.gapBehindS === null ? t('raceRun.behind') : t('raceRun.runnerBehind', { place: report.position + 1 })}
-                </dt>
+                <dt>{report.gapBehindS === null ? t('raceRun.behind') : t('raceRun.runnerBehind', { place: report.position + 1 })}</dt>
                 <dd>{report.gapBehindS === null ? t('raceRun.nobody') : durationText(report.gapBehindS)}</dd>
               </div>
             </dl>
@@ -859,9 +885,7 @@ function AidStation({ race, present }: { race: Race; present: Present }) {
           </section>
 
           <section className={`${styles.aidCard} ${styles.nextCard}`}>
-            <span className={styles.tileLabel}>
-              {t(lastSegment ? 'raceRun.nextFinish' : 'raceRun.next', { segment: station + 1 })}
-            </span>
+            <span className={styles.tileLabel}>{t(lastSegment ? 'raceRun.nextFinish' : 'raceRun.next', { segment: station + 1 })}</span>
             <SegmentProfile segment={next} raceId={race.id} />
             <div className={styles.nextFacts}>
               <strong>{t(`raceRun.kind.${kind}` as MessageKey)}</strong>
@@ -888,9 +912,7 @@ function AidStation({ race, present }: { race: Race; present: Present }) {
                     <strong>{t(stopKey(id))}</strong>
                     <span>{stopDuration(report.stopS[id])}</span>
                   </span>
-                  <span className={styles.good}>
-                    {t('raceRun.recovers', { n: Math.round(byStop[id]?.recovered ?? 0) })}
-                  </span>
+                  <span className={styles.good}>{t('raceRun.recovers', { n: Math.round(byStop[id]?.recovered ?? 0) })}</span>
                 </button>
               ))}
             </div>
@@ -916,8 +938,7 @@ function AidStation({ race, present }: { race: Race; present: Present }) {
                     </strong>
                     {preview && target && id !== 'target' ? (
                       <span>
-                        {timeText(preview.segmentS - target.segmentS)} ·{' '}
-                        {fatigueText(preview.fatigueAtArrival - target.fatigueAtArrival)}
+                        {timeText(preview.segmentS - target.segmentS)} · {fatigueText(preview.fatigueAtArrival - target.fatigueAtArrival)}
                       </span>
                     ) : (
                       preview && <span>{durationText(Math.round(preview.segmentS))}</span>
@@ -961,7 +982,7 @@ function AidStation({ race, present }: { race: Race; present: Present }) {
             <aside className={styles.coachTip} aria-label={t('raceRun.coachTip')}>
               {portrait ? <img src={portrait} alt="" /> : <span aria-hidden="true">💡</span>}
               <p>
-                <strong>{t('raceRun.coachTip')}</strong>
+                <strong>{coachLabel(t, state.athlete.sex, state.athlete.appearance.skin)}</strong>
                 {t(`raceRun.advice.${advice}` as MessageKey)}
               </p>
             </aside>
@@ -979,9 +1000,7 @@ function AidStation({ race, present }: { race: Race; present: Present }) {
           aria-disabled={busy || undefined}
           onClick={go}
         >
-          {busy
-            ? t('raceRun.running')
-            : t(lastSegment ? 'raceRun.stopFinish' : 'raceRun.stopContinue', { stop: t(stopKey(stop)) })}
+          {busy ? t('raceRun.running') : t(lastSegment ? 'raceRun.stopFinish' : 'raceRun.stopContinue', { stop: t(stopKey(stop)) })}
         </button>
       </div>
     </Screen>

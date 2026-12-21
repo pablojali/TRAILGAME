@@ -250,6 +250,10 @@ export function App() {
         >
           Disconnect
         </button>
+        {/* Ends the Studio session (the key's cookie); through the base, so the hub sees it. */}
+        <a className="ghost small" href={`${import.meta.env.BASE_URL}studio-logout`} title="Sign out of Trail Studio">
+          Sign out
+        </a>
       </header>
 
       {notice && (

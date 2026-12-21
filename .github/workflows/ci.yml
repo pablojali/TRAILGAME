@@ -35,6 +35,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      # Trail Studio is served under /trail/ by the studios hub: every file must load through it.
+      - run: npm run check:studio-base
 
   # On main only, after every check passed: deploy the Edge Function `career-ops` to Supabase and
   # keep the repository's copy of the bundle up to date (owner request, 3 November 2026).

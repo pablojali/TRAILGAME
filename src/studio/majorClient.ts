@@ -23,10 +23,26 @@ export async function currentSession(): Promise<Session | null> {
   return (await majorClient().auth.getSession()).data.session
 }
 
+/** The studios hub's address (22 December 2026): Trail Studio is opened there, under its base. */
+export const HUB_ORIGIN = 'https://studio.deuxdrapeaux.eu'
+
+/**
+ * Where a magic link returns: the hub's host with the Studio's base (/trail/), whatever address
+ * the Studio was opened at (trailgame-studio.pages.dev is not in Supabase's Redirect URLs). On this
+ * computer while developing, this local server with the base.
+ */
+export function magicLinkTarget(
+  location: Pick<Location, 'hostname' | 'origin'> = window.location,
+  base = import.meta.env.BASE_URL,
+): string {
+  const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1'
+  return `${local ? location.origin : HUB_ORIGIN}${base}`
+}
+
 export async function sendMagicLink(email: string): Promise<string | null> {
   const { error } = await majorClient().auth.signInWithOtp({
     email,
-    options: { shouldCreateUser: false, emailRedirectTo: window.location.origin + window.location.pathname },
+    options: { shouldCreateUser: false, emailRedirectTo: magicLinkTarget() },
   })
   return error ? error.message : null
 }
@@ -56,11 +72,18 @@ export async function majorOps(body: Record<string, unknown>): Promise<MajorCall
 /** "Sun, 15 Nov 2026, 18:00 UTC · Sun 15:00 local time". */
 export function bothTimes(iso: string): string {
   const date = new Date(iso)
-  const utc = date.toLocaleString('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+  const utc = date.toLocaleString('en-GB', {
+    timeZone: 'UTC',
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
   const local = date.toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit', weekday: 'short' })
   return `${utc} UTC · ${local} local time`
 }
-
 
 const MEDIA_BUCKET = 'major-media'
 

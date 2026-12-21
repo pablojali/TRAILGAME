@@ -369,7 +369,9 @@
   font-size: var(--font-size-sm);
 }
 
-.facts div {
+/* Only the fact rows: the durability meter inside a fact has divs of its own (testers' report, 21
+   December 2026: with `.facts div` its bar lost its box and its green fill covered the whole card). */
+.facts > div {
   display: contents;
 }
 
@@ -495,7 +497,7 @@
     font-size: var(--font-size-xs);
   }
 
-  .facts div {
+  .facts > div {
     display: block;
     margin-bottom: 4px;
   }

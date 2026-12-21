@@ -3,7 +3,7 @@
   /* The refuge is the screen's background (owner request, 16 November 2026): edge to edge between
      the top bar and the bottom navigation, no card around it. */
   position: absolute;
-  inset: 0 0 calc(var(--bottom-nav-height) + env(safe-area-inset-bottom)) 0;
+  inset: 0;
   overflow: hidden;
   background: #0b0d0e;
 }
@@ -18,9 +18,10 @@
   pointer-events: none;
 }
 
+/* Tablets: the scene fills the whole side, clear of the system's bars. */
 @media (min-width: 768px) {
   .camp {
-    inset: 0;
+    inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) 0;
   }
 }
 

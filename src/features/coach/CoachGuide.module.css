@@ -93,6 +93,8 @@
   margin: 0;
   font-size: 13px;
   line-height: 1.4;
+  /* One idea per line (owner request, 21 December 2026): the texts' line breaks show. */
+  white-space: pre-line;
 }
 
 .actions {

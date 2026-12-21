@@ -170,6 +170,8 @@
   color: var(--text);
   font-size: var(--font-size-sm);
   line-height: 1.45;
+  /* One idea per line (owner request, 21 December 2026): the texts' line breaks show. */
+  white-space: pre-line;
 }
 
 

@@ -7,6 +7,7 @@ import { SignInPanel } from '../settings/SignInPanel'
 import { coachPortrait } from '../coach/coach'
 import type { Sex } from '../../domain/athlete/athlete'
 import type { SkinToneId } from '../../domain/athlete/appearance'
+import { LanguageFlag } from './LanguageFlag'
 import styles from './SetupIntro.module.css'
 
 type Stage = 'choice' | 'sign-in' | 'coach'
@@ -61,6 +62,7 @@ export function SetupIntro({ service, sex, skin, onDone }: SetupIntroProps) {
 
   return (
     <div className={styles.center}>
+      {stage === 'choice' && <LanguageFlag />}
       <section role="dialog" aria-modal="true" aria-labelledby={titleId} className={styles.popup}>
         <img className={styles.logo} src={logoUrl} alt="" width="72" height="72" />
         <h1 id={titleId} ref={heading} tabIndex={-1} className={styles.title}>

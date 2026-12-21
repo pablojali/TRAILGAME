@@ -1,0 +1,67 @@
+/* Top right of the first screen (owner request, 21 December 2026). */
+.root {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+}
+
+.flag {
+  display: grid;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 50%;
+  background: rgb(12 16 18 / 0.55);
+  backdrop-filter: blur(10px);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.flag:focus-visible,
+.menu button:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 170px;
+  margin: 0;
+  padding: var(--space-1);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: var(--radius-md);
+  background: rgb(12 16 18 / 0.85);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.5);
+  list-style: none;
+}
+
+.menu button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 40px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu button[aria-pressed='true'] {
+  background: rgb(240 124 42 / 0.2);
+  color: var(--accent);
+}

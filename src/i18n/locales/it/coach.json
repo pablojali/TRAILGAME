@@ -1,5 +1,12 @@
 {
-  "coach.label": "Il tuo allenatore",
+  "coach.label.male": "{name} · Allenatore",
+  "coach.label.female": "{name} · Allenatrice",
+  "coach.name.female.light": "Giulia",
+  "coach.name.female.dark": "Chiara",
+  "coach.name.female.asian": "Francesca",
+  "coach.name.male.light": "Luca",
+  "coach.name.male.dark": "Matteo",
+  "coach.name.male.asian": "Marco",
   "coach.skip": "Salta",
   "coach.progress": "Passo {step} di {count}",
   "coach.place.title": "Benvenuto nel tuo Base Camp",

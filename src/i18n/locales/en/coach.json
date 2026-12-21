@@ -1,5 +1,12 @@
 {
-  "coach.label": "Your coach",
+  "coach.label.male": "{name} · Coach",
+  "coach.label.female": "{name} · Coach",
+  "coach.name.female.light": "Emma",
+  "coach.name.female.dark": "Olivia",
+  "coach.name.female.asian": "Grace",
+  "coach.name.male.light": "Jack",
+  "coach.name.male.dark": "James",
+  "coach.name.male.asian": "Ethan",
   "coach.skip": "Skip",
   "coach.progress": "Step {step} of {count}",
   "coach.place.title": "Welcome to your Base Camp",

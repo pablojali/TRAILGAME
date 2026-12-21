@@ -4,7 +4,7 @@ import { useGame } from '../../app/game/gameContext'
 import button from '../../components/Button.module.css'
 import type { CoachProgress } from '../../game-engine/gameState'
 import { useI18n } from '../../i18n/i18n'
-import { coachPortrait } from './coach'
+import { coachLabel, coachPortrait } from './coach'
 import { currentMoment, MOMENT_IDS, type CoachMoment } from './moments'
 import styles from './CoachGuide.module.css'
 
@@ -74,7 +74,16 @@ export function CoachGuide() {
   const { pathname, search } = useLocation()
   const state = phase.kind === 'playing' ? phase.state : null
   const moment = state ? currentMoment(state, pathname, undefined, search) : null
-  return state && moment ? <Guide key={moment.id} moment={moment} progress={state.coach!} setProgress={setCoachProgress} sex={state.athlete.sex} skin={state.athlete.appearance.skin} /> : null
+  return state && moment ? (
+    <Guide
+      key={moment.id}
+      moment={moment}
+      progress={state.coach!}
+      setProgress={setCoachProgress}
+      sex={state.athlete.sex}
+      skin={state.athlete.appearance.skin}
+    />
+  ) : null
 }
 
 function Guide({
@@ -169,7 +178,7 @@ function Guide({
         {portrait && <img className={styles.avatar} src={portrait} alt="" />}
         <div className={styles.body}>
           <p className={styles.speaker}>
-            {t('coach.label')}
+            {coachLabel(t, sex, skin)}
             {moment.steps.length > 1 && (
               <span className={styles.count}>
                 {index + 1}/{moment.steps.length}

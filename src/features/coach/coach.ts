@@ -1,5 +1,6 @@
 import type { Sex } from '../../domain/athlete/athlete'
 import type { SkinToneId } from '../../domain/athlete/appearance'
+import type { Translate } from '../../i18n/i18n'
 
 /**
  * The Trail Coach (owner request, 8 November 2026): the player's guide, drawn from the owner's art
@@ -25,6 +26,20 @@ const PORTRAITS = import.meta.glob<string>('/assets/coach/portraits/*.webp', { e
 /** The coach's portrait (512 × 512, transparent) for a runner, or null if the art is missing. */
 export function coachPortrait(sex: Sex, skin: SkinToneId): string | null {
   return PORTRAITS[`/assets/coach/portraits/${sex === 'male' ? 'men' : 'women'}_${coachLook(skin)}.webp`] ?? null
+}
+
+/**
+ * The coaches' names (owner request, 21 December 2026): one per portrait, typical of each language
+ * (src/i18n/locales/{locale}/coach.json). Shown with the role ("Lucía · Entrenadora") everywhere
+ * the coach speaks.
+ */
+export function coachName(t: Translate, sex: Sex, skin: SkinToneId): string {
+  return t(`coach.name.${sex}.${coachLook(skin)}`)
+}
+
+/** "Lucía · Entrenadora": the coach's name and role, in the player's language. */
+export function coachLabel(t: Translate, sex: Sex, skin: SkinToneId): string {
+  return t(`coach.label.${sex}`, { name: coachName(t, sex, skin) })
 }
 
 /**

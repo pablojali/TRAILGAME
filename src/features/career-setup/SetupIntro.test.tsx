@@ -38,7 +38,7 @@ describe('SetupIntro', () => {
   it('asks to sign in or play as a guest, then the coach leads to the creation', async () => {
     const user = userEvent.setup()
     const onDone = show(fakeService())
-    expect(screen.getByRole('dialog', { name: 'Welcome, runner' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Welcome' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Play as guest' }))
     expect(screen.getByRole('heading', { level: 1, name: "Let's create your runner" })).toHaveFocus()
@@ -54,7 +54,7 @@ describe('SetupIntro', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Sign in' })).toHaveFocus()
     expect(screen.getByLabelText('Email')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Back' }))
-    expect(screen.getByRole('dialog', { name: 'Welcome, runner' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Welcome' })).toBeInTheDocument()
   })
 
   it('starts with the coach when there is no account to sign in to', () => {

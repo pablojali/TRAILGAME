@@ -30,7 +30,7 @@ export function coachPortrait(sex: Sex, skin: SkinToneId): string | null {
 
 /**
  * The coaches' names (owner request, 21 December 2026): one per portrait, typical of each language
- * (src/i18n/locales/{locale}/coach.json). Shown with the role ("Lucía · Entrenadora") everywhere
+ * (src/i18n/locales/{locale}/coach.json); the Asian coaches are Keiko and Kaito in every language. Shown with the role ("Lucía · Entrenadora") everywhere
  * the coach speaks.
  */
 export function coachName(t: Translate, sex: Sex, skin: SkinToneId): string {

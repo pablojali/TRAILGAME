@@ -42,8 +42,8 @@ describe('SetupIntro', () => {
 
     await user.click(screen.getByRole('button', { name: 'Play as guest' }))
     expect(screen.getByRole('heading', { level: 1, name: "Let's create your runner" })).toHaveFocus()
-    // The coach has a name (owner request, 21 December 2026): women, tone 2 → Grace in English.
-    expect(screen.getByText('Grace · Coach')).toBeInTheDocument()
+    // The coach has a name (owner request, 21 December 2026): women, tone 2 → Keiko in every language.
+    expect(screen.getByText('Keiko · Coach')).toBeInTheDocument()
     expect(onDone).not.toHaveBeenCalled()
     await user.click(screen.getByRole('button', { name: 'Next' }))
     expect(onDone).toHaveBeenCalledOnce()

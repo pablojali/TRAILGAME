@@ -3,7 +3,7 @@ import { LOCALES, useI18n, type Locale } from '../../i18n/i18n'
 import styles from './LanguageFlag.module.css'
 
 /** Each language's flag (owner request, 21 December 2026). */
-const FLAGS: Record<Locale, string> = { en: '🇬🇧', es: '🇪🇸', fr: '🇫🇷', it: '🇮🇹', de: '🇩🇪', 'zh-Hant': '🇹🇼', ja: '🇯🇵' }
+const FLAGS: Record<Locale, string> = { en: '🇬🇧', es: '🇪🇸', fr: '🇫🇷', it: '🇮🇹', de: '🇩🇪', 'zh-Hant': '🇨🇳', ja: '🇯🇵' }
 
 /**
  * The language on the first screen (owner request, 21 December 2026): the current language's flag;

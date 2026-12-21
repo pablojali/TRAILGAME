@@ -96,6 +96,13 @@ button:disabled {
   background: var(--raised);
 }
 
+a.ghost {
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+
 .small {
   min-height: 30px;
   font-size: 12px;

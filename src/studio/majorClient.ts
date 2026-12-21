@@ -23,10 +23,19 @@ export async function currentSession(): Promise<Session | null> {
   return (await majorClient().auth.getSession()).data.session
 }
 
+/** Trail Studio's address (owner request, 21 December 2026): magic links come back here. */
+export const STUDIO_URL = 'https://studio-trail.deuxdrapeaux.eu/'
+
+/** Where a magic link returns: the Studio's address, or this page when it runs on this computer. */
+export function magicLinkTarget(location: Pick<Location, 'hostname' | 'origin' | 'pathname'> = window.location): string {
+  const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1'
+  return local ? location.origin + location.pathname : STUDIO_URL
+}
+
 export async function sendMagicLink(email: string): Promise<string | null> {
   const { error } = await majorClient().auth.signInWithOtp({
     email,
-    options: { shouldCreateUser: false, emailRedirectTo: window.location.origin + window.location.pathname },
+    options: { shouldCreateUser: false, emailRedirectTo: magicLinkTarget() },
   })
   return error ? error.message : null
 }

@@ -231,13 +231,27 @@ Drafts are kept in the browser until they are proposed or discarded.
    - Production branch: `main`. Framework preset: None.
    - Build command: `npm run build:studio`. Output directory: `dist-studio`.
    - Branch deployments: none. Only main matters, and this avoids a Studio build for every branch.
-2. **Only the owner gets in (Cloudflare Access).** Go to Zero Trust → Access → Applications → Add →
-   Self-hosted:
-   - Domain: `trailgame-studio.pages.dev`. Add `*.trailgame-studio.pages.dev` as well, for the
-     preview addresses.
-   - Policy: Allow, Include → Emails → the owner's email. Login is a one-time code sent to that
-     email.
-3. **GitHub token.** In GitHub → Settings → Developer settings → Fine-grained tokens → Generate:
+2. **Address.** In the project → Custom domains, add `studio-trail.deuxdrapeaux.eu`. The Studio
+   lives there; `trailgame-studio.pages.dev` keeps working.
+3. **Only the owner gets in (the studio key; 21 December 2026).** The same lock as the other
+   studios (studio.deuxdrapeaux.eu and Shelter's):
+   - In the project → Settings → Variables and Secrets, add the secret `STUDIO_KEY` (Production),
+     at least 24 characters, and redeploy. Use the same key as the other studios: their session
+     cookie is shared on deuxdrapeaux.eu, so one sign-in opens all three. Without the key, or with
+     a shorter one, the site answers 503.
+   - The lock is `functions/_middleware.ts` (Cloudflare Pages Functions) with the session in
+     `studio-server/auth.ts`. Every request needs the cookie `studio_session`: the key form posts to
+     `/studio-login` (a wrong key waits 1.5 s), and `/studio-logout` (the Studio's "Sign out")
+     removes it.
+   - The cookie: `<exp>.<hex HMAC-SHA256(STUDIO_KEY, "studio:<exp>")>`, exp in Unix seconds, 30
+     days, `HttpOnly; Secure; SameSite=Strict; Path=/`, with `Domain=deuxdrapeaux.eu` on that
+     domain (host-only elsewhere). Sign-out removes it with and without Domain.
+   - The Studio may be shown in a frame by the hub only:
+     `Content-Security-Policy: frame-ancestors 'self' https://studio.deuxdrapeaux.eu`.
+   - The game's site has the same `functions/` folder, but its `public/_routes.json` sends only
+     `/studio-login` and `/studio-logout` there (without a key they answer 503); the game itself
+     never runs the lock.
+4. **GitHub token.** In GitHub → Settings → Developer settings → Fine-grained tokens → Generate:
    - Repository access: only `TRAILGAME`.
    - Permissions: Contents (read and write, also for uploading pictures and videos), Pull requests (read and write), Commit statuses
      (read), and Checks (read) if it is offered.
@@ -281,7 +295,8 @@ request, no code publish.
   Majors published from then on.
 - **One-time setup:**
   - The Studio's address must be in Supabase → Authentication → URL Configuration → Redirect URLs
-    (`https://trailgame-studio.pages.dev/**`).
+    (`https://studio-trail.deuxdrapeaux.eu/**`). The magic link always comes back there (to this
+    computer when developing locally).
   - The owner's user id goes into `major_admins` (Claude adds it).
 - **Equipamiento › Imagen en el corredor** (14 November 2026): uploads the art an item wears on the
   runner. It must be a PNG on the runner's 1024 × 1536 transparent canvas, in its place; anything

@@ -250,6 +250,10 @@ export function App() {
         >
           Disconnect
         </button>
+        {/* Ends the Studio session (the key's cookie, shared with the other studios). */}
+        <a className="ghost small" href="/studio-logout" title="Sign out of every studio on deuxdrapeaux.eu">
+          Sign out
+        </a>
       </header>
 
       {notice && (

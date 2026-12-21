@@ -47,6 +47,15 @@ describe('SetupIntro', () => {
     expect(onDone).toHaveBeenCalledOnce()
   })
 
+  it('changes the language from the flag on the first screen', async () => {
+    const user = userEvent.setup()
+    show(fakeService())
+    await user.click(screen.getByRole('button', { name: 'Language: English' }))
+    await user.click(screen.getByRole('button', { name: /Español/ }))
+    expect(screen.getByRole('dialog', { name: 'Bienvenido' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Idioma: Español' })).toHaveAttribute('aria-expanded', 'false')
+  })
+
   it('opens the sign-in form, and Back returns to the choice', async () => {
     const user = userEvent.setup()
     show(fakeService())

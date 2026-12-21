@@ -1,0 +1,161 @@
+/* Before the creation (owner request, 21 December 2026): glass over the ranking's background. */
+.center {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+.popup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  width: min(100%, 400px);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: var(--space-5, 24px) var(--space-4);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: var(--radius-lg, 16px);
+  background: rgb(12 16 18 / 0.55);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.5);
+  text-align: center;
+  animation: rise 350ms ease-out both;
+}
+
+/* The sign-in form keeps its own (left) alignment and fills the popup. */
+.popup > section {
+  align-self: stretch;
+  text-align: left;
+}
+
+.popup input {
+  flex: none;
+}
+
+.popup > button {
+  align-self: stretch;
+}
+
+.logo {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  filter: drop-shadow(0 6px 16px rgb(0 0 0 / 0.5));
+}
+
+.title,
+.coachTitle {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  outline: none;
+}
+
+.coachTitle {
+  font-size: clamp(1.125rem, 4.8vw, 1.375rem);
+}
+
+.title:focus-visible,
+.coachTitle:focus-visible {
+  outline: none;
+}
+
+.text {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-self: stretch;
+}
+
+.hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-xs);
+}
+
+/* The coach: large in the middle, a glass panel below (as in the welcome). */
+.coachStage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.coach {
+  display: block;
+  height: 100%;
+  max-width: min(100%, 320px);
+  max-height: min(46vh, 380px);
+  object-fit: contain;
+  object-position: bottom;
+  filter: drop-shadow(0 10px 24px rgb(0 0 0 / 0.55));
+  animation: rise 700ms ease-out both;
+}
+
+.panel {
+  width: 100%;
+  max-width: 480px;
+  margin: calc(-1 * var(--space-4)) auto 0;
+  padding: var(--space-3);
+  border: 1px solid rgb(212 162 60 / 0.35);
+  border-radius: var(--radius-lg, 16px);
+  background: linear-gradient(160deg, rgb(31 74 51 / 0.55), rgb(13 16 15 / 0.78));
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+  animation: rise 350ms ease-out both;
+}
+
+.speaker {
+  margin: 0 0 var(--space-1);
+  color: var(--color-ochre);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.panel .text {
+  margin-top: var(--space-1);
+}
+
+.next {
+  width: 100%;
+  margin-top: var(--space-3);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popup,
+  .coach,
+  .panel {
+    animation: none;
+  }
+}

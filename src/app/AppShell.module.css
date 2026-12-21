@@ -128,7 +128,10 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--space-3) var(--space-4);
-  padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + var(--space-3));
+  /* The page ends above the bottom nav, not under it (testers' report, 21 December 2026): a screen
+     taller than the space scrolled its last lines under the nav, where they could not be reached. */
+  padding-bottom: var(--space-3);
+  margin-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
   outline: none;
 }
 
@@ -213,6 +216,9 @@
     grid-row: 1;
     position: static;
     padding: var(--space-5) var(--space-4);
+    /* Clear of the system's status bar (testers' report on a tablet, 21 December 2026). */
+    padding-top: calc(var(--space-5) + env(safe-area-inset-top));
+    padding-left: calc(var(--space-4) + env(safe-area-inset-left));
     background: var(--bg-sunken);
     backdrop-filter: none;
     border-bottom: none;
@@ -225,7 +231,7 @@
     position: static;
     border-top: none;
     border-right: 1px solid var(--border);
-    padding: 0 var(--space-3) var(--space-4);
+    padding: 0 var(--space-3) calc(var(--space-4) + env(safe-area-inset-bottom)) calc(var(--space-3) + env(safe-area-inset-left));
   }
 
   .navList {
@@ -262,7 +268,9 @@
   .main {
     grid-column: 2;
     grid-row: 1 / span 2;
-    padding: var(--space-6);
+    margin-bottom: 0;
+    padding: calc(var(--space-6) + env(safe-area-inset-top)) calc(var(--space-6) + env(safe-area-inset-right))
+      calc(var(--space-6) + env(safe-area-inset-bottom)) var(--space-6);
   }
 
 }
@@ -287,6 +295,7 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  margin-bottom: 0;
   padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
 }
 
@@ -330,6 +339,7 @@
 
 /* A live Sunday Major: no bars, the race takes the whole screen (owner request, 15 November 2026). */
 .immersive .main {
+  margin-bottom: 0;
   padding-top: calc(var(--space-3) + env(safe-area-inset-top));
   padding-bottom: calc(env(safe-area-inset-bottom) + var(--space-3));
 }

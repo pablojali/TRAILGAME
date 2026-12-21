@@ -7,23 +7,177 @@
 # its targets (only they can be tapped); empty = a Next button. title, text: English; _es, _fr, _it, _de, _zh-Hant, _ja: the other languages
 # (empty = English).
 moment,step,trigger,after,unless,targets,tap,title,text,title_es,text_es,title_fr,text_fr,title_it,text_it,title_de,text_de,title_zh-Hant,text_zh-Hant,title_ja,text_ja
-camp-inside,1,open-camp-inside,,,camp-customize,yes,Make it yours,"This is your refuge from the inside, still empty. Your gear needs a place: tap Customize.",Hazlo tuyo,"Este es tu refugio por dentro, todavía vacío. Tu equipo necesita un lugar: toca Personalizar.",Fais-en le tien,"Voici ton refuge de l'intérieur, encore vide. Ton équipement a besoin d'une place : touche Personnaliser.",Rendilo tuo,"Ecco il tuo rifugio dall'interno, ancora vuoto. La tua attrezzatura ha bisogno di un posto: tocca Personalizza.",Mach es zu deinem,"Das ist deine Hütte von innen, noch leer. Deine Ausrüstung braucht einen Platz: Tippe auf Anpassen.",打造你的空間,這是你山屋的內部，還空空的。你的裝備需要一個位置：點選「自訂」。,自分らしく,これが山小屋の中です。まだ空っぽです。装備の置き場所が必要です：「カスタマイズ」をタップしましょう。
-camp-gear-place,1,open-camp-customize-gear,camp-inside,,camp-gear-put,yes,Your gear stand,"Here you change the background, upgrade the cabin and place objects as you level up. The gear stand is free: place it.",Tu soporte de equipo,"Aquí cambias el fondo, mejoras la cabaña y colocas objetos a medida que subes de nivel. El soporte de equipo es gratis: colócalo.",Ton support d'équipement,"Ici, tu changes le décor, tu améliores la cabane et tu places des objets en montant de niveau. Le support d'équipement est gratuit : place-le.",Il tuo supporto per attrezzatura,"Qui cambi lo sfondo, migliori la baita e sistemi oggetti salendo di livello. Il supporto per l'attrezzatura è gratis: sistemalo.",Dein Ausrüstungsständer,"Hier änderst du den Hintergrund, verbesserst die Hütte und stellst Gegenstände auf, wenn du aufsteigst. Der Ausrüstungsständer ist kostenlos: Stell ihn auf.",你的裝備架,在這裡隨著等級提升更換背景、升級小屋並擺放物品。裝備架是免費的：把它擺上吧。,装備スタンド,レベルが上がるにつれて、ここで背景を変えたり、小屋をアップグレードしたり、物を置いたりできます。装備スタンドは無料です：置いてみましょう。
-camp-gear-open,1,camp-gear-placed,camp-gear-place,,camp-gear,yes,Your gear,Your gear has its place. Tap it to put on your first pair of shoes.,Tu equipo,Tu equipo ya tiene su lugar. Tócalo para ponerte tus primeras zapatillas.,Ton équipement,Ton équipement a sa place. Touche-le pour enfiler ta première paire de chaussures.,La tua attrezzatura,La tua attrezzatura ha il suo posto. Toccala per metterti le prime scarpe.,Deine Ausrüstung,"Deine Ausrüstung hat ihren Platz. Tippe darauf, um deine ersten Schuhe anzuziehen.",你的裝備,你的裝備有了位置。點選它，穿上你的第一雙鞋。,あなたの装備,装備の置き場所ができました。タップして最初のシューズを履きましょう。
-first-gear,1,open-equipment-starter,camp-inside,,gear-shoes,yes,Your shoes,"You start with a basic pair, free. Tap Shoes to see them.",Tus zapatillas,"Empiezas con un par básico, gratis. Toca Zapatillas para verlas.",Tes chaussures,"Tu commences avec une paire basique, gratuite. Touche Chaussures pour les voir.",Le tue scarpe,"Inizi con un paio base, gratis. Tocca Scarpe per vederle.",Deine Schuhe,"Du startest mit einem einfachen Paar, kostenlos. Tippe auf Schuhe, um sie zu sehen.",你的跑鞋,你一開始就有一雙免費的基本款。點選「跑鞋」來看看。,あなたのシューズ,最初はベーシックな一足を無料で持っています。「シューズ」をタップして見てみましょう。
-first-gear-card,1,open-shoes-starter,first-gear,,gear-starter,yes,Your first pair,These are yours from the start. Tap them.,Tu primer par,Son tuyas desde el principio. Tócalas.,Ta première paire,Elles sont à toi dès le départ. Touche-les.,Il tuo primo paio,Sono tue fin dall'inizio. Toccale.,Dein erstes Paar,Sie gehören dir von Anfang an. Tippe sie an.,你的第一雙鞋,這雙一開始就是你的。點選它。,最初の一足,これは最初からあなたのものです。タップしましょう。
-first-gear-equip,1,open-starter-item,first-gear-card,,gear-equip,yes,Put them on,"Tap Equip: your runner wears them from now on, in training and in races.",Póntelas,"Toca Equipar: tu corredor las llevará desde ahora, al entrenar y en las carreras.",Enfile-les,"Touche Équiper : ton coureur les portera désormais, à l'entraînement et en course.",Mettile,"Tocca Indossa: il tuo corridore le indosserà da ora, in allenamento e in gara.",Zieh sie an,"Tippe auf Anlegen: Dein Läufer trägt sie ab jetzt, im Training und bei Rennen.",穿上它,點選「裝備」：從現在起，你的跑者會在訓練和比賽中穿著它。,履いてみよう,「装備する」をタップ：これからトレーニングでもレースでもランナーが履きます。
-gear-done,1,starter-equipped,camp-inside,,nav-dashboard,yes,Ready to start!,You have your gear. Tap Dashboard to plan your first week.,¡Listo para empezar!,Ya tienes tu equipo. Toca Inicio para planificar tu primera semana.,Prêt à commencer !,Tu as ton équipement. Touche Accueil pour planifier ta première semaine.,Pronto a partire!,Hai la tua attrezzatura. Tocca Home per pianificare la tua prima settimana.,Bereit zum Start!,"Du hast deine Ausrüstung. Tippe auf Übersicht, um deine erste Woche zu planen.",準備出發！,你的裝備齊了。點選「總覽」來規劃你的第一週。,準備完了！,装備がそろいました。「ホーム」をタップして最初の 1 週間を計画しましょう。
-dashboard,1,open-dashboard,,,attributes,,Your attributes,Here are your runner's attributes. They grow as you train and with the points you earn when you level up.,Tus atributos,Aquí están los atributos de tu corredor. Crecen al entrenar y con los puntos que ganas al subir de nivel.,Tes attributs,Voici les attributs de ton coureur. Ils progressent avec l'entraînement et les points gagnés à chaque niveau.,I tuoi attributi,Ecco gli attributi del tuo corridore. Crescono allenandoti e con i punti che guadagni salendo di livello.,Deine Attribute,"Hier sind die Attribute deines Läufers. Sie wachsen mit dem Training und mit den Punkten, die du bei jedem Level-Aufstieg bekommst.",你的屬性,這裡是你跑者的屬性。它們會隨著訓練以及升級時獲得的點數而成長。,あなたの能力,ここにランナーの能力があります。トレーニングとレベルアップで得るポイントで伸びていきます。
-dashboard,2,,,,condition,,Fitness and Fatigue,Fitness is your form: it rises with training and drops if you stop. Fatigue builds up with every session and rest brings it down. Too much Fatigue can end in an injury.,Fitness y fatiga,El fitness es tu forma física: sube al entrenar y baja si paras. La fatiga se acumula con cada sesión y el descanso la reduce. Demasiada fatiga puede acabar en lesión.,Forme et fatigue,La forme monte avec l'entraînement et baisse si tu t'arrêtes. La fatigue s'accumule à chaque séance et le repos la fait baisser. Trop de fatigue peut mener à une blessure.,Forma e fatica,La forma sale con l'allenamento e cala se ti fermi. La fatica si accumula a ogni sessione e il riposo la riduce. Troppa fatica può portare a un infortunio.,Form und Ermüdung,"Die Form steigt mit dem Training und sinkt, wenn du aufhörst. Ermüdung baut sich mit jeder Einheit auf, Ruhe baut sie ab. Zu viel Ermüdung kann zu einer Verletzung führen.",體能與疲勞,體能是你的狀態：它會隨訓練提升，停練就會下降。疲勞會隨每次訓練累積，休息能讓它下降。疲勞過多可能導致受傷。,フィットネスと疲労,フィットネスはあなたの調子です。トレーニングで上がり、休むと下がります。疲労は練習ごとにたまり、休養で減ります。疲労がたまりすぎるとケガにつながります。
-dashboard,3,,,,nav-training go-training,yes,Let's plan your week,Tap Training to plan your first week.,Planifiquemos tu semana,Toca Entreno para planificar tu primera semana.,Planifions ta semaine,Touche Entraînement pour planifier ta première semaine.,Pianifichiamo la tua settimana,Tocca Allenamento per pianificare la tua prima settimana.,Planen wir deine Woche,"Tippe auf Training, um deine erste Woche zu planen.",來規劃你的一週,點選「訓練」來規劃你的第一週。,1 週間を計画しよう,「トレーニング」をタップして最初の 1 週間を計画しましょう。
-training,1,open-training,dashboard,,week,,Your week,Each week has seven days. Tap a day to see it or plan it ahead.,Tu semana,Cada semana tiene siete días. Toca un día para verlo o planificarlo con antelación.,Ta semaine,Chaque semaine compte sept jours. Touche un jour pour le voir ou le planifier à l'avance.,La tua settimana,Ogni settimana ha sette giorni. Tocca un giorno per vederlo o pianificarlo in anticipo.,Deine Woche,"Jede Woche hat sieben Tage. Tippe auf einen Tag, um ihn anzusehen oder vorauszuplanen.",你的一週,每週有七天。點選某一天來查看或提前規劃。,あなたの 1 週間,1 週間は 7 日です。日をタップして確認したり、先の予定を立てたりできます。
-training,2,,,,session,,Choose a session,"Pick today's session. You'll see what it gives in XP, Fitness and Fatigue, and which attribute it trains.",Elige una sesión,"Elige la sesión de hoy. Verás lo que da en XP, fitness y fatiga, y qué atributo entrena.",Choisis une séance,"Choisis la séance du jour. Tu verras ce qu'elle apporte en XP, forme et fatigue, et quel attribut elle travaille.",Scegli una sessione,"Scegli la sessione di oggi. Vedrai cosa dà in XP, forma e fatica, e quale attributo allena.",Wähle eine Einheit,"Wähle die heutige Einheit. Du siehst, was sie an XP, Form und Ermüdung bringt und welches Attribut sie trainiert.",選擇訓練,選擇今天的訓練。你會看到它帶來的經驗值、體能和疲勞，以及它訓練哪項屬性。,メニューを選ぶ,今日のメニューを選びましょう。得られる XP、フィットネス、疲労と、鍛えられる能力が表示されます。
-training,3,,,,complete-day,,Complete the day,"When you're ready, complete the day. Mix hard sessions with rest to keep Fatigue under control.",Completa el día,"Cuando estés listo, completa el día. Combina sesiones duras con descanso para mantener la fatiga bajo control.",Termine la journée,"Quand tu es prêt, termine la journée. Alterne séances dures et repos pour garder la fatigue sous contrôle.",Completa la giornata,"Quando sei pronto, completa la giornata. Alterna sessioni dure e riposo per tenere la fatica sotto controllo.",Schließe den Tag ab,"Wenn du bereit bist, schließe den Tag ab. Wechsle harte Einheiten mit Ruhe ab, damit die Ermüdung im Rahmen bleibt.",完成這一天,準備好後就完成這一天。將高強度訓練與休息搭配，讓疲勞保持在控制之下。,1 日を終える,準備ができたら 1 日を終えましょう。きつい練習と休養を組み合わせて、疲労をコントロールしましょう。
-first-week,1,first-week-done,training,race-list,nav-races,yes,First week done!,Great work. Now it's time to test yourself: tap Races.,¡Primera semana completada!,Buen trabajo. Ahora toca ponerse a prueba: toca Carreras.,Première semaine terminée !,Beau travail. Il est temps de te tester : touche Courses.,Prima settimana completata!,Ottimo lavoro. Ora è il momento di metterti alla prova: tocca Gare.,Erste Woche geschafft!,"Gute Arbeit. Jetzt ist es Zeit, dich zu messen: Tippe auf Rennen.",第一週完成！,做得好。現在是考驗自己的時候了：點選「比賽」。,最初の 1 週間が終了！,よくできました。次は自分を試す番です：「レース」をタップしましょう。
-race-list,1,open-races,dashboard,,race-list,,Choose a race,"Pick a race open to your level and enter it: it is run on Sunday, one race per week. Keep training during the week to arrive in shape.",Elige una carrera,"Elige una carrera abierta a tu nivel e inscríbete: se corre el domingo, una carrera por semana. Sigue entrenando durante la semana para llegar en forma.",Choisis une course,"Choisis une course ouverte à ton niveau et inscris-toi : elle se court le dimanche, une course par semaine. Continue à t'entraîner pour arriver en forme.",Scegli una gara,"Scegli una gara aperta al tuo livello e iscriviti: si corre la domenica, una gara a settimana. Continua ad allenarti per arrivare in forma.",Wähle ein Rennen,"Wähle ein Rennen für dein Level und melde dich an: Es wird am Sonntag gelaufen, ein Rennen pro Woche. Trainiere unter der Woche weiter, um in Form anzukommen.",選擇比賽,選一場符合你等級的比賽並報名：比賽在星期日舉行，每週一場。這週繼續訓練，以最佳狀態上場。,レースを選ぶ,レベルに合ったレースを選んでエントリーしましょう。レースは日曜日、週に 1 回です。週の間もトレーニングを続けて、良い状態で臨みましょう。
-race-prep,1,open-race-prep,dashboard,,intensity,,Set your pace,Choose how hard to run the first segment. A faster pace saves time but tires you more for the rest of the race.,Marca tu ritmo,Elige con qué intensidad correr el primer tramo. Un ritmo más rápido ahorra tiempo pero te cansa más para el resto de la carrera.,Choisis ton allure,Choisis à quelle intensité courir le premier tronçon. Une allure rapide fait gagner du temps mais te fatigue davantage pour la suite.,Scegli il ritmo,Scegli con che intensità correre il primo tratto. Un ritmo più veloce fa risparmiare tempo ma ti stanca di più per il resto della gara.,Wähle dein Tempo,"Wähle, wie hart du den ersten Abschnitt läufst. Ein schnelleres Tempo spart Zeit, ermüdet dich aber mehr für den Rest des Rennens.",設定配速,選擇第一段要跑多快。配速越快越省時間，但會讓你在剩下的比賽中更疲累。,ペースを決める,最初の区間をどれくらい攻めるか選びましょう。速いペースはタイムを稼げますが、残りのレースで疲れやすくなります。
-race-prep,2,,,,nutrition,,Gels and bars,"If you have them, take an energy gel or a cereal bar to keep going. You can buy packs in the Equipment shop.",Geles y barritas,"Si tienes, lleva un gel energético o una barrita de cereales para aguantar. Puedes comprar packs en la tienda de Equipo.",Gels et barres,"Si tu en as, prends un gel énergétique ou une barre de céréales pour tenir. Tu peux en acheter dans la boutique Équipement.",Gel e barrette,"Se li hai, porta un gel energetico o una barretta di cereali per resistere. Puoi comprarne nel negozio Attrezzatura.",Gels und Riegel,"Wenn du welche hast, nimm ein Energiegel oder einen Müsliriegel mit. Packungen gibt es im Shop unter Ausrüstung.",能量膠與穀物棒,如果你有的話，吃一包能量膠或一條穀物棒來保持體力。你可以在裝備商店購買補給包。,ジェルとバー,持っていれば、エナジージェルやシリアルバーで補給しましょう。装備ショップでパックを買えます。
-race-prep,3,,,,start-race,,Ready to start,Start the race. At every aid station you can change your pace again.,Listo para salir,Empieza la carrera. En cada avituallamiento podrás cambiar de nuevo el ritmo.,Prêt à partir,"Lance la course. À chaque ravitaillement, tu pourras de nouveau changer d'allure.",Pronto a partire,Inizia la gara. A ogni ristoro potrai cambiare di nuovo il ritmo.,Bereit zum Start,Starte das Rennen. An jeder Verpflegungsstation kannst du dein Tempo neu wählen.,準備出發,開始比賽。在每個補給站你都可以再次調整配速。,スタート準備,レースを始めましょう。各エイドステーションでペースを変えられます。
-first-race,1,first-race-done,dashboard,,nav-career,yes,Your first race!,"Well done on finishing it. Your results, ranking and challenges are in Career: tap Career.",¡Tu primera carrera!,"Enhorabuena por terminarla. Tus resultados, el ranking y los desafíos están en Trayectoria: tócala.",Ta première course !,"Bravo, tu l'as terminée. Tes résultats, ton classement et tes défis sont dans Carrière : touche Carrière.",La tua prima gara!,"Complimenti, l'hai finita. Risultati, classifica e sfide sono in Carriera: tocca Carriera.",Dein erstes Rennen!,"Glückwunsch zum Zieleinlauf. Ergebnisse, Rangliste und Herausforderungen findest du unter Karriere: Tippe auf Karriere.",你的第一場比賽！,恭喜完賽。你的成績、排名和挑戰都在「生涯」中：點選「生涯」。,初めてのレース！,完走おめでとう。結果、ランキング、チャレンジは「キャリア」にあります：「キャリア」をタップしましょう。
-career,1,career-after-first-race,dashboard,,,,Your career,"Here you follow your ranking against runners from around the world, your challenges and your races. See you on the trails!",Tu trayectoria,"Aquí sigues tu ranking frente a corredores de todo el mundo, tus desafíos y tus carreras. ¡Nos vemos en los senderos!",Ta carrière,"Ici, tu suis ton classement face aux coureurs du monde entier, tes défis et tes courses. À bientôt sur les sentiers !",La tua carriera,"Qui segui la tua classifica contro corridori di tutto il mondo, le tue sfide e le tue gare. Ci vediamo sui sentieri!",Deine Karriere,"Hier verfolgst du deine Rangliste gegen Läufer aus aller Welt, deine Herausforderungen und deine Rennen. Wir sehen uns auf den Trails!",你的生涯,在這裡追蹤你與世界各地跑者的排名、你的挑戰和比賽。山徑上見！,あなたのキャリア,ここで世界中のランナーとのランキング、チャレンジ、レースを確認できます。トレイルで会いましょう！
+camp-inside,1,open-camp-inside,,,camp-customize,yes,Make it yours,"Your refuge, still empty.
+Your gear needs a place: tap Customize.",Hazlo tuyo,"Tu refugio, todavía vacío.
+Tu equipo necesita un lugar: toca Personalizar.",Fais-en le tien,"Ton refuge, encore vide.
+Ton équipement a besoin d'une place : touche Personnaliser.",Rendilo tuo,"Il tuo rifugio, ancora vuoto.
+La tua attrezzatura ha bisogno di un posto: tocca Personalizza.",Mach es zu deinem,"Deine Hütte, noch leer.
+Deine Ausrüstung braucht einen Platz: Tippe auf Anpassen.",打造你的空間,"你的山屋，還空空的。
+裝備需要一個位置：點選「自訂」。",自分らしく,"まだ空っぽの山小屋です。
+装備の置き場所が必要です：「カスタマイズ」をタップ。"
+camp-gear-place,1,open-camp-customize-gear,camp-inside,,camp-gear-put,yes,Your gear stand,"As you level up, change the background and add objects here.
+The gear stand is free: place it.",Tu soporte de equipo,"Al subir de nivel, aquí cambias el fondo y añades objetos.
+El soporte de equipo es gratis: colócalo.",Ton support d'équipement,"En montant de niveau, change le décor et ajoute des objets ici.
+Le support d'équipement est gratuit : place-le.",Il tuo supporto per attrezzatura,"Salendo di livello, qui cambi lo sfondo e aggiungi oggetti.
+Il supporto per l'attrezzatura è gratis: posizionalo.",Dein Ausrüstungsständer,"Mit jedem Level änderst du hier den Hintergrund und stellst Dinge auf.
+Der Ausrüstungsständer ist gratis: Stell ihn auf.",你的裝備架,"升級後，可以在這裡更換背景、擺放物品。
+裝備架是免費的：把它擺上。",装備スタンド,"レベルが上がると、ここで背景を変えたり物を置いたりできます。
+装備スタンドは無料：置いてみましょう。"
+camp-gear-open,1,camp-gear-placed,camp-gear-place,,camp-gear,yes,Your gear,"Your gear has its place.
+Tap it to put on your first shoes.",Tu equipo,"Tu equipo ya tiene su lugar.
+Tócalo para ponerte tus primeras zapatillas.",Ton équipement,"Ton équipement a sa place.
+Touche-le pour enfiler tes premières chaussures.",La tua attrezzatura,"La tua attrezzatura ha il suo posto.
+Toccala per mettere le tue prime scarpe.",Deine Ausrüstung,"Deine Ausrüstung hat ihren Platz.
+Tippe darauf und zieh deine ersten Schuhe an.",你的裝備,"你的裝備有位置了。
+點選它，穿上第一雙鞋。",あなたの装備,"装備の置き場所ができました。
+タップして最初のシューズを履きましょう。"
+first-gear,1,open-equipment-starter,camp-inside,,gear-shoes,yes,Your shoes,"You start with a free basic pair.
+Tap Shoes.",Tus zapatillas,"Empiezas con un par básico gratis.
+Toca Zapatillas.",Tes chaussures,"Tu commences avec une paire de base gratuite.
+Touche Chaussures.",Le tue scarpe,"Inizi con un paio base gratis.
+Tocca Scarpe.",Deine Schuhe,"Du startest mit einem kostenlosen Basispaar.
+Tippe auf Schuhe.",你的跑鞋,"你一開始就有一雙免費的基本款。
+點選「跑鞋」。",あなたのシューズ,"最初は無料のベーシックな一足があります。
+「シューズ」をタップ。"
+first-gear-card,1,open-shoes-starter,first-gear,,gear-starter,yes,Your first pair,"They're yours.
+Tap them.",Tu primer par,"Son tuyas.
+Tócalas.",Ta première paire,"Elles sont à toi.
+Touche-les.",Il tuo primo paio,"Sono tue.
+Toccale.",Dein erstes Paar,"Sie gehören dir.
+Tippe darauf.",你的第一雙鞋,"這雙是你的。
+點選它。",最初の一足,"あなたのシューズです。
+タップしましょう。"
+first-gear-equip,1,open-starter-item,first-gear-card,,gear-equip,yes,Put them on,"Tap Equip.
+You'll wear them in training and races.",Póntelas,"Toca Equipar.
+Las llevarás al entrenar y en las carreras.",Enfile-les,"Touche Équiper.
+Tu les porteras à l'entraînement et en course.",Mettile,"Tocca Indossa.
+Le userai in allenamento e in gara.",Zieh sie an,"Tippe auf Anlegen.
+Du trägst sie im Training und im Rennen.",穿上它,"點選「裝備」。
+訓練和比賽時都會穿著它。",履いてみよう,"「装備する」をタップ。
+トレーニングでもレースでも履きます。"
+gear-done,1,starter-equipped,camp-inside,,nav-dashboard,yes,Ready to start!,"Your gear is ready.
+Tap Dashboard to plan your first week.",¡Listo para empezar!,"Ya tienes tu equipo.
+Toca Inicio para planificar tu primera semana.",Prêt à commencer !,"Ton équipement est prêt.
+Touche Accueil pour planifier ta première semaine.",Pronto a partire!,"La tua attrezzatura è pronta.
+Tocca Home per pianificare la prima settimana.",Bereit zum Start!,"Deine Ausrüstung ist bereit.
+Tippe auf Übersicht und plane deine erste Woche.",準備出發！,"裝備齊了。
+點選「總覽」規劃第一週。",準備完了！,"装備がそろいました。
+「ホーム」をタップして最初の 1 週間を計画しましょう。"
+dashboard,1,open-dashboard,,,attributes,,Your attributes,"Your runner's attributes.
+They grow with training and with the points you earn at each level.",Tus atributos,"Los atributos de tu corredor.
+Crecen al entrenar y con los puntos de cada nivel.",Tes attributs,"Les attributs de ton coureur.
+Ils progressent à l'entraînement et avec les points de chaque niveau.",I tuoi attributi,"Gli attributi del tuo corridore.
+Crescono allenandoti e con i punti di ogni livello.",Deine Attribute,"Die Attribute deines Läufers.
+Sie wachsen durch Training und mit den Punkten jedes Levels.",你的屬性,"這是你跑者的屬性。
+透過訓練和每次升級的點數成長。",あなたの能力,"ランナーの能力です。
+トレーニングとレベルアップのポイントで伸びます。"
+dashboard,2,,,,condition,,Fitness and Fatigue,"Fitness: training raises it, stopping lowers it.
+Fatigue: every session adds some, rest takes it away.
+Too much Fatigue can end in an injury.",Forma y fatiga,"Forma: sube al entrenar y baja si paras.
+Fatiga: cada sesión suma, el descanso resta.
+Demasiada fatiga puede acabar en lesión.",Forme et fatigue,"Forme : elle monte à l'entraînement et baisse si tu arrêtes.
+Fatigue : chaque séance en ajoute, le repos l'enlève.
+Trop de fatigue peut finir en blessure.",Forma e fatica,"Forma: sale allenandoti e scende se ti fermi.
+Fatica: ogni sessione la aumenta, il riposo la riduce.
+Troppa fatica può finire in un infortunio.",Form und Ermüdung,"Fitness: steigt durch Training, sinkt bei Pausen.
+Ermüdung: jede Einheit erhöht sie, Ruhe baut sie ab.
+Zu viel Ermüdung kann zu einer Verletzung führen.",體能與疲勞,"體能：訓練會提升，停練會下降。
+疲勞：每次訓練都會累積，休息會減少。
+疲勞過多可能導致受傷。",フィットネスと疲労,"フィットネス：トレーニングで上がり、休むと下がります。
+疲労：練習ごとにたまり、休養で減ります。
+疲労がたまりすぎるとケガにつながります。"
+dashboard,3,,,,nav-training go-training,yes,Let's plan your week,"Tap Training
+to plan your first week.",Planifiquemos tu semana,"Toca Entreno
+para planificar tu primera semana.",Planifions ta semaine,"Touche Entraînement
+pour planifier ta première semaine.",Pianifichiamo la tua settimana,"Tocca Allenamento
+per pianificare la prima settimana.",Planen wir deine Woche,"Tippe auf Training
+und plane deine erste Woche.",來規劃你的一週,"點選「訓練」
+規劃你的第一週。",1 週間を計画しよう,"「トレーニング」をタップして
+最初の 1 週間を計画しましょう。"
+training,1,open-training,dashboard,,week,,Your week,"Seven days a week.
+Tap a day to see it or plan ahead.",Tu semana,"Siete días por semana.
+Toca un día para verlo o planificarlo.",Ta semaine,"Sept jours par semaine.
+Touche un jour pour le voir ou le planifier.",La tua settimana,"Sette giorni a settimana.
+Tocca un giorno per vederlo o pianificarlo.",Deine Woche,"Sieben Tage pro Woche.
+Tippe auf einen Tag, um ihn zu sehen oder zu planen.",你的一週,"每週七天。
+點選某一天查看或提前規劃。",あなたの 1 週間,"1 週間は 7 日です。
+日をタップして確認・計画できます。"
+training,2,,,,session,,Choose a session,"Pick today's session.
+You'll see its XP, Fitness, Fatigue and the attribute it trains.",Elige una sesión,"Elige la sesión de hoy.
+Verás su XP, forma, fatiga y el atributo que entrena.",Choisis une séance,"Choisis la séance du jour.
+Tu verras son XP, sa forme, sa fatigue et l'attribut travaillé.",Scegli una sessione,"Scegli la sessione di oggi.
+Vedrai XP, forma, fatica e l'attributo che allena.",Wähle eine Einheit,"Wähle die heutige Einheit.
+Du siehst XP, Fitness, Ermüdung und das trainierte Attribut.",選擇訓練,"選擇今天的訓練。
+會顯示經驗值、體能、疲勞和訓練的屬性。",メニューを選ぶ,"今日のメニューを選びましょう。
+XP、フィットネス、疲労、鍛える能力が表示されます。"
+training,3,,,,complete-day,,Complete the day,"Complete the day when you're ready.
+Mix hard sessions with rest to keep Fatigue down.",Completa el día,"Completa el día cuando estés listo.
+Alterna sesiones duras y descanso para controlar la fatiga.",Termine la journée,"Termine la journée quand tu es prêt.
+Alterne séances dures et repos pour contrôler la fatigue.",Completa la giornata,"Completa la giornata quando sei pronto.
+Alterna sessioni dure e riposo per tenere bassa la fatica.",Schließe den Tag ab,"Schließ den Tag ab, wenn du bereit bist.
+Wechsle harte Einheiten mit Ruhe ab, damit die Ermüdung niedrig bleibt.",完成這一天,"準備好就完成這一天。
+高強度訓練與休息交替，控制疲勞。",1 日を終える,"準備ができたら 1 日を終えましょう。
+きつい練習と休養を交互にして疲労を抑えます。"
+first-week,1,first-week-done,training,race-list,nav-races,yes,First week done!,"Great work.
+Now test yourself: tap Races.",¡Primera semana completada!,"Buen trabajo.
+Ahora ponte a prueba: toca Carreras.",Première semaine terminée !,"Beau travail.
+Maintenant, teste-toi : touche Courses.",Prima settimana completata!,"Ottimo lavoro.
+Ora mettiti alla prova: tocca Gare.",Erste Woche geschafft!,"Gute Arbeit.
+Jetzt teste dich: Tippe auf Rennen.",第一週完成！,"做得好。
+現在考驗自己：點選「比賽」。",最初の 1 週間が終了！,"よくできました。
+次は自分を試しましょう：「レース」をタップ。"
+race-list,1,open-races,dashboard,,race-list,,Choose a race,"Enter a race open to your level.
+Races are on Sunday, one per week.
+Keep training to arrive in shape.",Elige una carrera,"Inscríbete en una carrera de tu nivel.
+Se corre el domingo, una por semana.
+Sigue entrenando para llegar en forma.",Choisis une course,"Inscris-toi à une course de ton niveau.
+Elle se court le dimanche, une par semaine.
+Continue à t'entraîner pour arriver en forme.",Scegli una gara,"Iscriviti a una gara del tuo livello.
+Si corre la domenica, una a settimana.
+Continua ad allenarti per arrivare in forma.",Wähle ein Rennen,"Melde dich für ein Rennen deines Levels an.
+Gelaufen wird sonntags, eins pro Woche.
+Trainiere weiter, um fit anzukommen.",選擇比賽,"報名一場符合你等級的比賽。
+比賽在星期日，每週一場。
+繼續訓練，以好狀態上場。",レースを選ぶ,"レベルに合ったレースにエントリーしましょう。
+レースは日曜日、週に 1 回です。
+トレーニングを続けて良い状態で臨みましょう。"
+race-prep,1,open-race-prep,dashboard,,intensity,,Set your pace,"Choose the pace for the first segment.
+Faster saves time but tires you for the rest.",Marca tu ritmo,"Elige el ritmo del primer tramo.
+Más rápido ahorra tiempo, pero te cansa para el resto.",Choisis ton allure,"Choisis l'allure du premier tronçon.
+Plus vite fait gagner du temps, mais te fatigue pour la suite.",Scegli il ritmo,"Scegli il ritmo del primo tratto.
+Più veloce fa risparmiare tempo, ma ti stanca per il resto.",Wähle dein Tempo,"Wähle das Tempo für den ersten Abschnitt.
+Schneller spart Zeit, macht dich aber für den Rest müde.",設定配速,"選擇第一段的配速。
+越快越省時間，但後段會更累。",ペースを決める,"最初の区間のペースを選びましょう。
+速いほどタイムを稼げますが、後半に疲れます。"
+race-prep,2,,,,nutrition,,Gels and bars,"Take a gel or a bar to keep going.
+Buy packs in the Equipment shop.",Geles y barritas,"Lleva un gel o una barrita para aguantar.
+Compra packs en la tienda de Equipo.",Gels et barres,"Prends un gel ou une barre pour tenir.
+Achète des packs dans la boutique Équipement.",Gel e barrette,"Prendi un gel o una barretta per resistere.
+Compra le confezioni nel negozio Attrezzatura.",Gels und Riegel,"Nimm ein Gel oder einen Riegel zum Durchhalten.
+Packs gibt es im Ausrüstungs-Shop.",能量膠與穀物棒,"帶一包能量膠或一條穀物棒補充體力。
+在裝備商店購買補給包。",ジェルとバー,"ジェルかバーで補給しましょう。
+パックは装備ショップで買えます。"
+race-prep,3,,,,start-race,,Ready to start,"Start the race.
+You can change your pace at every aid station.",Listo para salir,"Empieza la carrera.
+En cada avituallamiento podrás cambiar el ritmo.",Prêt à partir,"Lance la course.
+Tu pourras changer d'allure à chaque ravitaillement.",Pronto a partire,"Inizia la gara.
+A ogni ristoro potrai cambiare ritmo.",Bereit zum Start,"Starte das Rennen.
+An jeder Verpflegungsstelle kannst du das Tempo ändern.",準備出發,"開始比賽。
+每個補給站都可以調整配速。",スタート準備,"レースを始めましょう。
+各エイドでペースを変えられます。"
+first-race,1,first-race-done,dashboard,,nav-career,yes,Your first race!,"Well done!
+Your results, ranking and challenges are in Career: tap it.",¡Tu primera carrera!,"¡Enhorabuena!
+Tus resultados, ranking y desafíos están en Trayectoria: tócala.",Ta première course !,"Bravo !
+Tes résultats, ton classement et tes défis sont dans Carrière : touche-la.",La tua prima gara!,"Complimenti!
+Risultati, classifica e sfide sono in Carriera: toccala.",Dein erstes Rennen!,"Gut gemacht!
+Ergebnisse, Ranking und Herausforderungen findest du unter Karriere: Tippe darauf.",你的第一場比賽！,"恭喜完賽！
+成績、排名和挑戰都在「生涯」：點選它。",初めてのレース！,"完走おめでとう！
+結果・ランキング・チャレンジは「キャリア」にあります：タップしましょう。"
+career,1,career-after-first-race,dashboard,,,,Your career,"Your ranking against runners worldwide, your challenges and your races.
+See you on the trails!",Tu trayectoria,"Tu ranking frente a corredores de todo el mundo, tus desafíos y tus carreras.
+¡Nos vemos en los senderos!",Ta carrière,"Ton classement face aux coureurs du monde entier, tes défis et tes courses.
+On se voit sur les sentiers !",La tua carriera,"La tua classifica contro corridori di tutto il mondo, le sfide e le gare.
+Ci vediamo sui sentieri!",Deine Karriere,"Dein Ranking gegen Läufer aus aller Welt, deine Herausforderungen und Rennen.
+Wir sehen uns auf den Trails!",你的生涯,"你與全球跑者的排名、你的挑戰和比賽。
+山徑上見！",あなたのキャリア,"世界中のランナーとのランキング、チャレンジ、レース。
+トレイルで会いましょう！"

@@ -1,8 +1,8 @@
 /**
- * Key login for Trail Studio (owner request, 21 December 2026; it replaces Cloudflare Access). The
+ * Key login for Trail Studio (owner request, 22 December 2026). The
  * key is the STUDIO_KEY secret of the trailgame-studio Pages project; entering it sets a signed
- * session cookie. The cookie is the same as the other studios' (studio.deuxdrapeaux.eu and
- * Shelter's): on deuxdrapeaux.eu it is shared by the whole domain, so one key opens all three.
+ * session cookie. The studios hub (studio.deuxdrapeaux.eu) signs its own cookie the same way with
+ * the same key and forwards it, so a session from the hub opens Trail Studio too.
  * Kept outside `functions/` because every file there becomes a route.
  */
 
@@ -10,8 +10,6 @@ export const COOKIE = 'studio_session'
 export const SESSION_DAYS = 30
 /** Keys shorter than this are refused outright: the site would be too easy to guess into. */
 export const MIN_KEY_LENGTH = 24
-/** The domain whose studios share one session. */
-export const SHARED_DOMAIN = 'deuxdrapeaux.eu'
 
 const encoder = new TextEncoder()
 
@@ -43,7 +41,7 @@ export async function validSession(key: string, value: string | undefined, now =
   return sameSecret(sig, await hmac(key, `studio:${exp}`))
 }
 
-/** Every value of the cookie `name`: an old one without Domain can sit next to the shared one. */
+/** Every value of the cookie `name` (the browser may send more than one with the same name). */
 export function readCookies(request: Request, name: string): string[] {
   const header = request.headers.get('cookie') ?? ''
   const values: string[] = []
@@ -54,20 +52,9 @@ export function readCookies(request: Request, name: string): string[] {
   return values
 }
 
-/** deuxdrapeaux.eu for that domain and its subdomains; none elsewhere (pages.dev, localhost). */
-export function cookieDomain(hostname: string): string | undefined {
-  const host = hostname.toLowerCase().replace(/\.$/, '')
-  return host === SHARED_DOMAIN || host.endsWith(`.${SHARED_DOMAIN}`) ? SHARED_DOMAIN : undefined
-}
-
-export function sessionCookie(value: string, domain: string | undefined, maxAge = SESSION_DAYS * 86400): string {
-  return `${COOKIE}=${value}; Path=/; Max-Age=${String(maxAge)}; HttpOnly; Secure; SameSite=Strict${domain ? `; Domain=${domain}` : ''}`
-}
-
-/** Sign-out: removes the shared cookie and any old one without Domain. */
-export function clearedCookies(hostname: string): string[] {
-  const domain = cookieDomain(hostname)
-  return domain ? [sessionCookie('', domain, 0), sessionCookie('', undefined, 0)] : [sessionCookie('', undefined, 0)]
+/** The session cookie: host-only (no Domain), for the whole site. */
+export function sessionCookie(value: string, maxAge = SESSION_DAYS * 86400): string {
+  return `${COOKIE}=${value}; Path=/; Max-Age=${String(maxAge)}; HttpOnly; Secure; SameSite=Strict`
 }
 
 /** Whether any of the request's session cookies is valid for this key. */

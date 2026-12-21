@@ -231,23 +231,31 @@ Drafts are kept in the browser until they are proposed or discarded.
    - Production branch: `main`. Framework preset: None.
    - Build command: `npm run build:studio`. Output directory: `dist-studio`.
    - Branch deployments: none. Only main matters, and this avoids a Studio build for every branch.
-2. **Address.** In the project → Custom domains, add `studio-trail.deuxdrapeaux.eu`. The Studio
-   lives there; `trailgame-studio.pages.dev` keeps working.
-3. **Only the owner gets in (the studio key; 21 December 2026).** The same lock as the other
-   studios (studio.deuxdrapeaux.eu and Shelter's):
-   - In the project → Settings → Variables and Secrets, add the secret `STUDIO_KEY` (Production),
-     at least 24 characters, and redeploy. Use the same key as the other studios: their session
-     cookie is shared on deuxdrapeaux.eu, so one sign-in opens all three. Without the key, or with
-     a shorter one, the site answers 503.
+2. **Address: the studios hub (22 December 2026).** The Studio is opened at
+   **https://studio.deuxdrapeaux.eu/trail/**. The hub (another repository) takes `/trail/<rest>`,
+   asks `trailgame-studio` for `/<rest>` with the same cookies, and returns the answer. It turns a
+   `Location: /x` into `/trail/x`, and sends `x-forwarded-prefix: /trail` and
+   `x-forwarded-host: studio.deuxdrapeaux.eu`. No custom domain on the Pages project.
+   - The build's base is `/trail/` (`vite.studio.config.ts`), so every file and link the Studio
+     makes goes through the hub. Code in the Studio never writes an address that starts with `/`;
+     it uses `import.meta.env.BASE_URL`. `npm run check:studio-base` (in `npm run check` and CI)
+     plays the hub in front of `dist-studio` and fails if a file is outside `/trail/`.
+   - The hub adds a fixed 44 px bar at the top: it sets `--dd-studio-bar: 44px` and pads the body.
+     Full heights (`100dvh`) and anything pinned to the top subtract `var(--dd-studio-bar, 0px)`.
+   - `trailgame-studio.pages.dev` still works on its own: the lock serves `/trail/...` from the
+     files at `/...`.
+3. **Only the owner gets in (the studio key).**
+   - In the project → Settings → Variables and Secrets, add the secret `STUDIO_KEY` (Production
+     and Preview), at least 24 characters, and redeploy. Use the hub's key: the hub signs its own
+     session cookie the same way and forwards it, so signing in on the hub opens the Studio. Without
+     the key, or with a shorter one, the site answers 503.
    - The lock is `functions/_middleware.ts` (Cloudflare Pages Functions) with the session in
-     `studio-server/auth.ts`. Every request needs the cookie `studio_session`: the key form posts to
-     `/studio-login` (a wrong key waits 1.5 s), and `/studio-logout` (the Studio's "Sign out")
-     removes it.
-   - The cookie: `<exp>.<hex HMAC-SHA256(STUDIO_KEY, "studio:<exp>")>`, exp in Unix seconds, 30
-     days, `HttpOnly; Secure; SameSite=Strict; Path=/`, with `Domain=deuxdrapeaux.eu` on that
-     domain (host-only elsewhere). Sign-out removes it with and without Domain.
-   - The Studio may be shown in a frame by the hub only:
-     `Content-Security-Policy: frame-ancestors 'self' https://studio.deuxdrapeaux.eu`.
+     `studio-server/auth.ts`. Without a session, pages show the key form and `/api/...` answers 401
+     (JSON). The form posts to `/studio-login` (through the hub's prefix); a wrong key waits 1.5 s.
+     `/studio-logout` (the Studio's "Sign out") removes the cookie.
+   - The cookie: `studio_session=<exp>.<hex HMAC-SHA256(STUDIO_KEY, "studio:<exp>")>`, exp in Unix
+     seconds, 30 days, `HttpOnly; Secure; SameSite=Strict; Path=/`, no Domain. Every cookie with
+     that name is tried.
    - The game's site has the same `functions/` folder, but its `public/_routes.json` sends only
      `/studio-login` and `/studio-logout` there (without a key they answer 503); the game itself
      never runs the lock.
@@ -260,7 +268,7 @@ Drafts are kept in the browser until they are proposed or discarded.
 
 ## Developing
 
-- `npm run dev:studio`: the Studio on a local server.
+- `npm run dev:studio`: the Studio on a local server, at `/trail/` (the build's base).
 - `npm run build:studio`: builds it into `dist-studio`. `npm run build` builds both sites, so CI
   checks the Studio too.
 
@@ -295,8 +303,8 @@ request, no code publish.
   Majors published from then on.
 - **One-time setup:**
   - The Studio's address must be in Supabase → Authentication → URL Configuration → Redirect URLs
-    (`https://studio-trail.deuxdrapeaux.eu/**`). The magic link always comes back there (to this
-    computer when developing locally).
+    (`https://studio.deuxdrapeaux.eu/trail/**`). The magic link always comes back there, the hub's
+    host with the Studio's base, wherever the Studio was opened (this computer when developing).
   - The owner's user id goes into `major_admins` (Claude adds it).
 - **Equipamiento › Imagen en el corredor** (14 November 2026): uploads the art an item wears on the
   runner. It must be a PNG on the runner's 1024 × 1536 transparent canvas, in its place; anything

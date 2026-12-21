@@ -18,7 +18,8 @@
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "npm run lint && npm run typecheck && npm run test && npm run build",
+    "check": "npm run lint && npm run typecheck && npm run test && npm run build && npm run check:studio-base",
+    "check:studio-base": "node scripts/check-studio-base.mjs",
     "supabase:check": "node scripts/check-supabase.mjs",
     "db:test": "bash scripts/test-db.sh",
     "build:functions": "node scripts/build-functions.mjs"

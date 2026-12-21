@@ -1,27 +1,35 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { FRAME_ANCESTORS, onRequest as lock, WRONG_KEY_DELAY_MS } from '../../functions/_middleware'
-import { clearedCookies, cookieDomain, newSession, readCookies, sessionCookie, signedIn, validSession } from '../../studio-server/auth'
-import { magicLinkTarget, STUDIO_URL } from './majorClient'
+import { forwardedPrefix, onRequest as lock, WRONG_KEY_DELAY_MS } from '../../functions/_middleware'
+import { newSession, readCookies, sessionCookie, signedIn, validSession } from '../../studio-server/auth'
+import { HUB_ORIGIN, magicLinkTarget } from './majorClient'
 
 const KEY = 'correct-horse-battery-staple-42'
 const OTHER_KEY = 'another-studio-key-of-24-chars'
-const HOST = 'https://studio-trail.deuxdrapeaux.eu'
+const PAGES = 'https://trailgame-studio.pages.dev'
+/** What the hub sends for studio.deuxdrapeaux.eu/trail/<rest>. */
+const HUB_HEADERS = { 'x-forwarded-prefix': '/trail', 'x-forwarded-host': 'studio.deuxdrapeaux.eu' }
 
-const req = (url: string, init: RequestInit & { cookie?: string } = {}) => {
-  const { cookie, ...rest } = init
-  return new Request(url.startsWith('http') ? url : `${HOST}${url}`, { ...rest, headers: cookie ? { cookie } : {} })
+const req = (path: string, init: RequestInit & { cookie?: string; hub?: boolean } = {}) => {
+  const { cookie, hub = true, ...rest } = init
+  const headers: Record<string, string> = hub ? { ...HUB_HEADERS } : {}
+  if (cookie) headers.cookie = cookie
+  return new Request(`${PAGES}${path}`, { ...rest, headers })
 }
-const next = vi.fn(async () => new Response('<!doctype html><title>Trail Studio</title>', { headers: { 'x-frame-options': 'DENY' } }))
-const run = (request: Request, env: { STUDIO_KEY?: string } = { STUDIO_KEY: KEY }) => lock({ request, env, next })
-const login = (key: string, url = '/studio-login') => req(url, { method: 'POST', body: new URLSearchParams({ key }) })
+const next = vi.fn(async () => new Response('<!doctype html><title>Trail Studio</title>'))
+const assets = { fetch: vi.fn(async (request: Request) => new Response(`asset ${new URL(request.url).pathname}`)) }
+const run = (request: Request, env: { STUDIO_KEY?: string } = { STUDIO_KEY: KEY }) =>
+  lock({ request, env: { ...env, ASSETS: assets }, next })
+const login = (key: string, hub = true) => req('/studio-login', { method: 'POST', body: new URLSearchParams({ key }), hub })
+const signedInCookie = async () => `studio_session=${await newSession(KEY)}`
 
 afterEach(() => {
   next.mockClear()
+  assets.fetch.mockClear()
 })
 
-describe('studio session cookie (owner request, 21 December 2026)', () => {
+describe('studio session cookie (owner request, 22 December 2026)', () => {
   it('is <exp>.<hex HMAC-SHA256(key, "studio:<exp>")>, valid for 30 days', async () => {
-    const now = Date.UTC(2026, 11, 21)
+    const now = Date.UTC(2026, 11, 22)
     const value = await newSession(KEY, now)
     const [exp, sig] = value.split('.')
     expect(Number(exp)).toBe(now / 1000 + 30 * 86400)
@@ -35,105 +43,112 @@ describe('studio session cookie (owner request, 21 December 2026)', () => {
     expect(await validSession(KEY, 'garbage', now)).toBe(false)
   })
 
-  it('is shared by deuxdrapeaux.eu and its subdomains only', () => {
-    expect(cookieDomain('deuxdrapeaux.eu')).toBe('deuxdrapeaux.eu')
-    expect(cookieDomain('studio-trail.deuxdrapeaux.eu')).toBe('deuxdrapeaux.eu')
-    expect(cookieDomain('Studio.DeuxDrapeaux.eu')).toBe('deuxdrapeaux.eu')
-    expect(cookieDomain('trailgame-studio.pages.dev')).toBeUndefined()
-    expect(cookieDomain('notdeuxdrapeaux.eu')).toBeUndefined()
-    expect(cookieDomain('deuxdrapeaux.eu.evil.com')).toBeUndefined()
-    expect(sessionCookie('v', 'deuxdrapeaux.eu')).toBe(
-      'studio_session=v; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Strict; Domain=deuxdrapeaux.eu',
-    )
-    expect(sessionCookie('v', undefined)).toBe('studio_session=v; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Strict')
+  it('has no Domain', () => {
+    expect(sessionCookie('v')).toBe('studio_session=v; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Strict')
   })
 
-  it('reads every cookie with the name: an old one without Domain may come first', async () => {
+  it('reads every cookie with the name', async () => {
     const good = await newSession(KEY)
-    const old = await newSession(OTHER_KEY)
-    const request = req('/', { cookie: `theme=dark; studio_session=${old}; studio_session=${good}` })
-    expect(readCookies(request, 'studio_session')).toEqual([old, good])
+    const other = await newSession(OTHER_KEY)
+    const request = req('/', { cookie: `theme=dark; studio_session=${other}; studio_session=${good}` })
+    expect(readCookies(request, 'studio_session')).toEqual([other, good])
     expect(await signedIn(request, KEY)).toBe(true)
-    expect(await signedIn(req('/', { cookie: `studio_session=${old}` }), KEY)).toBe(false)
+    expect(await signedIn(req('/', { cookie: `studio_session=${other}` }), KEY)).toBe(false)
   })
 })
 
-describe('Trail Studio lock (replaces Cloudflare Access)', () => {
+describe('Trail Studio lock', () => {
   it('is shut (503) without STUDIO_KEY, or with a key shorter than 24 characters', async () => {
-    const none = await run(req('/'), {})
-    expect(none.status).toBe(503)
-    expect(await run(req('/'), { STUDIO_KEY: 'short-key' }).then((r) => r.status)).toBe(503)
+    expect((await run(req('/'), {})).status).toBe(503)
+    expect((await run(req('/'), { STUDIO_KEY: 'short-key' })).status).toBe(503)
     expect(next).not.toHaveBeenCalled()
   })
 
-  it('shows the key form without a session, with the hub allowed to frame it', async () => {
-    const response = await run(req('/'))
+  it('shows the key form to pages without a session, posting back through the hub', async () => {
+    const response = await run(req('/races'))
     expect(response.status).toBe(401)
-    expect(await response.text()).toContain('action="/studio-login"')
-    expect(response.headers.get('content-security-policy')).toBe("frame-ancestors 'self' https://studio.deuxdrapeaux.eu")
+    const html = await response.text()
+    expect(html).toContain('action="/trail/studio-login"')
     expect(response.headers.get('cache-control')).toBe('no-store')
+    expect(response.headers.get('content-security-policy')).toBeNull()
+    expect(response.headers.get('x-frame-options')).toBeNull()
+    // Straight on pages.dev, without the hub.
+    expect(await (await run(req('/', { hub: false }))).text()).toContain('action="/studio-login"')
     expect(next).not.toHaveBeenCalled()
+  })
+
+  it('answers the API with 401 JSON without a session', async () => {
+    const response = await run(req('/api/anything'))
+    expect(response.status).toBe(401)
+    expect(response.headers.get('content-type')).toContain('application/json')
+    expect(await response.json()).toEqual({ error: 'Sign in first.' })
+  })
+
+  it('only trusts a plain path as the hub prefix', () => {
+    const withPrefix = (value: string) => new Request(PAGES, { headers: { 'x-forwarded-prefix': value } })
+    expect(forwardedPrefix(withPrefix('/trail'))).toBe('/trail')
+    expect(forwardedPrefix(withPrefix('"><script>'))).toBe('')
+    expect(forwardedPrefix(withPrefix('//evil.com'))).toBe('')
+    expect(forwardedPrefix(new Request(PAGES))).toBe('')
   })
 
   it('waits 1.5 s and refuses a wrong key', async () => {
+    expect(WRONG_KEY_DELAY_MS).toBe(1500)
     const started = performance.now()
     const response = await run(login('wrong-key-wrong-key-wrong'))
-    expect(WRONG_KEY_DELAY_MS).toBe(1500)
     expect(performance.now() - started).toBeGreaterThanOrEqual(WRONG_KEY_DELAY_MS - 20)
     expect(response.status).toBe(401)
     expect(response.headers.get('set-cookie')).toBeNull()
     expect(await response.text()).toContain('Wrong key.')
-    expect(next).not.toHaveBeenCalled()
   })
 
-  it('signs in with the key: the cookie is shared on deuxdrapeaux.eu, host-only elsewhere', async () => {
+  it('signs in with the key and opens the Studio', async () => {
     const response = await run(login(KEY))
     expect(response.status).toBe(303)
+    // The hub turns it into /trail/.
     expect(response.headers.get('location')).toBe('/')
     const cookie = response.headers.get('set-cookie')!
-    expect(cookie).toMatch(
-      /^studio_session=\d+\.[0-9a-f]{64}; Path=\/; Max-Age=2592000; HttpOnly; Secure; SameSite=Strict; Domain=deuxdrapeaux\.eu$/,
-    )
-
-    const pagesDev = await run(login(KEY, 'https://trailgame-studio.pages.dev/studio-login'))
-    expect(pagesDev.headers.get('set-cookie')).not.toContain('Domain=')
+    expect(cookie).toMatch(/^studio_session=\d+\.[0-9a-f]{64}; Path=\/; Max-Age=2592000; HttpOnly; Secure; SameSite=Strict$/)
 
     const value = /studio_session=([^;]+)/.exec(cookie)![1]!
     const page = await run(req('/', { cookie: `studio_session=${value}` }))
     expect(page.status).toBe(200)
     expect(next).toHaveBeenCalledOnce()
-    expect(page.headers.get('content-security-policy')).toBe(FRAME_ANCESTORS)
-    expect(page.headers.get('x-frame-options')).toBeNull()
     expect(page.headers.get('x-robots-tag')).toBe('noindex, nofollow')
+    expect(page.headers.get('content-security-policy')).toBeNull()
   })
 
-  it('accepts the session made by the other studios with the same key', async () => {
-    // studio.deuxdrapeaux.eu and Shelter's studio write the same value for the same key.
-    const theirs = await newSession(KEY)
-    expect((await run(req('/races', { cookie: `studio_session=${theirs}` }))).status).toBe(200)
+  it('accepts the session the hub makes with the same key', async () => {
+    const response = await run(req('/assets/index.js', { cookie: await signedInCookie() }))
+    expect(response.status).toBe(200)
+    expect(next).toHaveBeenCalledOnce()
   })
 
-  it('signs out by removing the cookie with and without Domain', async () => {
-    const response = await run(req('/studio-logout', { cookie: `studio_session=${await newSession(KEY)}` }))
+  it('serves /trail/... straight on pages.dev from the files at /...', async () => {
+    const response = await run(req('/trail/assets/index.js', { cookie: await signedInCookie(), hub: false }))
+    expect(await response.text()).toBe('asset /assets/index.js')
+    expect(next).not.toHaveBeenCalled()
+    const logout = await run(req('/trail/studio-logout', { hub: false }))
+    expect(logout.status).toBe(303)
+  })
+
+  it('signs out', async () => {
+    const response = await run(req('/studio-logout', { cookie: await signedInCookie() }))
     expect(response.status).toBe(303)
     expect(response.headers.get('location')).toBe('/studio-login')
-    const cookies = response.headers.getSetCookie()
-    expect(cookies).toEqual(clearedCookies('studio-trail.deuxdrapeaux.eu'))
-    expect(cookies).toEqual([
-      'studio_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict; Domain=deuxdrapeaux.eu',
-      'studio_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict',
-    ])
-    expect(clearedCookies('trailgame-studio.pages.dev')).toEqual(['studio_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict'])
+    expect(response.headers.getSetCookie()).toEqual(['studio_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict'])
   })
 })
 
 describe('Majors magic link', () => {
-  it('comes back to studio-trail.deuxdrapeaux.eu (this computer when developing)', () => {
-    expect(STUDIO_URL).toBe('https://studio-trail.deuxdrapeaux.eu/')
-    expect(magicLinkTarget({ hostname: 'trailgame-studio.pages.dev', origin: 'https://trailgame-studio.pages.dev', pathname: '/' })).toBe(
-      STUDIO_URL,
+  it('comes back to studio.deuxdrapeaux.eu/trail/ (this computer when developing)', () => {
+    expect(magicLinkTarget({ hostname: 'studio.deuxdrapeaux.eu', origin: HUB_ORIGIN }, '/trail/')).toBe(
+      'https://studio.deuxdrapeaux.eu/trail/',
     )
-    expect(magicLinkTarget({ hostname: 'localhost', origin: 'http://localhost:5174', pathname: '/' })).toBe('http://localhost:5174/')
+    expect(magicLinkTarget({ hostname: 'trailgame-studio.pages.dev', origin: PAGES }, '/trail/')).toBe(
+      'https://studio.deuxdrapeaux.eu/trail/',
+    )
+    expect(magicLinkTarget({ hostname: 'localhost', origin: 'http://localhost:5174' }, '/trail/')).toBe('http://localhost:5174/trail/')
   })
 })
 

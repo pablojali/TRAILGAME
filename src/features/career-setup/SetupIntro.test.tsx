@@ -68,6 +68,17 @@ describe('SetupIntro', () => {
     expect(screen.getByRole('dialog', { name: 'Welcome' })).toBeInTheDocument()
   })
 
+  it('goes on to the coach when Play Games is tied to this new account', async () => {
+    const user = userEvent.setup()
+    const service = fakeService()
+    service.playGamesAvailable = vi.fn(async () => true)
+    show(service)
+    await user.click(screen.getByRole('button', { name: 'Sign in / Sign up' }))
+    await user.click(await screen.findByRole('button', { name: 'Play with Play Games' }))
+    expect(service.signInWithPlayGames).toHaveBeenCalledWith(true)
+    expect(await screen.findByRole('heading', { level: 1, name: "Let's create your runner" })).toBeInTheDocument()
+  })
+
   it('starts with the coach when there is no account to sign in to', () => {
     show(null)
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()

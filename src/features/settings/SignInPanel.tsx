@@ -10,7 +10,16 @@ import { usePlayGamesAvailable } from './usePlayGames'
  * Collapsed by default. If this device already has a career, the game then asks which one to keep;
  * nothing is replaced without that choice.
  */
-export function SignInPanel({ service, initiallyOpen = false }: { service: AccountService; initiallyOpen?: boolean }) {
+export function SignInPanel({
+  service,
+  initiallyOpen = false,
+  onLinked,
+}: {
+  service: AccountService
+  initiallyOpen?: boolean
+  /** Play Games was tied to the account on this device (nothing to load); the caller moves on. */
+  onLinked?: () => void
+}) {
   const emailId = useId()
   const passwordId = useId()
   const [open, setOpen] = useState(initiallyOpen)
@@ -36,7 +45,10 @@ export function SignInPanel({ service, initiallyOpen = false }: { service: Accou
       setDetail(result.detail ?? '')
     }
     // Play Games tied this player to the account on this device (no other account had it).
-    else if (!result.signedIn && playGames) setDone(t('account.playGamesLinked'))
+    else if (!result.signedIn && playGames) {
+      if (onLinked) onLinked()
+      else setDone(t('account.playGamesLinked'))
+    }
   }
 
   function submit(event: FormEvent) {

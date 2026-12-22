@@ -319,9 +319,11 @@ describe('Race day and results', () => {
     await user.click(screen.getByRole('button', { name: 'Hard' }))
     expect(screen.getByText(/^9% faster, 60% more fatigue/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Start race' }))
-    // Segment 1 followed live as in the Majors (owner request, 30 November 2026): the field's top 5.
+    // Segment 1 followed live as in the Majors (owner request, 30 November 2026): no top 5 (owner,
+    // 22 December 2026), the player between the runners ahead and behind.
     const tracking = await screen.findByRole('region', { name: /^Live · checkpoint 0 of 8/ })
-    expect(within(tracking).getAllByRole('listitem')).toHaveLength(5)
+    expect(within(tracking).queryAllByRole('listitem')).toHaveLength(0)
+    expect(within(tracking).getAllByRole('term').map((term) => term.textContent)).toHaveLength(3)
     await passLive(user)
 
     // Aid station 1: report, then the stop and intensity for segment 2.

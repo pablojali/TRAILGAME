@@ -641,7 +641,7 @@ function SegmentLive({
   return (
     <Screen eyebrow={race.name} title={clipTitle(race, segment, t)} description={t('raceRun.live.description')}>
       <div className={majorStyles.panel}>
-        {info && runners && <SegmentTracker raceId={race.id} segment={info} number={segment} runners={tracked} step={step} follow />}
+        {info && runners && <SegmentTracker raceId={race.id} segment={info} number={segment} runners={tracked} step={step} follow compact />}
         {myPlace !== undefined && <PositionBadge position={myPlace} field={runners!.length} />}
         <button
           type="button"

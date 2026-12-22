@@ -79,7 +79,8 @@ export function SetupIntro({ service, onDone }: SetupIntroProps) {
           </>
         ) : (
           <>
-            <SignInPanel service={service!} initiallyOpen />
+            {/* Play Games tied to this new account: no career to load, so the creation goes on. */}
+            <SignInPanel service={service!} initiallyOpen onLinked={() => setStage('coach')} />
             <button type="button" className={`${button.button} ${button.secondary}`} onClick={() => setStage('choice')}>
               {t('common.back')}
             </button>

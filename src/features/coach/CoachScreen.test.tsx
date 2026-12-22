@@ -21,7 +21,7 @@ describe('CoachScreen (coaches, 22 December 2026)', () => {
     expect(within(cards[0]!).getByText('On your team')).toBeInTheDocument()
     const keiko = cards.find((c) => within(c).queryByRole('heading', { name: 'Keiko' }))!
     expect(within(keiko).getByText('Elite')).toBeInTheDocument()
-    expect(within(keiko).getByText('+2 Climbing in races')).toBeInTheDocument()
+    expect(within(keiko).getByText('+2 Climbing')).toBeInTheDocument()
     expect(within(keiko).getByText(/every 4 weeks/)).toBeInTheDocument()
     // 100 coins: Keiko (125) cannot be hired.
     expect(within(keiko).getByRole('button', { name: 'Hire Keiko' })).toHaveAttribute('aria-disabled', 'true')

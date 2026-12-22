@@ -12,16 +12,18 @@ export function CoachLink() {
   const coach = activeCoach(state)
   const portrait = coachPortrait(coach)
   const weeksLeft = coachWeeksLeft(state)
-  const bonus = coach.attribute && coach.bonus > 0 ? t('coaches.bonus', { bonus: coach.bonus, attribute: t(`attr.${coach.attribute}`) }) : t('coaches.noBonus')
+  const bonus = coach.attribute && coach.bonus > 0 ? t('coaches.bonus', { bonus: coach.bonus, attribute: t(`attr.${coach.attribute}`) }) : ''
   return (
     <Link to="/coach" className={styles.link} data-coach="coach">
       {portrait && <img className={styles.portrait} src={portrait} alt="" />}
       <span className={styles.text}>
         <strong>{coachLabel(t, coach)}</strong>
-        <span className={styles.detail}>
-          {bonus}
-          {weeksLeft !== null && ` · ${t('coaches.nextPayment', { count: weeksLeft })}`}
-        </span>
+        {bonus && (
+          <span className={styles.detail}>
+            {bonus}
+            {weeksLeft !== null && ` · ${t('coaches.nextPayment', { count: weeksLeft })}`}
+          </span>
+        )}
       </span>
     </Link>
   )

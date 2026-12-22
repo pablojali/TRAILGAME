@@ -41,15 +41,14 @@ export function CoachScreen() {
     setMessage(error ? { kind: 'error', text: t(ERRORS[error]) } : { kind: 'success', text: t('coaches.hired', { name: coachName(t, coach) }) })
   }
 
-  const bonusText = (coach: Coach) =>
-    coach.attribute && coach.bonus > 0 ? t('coaches.bonus', { bonus: coach.bonus, attribute: t(`attr.${coach.attribute}`) }) : t('coaches.noBonus')
+  // Free coaches have no bonus: nothing is shown (owner request, 22 December 2026).
+  const bonusText = (coach: Coach) => (coach.attribute && coach.bonus > 0 ? t('coaches.bonus', { bonus: coach.bonus, attribute: t(`attr.${coach.attribute}`) }) : null)
 
   return (
     <Screen
       eyebrow={t('coaches.eyebrow')}
       title={t('coaches.title')}
       description={t('coaches.description', { weeks: COACH_PERIOD_WEEKS })}
-      showDescription
     >
       {left && <p className={styles.notice}>{t('coaches.left', { name: coachName(t, left) })}</p>}
       <ul className={styles.list} aria-label={t('coaches.title')}>
@@ -64,7 +63,7 @@ export function CoachScreen() {
               <div className={styles.body}>
                 <p className={styles.level}>{t(`coaches.level.${Math.min(coach.level, 2)}` as MessageKey)}</p>
                 <h2 className={styles.name}>{name}</h2>
-                <p className={styles.bonus}>{bonusText(coach)}</p>
+                {bonusText(coach) && <p className={styles.bonus}>{bonusText(coach)}</p>}
                 <p className={styles.salary}>
                   {coach.salary > 0 ? (
                     <>

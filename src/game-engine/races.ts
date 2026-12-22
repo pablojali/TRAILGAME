@@ -29,6 +29,7 @@ import {
 import { planRest, runRest, type RaceStyle } from './racePlan'
 import { getScheduledEntry, RACE_DAY_INDEX } from './raceSchedule'
 import { courseEffortKm, explainRace, generateCourse, getDayForm, rivalTimes } from './raceSimulation'
+import { coachedAttributes, renewCoach } from './coaches'
 import { checkDay, completeCurrentDay, executeCurrentDay, statChange, type DayRef, type ExecutionResult, type TrainingError } from './training'
 import { WEAR, type WearConfig, type WearStatus } from '../domain/equipment/wear'
 import { applyWear, raceGearError, shoesStatus, type RaceGearError } from './wear'
@@ -298,7 +299,8 @@ export function startRace(
     raceId: race.id,
     startedAt: now,
     levelAtStart: getLevel(athlete.xp),
-    attributes: { ...athlete.attributes },
+    // The coach's bonus exists only in the race's own copy of the runner (coaches.ts).
+    attributes: coachedAttributes(state, athlete.attributes),
     fitness: athlete.fitness,
     fatigue: athlete.fatigue,
     equipment: [...state.equipment],
@@ -468,7 +470,8 @@ function finishRace(
     coins: worn.coins + rewards.coinsAwarded,
     raceEntries: worn.raceEntries.map((e) => (e.id === entry.id ? finished : e)),
   })
-  const nextState: GameState = rewarded.state
+  // A new training week (after the race's coins): a paid coach whose period is over is paid again, or leaves.
+  const nextState: GameState = advanced.weekCompleted ? renewCoach(rewarded.state) : rewarded.state
   const levelAfter = getLevel(nextState.athlete.xp)
   return {
     state: nextState,
@@ -706,7 +709,7 @@ function prepContext(state: GameState, race: Race, nutrition: Nutrition): StepCo
   return {
     race,
     field: getRaceField(race),
-    runner: snapshotRunner(athlete.attributes, athlete.fitness, athlete.fatigue, state.equipment),
+    runner: snapshotRunner(coachedAttributes(state, athlete.attributes), athlete.fitness, athlete.fatigue, state.equipment),
     dayForm: 0,
     nutrition,
   }
@@ -766,7 +769,7 @@ export function planRaceAhead(
  */
 export function previewRaceDay(state: GameState, race: Race): { fatigueChange: number; injured: boolean } {
   const { athlete } = state
-  const runner = snapshotRunner(athlete.attributes, athlete.fitness, athlete.fatigue, state.equipment)
+  const runner = snapshotRunner(coachedAttributes(state, athlete.attributes), athlete.fitness, athlete.fatigue, state.equipment)
   const ctx: StepContext = { race, field: getRaceField(race), runner, dayForm: 0, nutrition: { gel: false, bar: false } }
   const planned = runPlan(ctx, DEFAULT_PLAN.intensity, DEFAULT_PLAN.stop)
   const fatigueChange = statChange(athlete.fatigue, roundStat(planned.fatigue - athlete.fatigue))

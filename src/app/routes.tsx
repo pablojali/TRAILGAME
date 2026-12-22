@@ -2,6 +2,7 @@ import { BaseCampScreen } from '../features/basecamp/BaseCampScreen'
 import { CampVisitScreen } from '../features/basecamp/CampVisitScreen'
 import type { RouteObject } from 'react-router'
 import { AppearanceScreen } from '../features/appearance/AppearanceScreen'
+import { CoachScreen } from '../features/coach/CoachScreen'
 import { AttributesScreen } from '../features/attributes/AttributesScreen'
 import { CareerScreen } from '../features/career/CareerScreen'
 import { DashboardScreen } from '../features/dashboard/DashboardScreen'
@@ -42,6 +43,7 @@ export const routes: RouteObject[] = [
       { path: 'majors/:majorId', element: <MajorScreen /> },
       { path: 'career', element: <CareerScreen /> },
       { path: 'attributes', element: <AttributesScreen /> },
+      { path: 'coach', element: <CoachScreen /> },
       { path: 'settings', element: <SettingsScreen /> },
       { path: '*', element: <NotFoundScreen /> },
     ],

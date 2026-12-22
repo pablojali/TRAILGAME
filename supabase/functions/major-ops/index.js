@@ -57,28 +57,20 @@ function csvNumber(value, where, fallback) {
   return n;
 }
 
-// raw:src/data/equipment.csv
-var equipment_default = `# Equipment (owner table, 3 November 2026). One row per item. Keep each id once and never rename it (saves use it).
-# type: shoes, pack, poles, nutrition (gels and bars together), or gel / bar (one kind). level: empty for none. price: coins (of one pack for gel/bar); empty = not for sale.
-# pack: units per pack (nutrition: that many gels and that many bars). {sex} in thumbnail or avatar_layer = men or women, by the runner (the men file when there is no women one). thumbnail: file in assets/ui/thumbnails (thumb_*.png, 512 x 512) or assets/ui/equipment (empty = the game's own picture).
-# avatar_layer: file in assets/runner/avatar shown on the runner, e.g. footwear/trail-shoes.webp (empty = none, or the drawn poles/backpack).
-# speed\u2026consistency: race-only attribute bonuses. flat, climb, descent, technical_penalty, wear: time multipliers (empty = 1; 0.9 = 10% less, 1.01 = 1% more).
-# effect_text: leave empty to have it written from the bonuses.
-# name_es, effect_text_es, description_es (and _fr, _it, _de, _zh-Hant, _ja): the texts in Spanish, French, Italian, German, Traditional Chinese and Japanese. Empty = English; an empty effect text is written from the bonuses.
-# life_km: km of use the item lasts (empty = never wears). Shoes, packs, poles and the watch wear only while equipped; economy.csv wear_speed multiplies the wear of every item (0 = wear off).
-id,name,type,level,price,pack,thumbnail,avatar_layer,speed,endurance,climbing,technical,recovery,consistency,flat,climb,descent,technical_penalty,wear,life_km,effect_text,description,name_es,effect_text_es,description_es,name_fr,effect_text_fr,description_fr,name_it,effect_text_it,description_it,name_de,effect_text_de,description_de,name_zh-Hant,effect_text_zh-Hant,description_zh-Hant,name_ja,effect_text_ja,description_ja
-starter-shoes,Starter shoes,shoes,,20,,thumb_starter-shoes.png,accessories/lvl1_shoes_starter-shoes.webp,,,,,,,,,,,,150,,Basic trail-running shoes. Starting equipment.,Zapatillas b\xE1sicas,,Zapatillas de trail b\xE1sicas. Equipo inicial.,Chaussures de base,,Chaussures de trail basiques. \xC9quipement de d\xE9part.,Scarpe base,,Scarpe da trail base. Attrezzatura iniziale.,Einsteigerschuhe,,Einfache Trailschuhe. Startausr\xFCstung.,\u5165\u9580\u8DD1\u978B,,\u57FA\u672C\u6B3E\u8D8A\u91CE\u8DD1\u978B\u3002\u521D\u59CB\u88DD\u5099\u3002,\u30D3\u30AE\u30CA\u30FC\u30B7\u30E5\u30FC\u30BA,,\u30D9\u30FC\u30B7\u30C3\u30AF\u306A\u30C8\u30EC\u30A4\u30EB\u30E9\u30F3\u30CB\u30F3\u30B0\u30B7\u30E5\u30FC\u30BA\u3002\u521D\u671F\u88C5\u5099\u3002
-poles,Poles,poles,10,0,,thumb_lvl1_poles_01.png,accessories/lvl1_poles_01.webp,,,2,,,,1.01,,,,,,,Folding poles that help on climbs.,Bastones,,Bastones plegables que ayudan en las subidas.,B\xE2tons,,B\xE2tons pliables qui aident dans les mont\xE9es.,Bastoncini,,Bastoncini pieghevoli che aiutano in salita.,St\xF6cke,,"Faltbare St\xF6cke, die am Anstieg helfen.",\u767B\u5C71\u6756,,\u53EF\u6298\u758A\u7684\u767B\u5C71\u6756\uFF0C\u6709\u52A9\u65BC\u722C\u5761\u3002,\u30DD\u30FC\u30EB,,\u767B\u308A\u3067\u5F79\u7ACB\u3064\u6298\u308A\u305F\u305F\u307F\u5F0F\u30DD\u30FC\u30EB\u3002
-poles-2,Poles,poles,15,0,,thumb_poles-2.png,,,1,3,,,,1.01,,,,,,,Light carbon poles.,Bastones,,Bastones ligeros de carbono.,B\xE2tons,,B\xE2tons l\xE9gers en carbone.,Bastoncini,,Bastoncini leggeri in carbonio.,St\xF6cke,,Leichte Carbonst\xF6cke.,\u767B\u5C71\u6756,,\u8F15\u91CF\u78B3\u7E96\u7DAD\u767B\u5C71\u6756\u3002,\u30DD\u30FC\u30EB,,\u8EFD\u91CF\u30AB\u30FC\u30DC\u30F3\u30DD\u30FC\u30EB\u3002
-hydration-backpack,Hydration backpack,pack,5,1,,thumb_lvl1_{sex}_back_01.png,accessories/lvl1_{sex}_back_01.webp,,1,,,,,,,,,0.9,,,Carries water and food for long races.,Mochila de hidrataci\xF3n,,Lleva agua y comida para carreras largas.,Sac d'hydratation,,Transporte eau et nourriture pour les courses longues.,Zaino idratazione,,Porta acqua e cibo per le gare lunghe.,Trinkrucksack,,Tr\xE4gt Wasser und Essen f\xFCr lange Rennen.,\u6C34\u888B\u80CC\u5305,,\u9577\u8DDD\u96E2\u6BD4\u8CFD\u6642\u651C\u5E36\u6C34\u548C\u98DF\u7269\u3002,\u30CF\u30A4\u30C9\u30EC\u30FC\u30B7\u30E7\u30F3\u30D0\u30C3\u30AF\u30D1\u30C3\u30AF,,\u9577\u3044\u30EC\u30FC\u30B9\u3067\u6C34\u3068\u98DF\u6599\u3092\u904B\u3079\u307E\u3059\u3002
-hydration-backpack-2,Hydration backpack,pack,10,1,,thumb_lvl2_{sex}_back_01.png,accessories/lvl2_{sex}_back_01.webp,,2,,,,,,,,,0.85,,,"A larger, better-fitting race vest.",Mochila de hidrataci\xF3n,,Un chaleco de carrera m\xE1s grande y que se ajusta mejor.,Sac d'hydratation,,Un gilet de course plus grand et mieux ajust\xE9.,Zaino idratazione,,Un gilet da gara pi\xF9 grande e pi\xF9 aderente.,Trinkrucksack,,"Eine gr\xF6\xDFere, besser sitzende Laufweste.",\u6C34\u888B\u80CC\u5305,,\u66F4\u5927\u3001\u66F4\u5408\u8EAB\u7684\u8D8A\u91CE\u80CC\u5FC3\u3002,\u30CF\u30A4\u30C9\u30EC\u30FC\u30B7\u30E7\u30F3\u30D0\u30C3\u30AF\u30D1\u30C3\u30AF,,\u3088\u308A\u5927\u304D\u304F\u3001\u4F53\u306B\u30D5\u30A3\u30C3\u30C8\u3059\u308B\u30EC\u30FC\u30B9\u30D9\u30B9\u30C8\u3002
-hydration-backpack-3,Race vest,pack,18,1,,thumb_lvl3_{sex}_back_01.png,accessories/lvl3_{sex}_back_01.webp,,3,,,1,,,,,,0.8,,,"A light race vest with soft flasks, made for ultras.",Chaleco de carrera,,"Chaleco ligero con bidones blandos, pensado para ultras.",Gilet de course,,"Gilet l\xE9ger avec flasques souples, con\xE7u pour les ultras.",Gilet da gara,,"Gilet leggero con borracce morbide, pensato per gli ultra.",Laufweste,,"Leichte Laufweste mit Softflasks, gemacht f\xFCr Ultras.",\u8D8A\u91CE\u80CC\u5FC3,,\u9644\u8EDF\u6C34\u58FA\u7684\u8F15\u91CF\u8D8A\u91CE\u80CC\u5FC3\uFF0C\u5C08\u70BA\u8D85\u99AC\u6253\u9020\u3002,\u30EC\u30FC\u30B9\u30D9\u30B9\u30C8,,\u30BD\u30D5\u30C8\u30D5\u30E9\u30B9\u30AF\u4ED8\u304D\u306E\u8EFD\u91CF\u30EC\u30FC\u30B9\u30D9\u30B9\u30C8\u3002\u30A6\u30EB\u30C8\u30E9\u5411\u3051\u3002
-gels-and-bars,Gels & bars,nutrition,,10,3,thumb_lvl1_gels_01.png,,,,,,,,,,,,,,"Gel: 1.5% faster; cereal bar: 1.5% less fatigue, for the whole race. A race uses one of each.",3 energy gels and 3 cereal bars. One of each is enough for a whole race.,Geles y barritas,"Gel: 1,5 % m\xE1s r\xE1pido; barrita: 1,5 % menos fatiga, toda la carrera. Cada carrera usa uno de cada.",3 geles energ\xE9ticos y 3 barritas de cereales. Con uno de cada basta para toda una carrera.,Gels et barres,"Gel : 1,5 % plus rapide ; barre : 1,5 % de fatigue en moins, toute la course. Une course en utilise un de chaque.",3 gels \xE9nerg\xE9tiques et 3 barres de c\xE9r\xE9ales. Un de chaque suffit pour toute une course.,Gel e barrette,"Gel: 1,5% pi\xF9 veloce; barretta: 1,5% di fatica in meno, per tutta la gara. Ogni gara ne usa uno di ciascuno.",3 gel energetici e 3 barrette ai cereali. Uno di ciascuno basta per tutta la gara.,Gels & Riegel,"Gel: 1,5 % schneller; Riegel: 1,5 % weniger Erm\xFCdung, im ganzen Rennen. Ein Rennen verbraucht je eins.",3 Energiegels und 3 M\xFCsliriegel. Je eins reicht f\xFCr ein ganzes Rennen.,\u80FD\u91CF\u81A0\u8207\u7A40\u7269\u68D2,\u80FD\u91CF\u81A0\uFF1A\u5FEB 1.5%\uFF1B\u7A40\u7269\u68D2\uFF1A\u75B2\u52DE\u6E1B\u5C11 1.5%\uFF0C\u6548\u679C\u6301\u7E8C\u6574\u5834\u6BD4\u8CFD\u3002\u6BCF\u5834\u6BD4\u8CFD\u5404\u4F7F\u7528\u4E00\u500B\u3002,3 \u5305\u80FD\u91CF\u81A0\u548C 3 \u689D\u7A40\u7269\u68D2\u3002\u6BCF\u6A23\u4E00\u500B\u5C31\u8DB3\u5920\u8DD1\u5B8C\u6574\u5834\u6BD4\u8CFD\u3002,\u30B8\u30A7\u30EB\u3068\u30D0\u30FC,\u30B8\u30A7\u30EB\uFF1A1.5% \u901F\u304F\u3001\u30B7\u30EA\u30A2\u30EB\u30D0\u30FC\uFF1A\u75B2\u52B4 1.5% \u6E1B\u5C11\u3001\u30EC\u30FC\u30B9\u5168\u4F53\u3067\u6709\u52B9\u30021 \u30EC\u30FC\u30B9\u3067\u5404 1 \u500B\u4F7F\u3044\u307E\u3059\u3002,\u30A8\u30CA\u30B8\u30FC\u30B8\u30A7\u30EB 3 \u500B\u3068\u30B7\u30EA\u30A2\u30EB\u30D0\u30FC 3 \u672C\u3002\u5404 1 \u500B\u3067\u30EC\u30FC\u30B9\u5168\u4F53\u3092\u307E\u304B\u306A\u3048\u307E\u3059\u3002
-new-item-1,New item,shoes,3,0,,thumb_new-item-1.png,accessories/lvl3_shoes_new-item-1.webp,1.5,,,1,,,,,,,,100,,,Art\xEDculo nuevo,,,Nouvel article,,,Nuovo articolo,,,Neuer Artikel,,,\u65B0\u7269\u54C1,,,\u65B0\u3057\u3044\u30A2\u30A4\u30C6\u30E0,,
-new-item-2,New item,shoes,2,0,,thumb_new-item-2.png,accessories/lvl2_shoes_new-item-2.webp,1,,0.5,0.5,,,,,,,,100,,,Art\xEDculo nuevo,,,Nouvel article,,,Nuovo articolo,,,Neuer Artikel,,,\u65B0\u7269\u54C1,,,\u65B0\u3057\u3044\u30A2\u30A4\u30C6\u30E0,,
-new-item-3,New item,shoes,1,0,,thumb_new-item-3.png,accessories/lvl1_shoes_new-item-3.webp,0.5,,,0.5,,,,,,,,,,,Art\xEDculo nuevo,,,Nouvel article,,,Nuovo articolo,,,Neuer Artikel,,,\u65B0\u7269\u54C1,,,\u65B0\u3057\u3044\u30A2\u30A4\u30C6\u30E0,,
-new-item-4,New item,watch,1,1,,thumb_new-item-4.png,accessories/lvl1_{sex}_watch_new-item-4.webp,,,,,,,,,,,,500,,,Art\xEDculo nuevo,,,Nouvel article,,,Nuovo articolo,,,Neuer Artikel,,,\u65B0\u7269\u54C1,,,\u65B0\u3057\u3044\u30A2\u30A4\u30C6\u30E0,,
-new-item-5,New item,watch,1,1,,thumb_new-item-5.png,accessories/lvl1_{sex}_watch_new-item-5.webp,,,,,,,,,,,,500,,,Art\xEDculo nuevo,,,Nouvel article,,,Nuovo articolo,,,Neuer Artikel,,,\u65B0\u7269\u54C1,,,\u65B0\u3057\u3044\u30A2\u30A4\u30C6\u30E0,,
+// raw:src/data/coaches.csv
+var coaches_default = `# Coaches (owner decision, 22 December 2026). One row per coach; a career has exactly one coach at a time.
+# level: 0 = starter (free, no bonus), 1 = mid, 2 = elite. salary: coins paid for every 4 training weeks (0 = free); a paid coach is paid when hired, then at the start of each new 4-week period; without enough coins the player goes back to the first free coach.
+# bonus: points added to the coach's attribute during races only (NPC races and Majors). Never to the runner's own attributes, training, XP, Fitness or Fatigue.
+# attribute: endurance, climbing, speed, technical, recovery or consistency (empty when there is no bonus).
+# sex: the coach's own (female or male), for the word "coach" in each language. portrait: the file in assets/coach/portraits (without .webp).
+# The first free coach is the one every new career starts with. Names are game texts (coach.name.<id>).
+id,level,salary,bonus,attribute,sex,portrait
+chloe,0,0,0,,female,women_dark
+kaito,0,0,0,,male,men_asian
+anna,1,75,1,endurance,female,women_light
+ethan,1,75,1,speed,male,men_dark
+keiko,2,125,2,climbing,female,women_asian
+javier,2,125,2,technical,male,men_light
 `;
 
 // src/domain/athlete/athlete.ts
@@ -110,6 +102,71 @@ function roundStat(value) {
 function isAttributeId(value) {
   return typeof value === "string" && ATTRIBUTE_IDS.includes(value);
 }
+
+// src/domain/coaches/coaches.ts
+var ID = /^[a-z][a-z0-9-]{0,31}$/;
+function parseCoaches(text) {
+  const coaches = parseCsv(text).map((row, i) => {
+    const where = `coaches.csv row ${i + 2}`;
+    if (!ID.test(row.id ?? "")) throw new Error(`${where}: id "${row.id}" must be lowercase letters, digits or -`);
+    const level = csvInt(row.level, `${where} level`);
+    const salary = csvInt(row.salary, `${where} salary`);
+    const bonus = csvInt(row.bonus, `${where} bonus`);
+    if (level < 0 || salary < 0 || bonus < 0) throw new Error(`${where}: level, salary and bonus must be 0 or more`);
+    const attribute = row.attribute ? row.attribute : null;
+    if (attribute !== null && !isAttributeId(attribute)) throw new Error(`${where}: unknown attribute "${attribute}"`);
+    if (bonus > 0 && attribute === null) throw new Error(`${where}: a bonus needs an attribute`);
+    if (!isSex(row.sex)) throw new Error(`${where}: sex must be female or male`);
+    if (!row.portrait) throw new Error(`${where}: a portrait is needed`);
+    return { id: row.id, level, salary, bonus, attribute, sex: row.sex, portrait: row.portrait };
+  });
+  const ids = /* @__PURE__ */ new Set();
+  for (const coach of coaches) {
+    if (ids.has(coach.id)) throw new Error(`coaches.csv: "${coach.id}" appears twice`);
+    ids.add(coach.id);
+  }
+  if (!coaches.some((c) => c.salary === 0)) throw new Error("coaches.csv: at least one coach must be free (salary 0)");
+  return coaches;
+}
+var COACHES = parseCoaches(coaches_default);
+function getCoach(id) {
+  return COACHES.find((c) => c.id === id);
+}
+var DEFAULT_COACH = COACHES.find((c) => c.salary === 0);
+
+// src/game-engine/coaches.ts
+function activeCoach(state) {
+  return getCoach(state.coachHire?.id) ?? DEFAULT_COACH;
+}
+function coachedAttributes(state, attributes) {
+  const coach = activeCoach(state);
+  if (!coach.attribute || coach.bonus <= 0) return { ...attributes };
+  return { ...attributes, [coach.attribute]: attributes[coach.attribute] + coach.bonus };
+}
+
+// raw:src/data/equipment.csv
+var equipment_default = `# Equipment (owner table, 3 November 2026). One row per item. Keep each id once and never rename it (saves use it).
+# type: shoes, pack, poles, nutrition (gels and bars together), or gel / bar (one kind). level: empty for none. price: coins (of one pack for gel/bar); empty = not for sale.
+# pack: units per pack (nutrition: that many gels and that many bars). {sex} in thumbnail or avatar_layer = men or women, by the runner (the men file when there is no women one). thumbnail: file in assets/ui/thumbnails (thumb_*.png, 512 x 512) or assets/ui/equipment (empty = the game's own picture).
+# avatar_layer: file in assets/runner/avatar shown on the runner, e.g. footwear/trail-shoes.webp (empty = none, or the drawn poles/backpack).
+# speed\u2026consistency: race-only attribute bonuses. flat, climb, descent, technical_penalty, wear: time multipliers (empty = 1; 0.9 = 10% less, 1.01 = 1% more).
+# effect_text: leave empty to have it written from the bonuses.
+# name_es, effect_text_es, description_es (and _fr, _it, _de, _zh-Hant, _ja): the texts in Spanish, French, Italian, German, Traditional Chinese and Japanese. Empty = English; an empty effect text is written from the bonuses.
+# life_km: km of use the item lasts (empty = never wears). Shoes, packs, poles and the watch wear only while equipped; economy.csv wear_speed multiplies the wear of every item (0 = wear off).
+id,name,type,level,price,pack,thumbnail,avatar_layer,speed,endurance,climbing,technical,recovery,consistency,flat,climb,descent,technical_penalty,wear,life_km,effect_text,description,name_es,effect_text_es,description_es,name_fr,effect_text_fr,description_fr,name_it,effect_text_it,description_it,name_de,effect_text_de,description_de,name_zh-Hant,effect_text_zh-Hant,description_zh-Hant,name_ja,effect_text_ja,description_ja
+starter-shoes,Starter shoes,shoes,,20,,thumb_starter-shoes.png,accessories/lvl1_shoes_starter-shoes.webp,,,,,,,,,,,,150,,Basic trail-running shoes. Starting equipment.,Zapatillas b\xE1sicas,,Zapatillas de trail b\xE1sicas. Equipo inicial.,Chaussures de base,,Chaussures de trail basiques. \xC9quipement de d\xE9part.,Scarpe base,,Scarpe da trail base. Attrezzatura iniziale.,Einsteigerschuhe,,Einfache Trailschuhe. Startausr\xFCstung.,\u5165\u9580\u8DD1\u978B,,\u57FA\u672C\u6B3E\u8D8A\u91CE\u8DD1\u978B\u3002\u521D\u59CB\u88DD\u5099\u3002,\u30D3\u30AE\u30CA\u30FC\u30B7\u30E5\u30FC\u30BA,,\u30D9\u30FC\u30B7\u30C3\u30AF\u306A\u30C8\u30EC\u30A4\u30EB\u30E9\u30F3\u30CB\u30F3\u30B0\u30B7\u30E5\u30FC\u30BA\u3002\u521D\u671F\u88C5\u5099\u3002
+poles,Poles,poles,10,0,,thumb_lvl1_poles_01.png,accessories/lvl1_poles_01.webp,,,2,,,,1.01,,,,,,,Folding poles that help on climbs.,Bastones,,Bastones plegables que ayudan en las subidas.,B\xE2tons,,B\xE2tons pliables qui aident dans les mont\xE9es.,Bastoncini,,Bastoncini pieghevoli che aiutano in salita.,St\xF6cke,,"Faltbare St\xF6cke, die am Anstieg helfen.",\u767B\u5C71\u6756,,\u53EF\u6298\u758A\u7684\u767B\u5C71\u6756\uFF0C\u6709\u52A9\u65BC\u722C\u5761\u3002,\u30DD\u30FC\u30EB,,\u767B\u308A\u3067\u5F79\u7ACB\u3064\u6298\u308A\u305F\u305F\u307F\u5F0F\u30DD\u30FC\u30EB\u3002
+poles-2,Poles,poles,15,0,,thumb_poles-2.png,,,1,3,,,,1.01,,,,,,,Light carbon poles.,Bastones,,Bastones ligeros de carbono.,B\xE2tons,,B\xE2tons l\xE9gers en carbone.,Bastoncini,,Bastoncini leggeri in carbonio.,St\xF6cke,,Leichte Carbonst\xF6cke.,\u767B\u5C71\u6756,,\u8F15\u91CF\u78B3\u7E96\u7DAD\u767B\u5C71\u6756\u3002,\u30DD\u30FC\u30EB,,\u8EFD\u91CF\u30AB\u30FC\u30DC\u30F3\u30DD\u30FC\u30EB\u3002
+hydration-backpack,Hydration backpack,pack,5,1,,thumb_lvl1_{sex}_back_01.png,accessories/lvl1_{sex}_back_01.webp,,1,,,,,,,,,0.9,,,Carries water and food for long races.,Mochila de hidrataci\xF3n,,Lleva agua y comida para carreras largas.,Sac d'hydratation,,Transporte eau et nourriture pour les courses longues.,Zaino idratazione,,Porta acqua e cibo per le gare lunghe.,Trinkrucksack,,Tr\xE4gt Wasser und Essen f\xFCr lange Rennen.,\u6C34\u888B\u80CC\u5305,,\u9577\u8DDD\u96E2\u6BD4\u8CFD\u6642\u651C\u5E36\u6C34\u548C\u98DF\u7269\u3002,\u30CF\u30A4\u30C9\u30EC\u30FC\u30B7\u30E7\u30F3\u30D0\u30C3\u30AF\u30D1\u30C3\u30AF,,\u9577\u3044\u30EC\u30FC\u30B9\u3067\u6C34\u3068\u98DF\u6599\u3092\u904B\u3079\u307E\u3059\u3002
+hydration-backpack-2,Hydration backpack,pack,10,1,,thumb_lvl2_{sex}_back_01.png,accessories/lvl2_{sex}_back_01.webp,,2,,,,,,,,,0.85,,,"A larger, better-fitting race vest.",Mochila de hidrataci\xF3n,,Un chaleco de carrera m\xE1s grande y que se ajusta mejor.,Sac d'hydratation,,Un gilet de course plus grand et mieux ajust\xE9.,Zaino idratazione,,Un gilet da gara pi\xF9 grande e pi\xF9 aderente.,Trinkrucksack,,"Eine gr\xF6\xDFere, besser sitzende Laufweste.",\u6C34\u888B\u80CC\u5305,,\u66F4\u5927\u3001\u66F4\u5408\u8EAB\u7684\u8D8A\u91CE\u80CC\u5FC3\u3002,\u30CF\u30A4\u30C9\u30EC\u30FC\u30B7\u30E7\u30F3\u30D0\u30C3\u30AF\u30D1\u30C3\u30AF,,\u3088\u308A\u5927\u304D\u304F\u3001\u4F53\u306B\u30D5\u30A3\u30C3\u30C8\u3059\u308B\u30EC\u30FC\u30B9\u30D9\u30B9\u30C8\u3002
+hydration-backpack-3,Race vest,pack,18,1,,thumb_lvl3_{sex}_back_01.png,accessories/lvl3_{sex}_back_01.webp,,3,,,1,,,,,,0.8,,,"A light race vest with soft flasks, made for ultras.",Chaleco de carrera,,"Chaleco ligero con bidones blandos, pensado para ultras.",Gilet de course,,"Gilet l\xE9ger avec flasques souples, con\xE7u pour les ultras.",Gilet da gara,,"Gilet leggero con borracce morbide, pensato per gli ultra.",Laufweste,,"Leichte Laufweste mit Softflasks, gemacht f\xFCr Ultras.",\u8D8A\u91CE\u80CC\u5FC3,,\u9644\u8EDF\u6C34\u58FA\u7684\u8F15\u91CF\u8D8A\u91CE\u80CC\u5FC3\uFF0C\u5C08\u70BA\u8D85\u99AC\u6253\u9020\u3002,\u30EC\u30FC\u30B9\u30D9\u30B9\u30C8,,\u30BD\u30D5\u30C8\u30D5\u30E9\u30B9\u30AF\u4ED8\u304D\u306E\u8EFD\u91CF\u30EC\u30FC\u30B9\u30D9\u30B9\u30C8\u3002\u30A6\u30EB\u30C8\u30E9\u5411\u3051\u3002
+gels-and-bars,Gels & bars,nutrition,,10,3,thumb_lvl1_gels_01.png,,,,,,,,,,,,,,"Gel: 1.5% faster; cereal bar: 1.5% less fatigue, for the whole race. A race uses one of each.",3 energy gels and 3 cereal bars. One of each is enough for a whole race.,Geles y barritas,"Gel: 1,5 % m\xE1s r\xE1pido; barrita: 1,5 % menos fatiga, toda la carrera. Cada carrera usa uno de cada.",3 geles energ\xE9ticos y 3 barritas de cereales. Con uno de cada basta para toda una carrera.,Gels et barres,"Gel : 1,5 % plus rapide ; barre : 1,5 % de fatigue en moins, toute la course. Une course en utilise un de chaque.",3 gels \xE9nerg\xE9tiques et 3 barres de c\xE9r\xE9ales. Un de chaque suffit pour toute une course.,Gel e barrette,"Gel: 1,5% pi\xF9 veloce; barretta: 1,5% di fatica in meno, per tutta la gara. Ogni gara ne usa uno di ciascuno.",3 gel energetici e 3 barrette ai cereali. Uno di ciascuno basta per tutta la gara.,Gels & Riegel,"Gel: 1,5 % schneller; Riegel: 1,5 % weniger Erm\xFCdung, im ganzen Rennen. Ein Rennen verbraucht je eins.",3 Energiegels und 3 M\xFCsliriegel. Je eins reicht f\xFCr ein ganzes Rennen.,\u80FD\u91CF\u81A0\u8207\u7A40\u7269\u68D2,\u80FD\u91CF\u81A0\uFF1A\u5FEB 1.5%\uFF1B\u7A40\u7269\u68D2\uFF1A\u75B2\u52DE\u6E1B\u5C11 1.5%\uFF0C\u6548\u679C\u6301\u7E8C\u6574\u5834\u6BD4\u8CFD\u3002\u6BCF\u5834\u6BD4\u8CFD\u5404\u4F7F\u7528\u4E00\u500B\u3002,3 \u5305\u80FD\u91CF\u81A0\u548C 3 \u689D\u7A40\u7269\u68D2\u3002\u6BCF\u6A23\u4E00\u500B\u5C31\u8DB3\u5920\u8DD1\u5B8C\u6574\u5834\u6BD4\u8CFD\u3002,\u30B8\u30A7\u30EB\u3068\u30D0\u30FC,\u30B8\u30A7\u30EB\uFF1A1.5% \u901F\u304F\u3001\u30B7\u30EA\u30A2\u30EB\u30D0\u30FC\uFF1A\u75B2\u52B4 1.5% \u6E1B\u5C11\u3001\u30EC\u30FC\u30B9\u5168\u4F53\u3067\u6709\u52B9\u30021 \u30EC\u30FC\u30B9\u3067\u5404 1 \u500B\u4F7F\u3044\u307E\u3059\u3002,\u30A8\u30CA\u30B8\u30FC\u30B8\u30A7\u30EB 3 \u500B\u3068\u30B7\u30EA\u30A2\u30EB\u30D0\u30FC 3 \u672C\u3002\u5404 1 \u500B\u3067\u30EC\u30FC\u30B9\u5168\u4F53\u3092\u307E\u304B\u306A\u3048\u307E\u3059\u3002
+new-item-1,New item,shoes,3,0,,thumb_new-item-1.png,accessories/lvl3_shoes_new-item-1.webp,1.5,,,1,,,,,,,,100,,,Art\xEDculo nuevo,,,Nouvel article,,,Nuovo articolo,,,Neuer Artikel,,,\u65B0\u7269\u54C1,,,\u65B0\u3057\u3044\u30A2\u30A4\u30C6\u30E0,,
+new-item-2,New item,shoes,2,0,,thumb_new-item-2.png,accessories/lvl2_shoes_new-item-2.webp,1,,0.5,0.5,,,,,,,,100,,,Art\xEDculo nuevo,,,Nouvel article,,,Nuovo articolo,,,Neuer Artikel,,,\u65B0\u7269\u54C1,,,\u65B0\u3057\u3044\u30A2\u30A4\u30C6\u30E0,,
+new-item-3,New item,shoes,1,0,,thumb_new-item-3.png,accessories/lvl1_shoes_new-item-3.webp,0.5,,,0.5,,,,,,,,,,,Art\xEDculo nuevo,,,Nouvel article,,,Nuovo articolo,,,Neuer Artikel,,,\u65B0\u7269\u54C1,,,\u65B0\u3057\u3044\u30A2\u30A4\u30C6\u30E0,,
+new-item-4,New item,watch,1,1,,thumb_new-item-4.png,accessories/lvl1_{sex}_watch_new-item-4.webp,,,,,,,,,,,,500,,,Art\xEDculo nuevo,,,Nouvel article,,,Nuovo articolo,,,Neuer Artikel,,,\u65B0\u7269\u54C1,,,\u65B0\u3057\u3044\u30A2\u30A4\u30C6\u30E0,,
+new-item-5,New item,watch,1,1,,thumb_new-item-5.png,accessories/lvl1_{sex}_watch_new-item-5.webp,,,,,,,,,,,,500,,,Art\xEDculo nuevo,,,Nouvel article,,,Nuovo articolo,,,Neuer Artikel,,,\u65B0\u7269\u54C1,,,\u65B0\u3057\u3044\u30A2\u30A4\u30C6\u30E0,,
+`;
 
 // src/domain/equipment/items.ts
 var ITEM_LANGUAGES = ["es", "fr", "it", "de", "zh-Hant", "ja"];
@@ -2428,7 +2485,8 @@ async function playerOp(request, userId, deps) {
       const snapshot = {
         ...raceWear ? { wear: raceWear } : {},
         level: getLevel(athlete.xp),
-        attributes: { ...athlete.attributes },
+        // The coach's bonus counts in Majors too (owner decision, 22 December 2026), in this copy only.
+        attributes: coachedAttributes(career, athlete.attributes),
         fitness: athlete.fitness,
         fatigue: athlete.fatigue,
         equipment: [...career.equipment],
@@ -2575,13 +2633,13 @@ var ESSENTIAL_ACTION = { exterior: "enter" };
 var CAMP_SCENES = ["exterior", "interior"];
 var CAMP_KINDS = ["background", "upgrade", "cabin", "decor"];
 var CURRENCIES = ["coins", "premium"];
-var ID = /^[a-z0-9][a-z0-9-]*$/;
+var ID2 = /^[a-z0-9][a-z0-9-]*$/;
 var ART = /^[a-z0-9][a-z0-9_-]*$/;
 function parseCampCatalog(text, options = {}) {
   const file = options.exclusive ? "basecamp_exclusive.csv" : "basecamp.csv";
   const items = parseCsv(text).map((row, i) => {
     const where = `${file} row ${i + 1} (${row.id || "no id"})`;
-    if (!row.id || !ID.test(row.id)) throw new Error(`${where}: the id must be lower case letters, digits and -`);
+    if (!row.id || !ID2.test(row.id)) throw new Error(`${where}: the id must be lower case letters, digits and -`);
     const scene = row.scene;
     if (!CAMP_SCENES.includes(scene)) throw new Error(`${where}: scene must be exterior or interior`);
     const kind = row.kind;
@@ -2594,7 +2652,7 @@ function parseCampCatalog(text, options = {}) {
     if (!row.art || !ART.test(row.art)) throw new Error(`${where}: art must be a file name (lower case letters, digits, - and _)`);
     const item = { id: row.id, scene, kind, level, price, currency, art: row.art, label: row.name || row.id };
     if (row.family) {
-      if (!ID.test(row.family)) throw new Error(`${where}: family must be lower case letters, digits and -`);
+      if (!ID2.test(row.family)) throw new Error(`${where}: family must be lower case letters, digits and -`);
       item.family = row.family;
     }
     if (row.requires) item.requires = [...new Set(row.requires.split(/[\s|]+/).filter(Boolean))];
@@ -2996,10 +3054,27 @@ function parseGameState(value, now) {
     if (!ads) return null;
     parsed.ads = ads;
   }
+  const coachHire = parseCoachHire(value.coachHire);
+  if (coachHire) parsed.coachHire = coachHire;
   parsed.achievementLevelsRewarded = rewarded === void 0 ? getReachedLevels(parsed) : { ...rewarded };
   const coach = parseCoachProgress(value.coach);
   if (coach) parsed.coach = coach;
   return parsed;
+}
+function parseCoachHire(value) {
+  if (!isRecord2(value)) return null;
+  const id = (v) => typeof v === "string" && v.length > 0 && v.length <= 32;
+  if (!id(value.id)) return null;
+  const hire = { id: value.id };
+  if (value.paidThroughWeek !== void 0) {
+    if (!isInt(value.paidThroughWeek, 0)) return null;
+    hire.paidThroughWeek = value.paidThroughWeek;
+  }
+  if (value.left !== void 0) {
+    const left = value.left;
+    if (isRecord2(left) && id(left.id) && isInt(left.week, 1)) hire.left = { id: left.id, week: left.week };
+  }
+  return hire;
 }
 function parseAds(value) {
   if (!isRecord2(value)) return null;

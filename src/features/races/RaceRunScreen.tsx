@@ -38,6 +38,7 @@ import type { ServerError } from '../../repositories/supabase/careerOpsClient'
 import { INTENSITY_IDS, intensityHint, intensityKey, intensityOptions, STOP_IDS, stopKey, stopDuration } from './raceStrategyText'
 import type { RaceGearError } from '../../game-engine/wear'
 import { aidAdvice, roughDelta, segmentDemand, segmentKind } from './aidStation'
+import { activeCoach } from '../../game-engine/coaches'
 import { coachLabel, coachPortrait } from '../coach/coach'
 import { RACE_STYLES, type RaceStyle } from '../../game-engine/racePlan'
 import { loadRacePlan, saveRacePlan } from './racePlanStore'
@@ -270,7 +271,7 @@ function Preparation({ race, entryId, present }: { race: Race; entryId: string; 
   // The coach warns before the start when the plan and the Fatigue call for it (owner request, 10 November 2026).
   const fatigueAtFinish = fatigueAtFinishBeforeStart(state, race, nutrition, plan)
   const advice = prepAdvice({ distanceKm: race.distanceKm, fatigue: state.athlete.fatigue, plan, fatigueAtFinish })
-  const portrait = coachPortrait(state.athlete.sex, state.athlete.appearance.skin)
+  const portrait = coachPortrait(activeCoach(state))
 
   function setStyle(next: RaceStyle) {
     setStyleState(next)
@@ -361,7 +362,7 @@ function Preparation({ race, entryId, present }: { race: Race; entryId: string; 
                 <aside className={styles.coachTip} aria-label={t('raceRun.coachTip')}>
                   {portrait ? <img src={portrait} alt="" /> : <span aria-hidden="true">💡</span>}
                   <p>
-                    <strong>{coachLabel(t, state.athlete.sex, state.athlete.appearance.skin)}</strong>
+                    <strong>{coachLabel(t, activeCoach(state))}</strong>
                     {t(`raceRun.prepAdvice.${advice}` as MessageKey, {
                       n: Math.min(100, Math.round(fatigueAtFinish)),
                       fatigue: Math.round(state.athlete.fatigue),
@@ -793,7 +794,7 @@ function AidStation({ race, present }: { race: Race; present: Present }) {
         : report.gapBehindS !== null
           ? t('raceRun.gapLead', { behind: spoken(report.gapBehindS) })
           : ''
-  const portrait = coachPortrait(state.athlete.sex, state.athlete.appearance.skin)
+  const portrait = coachPortrait(activeCoach(state))
   // Places gained or lost since the previous aid station, for the side badge (owner request, 5 December 2026).
   const previousPlace = active.splits.at(-2)?.position
 
@@ -982,7 +983,7 @@ function AidStation({ race, present }: { race: Race; present: Present }) {
             <aside className={styles.coachTip} aria-label={t('raceRun.coachTip')}>
               {portrait ? <img src={portrait} alt="" /> : <span aria-hidden="true">💡</span>}
               <p>
-                <strong>{coachLabel(t, state.athlete.sex, state.athlete.appearance.skin)}</strong>
+                <strong>{coachLabel(t, activeCoach(state))}</strong>
                 {t(`raceRun.advice.${advice}` as MessageKey)}
               </p>
             </aside>

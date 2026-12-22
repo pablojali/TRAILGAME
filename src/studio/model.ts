@@ -4,6 +4,7 @@ import { isCountryCode } from '../domain/athlete/countries'
 import { parseLevels } from '../domain/athlete/levels'
 import { parseEquipment } from '../domain/equipment/items'
 import { parseCampCatalog } from '../domain/basecamp/catalog'
+import { parseCoaches } from '../domain/coaches/coaches'
 import { parseEconomy } from '../domain/economy/premium'
 import { parseRaceField } from '../domain/races/raceField'
 import { parseRaces } from '../domain/races/races'
@@ -29,6 +30,7 @@ export const FILES = {
   basecamp: 'src/data/basecamp.csv',
   economy: 'src/data/economy.csv',
   notifications: 'src/data/notifications.csv',
+  coaches: 'src/data/coaches.csv',
 } as const
 export type FileId = keyof typeof FILES
 export const FILE_IDS = Object.keys(FILES) as FileId[]
@@ -97,6 +99,7 @@ export function validate(ws: Workspace): string[] {
   check('Announcements', () => parseAnnouncements(textOf(ws, 'announcements')))
   check('Base Camp', () => parseCampCatalog(textOf(ws, 'basecamp')))
   check('Economy', () => parseEconomy(textOf(ws, 'economy')))
+  check('Coaches', () => parseCoaches(textOf(ws, 'coaches')))
   check('Notifications', () => parseNotificationKinds(textOf(ws, 'notifications')))
   // A new Base Camp piece (or a new picture name) needs its picture in the same proposal.
   const publishedArt = new Set(rows(ws.docsBase.basecamp).map((r) => `${r.values.scene}/${r.values.art}`))
@@ -241,6 +244,8 @@ export const BALANCE: { id: FileId; title: string; key: (v: Record<string, strin
   { id: 'raceField', title: 'Rivals by category', key: (v) => v.category!, canAdd: false },
   { id: 'npcs', title: 'Ranking NPC rivals', key: (v) => `${v.id} ${v.name}`, canAdd: false },
   { id: 'economy', title: 'Economy', key: (v) => v.key!, canAdd: false },
+  // Coaches (owner decision, 22 December 2026): salary and race bonus of each coach.
+  { id: 'coaches', title: 'Coaches', key: (v) => v.id!, canAdd: false },
 ]
 
 export interface Summary {

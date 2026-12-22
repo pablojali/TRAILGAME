@@ -69,7 +69,7 @@ export function CareerCreationScreen({ replacing, service = getAccountService() 
         style={background ? { backgroundImage: `url(${background})` } : undefined}
       />
       {!introDone ? (
-        <SetupIntro service={service} sex={sex} skin={appearance.skin} onDone={() => setIntroDone(true)} />
+        <SetupIntro service={service} onDone={() => setIntroDone(true)} />
       ) : step === 'appearance' ? (
         <AppearanceStep
           headingRef={heading}

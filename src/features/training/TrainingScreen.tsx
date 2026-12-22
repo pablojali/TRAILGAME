@@ -31,6 +31,7 @@ import type { ServerError } from '../../repositories/supabase/careerOpsClient'
 import { RaceDayPanel } from '../races/RaceDayPanel'
 import { freeRestDays, isRecoveryRest, previewSession, type DayRef, type ExecutionResult, type TrainingError } from '../../game-engine/training'
 import { ordinal, raceTimeText } from '../races/raceText'
+import { CoachLink } from '../coach/CoachLink'
 import { SessionIcon } from './SessionIcon'
 import styles from './TrainingScreen.module.css'
 
@@ -139,6 +140,7 @@ export function TrainingScreen() {
           {t('training.title')}
         </h1>
         <p className={styles.eyebrow}>{t('training.week', { week: week.number })}</p>
+        <CoachLink />
       </header>
 
       <ol className={styles.strip} aria-label={t('training.weekPlan', { week: week.number })} data-coach="week">

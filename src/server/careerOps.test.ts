@@ -388,6 +388,23 @@ describe('career-ops: economy and equipment on the server (Phase 3B.2)', () => {
     expect(memory.commits()).toBe(3)
   })
 
+  it('hires a coach once, at the salary the player saw, never trusting the snapshot (coaches, 22 December 2026)', async () => {
+    const memory = memoryStore()
+    memory.seed('ana', rich(200))
+    const forged = { ...rich(5_000), coachHire: { id: 'keiko', paidThroughWeek: 99 } }
+    const hired = await call(memory, { action: 'coach-hire', operationId: op(1), coachId: 'keiko', salary: 125, snapshot: forged })
+    expect(hired.body).toMatchObject({ ok: true, state: { coins: 75, coachHire: { id: 'keiko', paidThroughWeek: 4 } } })
+    // The same request again (a reconnect) is answered from the record, not charged again.
+    const replay = await call(memory, { action: 'coach-hire', operationId: op(1), coachId: 'keiko', salary: 125 })
+    expect(replay.body).toMatchObject({ ok: true, state: { coins: 75 } })
+    // A new request for the coach already there is refused, nothing charged.
+    expect((await call(memory, { action: 'coach-hire', operationId: op(2), coachId: 'keiko', salary: 125, baseVersion: 2 })).body).toMatchObject({ ok: false, error: 'already-hired' })
+    expect((await call(memory, { action: 'coach-hire', operationId: op(3), coachId: 'anna', salary: 75, baseVersion: 2 })).body).toMatchObject({ ok: true, state: { coins: 0 } })
+    expect((await call(memory, { action: 'coach-hire', operationId: op(4), coachId: 'javier', salary: 125, baseVersion: 3 })).body).toMatchObject({ ok: false, error: 'insufficient-coins' })
+    expect((await call(memory, { action: 'coach-hire', operationId: op(5), coachId: 'anna', salary: '75', baseVersion: 3 })).status).toBe(400)
+    expect(memory.stateOf('ana')).toMatchObject({ coins: 0, coachHire: { id: 'anna' } })
+  })
+
   it('gives the exclusive refuge to admins only, and never sells it', async () => {
     const memory = memoryStore()
     memory.store.isAdmin = async (userId) => userId === 'boss'

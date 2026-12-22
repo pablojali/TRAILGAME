@@ -1,3 +1,4 @@
+import { renewCoach } from './coaches'
 import { applyAchievementRewards, type AchievementEarned } from './achievements'
 import { roundStat, STAT_MAX, STAT_MIN } from '../domain/athlete/athlete'
 import { getAttributePointsBetween, getLevel } from '../domain/athlete/levels'
@@ -226,11 +227,13 @@ export function executeCurrentDay(
   // The equipped gear wears by the session's km (training is never blocked by it).
   const rewarded = applyAchievementRewards(applyWear(advanced.state, wear.sessionKm[day.session], wear))
   const levelAfter = getLevel(rewarded.state.athlete.xp)
+  // A new training week (after this day's coins): a paid coach whose period is over is paid again, or leaves.
+  const renewed = advanced.weekCompleted ? renewCoach(rewarded.state) : rewarded.state
 
   return {
     ok: true,
     value: {
-      state: rewarded.state,
+      state: renewed,
       achievementsEarned: rewarded.earned,
       executed: { ...ref, session: day.session },
       outcome: advanced.outcome,
@@ -289,18 +292,15 @@ export function completeCurrentDay(
         forcedRestDays,
       )
 
-  return {
-    state: {
-      ...state,
-      athlete,
-      week,
-      fitnessDecayReference: now,
-      previousDayActive: active,
-      forcedRestDays,
-    },
-    outcome,
-    weekCompleted,
+  const next: GameState = {
+    ...state,
+    athlete,
+    week,
+    fitnessDecayReference: now,
+    previousDayActive: active,
+    forcedRestDays,
   }
+  return { state: next, outcome, weekCompleted }
 }
 
 export interface WeekSummary {

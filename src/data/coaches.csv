@@ -1,0 +1,13 @@
+# Coaches (owner decision, 22 December 2026). One row per coach; a career has exactly one coach at a time.
+# level: 0 = starter (free, no bonus), 1 = mid, 2 = elite. salary: coins paid for every 4 training weeks (0 = free); a paid coach is paid when hired, then at the start of each new 4-week period; without enough coins the player goes back to the first free coach.
+# bonus: points added to the coach's attribute during races only (NPC races and Majors). Never to the runner's own attributes, training, XP, Fitness or Fatigue.
+# attribute: endurance, climbing, speed, technical, recovery or consistency (empty when there is no bonus).
+# sex: the coach's own (female or male), for the word "coach" in each language. portrait: the file in assets/coach/portraits (without .webp).
+# The first free coach is the one every new career starts with. Names are game texts (coach.name.<id>).
+id,level,salary,bonus,attribute,sex,portrait
+chloe,0,0,0,,female,women_dark
+kaito,0,0,0,,male,men_asian
+anna,1,75,1,endurance,female,women_light
+ethan,1,75,1,speed,male,men_dark
+keiko,2,125,2,climbing,female,women_asian
+javier,2,125,2,technical,male,men_light

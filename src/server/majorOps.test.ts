@@ -243,6 +243,10 @@ describe('major-ops (Sunday Major, phase 1)', () => {
     await handleMajorOp(PLAYER, { action: 'ready', id: ID }, deps(store, trained))
     expect(fake.readies[1]).toMatchObject({ level: getLevel(trained.athlete.xp), fatigue: 35 })
     expect(fake.readies[1]!.level).toBeGreaterThan(10)
+    // The coach's bonus counts in the Major's copy of the runner only (coaches, 22 December 2026).
+    const coached: typeof career = { ...career, coachHire: { id: 'keiko', paidThroughWeek: 4 } }
+    await handleMajorOp(PLAYER, { action: 'ready', id: ID }, deps(store, coached))
+    expect(fake.readies[2]!.attributes).toEqual({ ...career.athlete.attributes, climbing: career.athlete.attributes.climbing + 2 })
     expect((await handleMajorOp(PLAYER, { action: 'withdraw', id: ID }, deps(store))).body).toMatchObject({ ok: true })
     expect((await handleMajorOp(PLAYER, { action: 'withdraw', id: ID }, deps(store))).body).toEqual({ ok: false, error: 'not-registered' })
     expect((await handleMajorOp(PLAYER, { action: 'ready', id: ID }, deps(store))).body).toEqual({ ok: false, error: 'not-registered' })

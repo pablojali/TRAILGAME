@@ -684,6 +684,30 @@ The player should receive clear feedback for purchases, rewards, and failed tran
 
 The complete economy is not yet specified. Starting money, item prices, prize distributions, and progression costs must be balanced together before the economy is implemented.
 
+### 9.5 Coaches (owner decision, 22 December 2026)
+
+The Trail Coach is no longer tied to the runner's look: the player chooses one of six coaches
+(`src/data/coaches.csv`, edited in Trail Studio › Balance › Coaches; engine in
+`src/game-engine/coaches.ts`).
+
+| Level | Coaches | Salary every 4 training weeks | Race bonus |
+|---|---|---|---|
+| Starter (free) | Chloé, Kaito | 0 | none |
+| Mid | Anna (Endurance), Ethan (Speed) | 75 coins | +1 |
+| Elite | Keiko (Climbing), Javier (Technical) | 125 coins | +2 |
+
+- One coach at a time. Every career starts with Chloé; careers from before coaches keep a free coach.
+- **Payment:** a paid coach is paid when hired, for 4 training weeks counting the current one. When
+  the next period's first week starts (the training calendar, never real time), its salary is
+  paid after that day's rewards. Without the coins the coach leaves and the player goes back to
+  Chloé; the screen says so. Coins never go below 0 and nothing else is lost. Switching to another
+  paid coach pays the new one; nothing is refunded. Hiring the coach already there is refused, so
+  a repeated request never charges twice.
+- **Bonus in races only** (NPC races and Majors): it is added to the race's copy of the runner (the
+  attributes taken at the start, or at READY in a Major), and to the race predictions. Training,
+  XP, Fitness, Fatigue, recovery and the runner's own attributes never change because of a coach.
+- The chosen coach is the one who speaks in the welcome, the coach moments and races.
+
 ---
 
 ## 10. RACE SYSTEM — M4

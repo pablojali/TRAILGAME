@@ -1,3 +1,4 @@
+import { hireCoach } from '../game-engine/coaches'
 import type { AttributeId, ProfileId } from '../domain/athlete/athlete'
 import { isProfileId, STARTING_PROFILE } from '../domain/athlete/profiles'
 import { isSessionType, type SessionType } from '../domain/training/sessions'
@@ -88,6 +89,8 @@ export type OperationKind =
   /** B-6d: a rewarded ad starts, then its reward is claimed (both recorded with the kind `claim`). */
   | 'ad-start'
   | 'ad-claim'
+  /** Coaches (22 December 2026): hiring a coach (recorded with the kind `buy`). */
+  | 'coach-hire'
 
 interface WithSnapshot {
   /** The cloud version the client's snapshot is based on. */
@@ -141,6 +144,8 @@ export type CareerOpRequest =
   | ({ action: 'camp-use'; operationId: string; itemId: string; used: boolean; slot?: number } & WithSnapshot)
   /** `amount` Premium Coins for coins, at the rate (coins per Premium Coin) the player saw. */
   | ({ action: 'premium-exchange'; operationId: string; amount: number; rate: number } & WithSnapshot)
+  /** Coaches (owner decision, 22 December 2026): `salary` is the one the player saw; a different one is refused. */
+  | ({ action: 'coach-hire'; operationId: string; coachId: string; salary: number } & WithSnapshot)
   | { action: 'new-career'; baseVersion: number | null; profile: ProfileId; identity: AthleteIdentity }
 
 export type CareerOpResponse =
@@ -336,6 +341,11 @@ function compute(request: CareerOpRequest, career: GameState, now: number): Comp
       if (!exchanged.ok) return { ok: false, error: exchanged.error }
       return { ok: true, state: exchanged.state }
     }
+    case 'coach-hire': {
+      const hired = hireCoach(career, request.coachId, request.salary)
+      if (!hired.ok) return { ok: false, error: hired.error }
+      return { ok: true, state: hired.state }
+    }
     case 'claim':
       // The waiting Major results were already added to `career` (withMajorRewards).
       return { ok: true, state: career }
@@ -416,6 +426,15 @@ function validRequest(body: unknown): body is CareerOpRequest {
       )
     case 'premium-exchange':
       return base && typeof request.operationId === 'string' && UUID.test(request.operationId) && Number.isInteger(request.amount) && Number.isInteger(request.rate)
+    case 'coach-hire':
+      return (
+        base &&
+        typeof request.operationId === 'string' &&
+        UUID.test(request.operationId) &&
+        typeof request.coachId === 'string' &&
+        request.coachId.length <= 32 &&
+        Number.isInteger(request.salary)
+      )
     case 'save':
       return base && request.snapshot !== undefined
     case 'claim':
@@ -479,7 +498,14 @@ export async function handleCareerOp(token: string | null, body: unknown, deps: 
       // A withdrawal closes a day like a training day: recorded as `train`, so the database's list
       // of operation kinds needs no migration.
       // A rewarded ad is recorded as a `claim` (B-6d), for the same reason.
-      kind: request.action === 'withdraw-race' ? 'train' : request.action === 'ad-start' || request.action === 'ad-claim' ? 'claim' : request.action,
+      kind:
+        request.action === 'withdraw-race'
+          ? 'train'
+          : request.action === 'ad-start' || request.action === 'ad-claim'
+            ? 'claim'
+            : request.action === 'coach-hire'
+              ? 'buy'
+              : request.action,
       response: computed.result ? { result: computed.result } : {},
     })
     if (committed.status === 'saved') {

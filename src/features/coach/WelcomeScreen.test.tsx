@@ -6,7 +6,8 @@ import { parseGameState } from '../../repositories/gameRepository'
 import { mergeClientFields } from '../../server/careerOps'
 import { newGame, T0 } from '../../test/gameFixtures'
 import { readSave, renderApp, seedCareer } from '../../test/renderApp'
-import { coachLook, coachPortrait } from './coach'
+import { COACHES } from '../../domain/coaches/coaches'
+import { coachPortrait } from './coach'
 
 /** A career from before the coach: no coach progress saved. */
 function withoutCoach(state: GameState): GameState {
@@ -32,7 +33,7 @@ describe('Trail Coach welcome', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Welcome to your Base Camp' })).toBeInTheDocument()
     expect(screen.getByText(/This empty place is your Base Camp/)).toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument()
-    expect(screen.getByRole('img', { name: /^(Emma|Olivia|Keiko|Jack|James|Kaito) · Coach$/ })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Chloé · Coach' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Skip' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Choose my refuge' }))
 
@@ -100,19 +101,8 @@ describe('coach progress in saves', () => {
   })
 })
 
-describe('coach look', () => {
-  it('matches the runner: tone 1 dark, tones 2 and 4 Asian, tone 3 light', () => {
-    expect(coachLook('tone-1')).toBe('dark')
-    expect(coachLook('tone-2')).toBe('asian')
-    expect(coachLook('tone-3')).toBe('light')
-    expect(coachLook('tone-4')).toBe('asian')
-  })
-
-  it('has a portrait for every sex and look', () => {
-    for (const sex of ['female', 'male'] as const) {
-      for (const skin of ['tone-1', 'tone-2', 'tone-3', 'tone-4'] as const) {
-        expect(coachPortrait(sex, skin)).toMatch(/\.webp/)
-      }
-    }
+describe('coach portraits (coaches.csv, 22 December 2026)', () => {
+  it('has a portrait for every coach', () => {
+    for (const coach of COACHES) expect(coachPortrait(coach)).toMatch(/\.webp/)
   })
 })

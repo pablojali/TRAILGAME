@@ -21,41 +21,41 @@ interior-3,interior,background,0,0,coins,interior_3,,,,,,,,Stone Cabin,Cabaña d
 interior-6,interior,background,1,0,coins,interior_6,,,,,,,,Wood Fireplace lvl1,Chimenea de Madera lvl1,Cheminée en bois lvl1,Camino in legno lvl1,Holzkamin lvl1,木造壁爐 lvl1,木の暖炉 lvl1,wood-cabine,interior-1,
 interior-7,interior,background,1,0,coins,interior_7,,,,,,,,Beach Fireplace lvl1,Chimenea de Playa lvl1,Cheminée de la plage lvl1,Camino della spiaggia lvl1,Strandkamin lvl1,海灘壁爐 lvl1,ビーチの暖炉 lvl1,beach-cabine,interior-2,
 interior-8,interior,background,1,0,coins,interior_8,,,,,,,,Stone Fireplace lvl1,Chimenea de Piedra lvl1,Cheminée en pierre lvl1,Camino in pietra lvl1,Steinkamin lvl1,石造壁爐 lvl1,石の暖炉 lvl1,stone-cabine,interior-3,
-exterior-7,exterior,decor,1,0,coins,exterior_7,enter,,,,,,0.376:0.55:2,Beach House lvl2,Casa de Playa lvl2,Maison de la plage lvl2,Casa sulla spiaggia lvl2,Strandhaus lvl2,海灘之家 lvl2,ビーチハウス lvl2,beach-house,exterior-1,exterior-8
-exterior-8,exterior,decor,2,0,coins,exterior_8,enter,,,,,,0.381:0.551:1.5,Beach House lvl3,Casa de Playa lvl3,Maison de la plage lvl3,Casa sulla spiaggia lvl3,Strandhaus lvl3,海灘之家 lvl3,ビーチハウス lvl3,beach-house,exterior-7,exterior-7
-exterior-9,exterior,decor,1,0,coins,exterior_9,,,,,,,0.363:0.538:2,Desert House lvl2,Casa del Desierto lvl2,Maison du désert lvl2,Casa nel deserto lvl2,Wüstenhaus lvl2,沙漠之家 lvl2,砂漠の家 lvl2,desert-house,exterior-2,
-exterior-10,exterior,decor,2,0,coins,exterior_10,enter,,,,,,0.409:0.557:1.5,Desert House lvl3,Casa del Desierto lvl3,Maison du désert lvl3,Casa nel deserto lvl3,Wüstenhaus lvl3,沙漠之家 lvl3,砂漠の家 lvl3,desert-house,exterior-9,exterior-9
-exterior-11,exterior,decor,1,0,coins,exterior_11,enter,,,,,,0.38:0.546:2,Lake House lvl2,Casa del Lago lvl2,Maison du lac lvl2,Casa sul lago lvl2,Seehaus lvl2,湖畔之家 lvl2,湖の家 lvl2,lake-house,exterior-3,
-exterior-12,exterior,decor,2,0,coins,exterior_12,enter,,,,,,0.409:0.515:1.5,Lake House lvl3,Casa del Lago lvl3,Maison du lac lvl3,Casa sul lago lvl3,Seehaus lvl3,湖畔之家 lvl3,湖の家 lvl3,lake-house,exterior-11,exterior-11
-exterior-13,exterior,decor,1,0,coins,exterior_13,enter,,,,,,0.346:0.535:2,River House lvl2,Casa del Río lvl2,Maison de la rivière lvl2,Casa sul fiume lvl2,Flusshaus lvl2,河畔之家 lvl2,川の家 lvl2,river-house,exterior-5,
-exterior-14,exterior,decor,2,0,coins,exterior_14,enter,,,,,,0.428:0.515:1.5,River House lvl3,Casa del Río lvl3,Maison de la rivière lvl3,Casa sul fiume lvl3,Flusshaus lvl3,河畔之家 lvl3,川の家 lvl3,river-house,exterior-13,exterior-13
-exterior-15,exterior,decor,1,0,coins,exterior_15,,,,,,,0.359:0.53:2,Mountain House lvl2,Casa de Montaña lvl2,Maison de montagne lvl2,Casa di montagna lvl2,Berghaus lvl2,山岳之家 lvl2,山の家 lvl2,mountain-house,exterior-4,
-exterior-16,exterior,decor,1,0,coins,exterior_16,mailbox,,,,,,0.082:0.792:3,Mailbox,Buzón,Boîte aux lettres,Cassetta delle lettere,Briefkasten,信箱,郵便受け,beach-house,exterior-1,
-exterior-17,exterior,decor,1,0,coins,exterior_17,mailbox,,,,,,0.076:0.765:3,Mailbox,Buzón,Boîte aux lettres,Cassetta delle lettere,Briefkasten,信箱,郵便受け,desert-house,exterior-2,
-exterior-18,exterior,decor,2,0,coins,exterior_18,mailbox,,,,,,0.064:0.755:3,Mailbox lvl2,Buzón lvl2,Boîte aux lettres lvl2,Cassetta delle lettere lvl2,Briefkasten lvl2,信箱 lvl2,郵便受け lvl2,beach-house,exterior-8 exterior-16,exterior-16
-exterior-19,exterior,decor,2,0,coins,exterior_19,chat,,,,,,0.717:0.888:2.5,Firepit,Fogón,Foyer,Braciere,Feuerstelle,營火,焚き火,beach-house,,
-exterior-20,exterior,decor,3,0,coins,exterior_20,chat,,,,,,0.717:0.888:2.5,Firepit lvl2,Fogón lvl2,Foyer lvl2,Braciere lvl2,Feuerstelle lvl2,營火 lvl2,焚き火 lvl2,beach-house,exterior-19 exterior-8,exterior-19
-exterior-21,exterior,decor,2,0,coins,exterior_21,mailbox,,,,,,0.076:0.765:3,Mailbox lvl2,Buzón lvl2,Boîte aux lettres lvl2,Cassetta delle lettere lvl2,Briefkasten lvl2,信箱 lvl2,郵便受け lvl2,desert-house,exterior-17,exterior-17
-exterior-22,exterior,decor,2,0,coins,exterior_22,chat,,,,,,0.605:0.756:3,Firepit,Fogón,Foyer,Braciere,Feuerstelle,營火,焚き火,desert-house,exterior-2 exterior-10,
-exterior-23,exterior,decor,3,0,coins,exterior_23,chat,,,,,,0.678:0.883:3,Firepit lvl2,Fogón lvl2,Foyer lvl2,Braciere lvl2,Feuerstelle lvl2,營火 lvl2,焚き火 lvl2,desert-house,exterior-22 exterior-9,exterior-22
-exterior-6,exterior,decor,2,0,coins,exterior_6,enter,,,,,,0.367:0.543:1.5,Mountain House lvl3,Casa de Montaña lvl3,Maison de montagne lvl3,Casa di montagna lvl3,Berghaus lvl3,山岳之家 lvl3,山の家 lvl3,mountain-house,exterior-15,exterior-15
-exterior-24,exterior,decor,1,0,coins,exterior_24,mailbox,,,,,,0.088:0.719:3,Mailbox,Buzón,Boîte aux lettres,Cassetta delle lettere,Briefkasten,信箱,郵便受け,lake-house,exterior-3,
-exterior-25,exterior,decor,3,0,coins,exterior_25,mailbox,,,,,,0.101:0.716:3,Mailbox lvl2,Buzón lvl2,Boîte aux lettres lvl2,Cassetta delle lettere lvl2,Briefkasten lvl2,信箱 lvl2,郵便受け lvl2,lake-house,exterior-24 exterior-11,exterior-24
-exterior-26,exterior,decor,2,0,coins,exterior_26,chat,,,,,,0.785:0.961:3,Firepit,Fogón,Foyer,Braciere,Feuerstelle,營火,焚き火,lake-house,exterior-3,
-exterior-27,exterior,decor,3,0,coins,exterior_27,chat,,,,,,0.767:0.916:3,Firepit lvl2,Fogón lvl2,Foyer lvl2,Braciere lvl2,Feuerstelle lvl2,營火 lvl2,焚き火 lvl2,lake-house,exterior-26 exterior-12,exterior-26
-exterior-28,exterior,decor,1,0,coins,exterior_28,mailbox,,,,,,0.08:0.755:3,Mailbox,Buzón,Boîte aux lettres,Cassetta delle lettere,Briefkasten,信箱,郵便受け,mountain-house,exterior-4,
-exterior-29,exterior,decor,3,0,coins,exterior_29,mailbox,,,,,,0.08:0.755:3,Mailbox lvl2,Buzón lvl2,Boîte aux lettres lvl2,Cassetta delle lettere lvl2,Briefkasten lvl2,信箱 lvl2,郵便受け lvl2,mountain-house,exterior-28 exterior-15,exterior-28
-exterior-30,exterior,decor,2,0,coins,exterior_30,chat,,,,,,0.67:0.915:3,Firepit,Fogón,Foyer,Braciere,Feuerstelle,營火,焚き火,mountain-house,exterior-4,
-exterior-31,exterior,decor,3,0,coins,exterior_31,chat,,,,,,0.67:0.915:3,Firepit lvl2,Fogón lvl2,Foyer lvl2,Braciere lvl2,Feuerstelle lvl2,營火 lvl2,焚き火 lvl2,mountain-house,exterior-30 exterior-6,exterior-30
-exterior-32,exterior,decor,1,0,coins,exterior_32,mailbox,,,,,,0.085:0.757:3,Mailbox,Buzón,Boîte aux lettres,Cassetta delle lettere,Briefkasten,信箱,郵便受け,river-house,exterior-5,
-exterior-33,exterior,decor,3,0,coins,exterior_33,mailbox,,,,,,0.077:0.735:3,Mailbox lvl2,Buzón lvl2,Boîte aux lettres lvl2,Cassetta delle lettere lvl2,Briefkasten lvl2,信箱 lvl2,郵便受け lvl2,river-house,exterior-32 exterior-13,exterior-32
-exterior-34,exterior,decor,2,0,coins,exterior_34,chat,,,,,,0.385:0.921:4,Firepit,Fogón,Foyer,Braciere,Feuerstelle,營火,焚き火,river-house,exterior-5,
-exterior-35,exterior,decor,3,0,coins,exterior_35,chat,,,,,,0.376:0.915:3.5,Firepit lvl2,Fogón lvl2,Foyer lvl2,Braciere lvl2,Feuerstelle lvl2,營火 lvl2,焚き火 lvl2,river-house,exterior-34 exterior-14,exterior-34
-exterior-36,exterior,decor,4,0,coins,exterior_36,,,,,,,0.267:0.39:2.5,Flagpole,Mástil,Mât,Pennone,Fahnenmast,旗桿,旗竿,beach-house,exterior-20 exterior-8,
-exterior-37,exterior,decor,4,0,coins,exterior_37,,,,,,,0.082:0.352:3,Flagpole,Mástil,Mât,Pennone,Fahnenmast,旗桿,旗竿,desert-house,exterior-23 exterior-10,
-exterior-38,exterior,decor,4,0,coins,exterior_38,,,,,,,0.301:0.262:3,Flagpole,Mástil,Mât,Pennone,Fahnenmast,旗桿,旗竿,lake-house,exterior-27 exterior-12,
-exterior-39,exterior,decor,4,0,coins,exterior_39,,,,,,,0.196:0.14:3,Flagpole,Mástil,Mât,Pennone,Fahnenmast,旗桿,旗竿,mountain-house,exterior-31 exterior-6,
-exterior-40,exterior,decor,4,0,coins,exterior_40,,,,,,,0.491:0.223:3.5,Flagpole,Mástil,Mât,Pennone,Fahnenmast,旗桿,旗竿,river-house,exterior-35 exterior-14,
+exterior-7,exterior,decor,10,100,coins,exterior_7,enter,,,,,,0.376:0.55:2,Beach House lvl2,Casa de Playa lvl2,Maison de la plage lvl2,Casa sulla spiaggia lvl2,Strandhaus lvl2,海灘之家 lvl2,ビーチハウス lvl2,beach-house,exterior-1,exterior-8
+exterior-8,exterior,decor,30,300,coins,exterior_8,enter,,,,,,0.381:0.551:1.5,Beach House lvl3,Casa de Playa lvl3,Maison de la plage lvl3,Casa sulla spiaggia lvl3,Strandhaus lvl3,海灘之家 lvl3,ビーチハウス lvl3,beach-house,exterior-7,exterior-7
+exterior-9,exterior,decor,10,100,coins,exterior_9,,,,,,,0.363:0.538:2,Desert House lvl2,Casa del Desierto lvl2,Maison du désert lvl2,Casa nel deserto lvl2,Wüstenhaus lvl2,沙漠之家 lvl2,砂漠の家 lvl2,desert-house,exterior-2,
+exterior-10,exterior,decor,30,300,coins,exterior_10,enter,,,,,,0.409:0.557:1.5,Desert House lvl3,Casa del Desierto lvl3,Maison du désert lvl3,Casa nel deserto lvl3,Wüstenhaus lvl3,沙漠之家 lvl3,砂漠の家 lvl3,desert-house,exterior-9,exterior-9
+exterior-11,exterior,decor,10,100,coins,exterior_11,enter,,,,,,0.38:0.546:2,Lake House lvl2,Casa del Lago lvl2,Maison du lac lvl2,Casa sul lago lvl2,Seehaus lvl2,湖畔之家 lvl2,湖の家 lvl2,lake-house,exterior-3,
+exterior-12,exterior,decor,30,300,coins,exterior_12,enter,,,,,,0.409:0.515:1.5,Lake House lvl3,Casa del Lago lvl3,Maison du lac lvl3,Casa sul lago lvl3,Seehaus lvl3,湖畔之家 lvl3,湖の家 lvl3,lake-house,exterior-11,exterior-11
+exterior-13,exterior,decor,10,100,coins,exterior_13,enter,,,,,,0.346:0.535:2,River House lvl2,Casa del Río lvl2,Maison de la rivière lvl2,Casa sul fiume lvl2,Flusshaus lvl2,河畔之家 lvl2,川の家 lvl2,river-house,exterior-5,
+exterior-14,exterior,decor,30,300,coins,exterior_14,enter,,,,,,0.428:0.515:1.5,River House lvl3,Casa del Río lvl3,Maison de la rivière lvl3,Casa sul fiume lvl3,Flusshaus lvl3,河畔之家 lvl3,川の家 lvl3,river-house,exterior-13,exterior-13
+exterior-15,exterior,decor,10,100,coins,exterior_15,,,,,,,0.359:0.53:2,Mountain House lvl2,Casa de Montaña lvl2,Maison de montagne lvl2,Casa di montagna lvl2,Berghaus lvl2,山岳之家 lvl2,山の家 lvl2,mountain-house,exterior-4,
+exterior-16,exterior,decor,3,30,coins,exterior_16,mailbox,,,,,,0.082:0.792:3,Mailbox,Buzón,Boîte aux lettres,Cassetta delle lettere,Briefkasten,信箱,郵便受け,beach-house,exterior-1,
+exterior-17,exterior,decor,3,30,coins,exterior_17,mailbox,,,,,,0.076:0.765:3,Mailbox,Buzón,Boîte aux lettres,Cassetta delle lettere,Briefkasten,信箱,郵便受け,desert-house,exterior-2,
+exterior-18,exterior,decor,7,50,coins,exterior_18,mailbox,,,,,,0.064:0.755:3,Mailbox lvl2,Buzón lvl2,Boîte aux lettres lvl2,Cassetta delle lettere lvl2,Briefkasten lvl2,信箱 lvl2,郵便受け lvl2,beach-house,exterior-16,exterior-16
+exterior-19,exterior,decor,15,75,coins,exterior_19,chat,,,,,,0.717:0.888:2.5,Firepit,Fogón,Foyer,Braciere,Feuerstelle,營火,焚き火,beach-house,exterior-7,
+exterior-20,exterior,decor,30,15,premium,exterior_20,chat,,,,,,0.717:0.888:2.5,Firepit lvl2,Fogón lvl2,Foyer lvl2,Braciere lvl2,Feuerstelle lvl2,營火 lvl2,焚き火 lvl2,beach-house,exterior-19 exterior-8,exterior-19
+exterior-21,exterior,decor,7,50,coins,exterior_21,mailbox,,,,,,0.076:0.765:3,Mailbox lvl2,Buzón lvl2,Boîte aux lettres lvl2,Cassetta delle lettere lvl2,Briefkasten lvl2,信箱 lvl2,郵便受け lvl2,desert-house,exterior-17,exterior-17
+exterior-22,exterior,decor,15,75,coins,exterior_22,chat,,,,,,0.605:0.756:3,Firepit,Fogón,Foyer,Braciere,Feuerstelle,營火,焚き火,desert-house,exterior-9,
+exterior-23,exterior,decor,30,15,premium,exterior_23,chat,,,,,,0.678:0.883:3,Firepit lvl2,Fogón lvl2,Foyer lvl2,Braciere lvl2,Feuerstelle lvl2,營火 lvl2,焚き火 lvl2,desert-house,exterior-22 exterior-10,exterior-22
+exterior-6,exterior,decor,30,300,coins,exterior_6,enter,,,,,,0.367:0.543:1.5,Mountain House lvl3,Casa de Montaña lvl3,Maison de montagne lvl3,Casa di montagna lvl3,Berghaus lvl3,山岳之家 lvl3,山の家 lvl3,mountain-house,exterior-15,exterior-15
+exterior-24,exterior,decor,3,30,coins,exterior_24,mailbox,,,,,,0.088:0.719:3,Mailbox,Buzón,Boîte aux lettres,Cassetta delle lettere,Briefkasten,信箱,郵便受け,lake-house,exterior-3,
+exterior-25,exterior,decor,7,50,coins,exterior_25,mailbox,,,,,,0.101:0.716:3,Mailbox lvl2,Buzón lvl2,Boîte aux lettres lvl2,Cassetta delle lettere lvl2,Briefkasten lvl2,信箱 lvl2,郵便受け lvl2,lake-house,exterior-24,exterior-24
+exterior-26,exterior,decor,15,75,coins,exterior_26,chat,,,,,,0.785:0.961:3,Firepit,Fogón,Foyer,Braciere,Feuerstelle,營火,焚き火,lake-house,exterior-11,
+exterior-27,exterior,decor,30,15,premium,exterior_27,chat,,,,,,0.767:0.916:3,Firepit lvl2,Fogón lvl2,Foyer lvl2,Braciere lvl2,Feuerstelle lvl2,營火 lvl2,焚き火 lvl2,lake-house,exterior-26 exterior-12,exterior-26
+exterior-28,exterior,decor,3,30,coins,exterior_28,mailbox,,,,,,0.08:0.755:3,Mailbox,Buzón,Boîte aux lettres,Cassetta delle lettere,Briefkasten,信箱,郵便受け,mountain-house,exterior-4,
+exterior-29,exterior,decor,7,50,coins,exterior_29,mailbox,,,,,,0.08:0.755:3,Mailbox lvl2,Buzón lvl2,Boîte aux lettres lvl2,Cassetta delle lettere lvl2,Briefkasten lvl2,信箱 lvl2,郵便受け lvl2,mountain-house,exterior-28,exterior-28
+exterior-30,exterior,decor,15,75,coins,exterior_30,chat,,,,,,0.67:0.915:3,Firepit,Fogón,Foyer,Braciere,Feuerstelle,營火,焚き火,mountain-house,exterior-15,
+exterior-31,exterior,decor,30,15,premium,exterior_31,chat,,,,,,0.67:0.915:3,Firepit lvl2,Fogón lvl2,Foyer lvl2,Braciere lvl2,Feuerstelle lvl2,營火 lvl2,焚き火 lvl2,mountain-house,exterior-30 exterior-6,exterior-30
+exterior-32,exterior,decor,3,30,coins,exterior_32,mailbox,,,,,,0.085:0.757:3,Mailbox,Buzón,Boîte aux lettres,Cassetta delle lettere,Briefkasten,信箱,郵便受け,river-house,exterior-5,
+exterior-33,exterior,decor,7,50,coins,exterior_33,mailbox,,,,,,0.077:0.735:3,Mailbox lvl2,Buzón lvl2,Boîte aux lettres lvl2,Cassetta delle lettere lvl2,Briefkasten lvl2,信箱 lvl2,郵便受け lvl2,river-house,exterior-32,exterior-32
+exterior-34,exterior,decor,15,75,coins,exterior_34,chat,,,,,,0.385:0.921:4,Firepit,Fogón,Foyer,Braciere,Feuerstelle,營火,焚き火,river-house,exterior-13,
+exterior-35,exterior,decor,30,15,premium,exterior_35,chat,,,,,,0.376:0.915:3.5,Firepit lvl2,Fogón lvl2,Foyer lvl2,Braciere lvl2,Feuerstelle lvl2,營火 lvl2,焚き火 lvl2,river-house,exterior-34 exterior-14,exterior-34
+exterior-36,exterior,decor,38,5,premium,exterior_36,,,,,,,0.267:0.39:2.5,Flagpole,Mástil,Mât,Pennone,Fahnenmast,旗桿,旗竿,beach-house,exterior-20 exterior-8,
+exterior-37,exterior,decor,38,5,premium,exterior_37,,,,,,,0.082:0.352:3,Flagpole,Mástil,Mât,Pennone,Fahnenmast,旗桿,旗竿,desert-house,exterior-23 exterior-10,
+exterior-38,exterior,decor,38,5,premium,exterior_38,,,,,,,0.301:0.262:3,Flagpole,Mástil,Mât,Pennone,Fahnenmast,旗桿,旗竿,lake-house,exterior-27 exterior-12,
+exterior-39,exterior,decor,38,5,premium,exterior_39,,,,,,,0.196:0.14:3,Flagpole,Mástil,Mât,Pennone,Fahnenmast,旗桿,旗竿,mountain-house,exterior-31 exterior-6,
+exterior-40,exterior,decor,38,5,premium,exterior_40,,,,,,,0.491:0.223:3.5,Flagpole,Mástil,Mât,Pennone,Fahnenmast,旗桿,旗竿,river-house,exterior-35 exterior-14,
 interior-1,interior,background,0,0,coins,interior_1,,,,,,,,Wood Cabin,Cabaña de Madera,Cabane en bois,Capanna di legno,Holzhütte,木造小屋,木の小屋,wood-cabine,,
 interior-4,interior,background,2,0,coins,interior_4,,,,,,,,Beach Fireplace lvl2,Chimenea de Playa lvl2,Cheminée de la plage lvl2,Camino della spiaggia lvl2,Strandkamin lvl2,海灘壁爐 lvl2,ビーチの暖炉 lvl2,beach-cabine,interior-7,interior-7
 interior-5,interior,background,2,0,coins,interior_5,,,,,,,,Wood Fireplace lvl2,Chimenea de Madera lvl2,Cheminée en bois lvl2,Camino in legno lvl2,Holzkamin lvl2,木造壁爐 lvl2,木の暖炉 lvl2,wood-cabine,interior-6,interior-8

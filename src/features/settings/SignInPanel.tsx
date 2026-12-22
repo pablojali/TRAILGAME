@@ -18,6 +18,7 @@ export function SignInPanel({ service, initiallyOpen = false }: { service: Accou
   const [password, setPassword] = useState('')
   const [working, setWorking] = useState(false)
   const [error, setError] = useState('')
+  const [detail, setDetail] = useState('')
   const [done, setDone] = useState('')
   const playGames = usePlayGamesAvailable(service)
   const { t } = useI18n()
@@ -26,10 +27,14 @@ export function SignInPanel({ service, initiallyOpen = false }: { service: Accou
     if (working) return
     setWorking(true)
     setError('')
+    setDetail('')
     setDone('')
     const result = await action()
     setWorking(false)
-    if (!result.ok) setError(t(`account.error.${result.error}` as MessageKey))
+    if (!result.ok) {
+      setError(t(`account.error.${result.error}` as MessageKey))
+      setDetail(result.detail ?? '')
+    }
     // Play Games tied this player to the account on this device (no other account had it).
     else if (!result.signedIn && playGames) setDone(t('account.playGamesLinked'))
   }
@@ -116,6 +121,7 @@ export function SignInPanel({ service, initiallyOpen = false }: { service: Accou
           {error}
         </p>
       )}
+      {detail && <p className={styles.detail}>{detail}</p>}
     </section>
   )
 }

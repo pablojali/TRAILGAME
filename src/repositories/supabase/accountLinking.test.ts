@@ -517,6 +517,25 @@ describe('Play Games (Android app)', () => {
     await expect(refused.status()).resolves.toEqual({ kind: 'anonymous', userId: 'anon-1' })
   })
 
+  it("passes on what Google answered, so the player can report it", async () => {
+    const auth = fakeAuth()
+    const failing: PlayGamesBridge = {
+      available: async () => true,
+      code: async () => {
+        throw Object.assign(new Error('no'), { code: 'cancelled', data: { detail: 'check: not authenticated; signIn: status 10 DEVELOPER_ERROR' } })
+      },
+    }
+    const { accounts } = service(auth, { playGames: failing })
+    await expect(accounts.signInWithPlayGames(true)).resolves.toMatchObject({
+      ok: false,
+      error: 'cancelled',
+      detail: 'check: not authenticated; signIn: status 10 DEVELOPER_ERROR',
+    })
+    // An older app sends no detail.
+    const older = service(auth, { playGames: phone(null) }).accounts
+    expect(await older.signInWithPlayGames(true)).not.toHaveProperty('detail')
+  })
+
   it('refuses a second player for an account', async () => {
     const auth = fakeAuth()
     auth.players.set('g1', 'anon-1')

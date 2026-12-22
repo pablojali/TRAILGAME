@@ -109,7 +109,11 @@ export type AccountError =
 export type LinkResult =
   /** `signedIn`: the device now uses another, existing account (sign-in, not linking). */
   | { ok: true; status: AccountStatus; signedIn?: true }
-  | { ok: false; error: AccountError; status: AccountStatus }
+  /**
+   * `detail`: what Google answered when Play Games failed (shell 8 and later), shown under the error
+   * so the player can report it.
+   */
+  | { ok: false; error: AccountError; status: AccountStatus; detail?: string }
 
 /** Player-facing explanations; the account and the career are unchanged by every failure. */
 export const ACCOUNT_ERROR_TEXT: Record<AccountError, string> = {
@@ -500,10 +504,11 @@ export function createAccountService(load: () => Promise<AccountClient>, options
         try {
           code = await options.playGames.code(interactive)
         } catch (error) {
-          const reason = (error as { code?: string }).code
+          const { code: reason, data } = error as { code?: string; data?: { detail?: unknown } }
           const mapped: AccountError =
             reason === 'signed-out' ? 'play-games-signed-out' : reason === 'cancelled' ? 'cancelled' : reason === 'not-configured' ? 'provider-disabled' : 'failed'
-          return { ok: false, error: mapped, status: start }
+          const detail = typeof data?.detail === 'string' && data.detail ? data.detail.slice(0, 300) : undefined
+          return { ok: false, error: mapped, status: start, ...(detail ? { detail } : {}) }
         }
         const client = await load()
         const answer = await playGamesAnswer(await client.functions.invoke('play-games', { body: { code } }))

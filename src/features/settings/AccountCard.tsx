@@ -15,7 +15,7 @@ import styles from './SettingsScreen.module.css'
 
 const PROVIDER_NAMES: Record<string, string> = { email: 'Email', google: 'Google', apple: 'Apple', 'play-games': 'Play Games' }
 
-type Message = { kind: 'success' | 'error'; text: string; error?: AccountError } | null
+type Message = { kind: 'success' | 'error'; text: string; error?: AccountError; detail?: string } | null
 
 /**
  * Account (Phase 2B): shows whether the player is a guest (anonymous) or has a linked account, and
@@ -36,7 +36,7 @@ export function AccountCard({ service }: { service: AccountService }) {
     setMessage(
       result.ok
         ? { kind: 'success', text: success }
-        : { kind: 'error', text: t(`account.error.${result.error}` as MessageKey), error: result.error },
+        : { kind: 'error', text: t(`account.error.${result.error}` as MessageKey), error: result.error, detail: result.detail },
     )
   }, [t])
 
@@ -167,6 +167,7 @@ export function AccountCard({ service }: { service: AccountService }) {
           {message.text}
         </p>
       )}
+      {message?.detail && <p className={styles.detail}>{message.detail}</p>}
       {/* The Google account or email belongs to another account: offer to sign in to it instead. */}
       {message?.error === 'identity-in-use' && (
         <div className={styles.actions}>

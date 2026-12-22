@@ -135,9 +135,10 @@ In the Android app the account is the player's **Google Play Games** profile, no
 1. **Play Console > Grow users > Play Games Services > Setup and management > Configuration:**
    create the game project (new game). Its **project ID** is a number.
 2. **Credentials** in that configuration (they live in the linked Google Cloud project):
-   - **Android**, package `com.trailmanager.game`, with the SHA-1 of each certificate that signs the
-     app: the testers' APK (the keystore in the `ANDROID_DEBUG_KEYSTORE` secret) and, for the Play
-     Store, the **app signing key** (Play Console > Test and release > App integrity).
+   - **Android**, package `com.trailmanager.game`, one credential per SHA-1 of each certificate that
+     signs the app: the testers' APK (the keystore in the `ANDROID_DEBUG_KEYSTORE` secret) and, for
+     the Play Store, **every** app signing key (Play Console > Test and release > App integrity >
+     "Copy all certificate fingerprints": the current key, earlier ones and the post-quantum one).
    - **Game server**: an OAuth client of type **Web application**. Note its **client ID** and its
      **client secret**.
 3. **Testers** (same page): add the testers' Google accounts while the game is not published.
@@ -148,6 +149,11 @@ In the Android app the account is the player's **Google Play Games** profile, no
    `android/app/src/main/res/values/play_games.xml`. While either is empty the app does not offer
    Play Games and works as before; filling them needs a new APK (raise the shell). Filled on
    20 December 2026 (project 821077445139), shell 7.
+6. **When it fails** (shell 8, 22 December 2026): under the error the app shows what Google
+   answered (also in `adb logcat`, tag `PlayGames`). `status 10 DEVELOPER_ERROR`: the installed
+   app's SHA-1 or package is not in the Android credentials. `not authenticated` with no status:
+   Google refused without a reason (tester list, the phone's Play Games account, or the
+   configuration still spreading).
 
 ## Google Play app (owner request, 19 December 2026)
 

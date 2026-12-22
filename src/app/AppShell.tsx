@@ -29,6 +29,7 @@ import { usePlayStats } from './playStats'
 import { LaunchScreen } from './LaunchScreen'
 import { UpdateScreen } from './UpdateScreen'
 import { useShellStatus } from './appUpdate'
+import { usePlayGamesAutoSignIn } from '../features/settings/usePlayGames'
 import styles from './AppShell.module.css'
 
 export function AppShell() {
@@ -48,6 +49,7 @@ export function AppShell() {
   // Visitors see the player at home while the game is open (owner design, 18 November 2026).
   usePresencePing(phase.kind === 'playing')
   usePlayStats(phase.kind === 'playing')
+  usePlayGamesAutoSignIn()
 
   // When the setup flow changes (career started, restart, reset), move focus to the new content.
   // Finishing the initial load is not a change the player made, so focus stays where it was.

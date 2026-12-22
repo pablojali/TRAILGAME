@@ -112,10 +112,12 @@ within a day of the finish. Majors have none.
 In the Android app the account is the player's **Google Play Games** profile, not Google sign-in
 (Google refuses its sign-in page inside an app's WebView anyway). Email and password stay available.
 
-- **Only when the player asks** (owner decision, 21 December 2026; until then the app signed in by
-  itself when it opened, and Google's "choose a Play Games profile" sheet popped up over the welcome
-  screen): the sheet appears after a tap on **Play with Play Games**, under Sign in / Sign up or in
-  Settings > Account. The game then sends a one-time code from Play Games (`PlayGamesPlugin`) to the `play-games` Edge Function, which
+- **When the app opens** (owner request, 22 December 2026, shell 9): `MainActivity` starts Play
+  Games at once, as Google asks, so Google's own sign-in runs (its "choose a Play Games profile"
+  sheet can show), and the game asks for that player once per opening. The button **Play with
+  Play Games** (Sign in / Sign up, Settings > Account) still signs in on a tap. From 21 December
+  2026 the app only started Play Games on the tap, and Google always answered "not authenticated"
+  (shell 8 showed it under the error). The game sends a one-time code from Play Games (`PlayGamesPlugin`) to the `play-games` Edge Function, which
   exchanges it with Google and learns the player:
   - a player seen for the first time is tied to the account on this phone (usually the guest the
     app started with): same user, same career, and the account becomes permanent;

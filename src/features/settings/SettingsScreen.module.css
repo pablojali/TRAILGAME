@@ -65,6 +65,15 @@
   font-size: var(--font-size-sm);
 }
 
+/* What Google answered when Play Games failed, for the player to report. */
+.detail {
+  color: var(--text-muted);
+  font-family: monospace;
+  font-size: var(--font-size-xs, 0.75rem);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
 .label {
   display: block;
   margin-bottom: var(--space-1);

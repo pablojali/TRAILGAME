@@ -1,13 +1,18 @@
 package com.trailmanager.game;
 
+import android.util.Log;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.google.android.gms.common.api.ApiException;
+import com.google.android.gms.common.api.CommonStatusCodes;
+import com.google.android.gms.games.AuthenticationResult;
 import com.google.android.gms.games.GamesSignInClient;
 import com.google.android.gms.games.PlayGames;
 import com.google.android.gms.games.PlayGamesSdk;
+import com.google.android.gms.tasks.Task;
 
 /**
  * Signing in with Google Play Games (owner decision, 19 December 2026). Play Games signs the player
@@ -74,12 +79,12 @@ public class PlayGamesPlugin extends Plugin {
                         client.signIn().addOnCompleteListener(sign -> {
                             boolean ok = sign.isSuccessful() && sign.getResult() != null && sign.getResult().isAuthenticated();
                             if (ok) serverCode(call, client);
-                            else call.reject("Play Games sign-in was cancelled.", "cancelled");
+                            else reject(call, "Play Games sign-in was cancelled.", "cancelled", "check: " + why(check) + "; signIn: " + why(sign), sign.getException());
                         });
                     }
                 });
             } catch (Exception error) {
-                call.reject("Play Games failed.", "failed", error);
+                reject(call, "Play Games failed.", "failed", "exception: " + error, error);
             }
         });
     }
@@ -87,12 +92,37 @@ public class PlayGamesPlugin extends Plugin {
     private void serverCode(PluginCall call, GamesSignInClient client) {
         client.requestServerSideAccess(setting(R.string.play_games_server_client_id), false).addOnCompleteListener(task -> {
             if (!task.isSuccessful() || task.getResult() == null) {
-                call.reject("Play Games gave no server code.", "failed");
+                reject(call, "Play Games gave no server code.", "failed", "serverCode: " + why(task), task.getException());
                 return;
             }
             JSObject result = new JSObject();
             result.put("code", task.getResult());
             call.resolve(result);
         });
+    }
+
+    /**
+     * What Google answered, for the player to report (shell 8, owner request 22 December 2026: Play
+     * Games failed with no reason shown). Google's status code says why, for example 10
+     * (DEVELOPER_ERROR: package or SHA-1 not in the credentials) or 4 (SIGN_IN_REQUIRED).
+     */
+    private static String why(Task<?> task) {
+        Exception error = task.getException();
+        if (error instanceof ApiException) {
+            int status = ((ApiException) error).getStatusCode();
+            return "status " + status + " " + CommonStatusCodes.getStatusCodeString(status) + " " + error.getMessage();
+        }
+        if (error != null) return error.toString();
+        if (!task.isSuccessful()) return "failed without a reason";
+        Object result = task.getResult();
+        if (result instanceof AuthenticationResult) return "not authenticated";
+        return result == null ? "empty result" : "ok";
+    }
+
+    private static void reject(PluginCall call, String message, String code, String detail, Exception error) {
+        Log.w("PlayGames", message + " " + detail, error);
+        JSObject data = new JSObject();
+        data.put("detail", detail);
+        call.reject(message, code, error, data);
     }
 }

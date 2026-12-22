@@ -9,6 +9,7 @@ import type { GameState } from '../../game-engine/gameState'
 import { campArt } from '../basecamp/campArt'
 import button from '../../components/Button.module.css'
 import { useI18n } from '../../i18n/i18n'
+import { activeCoach } from '../../game-engine/coaches'
 import { coachLabel, coachPortrait, WELCOME_STEPS } from './coach'
 import styles from './WelcomeScreen.module.css'
 
@@ -61,8 +62,9 @@ export function WelcomeScreen() {
   }, [step])
 
   if (!state) return null
-  const portrait = coachPortrait(state.athlete.sex, state.athlete.appearance.skin)
-  const speaker = coachLabel(t, state.athlete.sex, state.athlete.appearance.skin)
+  const coach = activeCoach(state)
+  const portrait = coachPortrait(coach)
+  const speaker = coachLabel(t, coach)
   const options = refuges(state)
   const current = campScene(state, 'exterior').background
   const selected = options.find((item) => item.id === chosen) ?? current

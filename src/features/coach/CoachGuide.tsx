@@ -4,6 +4,8 @@ import { useGame } from '../../app/game/gameContext'
 import button from '../../components/Button.module.css'
 import type { CoachProgress } from '../../game-engine/gameState'
 import { useI18n } from '../../i18n/i18n'
+import type { Coach } from '../../domain/coaches/coaches'
+import { activeCoach } from '../../game-engine/coaches'
 import { coachLabel, coachPortrait } from './coach'
 import { currentMoment, MOMENT_IDS, type CoachMoment } from './moments'
 import styles from './CoachGuide.module.css'
@@ -80,8 +82,7 @@ export function CoachGuide() {
       moment={moment}
       progress={state.coach!}
       setProgress={setCoachProgress}
-      sex={state.athlete.sex}
-      skin={state.athlete.appearance.skin}
+      coach={activeCoach(state)}
     />
   ) : null
 }
@@ -90,14 +91,12 @@ function Guide({
   moment,
   progress,
   setProgress,
-  sex,
-  skin,
+  coach,
 }: {
   moment: CoachMoment
   progress: CoachProgress
   setProgress(progress: CoachProgress): unknown
-  sex: Parameters<typeof coachPortrait>[0]
-  skin: Parameters<typeof coachPortrait>[1]
+  coach: Coach
 }) {
   const { t, locale } = useI18n()
   const index = Math.min(progress.step ?? 0, moment.steps.length - 1)
@@ -136,7 +135,7 @@ function Guide({
   }, [ready, index])
 
   if (!ready) return null
-  const portrait = coachPortrait(sex, skin)
+  const portrait = coachPortrait(coach)
 
   // The panel goes on the side with more room around what is highlighted.
   // When neither side has room (a tall highlight), it goes over the bottom of the screen.
@@ -178,7 +177,7 @@ function Guide({
         {portrait && <img className={styles.avatar} src={portrait} alt="" />}
         <div className={styles.body}>
           <p className={styles.speaker}>
-            {coachLabel(t, sex, skin)}
+            {coachLabel(t, coach)}
             {moment.steps.length > 1 && (
               <span className={styles.count}>
                 {index + 1}/{moment.steps.length}

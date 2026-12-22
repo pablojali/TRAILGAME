@@ -115,6 +115,23 @@ export interface GameState {
    * notifications are new ones. Server-owned. Missing: none replaced.
    */
   replacements?: Record<string, number>
+  /**
+   * The player's coach (owner decision, 22 December 2026): src/game-engine/coaches.ts. Server-owned.
+   * Missing: the first free coach (careers from before coaches could be chosen).
+   */
+  coachHire?: CoachHire
+}
+
+export interface CoachHire {
+  /** A coach id from src/data/coaches.csv. */
+  id: string
+  /** A paid coach: the last training week paid for. Missing: a free coach. */
+  paidThroughWeek?: number
+  /**
+   * The paid coach who left when a new period started without the coins for it (the week it
+   * happened), until the player chooses a coach again. Missing: none.
+   */
+  left?: { id: string; week: number }
 }
 
 export interface AdsState {

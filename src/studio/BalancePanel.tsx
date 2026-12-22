@@ -10,6 +10,8 @@ const TITLES: Record<string, string> = {
   npcs: 'Ranking NPC rivals',
   // Premium rate, equipment wear speed (wear_speed) and rewarded ads (owner request, 23 November 2026).
   economy: 'Economy',
+  // Coaches (owner decision, 22 December 2026).
+  coaches: 'Coaches',
 }
 
 /** The comment lines at the top of a table: its own explanation of the columns. */

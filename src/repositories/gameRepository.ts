@@ -29,6 +29,7 @@ import { isSessionType } from '../domain/training/sessions'
 import {
   DAYS_PER_WEEK,
   type AdsState,
+  type CoachHire,
   type CoachProgress,
   type DayOutcome,
   type GameState,
@@ -575,6 +576,9 @@ export function parseGameState(value: unknown, now: number): GameState | null {
     if (!ads) return null
     parsed.ads = ads
   }
+  // Missing or invalid: the first free coach (coaches, 22 December 2026); never charges anything.
+  const coachHire = parseCoachHire(value.coachHire)
+  if (coachHire) parsed.coachHire = coachHire
   // Missing: a career saved before achievement rewards existed. Levels already reached count as
   // rewarded, so nothing is given for them afterwards.
   parsed.achievementLevelsRewarded =
@@ -583,6 +587,23 @@ export function parseGameState(value: unknown, now: number): GameState | null {
   const coach = parseCoachProgress(value.coach)
   if (coach) parsed.coach = coach
   return parsed
+}
+
+/** The player's coach: an id, the last week paid (paid coaches) and the coach who left, if any. */
+function parseCoachHire(value: unknown): CoachHire | null {
+  if (!isRecord(value)) return null
+  const id = (v: unknown): v is string => typeof v === 'string' && v.length > 0 && v.length <= 32
+  if (!id(value.id)) return null
+  const hire: CoachHire = { id: value.id }
+  if (value.paidThroughWeek !== undefined) {
+    if (!isInt(value.paidThroughWeek, 0)) return null
+    hire.paidThroughWeek = value.paidThroughWeek
+  }
+  if (value.left !== undefined) {
+    const left = value.left
+    if (isRecord(left) && id(left.id) && isInt(left.week, 1)) hire.left = { id: left.id, week: left.week }
+  }
+  return hire
 }
 
 /** B-6d: the rewarded-ad state (an ad waiting to be claimed, today's coin-granting ads). */

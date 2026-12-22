@@ -1,3 +1,4 @@
+import { coachedAttributes } from '../game-engine/coaches'
 import { raceGearError } from '../game-engine/wear'
 import { raceWearAtStart } from '../game-engine/raceWear'
 import {
@@ -567,7 +568,8 @@ async function playerOp(request: MajorRequest, userId: string, deps: MajorOpsDep
       const snapshot: MajorRunnerSnapshot = {
         ...(raceWear ? { wear: raceWear } : {}),
         level: getLevel(athlete.xp),
-        attributes: { ...athlete.attributes },
+        // The coach's bonus counts in Majors too (owner decision, 22 December 2026), in this copy only.
+        attributes: coachedAttributes(career, athlete.attributes),
         fitness: athlete.fitness,
         fatigue: athlete.fatigue,
         equipment: [...career.equipment],

@@ -15,6 +15,7 @@ import { getLevel } from '../../domain/athlete/levels'
 import { claimAd, startAd, type AdError, type AdOutcome } from '../../game-engine/adReward'
 import { simulatedAdProvider, type RewardedAdProvider } from './ads'
 import { admobAdProvider, admobAvailable } from './admobProvider'
+import { hireCoach, type HireCoachError } from '../../game-engine/coaches'
 import { buyCampItem, exchangePremium, setCampItemUsed, type CampBuyError, type CampUseError, type ExchangeError } from '../../game-engine/camp'
 import type { Currency } from '../../domain/basecamp/catalog'
 import {
@@ -643,6 +644,29 @@ export function GameProvider({ children, repository, clock = Date.now, identity,
     [commit, currentState, ops, runServerOp, sync],
   )
 
+  const coachHire = useCallback(
+    async (coachId: string, salary: number): Promise<HireCoachError | ServerError | null> => {
+      const state = currentState()
+      if (!state) return 'unknown-coach'
+      if (ops) {
+        const response = await runServerOp(`coach-hire:${coachId}`, (operationId) => ({
+          action: 'coach-hire',
+          operationId,
+          baseVersion: sync?.knownVersion() ?? null,
+          snapshot: state,
+          coachId,
+          salary,
+        }))
+        return response.ok ? null : serverError<HireCoachError>(response.error)
+      }
+      const result = hireCoach(state, coachId, salary)
+      if (!result.ok) return result.error
+      commit({ kind: 'playing', state: result.state })
+      return null
+    },
+    [commit, currentState, ops, runServerOp, sync],
+  )
+
   const campBuy = useCallback(
     async (itemId: string, confirmed: { price: number; currency: Currency }): Promise<CampBuyError | ServerError | null> => {
       const state = currentState()
@@ -779,6 +803,7 @@ export function GameProvider({ children, repository, clock = Date.now, identity,
       stepRace: continueRace,
       setItemEquipped: equip,
       buyItem: buy,
+      hireCoach: coachHire,
       buyCampItem: campBuy,
       setCampItemUsed: campUse,
       exchangePremium: exchange,
@@ -814,6 +839,7 @@ export function GameProvider({ children, repository, clock = Date.now, identity,
       continueRace,
       equip,
       buy,
+      coachHire,
       campBuy,
       campUse,
       exchange,

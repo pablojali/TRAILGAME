@@ -153,6 +153,9 @@ built from this repository (`studio/index.html`, code in `src/studio`). Its inte
 - **Equipamiento:** every item as its shop card. The editor sets type, level, price, pack, shop
   picture, avatar layer, attribute bonuses, time changes in percent, and texts in seven languages.
   It previews the card as the shop shows it in Spanish.
+- **Balance › Coaches** (owner decision, 22 December 2026): `src/data/coaches.csv`, the six coaches'
+  level, salary (coins every 4 training weeks), race bonus and its attribute, sex (for the word
+  "coach") and portrait. Names are game texts (`coach.name.<id>`, Texts tab).
 - **Coach** (owner request, 9 November 2026): the Trail Coach's moments, read from
   `src/data/coach_moments.csv`.
   - The moments are listed in the order the coach checks them; the first one not yet seen that

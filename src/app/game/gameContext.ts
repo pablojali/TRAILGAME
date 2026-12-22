@@ -1,3 +1,4 @@
+import type { HireCoachError } from '../../game-engine/coaches'
 import type { AdError, AdOutcome } from '../../game-engine/adReward'
 import type { Currency } from '../../domain/basecamp/catalog'
 import type { CampBuyError, CampUseError, ExchangeError } from '../../game-engine/camp'
@@ -117,6 +118,8 @@ export interface GameContextValue {
   buyItem(itemId: string, confirmedPrice: number): Promise<BuyError | RaceLockError | ServerError | null>
   /** Puts an owned item on (replacing the same slot) or takes it off. Server-decided with Supabase. */
   setItemEquipped(itemId: string, equipped: boolean): Promise<EquipError | RaceLockError | ServerError | null>
+  /** Hires a coach at the salary the player saw (coaches, 22 December 2026). Server-decided with Supabase. */
+  hireCoach(coachId: string, salary: number): Promise<HireCoachError | ServerError | null>
   /** Buys a Base Camp piece at the price and currency the player saw. Server-decided with Supabase. */
   buyCampItem(itemId: string, confirmed: { price: number; currency: Currency }): Promise<CampBuyError | ServerError | null>
   /** Puts an owned Base Camp piece in its scene or takes it out. Server-decided with Supabase. */

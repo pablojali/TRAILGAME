@@ -1,5 +1,6 @@
 package com.trailmanager.game;
 
+import android.content.Context;
 import android.util.Log;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -26,21 +27,38 @@ import com.google.android.gms.tasks.Task;
 @CapacitorPlugin(name = "PlayGames")
 public class PlayGamesPlugin extends Plugin {
 
-    private boolean started = false;
+    private static boolean started = false;
 
-    private String setting(int id) {
-        String value = getContext().getString(id);
+    private static String setting(Context context, int id) {
+        String value = context.getString(id);
         return value == null ? "" : value.trim();
     }
 
+    private String setting(int id) {
+        return setting(getContext(), id);
+    }
+
+    private static boolean configured(Context context) {
+        return !setting(context, R.string.game_services_project_id).isEmpty() && !setting(context, R.string.play_games_server_client_id).isEmpty();
+    }
+
     private boolean configured() {
-        return !setting(R.string.game_services_project_id).isEmpty() && !setting(R.string.play_games_server_client_id).isEmpty();
+        return configured(getContext());
+    }
+
+    /**
+     * Starts Play Games when the app opens (MainActivity, owner request 22 December 2026), as Google
+     * asks: its own sign-in runs then, and its window can show. Signing in from a tap alone (shell 8)
+     * always came back "not authenticated".
+     */
+    static void initialize(Context context) {
+        if (started || !configured(context)) return;
+        PlayGamesSdk.initialize(context.getApplicationContext());
+        started = true;
     }
 
     private void start() {
-        if (started) return;
-        PlayGamesSdk.initialize(getContext());
-        started = true;
+        initialize(getContext());
     }
 
     @PluginMethod

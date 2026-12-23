@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { forwardedPrefix, onRequest as lock, WRONG_KEY_DELAY_MS } from '../../functions/_middleware'
 import { newSession, readCookies, sessionCookie, signedIn, validSession } from '../../studio-server/auth'
-import { HUB_ORIGIN, magicLinkTarget } from './majorClient'
 
 const KEY = 'correct-horse-battery-staple-42'
 const OTHER_KEY = 'another-studio-key-of-24-chars'
@@ -137,18 +136,6 @@ describe('Trail Studio lock', () => {
     expect(response.status).toBe(303)
     expect(response.headers.get('location')).toBe('/studio-login')
     expect(response.headers.getSetCookie()).toEqual(['studio_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict'])
-  })
-})
-
-describe('Majors magic link', () => {
-  it('comes back to studio.deuxdrapeaux.eu/trail/ (this computer when developing)', () => {
-    expect(magicLinkTarget({ hostname: 'studio.deuxdrapeaux.eu', origin: HUB_ORIGIN }, '/trail/')).toBe(
-      'https://studio.deuxdrapeaux.eu/trail/',
-    )
-    expect(magicLinkTarget({ hostname: 'trailgame-studio.pages.dev', origin: PAGES }, '/trail/')).toBe(
-      'https://studio.deuxdrapeaux.eu/trail/',
-    )
-    expect(magicLinkTarget({ hostname: 'localhost', origin: 'http://localhost:5174' }, '/trail/')).toBe('http://localhost:5174/trail/')
   })
 })
 

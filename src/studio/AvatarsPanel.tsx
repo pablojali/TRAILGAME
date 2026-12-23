@@ -15,14 +15,14 @@ import { SexPicker } from './SexPicker'
  * them, prepares them for the game and adds them to the catalogs. What the game uses today is shown
  * below each upload area, for reference.
  */
-export function AvatarsPanel({ token, ws, setWs }: { token: string; ws: Workspace; setWs(ws: Workspace): void }) {
+export function AvatarsPanel({ ws, setWs }: { ws: Workspace; setWs(ws: Workspace): void }) {
   const [error, setError] = useState('')
   const [sex, setSex] = useState<UploadSex>(null)
   // Heads and shirts seen from behind, for the race engine (owner request, 25 November 2026).
-  const backHeads = useFolder(token, `${ENGINE_ROOT}/runner/heads`)
-  const backShirts = useFolder(token, `${ENGINE_ROOT}/runner/clothing`)
-  const backBodies = useFolder(token, `${ENGINE_ROOT}/runner/bodies`)
-  const backShoes = useFolder(token, `${ENGINE_ROOT}/runner/footwear`)
+  const backHeads = useFolder(`${ENGINE_ROOT}/runner/heads`)
+  const backShirts = useFolder(`${ENGINE_ROOT}/runner/clothing`)
+  const backBodies = useFolder(`${ENGINE_ROOT}/runner/bodies`)
+  const backShoes = useFolder(`${ENGINE_ROOT}/runner/footwear`)
 
   async function add(kind: (typeof AVATAR_KINDS)[number] | { id: 'shoes' }, files: globalThis.FileList) {
     setError('')
@@ -83,7 +83,7 @@ export function AvatarsPanel({ token, ws, setWs }: { token: string; ws: Workspac
         )}
       </section>
       {AVATAR_KINDS.map((kind) => (
-        <KindSection key={kind.id} token={token} ws={ws} setWs={setWs} kind={kind} onFiles={(files) => void add(kind, files)} />
+        <KindSection key={kind.id} ws={ws} setWs={setWs} kind={kind} onFiles={(files) => void add(kind, files)} />
       ))}
       <section className="editPane" aria-label="Shoes seen from behind">
         <div className="majorsBar">
@@ -113,21 +113,19 @@ export function AvatarsPanel({ token, ws, setWs }: { token: string; ws: Workspac
 }
 
 function KindSection({
-  token,
   ws,
   setWs,
   kind,
   onFiles,
 }: {
-  token: string
   ws: Workspace
   setWs(ws: Workspace): void
   kind: (typeof AVATAR_KINDS)[number]
   onFiles(files: FileList): void
 }) {
-  const waiting = useFolder(token, `${INCOMING}/${kind.id}`)
-  const back = useFolder(token, `${ENGINE_ROOT}/runner/${kind.id === 'shirts' ? 'clothing' : kind.id}`)
-  const live = useFolder(token, kind.live)
+  const waiting = useFolder(`${INCOMING}/${kind.id}`)
+  const back = useFolder(`${ENGINE_ROOT}/runner/${kind.id === 'shirts' ? 'clothing' : kind.id}`)
+  const live = useFolder(kind.live)
   const prefix = `${INCOMING}/${kind.id}/`
   const pending = Object.entries(ws.uploads).filter(([path]) => path.startsWith(prefix))
 

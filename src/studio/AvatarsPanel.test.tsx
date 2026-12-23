@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Workspace } from './model'
 
 vi.mock('./github', () => ({
-  listFolder: async (_token: string, path: string) =>
+  listFolder: async (path: string) =>
     path === 'assets/runner/Clothing'
       ? ['lvl1_men_shirt_01.png', 'lvl2_women_shirt_01.png'].map((name) => ({ name, path: `${path}/${name}`, url: `https://example.test/${name}` }))
       : path === 'assets/runner/incoming/bodies'
@@ -33,7 +33,6 @@ function Harness({ onWs }: { onWs(ws: Workspace): void }) {
   const [ws, setWs] = useState({ uploads: {} } as unknown as Workspace)
   return (
     <AvatarsPanel
-      token="t"
       ws={ws}
       setWs={(next) => {
         setWs(next)

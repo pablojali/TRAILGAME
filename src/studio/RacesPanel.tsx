@@ -66,13 +66,11 @@ function Profile({ race, real }: { race: Race; real: Course | null }) {
 }
 
 export function RacesPanel({
-  token,
   ws,
   setWs,
   selected,
   select,
 }: {
-  token: string
   ws: Workspace
   setWs(ws: Workspace): void
   selected: string | null
@@ -391,7 +389,7 @@ export function RacesPanel({
             ))}
           </div>
 
-          {race && <RaceMedia token={token} ws={ws} setWs={setWs} raceId={race.id} segments={getSegmentCount(race)} />}
+          {race && <RaceMedia ws={ws} setWs={setWs} raceId={race.id} segments={getSegmentCount(race)} />}
         </section>
       )}
     </div>

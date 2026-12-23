@@ -9,14 +9,12 @@ import { EquipmentPanel } from './EquipmentPanel'
 import { NotificationsPanel } from './NotificationsPanel'
 import { TextsPanel } from './TextsPanel'
 import {
-  checkToken,
   createProposal,
   discardProposal,
   listProposals,
   publishProposal,
+  forgetOldSecrets,
   readFile,
-  saveToken,
-  savedToken,
   type Proposal,
 } from './github'
 import { forgetFolders } from './uploads'
@@ -109,7 +107,6 @@ function freshWorkspace(ws: Workspace): Workspace {
  * here once the owner is happy. Spanish only: one designer.
  */
 export function App() {
-  const [token, setToken] = useState<string | null>(savedToken())
   const [ws, setWsState] = useState<Workspace | null>(null)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
@@ -141,10 +138,10 @@ export function App() {
   }, [])
   const [textDrafts, setTextDrafts] = useState<Record<string, { base: string; text: string }>>({})
 
-  const load = useCallback(async (tok: string) => {
+  const load = useCallback(async () => {
     setError('')
     try {
-      const entries = await Promise.all(FILE_IDS.map(async (id) => [id, await readFile(tok, FILES[id])] as const))
+      const entries = await Promise.all(FILE_IDS.map(async (id) => [id, await readFile(FILES[id])] as const))
       const base = Object.fromEntries(entries) as Record<FileId, string>
       const draft = loadDraft()
       setTextDrafts(draft?.gameTexts ?? {})
@@ -163,9 +160,9 @@ export function App() {
 
   // Proposals published or discarded here never come back, even while GitHub's list catches up.
   const closed = useRef(new Set<number>())
-  const refreshProposals = useCallback(async (tok: string) => {
+  const refreshProposals = useCallback(async () => {
     try {
-      setProposals((await listProposals(tok)).filter((p) => !closed.current.has(p.number)))
+      setProposals((await listProposals()).filter((p) => !closed.current.has(p.number)))
       // A network hiccup earlier is over.
       setError((current) => (current.startsWith('Could not read the proposals') ? '' : current))
     } catch (e) {
@@ -174,11 +171,12 @@ export function App() {
   }, [])
 
   useEffect(() => {
-    if (!token) return
-    // Loading from the repository: the state is set when the answers arrive.
-    void load(token)
-    void refreshProposals(token)
-  }, [token, load, refreshProposals])
+    // The GitHub token and email session the Studio kept in this browser before 23 December 2026.
+    forgetOldSecrets()
+    // Loading from the repository (through the Studio's API): the state is set when the answers arrive.
+    void load()
+    void refreshProposals()
+  }, [load, refreshProposals])
 
   // Pictures and videos are not kept as a draft: warn before leaving with some not proposed.
   const unsentUploads = ws ? Object.keys(ws.uploads).length > 0 : false
@@ -191,12 +189,10 @@ export function App() {
 
   // While a proposal is being checked, look again every 20 seconds.
   useEffect(() => {
-    if (!token || !proposals?.some((p) => p.state === 'checking')) return
-    const timer = window.setInterval(() => void refreshProposals(token), 20_000)
+    if (!proposals?.some((p) => p.state === 'checking')) return
+    const timer = window.setInterval(() => void refreshProposals(), 20_000)
     return () => window.clearInterval(timer)
-  }, [token, proposals, refreshProposals])
-
-  if (!token) return <Connect onConnected={(tok) => setToken(tok)} />
+  }, [proposals, refreshProposals])
 
   const changed = ws ? [...changedFiles(ws), ...changedTexts(ws)] : []
   const uploads = ws ? Object.keys(ws.uploads).length : 0
@@ -240,16 +236,6 @@ export function App() {
             Proposals{pending ? ` (${pending})` : ''}
           </button>
         </nav>
-        <button
-          type="button"
-          className="ghost small"
-          onClick={() => {
-            saveToken(null)
-            setToken(null)
-          }}
-        >
-          Disconnect
-        </button>
         {/* Ends the Studio session (the key's cookie); through the base, so the hub sees it. */}
         <a className="ghost small" href={`${import.meta.env.BASE_URL}studio-logout`} title="Sign out of Trail Studio">
           Sign out
@@ -285,9 +271,9 @@ export function App() {
             ) : !ws ? (
               <p className="loading">Reading the game's tables…</p>
             ) : raceTab === 'motor' ? (
-              <MotorPanel token={token} ws={ws} setWs={setWs} />
+              <MotorPanel ws={ws} setWs={setWs} />
             ) : (
-              <RacesPanel token={token} ws={ws} setWs={setWs} selected={raceId} select={setRaceId} />
+              <RacesPanel ws={ws} setWs={setWs} selected={raceId} select={setRaceId} />
             )}
           </>
         ) : tab === 'runners' ? (
@@ -310,19 +296,19 @@ export function App() {
             {mediaTab === 'equipment' ? (
               <EquipmentPanel ws={ws} setWs={setWs} selected={itemId} select={setItemId} />
             ) : mediaTab === 'avatars' ? (
-              <AvatarsPanel token={token} ws={ws} setWs={setWs} />
+              <AvatarsPanel ws={ws} setWs={setWs} />
             ) : mediaTab === 'village' ? (
-              <MajorVillagePanel token={token} ws={ws} setWs={setWs} />
+              <MajorVillagePanel ws={ws} setWs={setWs} />
             ) : (
-              <BaseCampPanel key={mediaTab} token={token} ws={ws} setWs={setWs} scene={mediaTab === 'camp-exterior' ? 'exterior' : 'interior'} />
+              <BaseCampPanel key={mediaTab} ws={ws} setWs={setWs} scene={mediaTab === 'camp-exterior' ? 'exterior' : 'interior'} />
             )}
           </>
         ) : tab === 'coach' ? (
           <CoachPanel ws={ws} setWs={setWs} selected={momentId} select={setMomentId} />
         ) : tab === 'notifications' ? (
-          <NotificationsPanel token={token} ws={ws} setWs={setWs} addTexts={addTexts} setText={setText} drafts={textDrafts} />
+          <NotificationsPanel ws={ws} setWs={setWs} addTexts={addTexts} setText={setText} drafts={textDrafts} />
         ) : tab === 'texts' ? (
-          <TextsPanel token={token} ws={ws} addTexts={addTexts} setText={setText} drafts={textDrafts} />
+          <TextsPanel ws={ws} addTexts={addTexts} setText={setText} drafts={textDrafts} />
         ) : tab === 'balance' ? (
           <BalancePanel ws={ws} setWs={setWs} />
         ) : (
@@ -334,12 +320,11 @@ export function App() {
             }}
             unsent={ws ? hasChanges(ws) : false}
             onReview={() => setReviewing(true)}
-            token={token}
             proposals={proposals}
-            refresh={() => refreshProposals(token)}
+            refresh={() => refreshProposals()}
             reload={() => {
               forgetFolders()
-              return load(token)
+              return load()
             }}
           />
         )}
@@ -373,7 +358,6 @@ export function App() {
       {ws && reviewing && (
         <Review
           ws={ws}
-          token={token}
           pendingProposals={pending}
           onClose={() => setReviewing(false)}
           onCreated={(proposal) => {
@@ -389,63 +373,13 @@ export function App() {
   )
 }
 
-function Connect({ onConnected }: { onConnected(token: string): void }) {
-  const [value, setValue] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  async function connect() {
-    setBusy(true)
-    setError('')
-    try {
-      await checkToken(value.trim())
-      saveToken(value.trim())
-      onConnected(value.trim())
-    } catch (e) {
-      setError(`GitHub did not accept the token: ${(e as Error).message}`)
-    }
-    setBusy(false)
-  }
-  return (
-    <div className="connect">
-      <h1>
-        Trail <b>Studio</b>
-      </h1>
-      <p>To read and propose changes to the game, connect your GitHub account with a token (once in this browser).</p>
-      <ol>
-        <li>
-          Abre{' '}
-          <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">
-            GitHub → Fine-grained token
-          </a>
-          .
-        </li>
-        <li>
-          Name: <i>Trail Studio</i>. Repository access: <i>Only select repositories → TRAILGAME</i>.
-        </li>
-        <li>
-          Repository permissions: <i>Contents: Read and write</i>, <i>Pull requests: Read and write</i>, <i>Commit statuses: Read</i>.
-        </li>
-        <li>Generate the token, copy it and paste it here.</li>
-      </ol>
-      <label htmlFor="token">Token</label>
-      <input id="token" type="password" value={value} onChange={(e) => setValue(e.target.value)} placeholder="github_pat_…" />
-      {error && <p className="error">{error}</p>}
-      <button type="button" className="primary" disabled={!value.trim() || busy} onClick={connect}>
-        {busy ? 'Checking…' : 'Connect'}
-      </button>
-    </div>
-  )
-}
-
 function Review({
   ws,
-  token,
   pendingProposals,
   onClose,
   onCreated,
 }: {
   ws: Workspace
-  token: string
   pendingProposals: number
   onClose(): void
   onCreated(p: Proposal): void
@@ -490,7 +424,7 @@ function Review({
       'The game preview shows the changes; the server uses the published data until this proposal is published.',
     ]
     try {
-      onCreated(await createProposal(token, proposalFiles(ws, new Date()), title, lines.join('\n'), new Date(), proposalMedia(ws)))
+      onCreated(await createProposal(proposalFiles(ws, new Date()), title, lines.join('\n'), proposalMedia(ws)))
     } catch (e) {
       setError(`GitHub did not accept the proposal: ${(e as Error).message}`)
       setBusy(false)
@@ -608,7 +542,6 @@ function ProposalsPanel({
   onDone,
   unsent,
   onReview,
-  token,
   proposals,
   refresh,
   reload,
@@ -618,7 +551,6 @@ function ProposalsPanel({
   /** Changes or uploads not proposed yet. */
   unsent: boolean
   onReview(): void
-  token: string
   proposals: Proposal[] | null
   refresh(): Promise<void>
   reload(): Promise<void>
@@ -631,8 +563,8 @@ function ProposalsPanel({
     setBusy(p.number)
     setError('')
     try {
-      if (action === 'publish') await publishProposal(token, p)
-      else await discardProposal(token, p)
+      if (action === 'publish') await publishProposal(p)
+      else await discardProposal(p)
       onDone(p.number, action === 'publish' ? `«${p.title}» is published: the game updates in a few minutes.` : `«${p.title}» was discarded.`)
       await refresh()
       await reload()

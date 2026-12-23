@@ -619,7 +619,8 @@ export async function checkTickSecret(config: ServerConfig, secret: string | nul
  * with no copy of the key here. Publishable keys and user tokens are refused.
  */
 export async function checkStudioKey(config: ServerConfig, key: string | null): Promise<boolean> {
-  if (!key || key.length < 20 || key.startsWith('sb_publishable_')) return false
+  // The database refuses a publishable key or a user's token anyway (they never run as the service role).
+  if (!key || key.length < 20) return false
   const headers: Record<string, string> = { apikey: key, 'Content-Type': 'application/json' }
   // A legacy service_role JWT goes in Authorization too; a secret key (sb_secret_…) is enough as apikey.
   if (key.split('.').length === 3) headers.Authorization = `Bearer ${key}`

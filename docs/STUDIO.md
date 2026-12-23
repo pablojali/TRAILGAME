@@ -146,7 +146,7 @@ built from this repository (`studio/index.html`, code in `src/studio`). Its inte
   - **Decorado:** pine, rock, bush and grass, three of each (`decor/{kind}-{0..2}.png`).
   - A new picture deletes a `.webp` of the same name, which the engine would read first.
 - **Corredores** (14 November 2026): every runner in the game, the players' careers and the
-  ranking NPCs, read live from the database through `major-ops` (action `runners`, admins only,
+  ranking NPCs, read live from the database through `major-ops` (action `runners`, the Studio's server,
   same sign-in as Majors). Totals and average level, bars by level band, country and sex (players
   and NPCs apart), player names used more than once, and a table filtered by type, country and
   name, sorted by level, name, country or last activity. No email or account id reaches the browser.
@@ -262,16 +262,60 @@ Drafts are kept in the browser until they are proposed or discarded.
    - The game's site has the same `functions/` folder, but its `public/_routes.json` sends only
      `/studio-login` and `/studio-logout` there (without a key they answer 503); the game itself
      never runs the lock.
-4. **GitHub token.** In GitHub → Settings → Developer settings → Fine-grained tokens → Generate:
-   - Repository access: only `TRAILGAME`.
-   - Permissions: Contents (read and write, also for uploading pictures and videos), Pull requests (read and write), Commit statuses
-     (read), and Checks (read) if it is offered.
-   - Paste the token into the Studio the first time. It stays in that browser only, and
-     "Desconectar" removes it.
+4. **The server's variables (23 December 2026).** The Studio has no sign-in of its own besides
+   the key: the browser never holds a GitHub token or a Supabase session. Everything that needs a
+   secret goes through the Studio's API (below), which reads these variables of the Pages project
+   `trailgame-studio` (Settings → Variables and Secrets, Production; encrypt the secrets):
+
+   | Variable | Kind | Value |
+   |---|---|---|
+   | `STUDIO_KEY` | secret | the studio key, at least 24 characters (the hub's key) |
+   | `GITHUB_TOKEN` | secret | a fine-grained token, see below |
+   | `GITHUB_REPO` | text | `pablojali/TRAILGAME` |
+   | `GITHUB_BRANCH` | text | `main` |
+   | `SUPABASE_URL` | text | `https://zalyfrjfmsirvsrkdroy.supabase.co` |
+   | `SUPABASE_SECRET_KEY` | secret | Supabase → Project Settings → API Keys → a secret key (`sb_secret_…`) |
+
+   - Without `STUDIO_KEY` the whole site answers 503. Without the GitHub variables the
+     `github/*` routes answer 503, and without the Supabase ones the `supabase/*` routes do
+     (closed, never open). Redeploy after changing a variable.
+   - **The GitHub token:** GitHub → Settings → Developer settings → Fine-grained tokens → Generate.
+     Resource owner `pablojali`, repository access *Only select repositories* → `TRAILGAME`.
+     Repository permissions: Contents *Read and write* (tables, pictures and videos, the
+     `studio/…` branches and the merge), Pull requests *Read and write*, Checks *Read*, Commit
+     statuses *Read* (Metadata *Read* comes with them). Nothing else.
+
+## The Studio's API (23 December 2026)
+
+Pages Functions under `/api/studio/*` (`functions/api/studio/[[route]].ts`, code in
+`studio-server/api.ts`), relative to the base: `/trail/api/studio/...` through the hub. Every
+request checks the key's session again (401 without it) and the variables (503 without them).
+
+- `GET info`: whether GitHub and Supabase are configured.
+- `GET github/file?path=`, `github/raw?path=` (a picture or video, served sandboxed),
+  `github/folder?path=`.
+- `GET github/proposals`, `POST github/proposals` (one commit on a new `studio/YYYYMMDD-HHMMSS`
+  branch and its pull request into `GITHUB_BRANCH`), `POST github/proposals/publish`
+  (`{number, headSha}`: merges only a Studio branch into `GITHUB_BRANCH`, at the head the Studio
+  showed, then deletes the branch) and `POST github/proposals/discard` (`{number}`).
+- `POST supabase/major-ops`: the Majors' and Runners' administration. The server calls the Edge
+  Function `major-ops` with the secret key in `apikey` and `x-studio-key`; the function asks the
+  database (`studio_service_check`) whether that key is the service role, then acts as the
+  administration with no user (the actor columns stay empty).
+- `POST supabase/rpc/<name>`: only `studio_analytics`, `studio_analytics_player`,
+  `studio_analytics_exclude` and the `chat_admin_*` functions, with the secret key in `apikey`.
+  Since `supabase/migrations/20261223090000_studio_service_role.sql` only the service role may run
+  them (anon and authenticated lost execute).
+
+Tests: `src/studio/studioApi.test.ts` (fetch mocked: 401 without a session, 503 without variables,
+the server's keys sent to GitHub and Supabase, a non-Studio branch refused).
 
 ## Developing
 
-- `npm run dev:studio`: the Studio on a local server, at `/trail/` (the build's base).
+- `npm run dev:studio`: the Studio on a local server, at `/trail/` (the build's base). Vite has no
+  Pages Functions, so the API (tables, proposals, Majors, Analysis, Chat) does not answer there;
+  to try it, run `npm run build:studio` and
+  `npx wrangler pages dev dist-studio --binding STUDIO_KEY=... GITHUB_REPO=...` with the variables above.
 - `npm run build:studio`: builds it into `dist-studio`. `npm run build` builds both sites, so CI
   checks the Studio too.
 
@@ -280,9 +324,8 @@ Drafts are kept in the browser until they are proposed or discarded.
 The **Majors** tab (Races › Majors since 25 November 2026) manages the Sunday Majors in the database (not in the repository): no pull
 request, no code publish.
 
-- **Sign-in:** the owner's game account (the email linked in the game's Settings). Studio sends a
-  magic link that comes back to the Studio. The Edge Function `major-ops` checks that the account
-  is in `major_admins`; a non-admin sees their user id to pass on to Claude.
+- **Access:** the studio key, nothing else (23 December 2026). The Studio's server calls
+  `major-ops` with the project's secret key (see the Studio's API above).
 - **Events:**
   - create and edit drafts: name, description, up to three distances (races of the catalog: the
     first is the course; 2 December 2026), any date and a time in UTC, also shown in local time;
@@ -304,11 +347,6 @@ request, no code publish.
   decision window, the running phase per segment, participants per category, and the level bands.
   The bands are contiguous from level 1, with the last one open-ended. The configuration applies to
   Majors published from then on.
-- **One-time setup:**
-  - The Studio's address must be in Supabase → Authentication → URL Configuration → Redirect URLs
-    (`https://studio.deuxdrapeaux.eu/trail/**`). The magic link always comes back there, the hub's
-    host with the Studio's base, wherever the Studio was opened (this computer when developing).
-  - The owner's user id goes into `major_admins` (Claude adds it).
 - **Equipamiento › Imagen en el corredor** (14 November 2026): uploads the art an item wears on the
   runner. It must be a PNG on the runner's 1024 × 1536 transparent canvas, in its place; anything
   else is refused. It is saved in `assets/runner/accesories/{name}.png`, and the item's
@@ -332,14 +370,14 @@ request, no code publish.
 
 ## Chat (3 December 2026)
 
-The Chat tab (administrators only, signed in as for the Majors) reviews the messages runners reported
+The Chat tab (through the Studio's API, with the secret key) reviews the messages runners reported
 in the firepits and the Majors' rooms (keep, hide, or hide and ban the author from every chat), lists
 the banned runners (lift a ban), and edits the word filter. Its changes go straight to the database
 (no proposal). See `docs/CHAT.md`.
 
 ## Analysis (14 December 2026)
 
-The Analysis tab (administrators only, signed in as for the Majors) shows how the public game is
+The Analysis tab (through the Studio's API, with the secret key) shows how the public game is
 played. It refreshes every 30 seconds.
 
 - **What it shows:**
@@ -368,6 +406,7 @@ played. It refreshes every 30 seconds.
   Settings › Privacy › "Share play statistics" (kept on that device).
 
 **Access:** nobody reads the tables directly. Trail Studio reads them through `studio_analytics`,
-`studio_analytics_player` and `studio_analytics_exclude`, and the database checks the administrator.
+`studio_analytics_player` and `studio_analytics_exclude`, which only the service role (the Studio's
+server, with the secret key) may run.
 Migration: `supabase/migrations/20261214120000_analytics.sql`, tested by
 `supabase/tests/analytics.test.sql`.

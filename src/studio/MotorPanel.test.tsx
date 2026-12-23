@@ -6,7 +6,7 @@ import type { Workspace } from './model'
 import { parseDoc } from './csvDoc'
 
 vi.mock('./github', () => ({
-  listFolder: async (_token: string, path: string) =>
+  listFolder: async (path: string) =>
     path.endsWith('/runner/bodies')
       ? ['men_body_tone2_f1.webp'].map((name) => ({ name, path: `${path}/${name}`, url: `https://example.test/${name}` }))
       : [],
@@ -26,7 +26,6 @@ function Harness({ onWs }: { onWs(ws: Workspace): void }) {
   } as unknown as Workspace)
   return (
     <MotorPanel
-      token="t"
       ws={ws}
       setWs={(next) => {
         setWs(next)

@@ -9,15 +9,16 @@
 --    recognise Trail Studio's key without keeping a copy of it.
 -- 3. Only the service role may run the Studio's functions: anon and authenticated lose execute.
 
--- Whether this request runs as the service role (the secret key). Inside a SECURITY DEFINER function
--- current_user is the owner, so the request's role is read from PostgREST's settings.
+-- Whether this request runs as the service role (the secret key): the role in the request's claims,
+-- which PostgREST sets from the key. Inside a SECURITY DEFINER function current_user is the owner,
+-- so the claims are read, not current_user.
 create or replace function public.studio_is_service()
 returns boolean
 language sql
 stable
 set search_path = public
 as $$
-  select coalesce(auth.role(), '') = 'service_role' or coalesce(current_setting('role', true), '') = 'service_role'
+  select coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role', '') = 'service_role'
 $$;
 
 create or replace function public.studio_analytics_check()

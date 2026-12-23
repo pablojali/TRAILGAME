@@ -36,10 +36,10 @@ const TYPE_NAMES: Record<string, string> = {
  * goes to assets/ui/backgrounds/major-village.jpg; the places and sponsors to
  * src/data/major_village.json; sponsor logos to assets/ui/sponsors/.
  */
-export function MajorVillagePanel({ token, ws, setWs }: { token: string; ws: Workspace; setWs(ws: Workspace): void }) {
-  const backgrounds = useFolder(token, 'assets/ui/backgrounds')
-  const logos = useFolder(token, 'assets/ui/sponsors')
-  const zoneFiles = useFolder(token, 'assets/ui/village')
+export function MajorVillagePanel({ ws, setWs }: { ws: Workspace; setWs(ws: Workspace): void }) {
+  const backgrounds = useFolder('assets/ui/backgrounds')
+  const logos = useFolder('assets/ui/sponsors')
+  const zoneFiles = useFolder('assets/ui/village')
   const [zone, setZone] = useState<VillageZone>('expo')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')

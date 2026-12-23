@@ -1,72 +1,61 @@
-import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js'
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { apiUrl } from './github'
 
 /**
- * Trail Studio's own Supabase session (Sunday Major administration, owner decisions of 10
- * November 2026). The owner signs in with the game account's email (a magic link back to the
- * Studio). The admin rights are checked by the Edge Function `major-ops`, never here. Only the
- * public URL and publishable key are used: a secret key never reaches a browser.
+ * Trail Studio's administration (Sunday Majors, Analysis, Chat) since 23 December 2026 (owner
+ * request): no sign-in of its own. The Studio's server calls Supabase with the project's secret key
+ * (studio-server/supabase.ts); this browser only reaches the Studio's API, behind the studio key.
+ * The public URL and publishable key below serve the Majors' pictures and the one-time uploads
+ * `major-ops` signs: public by design (the game ships them too).
  */
 const URL_FALLBACK = 'https://zalyfrjfmsirvsrkdroy.supabase.co'
-// The project's publishable key: public by design (the game ships it too).
 const KEY_FALLBACK = 'sb_publishable_8F35wEJwbrsdHfZWVud-Ew_L7Lvk-NL'
 
 let client: SupabaseClient | null = null
 
-export function majorClient(): SupabaseClient {
+/** Storage only: no session, nothing kept in this browser. */
+function storageClient(): SupabaseClient {
   client ??= createClient(import.meta.env.VITE_SUPABASE_URL || URL_FALLBACK, import.meta.env.VITE_SUPABASE_ANON_KEY || KEY_FALLBACK, {
-    auth: { storageKey: 'trailgame.studio.supabase', persistSession: true, detectSessionInUrl: true },
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   })
   return client
 }
 
-export async function currentSession(): Promise<Session | null> {
-  return (await majorClient().auth.getSession()).data.session
-}
-
-/** The studios hub's address (22 December 2026): Trail Studio is opened there, under its base. */
-export const HUB_ORIGIN = 'https://studio.deuxdrapeaux.eu'
-
-/**
- * Where a magic link returns: the hub's host with the Studio's base (/trail/), whatever address
- * the Studio was opened at (trailgame-studio.pages.dev is not in Supabase's Redirect URLs). On this
- * computer while developing, this local server with the base.
- */
-export function magicLinkTarget(
-  location: Pick<Location, 'hostname' | 'origin'> = window.location,
-  base = import.meta.env.BASE_URL,
-): string {
-  const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1'
-  return `${local ? location.origin : HUB_ORIGIN}${base}`
-}
-
-export async function sendMagicLink(email: string): Promise<string | null> {
-  const { error } = await majorClient().auth.signInWithOtp({
-    email,
-    options: { shouldCreateUser: false, emailRedirectTo: magicLinkTarget() },
-  })
-  return error ? error.message : null
-}
-
-export async function signOut(): Promise<void> {
-  await majorClient().auth.signOut()
-}
-
 export type MajorCall = { ok: true; [key: string]: unknown } | { ok: false; error: string }
 
-/** One request to `major-ops`; the session's token goes with it. */
+/** One request to `major-ops`, through the Studio's server (which adds the secret key). */
 export async function majorOps(body: Record<string, unknown>): Promise<MajorCall> {
-  const { data, error } = await majorClient().functions.invoke('major-ops', { body })
-  if (!error) return data as MajorCall
-  // An error status still carries the server's answer.
-  const response = (error as { context?: Response }).context
-  if (response && typeof response.json === 'function') {
-    try {
-      return (await response.json()) as MajorCall
-    } catch {
-      // Not JSON.
-    }
+  try {
+    const response = await fetch(apiUrl('supabase/major-ops'), {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+    const answer = (await response.json().catch(() => null)) as MajorCall | { error?: string } | null
+    if (answer && 'ok' in answer) return answer
+    return { ok: false, error: response.status === 401 ? 'not-signed-in' : response.status === 503 ? 'not-configured' : 'network' }
+  } catch {
+    return { ok: false, error: 'network' }
   }
-  return { ok: false, error: 'network' }
+}
+
+/** One of the Studio's database functions (studio_analytics*, chat_admin_*), through the server. */
+export async function studioRpc<T>(name: string, args?: Record<string, unknown>): Promise<{ data: T | null; error: string }> {
+  try {
+    const response = await fetch(apiUrl(`supabase/rpc/${name}`), {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(args ?? {}),
+    })
+    const body: unknown = await response.json().catch(() => null)
+    if (response.ok) return { data: body as T, error: '' }
+    const message = (body as { message?: string; error?: string } | null)?.message ?? (body as { error?: string } | null)?.error
+    return { data: null, error: message ?? `status ${String(response.status)}` }
+  } catch {
+    return { data: null, error: 'network' }
+  }
 }
 
 /** "Sun, 15 Nov 2026, 18:00 UTC · Sun 15:00 local time". */
@@ -89,11 +78,11 @@ const MEDIA_BUCKET = 'major-media'
 
 /** The public address of a Major's banner or clip. */
 export function mediaUrl(path: string): string {
-  return majorClient().storage.from(MEDIA_BUCKET).getPublicUrl(path).data.publicUrl
+  return storageClient().storage.from(MEDIA_BUCKET).getPublicUrl(path).data.publicUrl
 }
 
 /** Uploads a file with a one-time token from `major-ops` (the admin check happened there). */
 export async function uploadMedia(path: string, token: string, file: Blob, contentType: string): Promise<string | null> {
-  const { error } = await majorClient().storage.from(MEDIA_BUCKET).uploadToSignedUrl(path, token, file, { contentType })
+  const { error } = await storageClient().storage.from(MEDIA_BUCKET).uploadToSignedUrl(path, token, file, { contentType })
   return error ? error.message : null
 }

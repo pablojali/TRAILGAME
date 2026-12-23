@@ -4,16 +4,16 @@ import { clipPath, isMp4, LARGE_VIDEO_BYTES, MAX_VIDEO_BYTES, megabytes, photoJp
 import { asUpload, folders, withUploads } from './uploads'
 import type { Workspace } from './model'
 
-function useFolder(token: string, path: string): RepoFile[] | null {
+function useFolder(path: string): RepoFile[] | null {
   const [files, setFiles] = useState<{ path: string; files: RepoFile[] } | null>(null)
   useEffect(() => {
     let live = true
-    if (!folders().has(path)) folders().set(path, listFolder(token, path).catch(() => []))
+    if (!folders().has(path)) folders().set(path, listFolder(path).catch(() => []))
     void folders().get(path)!.then((list) => live && setFiles({ path, files: list }))
     return () => {
       live = false
     }
-  }, [token, path])
+  }, [path])
   return files?.path === path ? files.files : null
 }
 
@@ -36,9 +36,9 @@ export function Picker({ accept, label, onFile, disabled }: { accept: string; la
 }
 
 /** A race's photo and its clips, one per segment. */
-export function RaceMedia({ token, ws, setWs, raceId, segments }: { token: string; ws: Workspace; setWs(ws: Workspace): void; raceId: string; segments: number }) {
-  const photos = useFolder(token, 'assets/ui/races')
-  const clips = useFolder(token, `assets/race/clips/${raceId}`)
+export function RaceMedia({ ws, setWs, raceId, segments }: { ws: Workspace; setWs(ws: Workspace): void; raceId: string; segments: number }) {
+  const photos = useFolder('assets/ui/races')
+  const clips = useFolder(`assets/race/clips/${raceId}`)
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState('')
   const photoPending = ws.uploads[racePhotoPath(raceId)]

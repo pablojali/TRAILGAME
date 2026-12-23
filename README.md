@@ -107,7 +107,7 @@ it (needs Pillow): `python3 scripts/prepare_avatar_art.py`. It writes the game l
 ## Trail Studio
 
 The designer edits races, equipment, the coach's moments, the game's texts and the balance tables, and uploads photos, clips and shop pictures, in **Trail Studio** (`studio.deuxdrapeaux.eu/trail/`, through the studios hub, locked with the studio key). It is a
-separate site that proposes changes as pull requests; see `docs/STUDIO.md`.
+separate site that proposes changes as pull requests; see `docs/STUDIO.md`. Its secrets live only in the Cloudflare Pages project `trailgame-studio` (`STUDIO_KEY`, `GITHUB_TOKEN`, `GITHUB_REPO`, `GITHUB_BRANCH`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`); the browser never sees them.
 
 ## Trail Coach artwork
 

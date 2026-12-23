@@ -1,4 +1,5 @@
-import { consumableKinds, getEquipmentItem, isConsumable } from '../domain/equipment/items'
+import { getLevel } from '../domain/athlete/levels'
+import { consumableKinds, getEquipmentItem, isConsumable, type EquipmentItem } from '../domain/equipment/items'
 import type { GameState } from './gameState'
 import { WEAR, wearOn, wears, type WearConfig } from '../domain/equipment/wear'
 import { resetWear, usedOf } from './wear'
@@ -20,6 +21,18 @@ export type BuyError =
   | 'price-changed'
   /** The item has no price. */
   | 'not-for-sale'
+  /** The item's level is above the player's (owner request, 23 December 2026). */
+  | 'level-locked'
+
+/**
+ * The player's level an item needs before it can be bought (owner request, 23 December 2026): the
+ * item's level in the equipment table. Null when it is unlocked (or has no level). An item already
+ * owned can always be replaced.
+ */
+export function lockedUntil(state: Pick<GameState, 'athlete'>, item: EquipmentItem): number | null {
+  if (!item.level) return null
+  return getLevel(state.athlete.xp) < item.level ? item.level : null
+}
 
 /**
  * Puts an owned item on, replacing the item in the same slot, or takes it off. Cosmetic for now:
@@ -68,6 +81,7 @@ export function buyItem(
   const replacement = owned && wearOn(wear) && wears(item) && usedOf(state, itemId) > 0
   if (!consumable && owned && !replacement) return { ok: false, error: 'already-owned' }
   if (item.price === null) return { ok: false, error: 'not-for-sale' }
+  if (!owned && lockedUntil(state, item) !== null) return { ok: false, error: 'level-locked' }
   if (item.price !== confirmedPrice) return { ok: false, error: 'price-changed' }
   if (item.price > state.coins) return { ok: false, error: 'insufficient-coins' }
   if (consumable) {

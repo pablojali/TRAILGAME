@@ -1,7 +1,10 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { newGame } from '../../test/gameFixtures'
+import { newGame as freshGame, unlocked } from '../../test/gameFixtures'
+
+// Every item unlocked by level; the lock has its own test below.
+const newGame = () => unlocked(freshGame())
 import { readSave, renderApp, seedCareer, settled } from '../../test/renderApp'
 
 function layers(name: RegExp) {
@@ -33,6 +36,17 @@ describe('Equipment', () => {
     expect(screen.queryByText('Balance')).not.toBeInTheDocument()
   })
 
+  it('keeps an item above the runner\'s level locked: no Buy, and the level that unlocks it (23 December 2026)', async () => {
+    const user = userEvent.setup()
+    seedCareer({ ...freshGame(), coins: 500 })
+    await renderApp('/equipment')
+    await user.click(screen.getByRole('button', { name: /^Shoes: empty/ }))
+    await user.click(screen.getByRole('button', { name: 'Technical trail shoes · Lvl 2, 70 coins, Locked until level 2' }))
+    expect(screen.getByRole('note')).toHaveTextContent('Unlocks at level 2.')
+    expect(screen.queryByRole('button', { name: /^Buy/ })).not.toBeInTheDocument()
+    expect(readSave()!.state.coins).toBe(500)
+  })
+
   it('opens the cards of a slot, then a card, and equips and takes it off, saving each change', async () => {
     const user = userEvent.setup()
     seedCareer()
@@ -45,8 +59,9 @@ describe('Equipment', () => {
     expect(cards.map((c) => c.getAttribute('aria-label'))).toEqual([
       'Starter shoes, 20 coins, Owned',
       'Trail shoes · Lvl 1, 35 coins, Need 10 coins more',
-      'Technical trail shoes · Lvl 2, 70 coins, Need 45 coins more',
-      'Light trail shoes · Lvl 2, 70 coins, Need 45 coins more',
+      // Above the runner's level: locked until they reach it (owner request, 23 December 2026).
+      'Technical trail shoes · Lvl 2, 70 coins, Locked until level 2',
+      'Light trail shoes · Lvl 2, 70 coins, Locked until level 2',
     ])
     await user.click(cards[0]!)
     expect(screen.getByRole('heading', { level: 2, name: 'Starter shoes' })).toHaveFocus()

@@ -6,7 +6,7 @@ import { createLocalStorageGameRepository, SAVE_KEY } from '../../repositories/g
 import type { CareerOpsCall } from '../../repositories/supabase/careerOpsClient'
 import { handleCareerOp, type CareerOpsStore, type CareerRecord } from '../../server/careerOps'
 import { enterRace } from '../../game-engine/races'
-import { newGame, onSunday, T0, TEST_IDENTITY, withAthlete } from '../../test/gameFixtures'
+import { newGame, onSunday, T0, TEST_IDENTITY, unlocked, withAthlete } from '../../test/gameFixtures'
 import { GameProvider } from './GameProvider'
 import { useGame, type GameContextValue } from './gameContext'
 
@@ -254,8 +254,9 @@ describe('server-authoritative training (client and server together)', () => {
   })
 
   it('buys and equips on the server; offline nothing is bought or charged', async () => {
-    const w = world({ ...newGame(), coins: 100 })
-    seedLocal({ ...newGame(), coins: 100 })
+    // Every item unlocked by level (owner request, 23 December 2026).
+    const w = world({ ...unlocked(newGame()), coins: 100 })
+    seedLocal({ ...unlocked(newGame()), coins: 100 })
     const view = renderGame(w)
     await ready(view, w)
     w.network.down = true

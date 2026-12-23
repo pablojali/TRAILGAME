@@ -3,7 +3,7 @@ import { getEarnedAttributePoints } from '../domain/athlete/levels'
 import { getRaceEffect } from '../domain/equipment/items'
 import { getRace } from '../domain/races/races'
 import { SESSION_TYPES } from '../domain/training/sessions'
-import { execute, newGame, onSunday, T0, withAthlete, withEntry, withSession } from '../test/gameFixtures'
+import { execute, newGame, onSunday, T0, unlocked, withAthlete, withEntry, withSession } from '../test/gameFixtures'
 import { buyItem, setItemEquipped } from './equipment'
 import type { GameState } from './gameState'
 import { raceCurrentDay } from './races'
@@ -11,12 +11,15 @@ import { simulateRace } from './raceSimulation'
 
 /** A career that owns every item, with the given items equipped. */
 function geared(equipped: string[]): GameState {
-  let state: GameState = { ...withAthlete(newGame(), { fitness: 60, fatigue: 20 }), coins: 1000 }
+  const start: GameState = { ...withAthlete(newGame(), { fitness: 60, fatigue: 20 }), coins: 1000 }
+  // Bought at the top level (every item unlocked), then back to the starting level.
+  let state = unlocked(start)
   for (const [id, price] of [['trail-shoes', 70], ['hydration-backpack', 30], ['poles', 25]] as const) {
     const r = buyItem(state, id, price)
     if (!r.ok) throw new Error(r.error)
     state = r.state
   }
+  state = { ...state, athlete: start.athlete }
   for (const id of equipped) {
     const r = setItemEquipped(state, id, true)
     if (!r.ok) throw new Error(r.error)

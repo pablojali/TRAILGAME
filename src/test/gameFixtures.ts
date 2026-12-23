@@ -1,3 +1,4 @@
+import { LEVEL_THRESHOLDS } from '../domain/athlete/levels'
 import type { ProfileId } from '../domain/athlete/athlete'
 import { getLevel } from '../domain/athlete/levels'
 import type { SessionType } from '../domain/training/sessions'
@@ -75,4 +76,12 @@ export function withEntry(state: GameState, raceId: string, enteredAt = T0): { s
     status: 'pending',
   }
   return { state: { ...state, raceEntries: [...state.raceEntries, entry] }, entry }
+}
+
+/**
+ * At the top level, so every item in the shop is unlocked (equipment levels, owner request 23
+ * December 2026): for tests about buying, not about the lock.
+ */
+export function unlocked(state: GameState): GameState {
+  return withAthlete(state, { xp: LEVEL_THRESHOLDS[LEVEL_THRESHOLDS.length - 1]!.minXp })
 }

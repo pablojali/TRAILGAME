@@ -23,5 +23,8 @@
   "cloud.error": "Cloud-Speicher nicht verfügbar; auf diesem Gerät gespeichert",
   "settings.privacy": "Datenschutz",
   "settings.shareStats": "Spielstatistiken teilen",
-  "settings.shareStatsHint": "Wie oft und wie lange du spielst, verknüpft mit deinem Läufer, um das Spiel zu verbessern."
+  "settings.shareStatsHint": "Wie oft und wie lange du spielst, verknüpft mit deinem Läufer, um das Spiel zu verbessern.",
+  "settings.adPrivacy": "Werbe-Datenschutz",
+  "settings.adPrivacyHint": "Wähle, ob die Videos, die du für Belohnungen ansiehst, personalisiert sein dürfen.",
+  "settings.adPrivacyOpen": "Werbe-Datenschutzeinstellungen"
 }

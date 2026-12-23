@@ -1,18 +1,31 @@
-import { AdMob, RewardAdPluginEvents } from '@capacitor-community/admob'
+import { AdMob, AdmobConsentStatus, RewardAdPluginEvents } from '@capacitor-community/admob'
 import { Capacitor, type PluginListenerHandle } from '@capacitor/core'
+import { AppUpdate } from '../appUpdate'
 import type { AdShowResult, RewardedAdProvider } from './ads'
 
 /**
- * The rewarded-ad unit (owner decision, 16 December 2026: AdMob). Google's sample unit, which only
- * shows test ads, until the owner's AdMob account gives the real one: then replace it here (no new
- * APK needed) and the app id in android/app/src/main/AndroidManifest.xml (a new APK).
+ * The owner's AdMob rewarded-ad unit (23 December 2026). Its app id is in
+ * android/app/src/main/AndroidManifest.xml, from shell 10. An app on an older shell still carries
+ * Google's sample app id, which only works with Google's sample unit (test ads), so those keep it.
  */
-export const ADMOB_REWARDED_UNIT = 'ca-app-pub-3940256099942544/5224354917'
-const TESTING = ADMOB_REWARDED_UNIT.startsWith('ca-app-pub-3940256099942544/')
+export const ADMOB_REWARDED_UNIT = 'ca-app-pub-2549809014980372/7686044473'
+/** Google's sample rewarded unit: test ads only. */
+export const ADMOB_TEST_UNIT = 'ca-app-pub-3940256099942544/5224354917'
+/** The first shell whose manifest carries the owner's AdMob app id. */
+export const ADMOB_REAL_SHELL = 10
 
 /** True inside the Android app when it carries AdMob (shell 3 or later). */
 export function admobAvailable(): boolean {
   return Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('AdMob')
+}
+
+/** The app's shell, or 0 when it cannot say. */
+async function appShell(): Promise<number> {
+  try {
+    return (await AppUpdate.info()).shell
+  } catch {
+    return 0
+  }
 }
 
 /** AdMob drops a loaded ad after an hour; one older than this is loaded again before showing. */
@@ -22,6 +35,13 @@ const FIRST_LOAD_DELAY_MS = 4000
 
 /** What the provider talks to: the AdMob plugin, replaceable in tests. */
 export interface AdmobApi {
+  /** The app's shell version (AppUpdatePlugin.SHELL). */
+  shell(): Promise<number>
+  /**
+   * Google's consent (UMP, required in the EU/UK): asks once where needed, and says whether ads may
+   * be requested. ask: false only checks, without showing the form.
+   */
+  consent(ask: boolean): Promise<boolean>
   initialize(options: { initializeForTesting: boolean }): Promise<void>
   prepareRewardVideoAd(options: { adId: string; isTesting: boolean }): Promise<unknown>
   showRewardVideoAd(): Promise<unknown>
@@ -29,6 +49,12 @@ export interface AdmobApi {
 }
 
 const pluginApi: AdmobApi = {
+  shell: appShell,
+  async consent(ask) {
+    let info = await AdMob.requestConsentInfo()
+    if (ask && info.status === AdmobConsentStatus.REQUIRED && info.isConsentFormAvailable) info = await AdMob.showConsentForm()
+    return info.canRequestAds
+  },
   initialize: (options) => AdMob.initialize(options),
   prepareRewardVideoAd: (options) => AdMob.prepareRewardVideoAd(options),
   showRewardVideoAd: () => AdMob.showRewardVideoAd(),
@@ -52,20 +78,36 @@ export function admobAdProvider(
   api: AdmobApi = pluginApi,
   { now = () => Date.now(), preloadAfterMs = FIRST_LOAD_DELAY_MS }: { now?: () => number; preloadAfterMs?: number | null } = {},
 ): RewardedAdProvider {
-  let ready: Promise<void> | null = null
+  /** The unit for this app: the owner's from shell 10, Google's test unit before. */
+  let ready: Promise<{ unit: string; testing: boolean }> | null = null
   /** The ad being loaded or loaded, and when its load started. */
   let loaded: { promise: Promise<boolean>; at: number } | null = null
 
-  const init = () => (ready ??= api.initialize({ initializeForTesting: TESTING }).catch((error: unknown) => {
-    ready = null
-    throw error
-  }))
+  const init = () =>
+    (ready ??= api
+      .shell()
+      .then(async (shell) => {
+        const testing = shell < ADMOB_REAL_SHELL
+        await api.initialize({ initializeForTesting: testing })
+        return { unit: testing ? ADMOB_TEST_UNIT : ADMOB_REWARDED_UNIT, testing }
+      })
+      .catch((error: unknown) => {
+        ready = null
+        throw error
+      }))
 
-  /** Loads the next ad unless one is loading or loaded and still fresh. True when it loaded. */
-  function preload(): Promise<boolean> {
+  /**
+   * Loads the next ad unless one is loading or loaded and still fresh. True when it loaded. Ahead of
+   * a tap (ask: false) nothing is loaded while the player still has to answer Google's consent
+   * question: the question is only shown when they ask for a video.
+   */
+  function preload(ask = false): Promise<boolean> {
     if (loaded && now() - loaded.at < AD_FRESH_MS) return loaded.promise
     const promise = init()
-      .then(() => api.prepareRewardVideoAd({ adId: ADMOB_REWARDED_UNIT, isTesting: TESTING }))
+      .then(async (setup) => {
+        if (!setup.testing && !(await api.consent(ask))) throw new Error('no consent')
+        await api.prepareRewardVideoAd({ adId: setup.unit, isTesting: setup.testing })
+      })
       .then(() => true)
       .catch(() => {
         loaded = null
@@ -82,7 +124,7 @@ export function admobAdProvider(
     async show(): Promise<AdShowResult> {
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return { completed: false, reason: 'offline' }
       // The ad loaded ahead, or a fresh load if that one failed or expired.
-      if (!(await preload()) && !(await preload())) return { completed: false, reason: 'unavailable' }
+      if (!(await preload(true)) && !(await preload(true))) return { completed: false, reason: 'unavailable' }
       loaded = null
       const handles: PluginListenerHandle[] = []
       try {
@@ -107,4 +149,23 @@ export function admobAdProvider(
       }
     },
   }
+}
+
+/**
+ * Google requires a way to change the ad consent where it applies (EU/UK): Settings shows "Ad
+ * privacy" then. True when the app should offer it.
+ */
+export async function adPrivacyOptionsNeeded(): Promise<boolean> {
+  if (!admobAvailable() || (await appShell()) < ADMOB_REAL_SHELL) return false
+  try {
+    const info = await AdMob.requestConsentInfo()
+    return String(info.privacyOptionsRequirementStatus) === 'REQUIRED'
+  } catch {
+    return false
+  }
+}
+
+/** Opens Google's ad privacy form. */
+export async function showAdPrivacyOptions(): Promise<void> {
+  await AdMob.showPrivacyOptionsForm()
 }

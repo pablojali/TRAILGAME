@@ -23,5 +23,8 @@
   "cloud.error": "Guardado en la nube no disponible; guardado en este dispositivo",
   "settings.privacy": "Privacidad",
   "settings.shareStats": "Compartir estadísticas de juego",
-  "settings.shareStatsHint": "Cuántas veces y cuánto tiempo juegas, ligado a tu corredor, para mejorar el juego."
+  "settings.shareStatsHint": "Cuántas veces y cuánto tiempo juegas, ligado a tu corredor, para mejorar el juego.",
+  "settings.adPrivacy": "Privacidad de anuncios",
+  "settings.adPrivacyHint": "Elige si los vídeos que ves para ganar premios pueden ser personalizados.",
+  "settings.adPrivacyOpen": "Ajustes de privacidad de anuncios"
 }

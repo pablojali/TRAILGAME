@@ -111,10 +111,17 @@ daily limit.
   the app loads one ad a few seconds after it opens and the next one right after each ad, so
   "Watch a video" usually shows it at once. A loaded ad older than 50 minutes is loaded again
   (AdMob drops them after an hour). Web code only (`src/app/game/admobProvider.ts`): no new APK.
-- **Test ads for now:** the app id (`AndroidManifest.xml`) and the rewarded unit
-  (`src/app/game/admobProvider.ts`) are Google's sample ids, which only show test ads. With the owner's
-  AdMob account: put the real app id in the manifest (a new APK: raise the shell) and the real unit id
-  in `admobProvider.ts` (no new APK).
+- **The owner's AdMob account** (23 December 2026): app id `ca-app-pub-2549809014980372~6759975613`
+  in `AndroidManifest.xml` (shell 10), rewarded unit `ca-app-pub-2549809014980372/7686044473` in
+  `src/app/game/admobProvider.ts`. Apps on shell 9 or older carry Google's sample app id, so they
+  keep Google's test unit (test ads) until they update. The app is added to AdMob unlinked: once it is
+  in production on Google Play, link it in AdMob › App settings › Link to a store (the ids stay).
+- **Consent (EU/UK):** Google's consent form (UMP), set up in AdMob › Privacy & messaging › GDPR. It
+  is asked the first time the player taps "Watch a video"; no ad is loaded ahead before it is
+  answered. Settings shows "Ad privacy" to change the answer where Google requires it.
+- **app-ads.txt:** served at the root of the developer website on the Play listing, with the line
+  AdMob gives (`google.com, pub-2549809014980372, DIRECT, f08c47fec0942fa0`).
+- **Testing:** never tap your own real ads; add your phone in AdMob › Settings › Test devices.
 - **The server decides:** `ad-start` with the race's entry id, then `ad-claim` once the ad has lasted
   its minimum; the bonus is kept on the result (`adBonus`) so it is given once. A modified client can
   still claim without watching: AdMob's server-side verification (its signed callback to the server)

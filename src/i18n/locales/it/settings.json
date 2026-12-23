@@ -23,5 +23,8 @@
   "cloud.error": "Salvataggio online non disponibile; salvato su questo dispositivo",
   "settings.privacy": "Privacy",
   "settings.shareStats": "Condividi le statistiche di gioco",
-  "settings.shareStatsHint": "Quante volte e quanto a lungo giochi, legato al tuo corridore, per migliorare il gioco."
+  "settings.shareStatsHint": "Quante volte e quanto a lungo giochi, legato al tuo corridore, per migliorare il gioco.",
+  "settings.adPrivacy": "Privacy degli annunci",
+  "settings.adPrivacyHint": "Scegli se i video che guardi per i premi possono essere personalizzati.",
+  "settings.adPrivacyOpen": "Impostazioni privacy annunci"
 }

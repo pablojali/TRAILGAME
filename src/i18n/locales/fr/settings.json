@@ -23,5 +23,8 @@
   "cloud.error": "Sauvegarde en ligne indisponible ; enregistré sur cet appareil",
   "settings.privacy": "Confidentialité",
   "settings.shareStats": "Partager les statistiques de jeu",
-  "settings.shareStatsHint": "Combien de fois et combien de temps tu joues, lié à ton coureur, pour améliorer le jeu."
+  "settings.shareStatsHint": "Combien de fois et combien de temps tu joues, lié à ton coureur, pour améliorer le jeu.",
+  "settings.adPrivacy": "Confidentialité des pubs",
+  "settings.adPrivacyHint": "Choisis si les vidéos que tu regardes pour des récompenses peuvent être personnalisées.",
+  "settings.adPrivacyOpen": "Paramètres de confidentialité des pubs"
 }

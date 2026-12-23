@@ -24,11 +24,11 @@
 
         </activity>
 
-        <!-- AdMob (owner decision, 16 December 2026): Google's sample app id, which only shows test
-             ads, until the owner's AdMob account gives the real one (see src/app/game/admobProvider.ts). -->
+        <!-- AdMob: the owner's app id (23 December 2026, shell 10). The rewarded unit is in
+             src/app/game/admobProvider.ts; apps on older shells keep Google's test ads. -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713" />
+            android:value="ca-app-pub-2549809014980372~6759975613" />
 
         <!-- Google Play Games sign-in (PlayGamesPlugin): the project id lives in res/values/play_games.xml. -->
         <meta-data

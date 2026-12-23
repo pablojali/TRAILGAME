@@ -23,5 +23,8 @@
   "cloud.error": "雲端存檔無法使用；已儲存在此裝置",
   "settings.privacy": "隱私",
   "settings.shareStats": "分享遊玩統計",
-  "settings.shareStatsHint": "你遊玩的頻率和時間長度，與你的跑者連結，幫助我們改進遊戲。"
+  "settings.shareStatsHint": "你遊玩的頻率和時間長度，與你的跑者連結，幫助我們改進遊戲。",
+  "settings.adPrivacy": "廣告隱私",
+  "settings.adPrivacyHint": "選擇你為了獎勵而觀看的影片是否可以個人化。",
+  "settings.adPrivacyOpen": "廣告隱私設定"
 }

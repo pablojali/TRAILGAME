@@ -10,6 +10,7 @@ import { CLOUD_STATUS_TEXT } from '../../app/cloud/cloudText'
 import { AccountCard } from './AccountCard'
 import { setSharingStats, useSharingStats } from '../../app/playStats'
 import styles from './SettingsScreen.module.css'
+import { adPrivacyOptionsNeeded, showAdPrivacyOptions } from '../../app/game/admobProvider'
 
 /**
  * Settings, behind the top bar's icon: the account (Phase 2B, when Supabase is configured) and the
@@ -25,6 +26,7 @@ export function SettingsScreen({ accountService = getAccountService() }: { accou
         {accountService && <AccountCard service={accountService} />}
         <CloudSaveCard />
         {accountService && <PrivacyCard />}
+        <AdPrivacyCard />
         <ResetDemo />
       </ScrollPanel>
     </Screen>
@@ -84,6 +86,33 @@ function PrivacyCard() {
         {t('settings.shareStats')}
       </label>
       <p className={styles.muted}>{t('settings.shareStatsHint')}</p>
+    </Card>
+  )
+}
+
+/**
+ * Ad privacy (Google's consent rules, 23 December 2026): where they apply (EU/UK), the player can
+ * change their answer about personalised ads. Only in the Android app with real ads.
+ */
+function AdPrivacyCard() {
+  const [needed, setNeeded] = useState(false)
+  const { t } = useI18n()
+  useEffect(() => {
+    let live = true
+    void adPrivacyOptionsNeeded().then((value) => live && setNeeded(value))
+    return () => {
+      live = false
+    }
+  }, [])
+  if (!needed) return null
+  return (
+    <Card title={t('settings.adPrivacy')}>
+      <p className={styles.muted}>{t('settings.adPrivacyHint')}</p>
+      <div className={styles.actions}>
+        <button type="button" className={`${button.button} ${button.secondary}`} onClick={() => void showAdPrivacyOptions().catch(() => {})}>
+          {t('settings.adPrivacyOpen')}
+        </button>
+      </div>
     </Card>
   )
 }

@@ -147,11 +147,19 @@
   gap: var(--space-2);
   padding: var(--space-2) var(--space-1);
   border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  /* Shaded rows, so names read over the busy photo on a tablet (tester report, 23 December 2026). */
+  background: rgb(10 12 14 / 0.74);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.8);
 }
 
-.rowMe {
+.row:nth-child(even) {
+  background: rgb(10 12 14 / 0.6);
+}
+
+.row.rowMe {
   border-radius: var(--radius-md);
-  background: rgb(240 124 42 / 0.15);
+  background: rgb(240 124 42 / 0.42);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 .rank {
@@ -178,7 +186,7 @@
 }
 
 .meta {
-  color: var(--text-muted);
+  color: rgb(255 255 255 / 0.78);
   font-size: var(--font-size-xs);
 }
 

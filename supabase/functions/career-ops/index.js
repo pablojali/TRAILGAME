@@ -681,7 +681,7 @@ var wear_bands_default = "# Shoe durability bands (owner decision, 22 November 2
 var wear_km_default = "# Equipment wear (owner decision, 22 November 2026): the km each training session wears the equipped gear by.\n# Races wear it by their own distance. Starting proposal, for the owner to change. Every session type has one row.\nsession,km\neasy-run,8\nintervals,6\nhills,6\nlong-run,18\ntrail-technique,4\nstrength,0\nrest,0\n";
 
 // raw:src/data/economy.csv
-var economy_default = "# Economy (owner decision, 16 November 2026). One row per value.\n# coins_per_premium: credits (coins) a player pays for 1 Premium Coin. The exchange goes one way only, coins to Premium.\n# wear_speed: multiplies the wear of every item with a life_km (equipment.csv). 1 = as in the table, above 1 wears faster, 0 = wear off (owner decision, 22 November 2026).\n# ad_reward_coins: coins a rewarded ad gives a runner who cannot race and cannot afford the cheapest shoes. ad_rewards_per_day: most coin-granting ads per real day (UTC); more ads can be watched but give no coins (owner decision D11, 22 November 2026).\n# race_ad_bonus_pct: after an NPC race, a rewarded ad adds this percent of the race's coins and XP, once per race, within a day (owner request, 16 December 2026). 0 = off.\n# daily_xp, daily_coins: what opening the game gives, once per real day (UTC). daily_ad_coins: the coins a rewarded ad adds to it, once per day (owner request, 23 December 2026). 0 = none.\nkey,value\ncoins_per_premium,100\nwear_speed,1\nad_reward_coins,20\nad_rewards_per_day,2\nrace_ad_bonus_pct,50\ndaily_xp,10\ndaily_coins,20\ndaily_ad_coins,30\n";
+var economy_default = "# Economy (owner decision, 16 November 2026). One row per value.\n# coins_per_premium: credits (coins) a player pays for 1 Premium Coin. The exchange goes one way only, coins to Premium.\n# wear_speed: multiplies the wear of every item with a life_km (equipment.csv). 1 = as in the table, above 1 wears faster, 0 = wear off (owner decision, 22 November 2026).\n# ad_reward_coins: coins a rewarded ad gives a runner who cannot race and cannot afford the cheapest shoes. ad_rewards_per_day: most coin-granting ads per real day (UTC); more ads can be watched but give no coins (owner decision D11, 22 November 2026).\n# race_ad_bonus_pct: after an NPC race, a rewarded ad adds this percent of the race's coins and XP, once per race, within a day (owner request, 16 December 2026). 0 = off.\n# daily_xp, daily_coins: what opening the game gives, once per real day (UTC). daily_ad_coins, daily_ad_xp: the coins and XP a rewarded ad adds to it, once per day (owner request, 23 December 2026). 0 = none.\nkey,value\ncoins_per_premium,100\nwear_speed,1\nad_reward_coins,20\nad_rewards_per_day,2\nrace_ad_bonus_pct,50\ndaily_xp,10\ndaily_coins,20\ndaily_ad_coins,10\ndaily_ad_xp,10\n";
 
 // src/domain/economy/premium.ts
 function parseEconomy(text) {
@@ -699,8 +699,11 @@ function parseEconomy(text) {
   const dailyXp = daily("daily_xp");
   const dailyCoins = daily("daily_coins");
   const dailyAdCoins = daily("daily_ad_coins");
-  if (dailyXp < 0 || dailyCoins < 0 || dailyAdCoins < 0) throw new Error("economy.csv: daily_xp, daily_coins and daily_ad_coins must be 0 or more");
-  return { coinsPerPremium, wearSpeed, adRewardCoins, adRewardsPerDay, raceAdBonusPct, dailyXp, dailyCoins, dailyAdCoins };
+  const dailyAdXp = daily("daily_ad_xp");
+  if (dailyXp < 0 || dailyCoins < 0 || dailyAdCoins < 0 || dailyAdXp < 0) {
+    throw new Error("economy.csv: daily_xp, daily_coins, daily_ad_coins and daily_ad_xp must be 0 or more");
+  }
+  return { coinsPerPremium, wearSpeed, adRewardCoins, adRewardsPerDay, raceAdBonusPct, dailyXp, dailyCoins, dailyAdCoins, dailyAdXp };
 }
 var ECONOMY = parseEconomy(economy_default);
 var COINS_PER_PREMIUM = ECONOMY.coinsPerPremium;
@@ -708,7 +711,7 @@ var WEAR_SPEED = ECONOMY.wearSpeed;
 var AD_REWARD_COINS = ECONOMY.adRewardCoins;
 var AD_REWARDS_PER_DAY = ECONOMY.adRewardsPerDay;
 var RACE_AD_BONUS_PCT = ECONOMY.raceAdBonusPct;
-var DAILY_REWARD = { xp: ECONOMY.dailyXp, coins: ECONOMY.dailyCoins, adCoins: ECONOMY.dailyAdCoins };
+var DAILY_REWARD = { xp: ECONOMY.dailyXp, coins: ECONOMY.dailyCoins, adCoins: ECONOMY.dailyAdCoins, adXp: ECONOMY.dailyAdXp };
 var MAX_EXCHANGE = 1e3;
 
 // src/domain/equipment/wear.ts
@@ -3387,7 +3390,7 @@ function dailyRewardDue(state, now, rules = DAILY_RULES) {
   return (rules.xp > 0 || rules.coins > 0) && state.daily?.day !== adDay(now);
 }
 function dailyAdDue(state, now, rules = DAILY_RULES) {
-  return rules.adCoins > 0 && state.daily?.day === adDay(now) && !state.daily.ad;
+  return (rules.adCoins > 0 || rules.adXp > 0) && state.daily?.day === adDay(now) && !state.daily.ad;
 }
 function claimDailyReward(state, now, rules = DAILY_RULES) {
   if (rules.xp <= 0 && rules.coins <= 0) return { ok: false, error: "daily-off" };
@@ -3402,7 +3405,13 @@ function claimDailyReward(state, now, rules = DAILY_RULES) {
 }
 function claimDailyAd(state, now, rules = DAILY_RULES) {
   if (!dailyAdDue(state, now, rules)) return null;
-  return { state: { ...state, coins: state.coins + rules.adCoins, daily: { day: state.daily.day, ad: true } }, coins: rules.adCoins };
+  const { state: rewarded } = applyAchievementRewards({
+    ...state,
+    coins: state.coins + rules.adCoins,
+    athlete: { ...state.athlete, xp: state.athlete.xp + rules.adXp },
+    daily: { day: state.daily.day, ad: true }
+  });
+  return { state: rewarded, coins: rules.adCoins, xp: rules.adXp };
 }
 
 // src/game-engine/adReward.ts
@@ -3458,7 +3467,7 @@ function claimAd(state, adId, now, config2 = WEAR, rules = AD_RULES, daily = DAI
     const used2 = { ...state, ads };
     const added = claimDailyAd(used2, pending.startedAt, daily);
     if (!added) return { ok: true, state: used2, outcome: { granted: false, reason: "not-eligible" } };
-    return { ok: true, state: added.state, outcome: { granted: true, coins: added.coins } };
+    return { ok: true, state: added.state, outcome: { granted: true, coins: added.coins, xp: added.xp } };
   }
   if (!wearOn(config2)) return { ok: false, error: "ads-off" };
   if (!pending || pending.id !== adId) return { ok: false, error: "no-ad" };

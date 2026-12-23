@@ -7,18 +7,18 @@ import { AD_MIN_SECONDS, AD_RULES, claimAd, startAd } from './adReward'
 import { claimDailyReward, DAILY_RULES, dailyAdDue, dailyRewardDue } from './dailyReward'
 import type { GameState } from './gameState'
 
-/** Daily reward (owner request, 23 December 2026): 10 XP and 20 coins a day, +30 coins with an ad. */
+/** Daily reward (owner request, 23 December 2026): 10 XP and 20 coins a day; with the ad, 30 coins and 20 XP in all. */
 const DAY = 24 * 3_600_000
 /** The owner's values (economy.csv). */
-const R = { xp: 10, coins: 20, adCoins: 30 }
+const R = { xp: 10, coins: 20, adCoins: 10, adXp: 10 }
 const AD = '22222222-2222-4222-8222-222222222222'
 const serializeSave = (state: GameState) => JSON.stringify({ schemaVersion: SCHEMA_VERSION, state })
 
 describe('daily reward', () => {
   it('reads its values from economy.csv (missing = none)', () => {
-    expect(parseEconomy('key,value\ncoins_per_premium,100\ndaily_xp,10\ndaily_coins,20\ndaily_ad_coins,30\n')).toMatchObject({ dailyXp: 10, dailyCoins: 20, dailyAdCoins: 30 })
+    expect(parseEconomy('key,value\ncoins_per_premium,100\ndaily_xp,10\ndaily_coins,20\ndaily_ad_coins,10\ndaily_ad_xp,10\n')).toMatchObject({ dailyXp: 10, dailyCoins: 20, dailyAdCoins: 10, dailyAdXp: 10 })
     // The test table has none: the dialog stays out of the other screens' tests.
-    expect(DAILY_RULES).toEqual({ xp: 0, coins: 0, adCoins: 0 })
+    expect(DAILY_RULES).toEqual({ xp: 0, coins: 0, adCoins: 0, adXp: 0 })
     expect(parseEconomy('key,value\ncoins_per_premium,100\n')).toMatchObject({ dailyXp: 0, dailyCoins: 0, dailyAdCoins: 0 })
     expect(() => parseEconomy('key,value\ncoins_per_premium,100\ndaily_coins,-1\n')).toThrow()
   })
@@ -36,7 +36,7 @@ describe('daily reward', () => {
     expect(claimDailyReward(claimed.state, T0 + 3_600_000, R)).toEqual({ ok: false, error: 'already-claimed' })
     // The next UTC day: due again.
     expect(dailyRewardDue(claimed.state, T0 + DAY, R)).toBe(true)
-    expect(claimDailyReward(start, T0, { xp: 0, coins: 0, adCoins: 0 })).toEqual({ ok: false, error: 'daily-off' })
+    expect(claimDailyReward(start, T0, { xp: 0, coins: 0, adCoins: 0, adXp: 0 })).toEqual({ ok: false, error: 'daily-off' })
   })
 
   it('adds the ad coins once, after the day was claimed, and only once the ad has lasted', () => {
@@ -50,8 +50,10 @@ describe('daily reward', () => {
     expect(claimAd(started.state, AD, T0 + 1000, WEAR, AD_RULES, R)).toEqual({ ok: false, error: 'ad-not-completed' })
     const watched = claimAd(started.state, AD, T0 + AD_MIN_SECONDS * 1000, WEAR, AD_RULES, R)
     if (!watched.ok) throw new Error(watched.error)
-    expect(watched.outcome).toEqual({ granted: true, coins: 30 })
-    expect(watched.state.coins).toBe(claimed.state.coins + 30)
+    expect(watched.outcome).toEqual({ granted: true, coins: 10, xp: 10 })
+    // In all for the day: 30 coins and 20 XP (owner's values).
+    expect(watched.state.coins).toBe(fresh.coins + 30)
+    expect(watched.state.athlete.xp).toBe(fresh.athlete.xp + 20)
     expect(watched.state.daily).toEqual({ day: '2026-01-01', ad: true })
     expect(watched.state.ads?.pending).toBeUndefined()
     expect(dailyAdDue(watched.state, T0, R)).toBe(false)

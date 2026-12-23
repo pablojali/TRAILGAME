@@ -9,7 +9,7 @@ import type { RaceStore } from './majorOrchestrator'
 // the race-entry checks (brief B-6a). The test setup already loaded the engine with wear off, so the
 // server is loaded again here with the table changed.
 // The daily reward on too (owner's values, 23 December 2026).
-vi.doMock('../data/economy.csv?raw', () => ({ default: 'key,value\ncoins_per_premium,100\nwear_speed,1\ndaily_xp,10\ndaily_coins,20\ndaily_ad_coins,30\n' }))
+vi.doMock('../data/economy.csv?raw', () => ({ default: 'key,value\ncoins_per_premium,100\nwear_speed,1\ndaily_xp,10\ndaily_coins,20\ndaily_ad_coins,10\ndaily_ad_xp,10\n' }))
 vi.resetModules()
 const { handleCareerOp } = await import('./careerOps')
 const { handleMajorOp } = await import('./majorOps')
@@ -166,7 +166,7 @@ describe('career-ops: rewarded ad (B-6d)', () => {
 })
 
 describe('career-ops: daily reward (owner request, 23 December 2026)', () => {
-  it('gives 10 XP and 20 coins once per UTC day, then 30 coins for its ad, read back from the saved career', async () => {
+  it('gives 10 XP and 20 coins once per UTC day, then 10 coins and 10 XP for its ad (30 and 20 in all), read back from the saved career', async () => {
     const memory = memoryStore({ ...shod(), coins: 5 })
     let now = NOW
     const clockDeps = { store: memory.store, authenticate: async () => 'ana', now: () => now }
@@ -182,8 +182,8 @@ describe('career-ops: daily reward (owner request, 23 December 2026)', () => {
     now += 6000
     // The career is read back from the store here: the ad must still be the daily one.
     const watched = await handleCareerOp('t', { action: 'ad-claim', operationId: op(44), baseVersion: 3, adId: op(43) }, clockDeps)
-    expect(watched.body).toMatchObject({ ok: true, result: { granted: true, coins: 30 } })
-    expect(memory.state().coins).toBe(55)
+    expect(watched.body).toMatchObject({ ok: true, result: { granted: true, coins: 10, xp: 10 } })
+    expect(memory.state()).toMatchObject({ coins: 35, athlete: { xp: xp + 20 } })
     expect((await handleCareerOp('t', { action: 'ad-start', operationId: op(45), baseVersion: 4, daily: true }, clockDeps)).body).toMatchObject({ ok: false, error: 'no-bonus' })
     // The next UTC day: due again.
     now += 24 * 3_600_000

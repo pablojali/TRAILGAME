@@ -6,12 +6,13 @@ import type { GameState } from './gameState'
 /**
  * Daily reward (owner request, 23 December 2026): opening the game on a new real (UTC) day gives
  * XP and coins (economy.csv daily_xp, daily_coins), once per day. A rewarded ad then adds
- * daily_ad_coins, also once per day. The server decides both; the day is the server's clock.
+ * daily_ad_coins and daily_ad_xp, also once per day (with the owner's values: 30 coins and 20 XP in all). The server decides both; the day is the server's clock.
  */
 export interface DailyRules {
   xp: number
   coins: number
   adCoins: number
+  adXp: number
 }
 
 export const DAILY_RULES: DailyRules = DAILY_REWARD
@@ -29,7 +30,7 @@ export function dailyRewardDue(state: GameState, now: number, rules: DailyRules 
 
 /** Whether today's reward was claimed and its ad can still add coins. */
 export function dailyAdDue(state: GameState, now: number, rules: DailyRules = DAILY_RULES): boolean {
-  return rules.adCoins > 0 && state.daily?.day === adDay(now) && !state.daily.ad
+  return (rules.adCoins > 0 || rules.adXp > 0) && state.daily?.day === adDay(now) && !state.daily.ad
 }
 
 /** Gives today's XP and coins (a level reached on the way counts, as for any XP). */
@@ -49,8 +50,14 @@ export function claimDailyReward(
   return { ok: true, state: rewarded, reward: { xp: rules.xp, coins: rules.coins } }
 }
 
-/** Adds the ad's coins to today's reward and marks it watched. */
-export function claimDailyAd(state: GameState, now: number, rules: DailyRules = DAILY_RULES): { state: GameState; coins: number } | null {
+/** Adds the ad's coins and XP to today's reward and marks it watched. */
+export function claimDailyAd(state: GameState, now: number, rules: DailyRules = DAILY_RULES): { state: GameState; coins: number; xp: number } | null {
   if (!dailyAdDue(state, now, rules)) return null
-  return { state: { ...state, coins: state.coins + rules.adCoins, daily: { day: state.daily!.day, ad: true } }, coins: rules.adCoins }
+  const { state: rewarded } = applyAchievementRewards({
+    ...state,
+    coins: state.coins + rules.adCoins,
+    athlete: { ...state.athlete, xp: state.athlete.xp + rules.adXp },
+    daily: { day: state.daily!.day, ad: true },
+  })
+  return { state: rewarded, coins: rules.adCoins, xp: rules.adXp }
 }

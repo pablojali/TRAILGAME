@@ -11,7 +11,7 @@ import styles from './LevelUpDialog.module.css'
 /**
  * The daily reward (owner request, 23 December 2026): on the first visit of a real (UTC) day the
  * player collects XP and coins (economy.csv daily_xp, daily_coins), then may watch a rewarded ad
- * for daily_ad_coins more. The server decides both. Never during a race or over another
+ * for daily_ad_coins and daily_ad_xp more. The server decides both. Never during a race or over another
  * celebration; closed, it does not come back until the next day.
  */
 export function DailyRewardDialog() {
@@ -68,7 +68,7 @@ export function DailyRewardDialog() {
   const watch = () =>
     run(async () => {
       const result = await watchRewardedAd({ daily: true })
-      if (result.ok && result.outcome.granted) setMessage({ text: t('daily.adGranted', { coins: result.outcome.coins }), done: true })
+      if (result.ok && result.outcome.granted) setMessage({ text: t('daily.adGranted', { coins: result.outcome.coins, xp: result.outcome.xp ?? 0 }), done: true })
       else setMessage({ text: result.ok ? t('daily.adGone') : result.error === 'offline' ? t('daily.adOffline') : t('daily.adNoVideo'), done: result.ok })
     })
 
@@ -124,7 +124,7 @@ export function DailyRewardDialog() {
               {adDue && !message?.done && (
                 <button type="button" className={`${button.button} ${button.primary}`} aria-disabled={busy || undefined} onClick={() => void watch()}>
                   <span aria-hidden="true">▶ </span>
-                  {busy ? t('daily.adPlaying') : t('daily.adWatch', { coins: number(DAILY_RULES.adCoins) })}
+                  {busy ? t('daily.adPlaying') : t('daily.adWatch', { coins: number(DAILY_RULES.adCoins), xp: number(DAILY_RULES.adXp) })}
                 </button>
               )}
               <button type="button" className={`${button.button} ${button.secondary}`} onClick={close}>

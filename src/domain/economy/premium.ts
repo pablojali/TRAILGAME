@@ -21,6 +21,7 @@ export interface Economy {
   dailyXp: number
   dailyCoins: number
   dailyAdCoins: number
+  dailyAdXp: number
 }
 
 export function parseEconomy(text: string): Economy {
@@ -42,8 +43,11 @@ export function parseEconomy(text: string): Economy {
   const dailyXp = daily('daily_xp')
   const dailyCoins = daily('daily_coins')
   const dailyAdCoins = daily('daily_ad_coins')
-  if (dailyXp < 0 || dailyCoins < 0 || dailyAdCoins < 0) throw new Error('economy.csv: daily_xp, daily_coins and daily_ad_coins must be 0 or more')
-  return { coinsPerPremium, wearSpeed, adRewardCoins, adRewardsPerDay, raceAdBonusPct, dailyXp, dailyCoins, dailyAdCoins }
+  const dailyAdXp = daily('daily_ad_xp')
+  if (dailyXp < 0 || dailyCoins < 0 || dailyAdCoins < 0 || dailyAdXp < 0) {
+    throw new Error('economy.csv: daily_xp, daily_coins, daily_ad_coins and daily_ad_xp must be 0 or more')
+  }
+  return { coinsPerPremium, wearSpeed, adRewardCoins, adRewardsPerDay, raceAdBonusPct, dailyXp, dailyCoins, dailyAdCoins, dailyAdXp }
 }
 
 const ECONOMY = parseEconomy(economyCsv)
@@ -60,7 +64,7 @@ export const AD_REWARDS_PER_DAY = ECONOMY.adRewardsPerDay
 export const RACE_AD_BONUS_PCT = ECONOMY.raceAdBonusPct
 
 /** Daily reward (economy.csv daily_xp, daily_coins, daily_ad_coins). */
-export const DAILY_REWARD = { xp: ECONOMY.dailyXp, coins: ECONOMY.dailyCoins, adCoins: ECONOMY.dailyAdCoins }
+export const DAILY_REWARD = { xp: ECONOMY.dailyXp, coins: ECONOMY.dailyCoins, adCoins: ECONOMY.dailyAdCoins, adXp: ECONOMY.dailyAdXp }
 
 /** Most Premium Coins one exchange gives. */
 export const MAX_EXCHANGE = 1000

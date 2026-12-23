@@ -144,7 +144,7 @@ export function claimAd(
     // Measured when the ad started, so an ad started just before midnight UTC still counts.
     const added = claimDailyAd(used, pending.startedAt, daily)
     if (!added) return { ok: true, state: used, outcome: { granted: false, reason: 'not-eligible' } }
-    return { ok: true, state: added.state, outcome: { granted: true, coins: added.coins } }
+    return { ok: true, state: added.state, outcome: { granted: true, coins: added.coins, xp: added.xp } }
   }
   if (!wearOn(config)) return { ok: false, error: 'ads-off' }
   if (!pending || pending.id !== adId) return { ok: false, error: 'no-ad' }

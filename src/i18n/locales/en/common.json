@@ -292,7 +292,7 @@
   "update.store": "The new version is on its way to Google Play. Try again in a while.",
   "daily.title": "Daily reward",
   "daily.body": "Welcome back! Here is today's reward.",
-  "daily.collect": "Collect",
+  "daily.collect": "Collect reward",
   "daily.collecting": "Collecting…",
   "daily.collected": "Collected! Come back tomorrow for more.",
   "daily.adWatch": "Watch a video: +{coins} coins, +{xp} XP",
@@ -302,5 +302,9 @@
   "daily.adOffline": "No connection: try again later.",
   "daily.adNoVideo": "No video available right now. Try again later.",
   "daily.error": "Could not collect it now. Check your connection and try again.",
-  "daily.later": "Later"
+  "daily.later": "Later",
+  "daily.welcome": "Welcome back!",
+  "daily.tagline": "Your effort deserves a reward too.",
+  "daily.when": "{date} · Season {season}",
+  "daily.close": "Close"
 }

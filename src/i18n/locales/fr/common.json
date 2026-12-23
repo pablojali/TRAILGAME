@@ -292,7 +292,7 @@
   "update.store": "La nouvelle version arrive sur Google Play. Réessaie dans un moment.",
   "daily.title": "Récompense du jour",
   "daily.body": "Bon retour ! Voici ta récompense du jour.",
-  "daily.collect": "Récupérer",
+  "daily.collect": "Récupérer la récompense",
   "daily.collecting": "Récupération…",
   "daily.collected": "Récupéré ! Reviens demain pour plus.",
   "daily.adWatch": "Regarde une vidéo : +{coins} pièces, +{xp} XP",
@@ -302,5 +302,9 @@
   "daily.adOffline": "Pas de connexion : réessaie plus tard.",
   "daily.adNoVideo": "Aucune vidéo disponible pour le moment. Réessaie plus tard.",
   "daily.error": "Impossible de la récupérer maintenant. Vérifie ta connexion et réessaie.",
-  "daily.later": "Plus tard"
+  "daily.later": "Plus tard",
+  "daily.welcome": "Bon retour !",
+  "daily.tagline": "Tes efforts méritent aussi une récompense.",
+  "daily.when": "{date} · Saison {season}",
+  "daily.close": "Fermer"
 }

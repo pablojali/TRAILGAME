@@ -17,24 +17,27 @@ describe('Daily reward dialog (owner request, 23 December 2026)', () => {
     const start = { ...newGame(), coins: 5 }
     seedCareer(start)
     await renderApp('/')
-    const dialog = await screen.findByRole('dialog', { name: 'Daily reward' })
+    const dialog = await screen.findByRole('dialog', { name: 'Welcome back!' })
     expect(within(dialog).getByText('+20')).toBeInTheDocument()
     expect(within(dialog).getByText('+10')).toBeInTheDocument()
-    await user.click(within(dialog).getByRole('button', { name: 'Collect' }))
+    // The day and the season, top right.
+    expect(within(dialog).getByText(/Season \d+|^[A-Z][a-z]{2} \d+|\d+ [A-Z][a-z]{2}/)).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: 'Collect reward' })).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Collect reward' }))
     await settled()
     expect(readSave()!.state).toMatchObject({ coins: 25, athlete: { xp: start.athlete.xp + 10 } })
-    const after = screen.getByRole('dialog', { name: 'Daily reward' })
+    const after = screen.getByRole('dialog', { name: 'Welcome back!' })
     expect(within(after).getByText('Collected! Come back tomorrow for more.')).toBeInTheDocument()
     // The video for +10 coins and +10 XP (web while developing; real ads in the Android app).
     expect(within(after).getByRole('button', { name: /Watch a video: \+10 coins, \+10 XP/ })).toBeInTheDocument()
     await user.click(within(after).getByRole('button', { name: 'Continue' }))
-    expect(screen.queryByRole('dialog', { name: 'Daily reward' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'Welcome back!' })).not.toBeInTheDocument()
   })
 
   it('does not show again once today\'s reward was collected', async () => {
     seedCareer({ ...newGame(), daily: { day: new Date().toISOString().slice(0, 10) } })
     await renderApp('/')
     await settled()
-    expect(screen.queryByRole('dialog', { name: 'Daily reward' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'Welcome back!' })).not.toBeInTheDocument()
   })
 })

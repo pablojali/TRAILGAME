@@ -12,6 +12,16 @@ function strip() {
 }
 
 /** The selected day's detail, shown directly under the week strip. */
+/** The day's session list (a radio group, owner design 23 December 2026). */
+function sessions(name: string) {
+  return within(detail()).getByRole('group', { name })
+}
+
+/** Chooses a session in the day's list. */
+async function pick(day: string, session: string) {
+  await userEvent.click(within(sessions(day)).getByRole('radio', { name: session }))
+}
+
 function detail() {
   const section = document.getElementById('day-detail')
   if (!section) throw new Error('Day detail not rendered')
@@ -67,7 +77,7 @@ describe('TrainingScreen — week strip and day detail', () => {
     await renderApp('/training')
     expect(detail()).toHaveTextContent('Monday · Today')
     expect(within(detail()).getByRole('heading', { level: 2, name: 'Easy run' })).toBeInTheDocument()
-    expect(within(detail()).getByLabelText('Session for Monday')).toHaveDisplayValue('Easy run')
+    expect(within(sessions('Session for Monday')).getByRole('radio', { name: 'Easy run' })).toBeChecked()
     expect(detail()).toHaveTextContent('Relaxed aerobic running.')
     expect(effect('XP')).toBe('+9 | 0 → 9')
     expect(effect('Fitness')).toBe('+0.5 | 20.0 → 20.5')
@@ -91,7 +101,7 @@ describe('TrainingScreen — week strip and day detail', () => {
     expect(detail()).toHaveTextContent('only today’s session can be completed')
     expect(within(detail()).queryByRole('button')).not.toBeInTheDocument()
     // Planned ahead: Thursday becomes Rest, today stays Monday.
-    await user.selectOptions(within(detail()).getByLabelText('Session for Thursday'), 'rest')
+    await pick('Session for Thursday', 'Rest')
     expect(readSave()!.state.week.days[3]!.session).toBe('rest')
     expect(readSave()!.state.week.currentDayIndex).toBe(0)
     expect(within(detail()).getByRole('heading', { level: 2, name: 'Rest' })).toBeInTheDocument()
@@ -101,10 +111,9 @@ describe('TrainingScreen — week strip and day detail', () => {
   })
 
   it('offers every session type for today and previews the revised effects', async () => {
-    const user = userEvent.setup()
     await renderApp('/training')
-    const select = within(detail()).getByLabelText('Session for Monday')
-    expect(within(select).getAllByRole('option').map((o) => o.textContent)).toEqual([
+    const group = sessions('Session for Monday')
+    expect(within(group).getAllByRole('radio').map((r) => document.getElementById(r.getAttribute('aria-labelledby')!)!.textContent)).toEqual([
       'Easy run',
       'Intervals',
       'Hills',
@@ -113,7 +122,7 @@ describe('TrainingScreen — week strip and day detail', () => {
       'Trail technique',
       'Rest',
     ])
-    await user.selectOptions(select, 'Trail technique')
+    await pick('Session for Monday', 'Trail technique')
     expect(effect('XP')).toBe('+11 | 0 → 11')
     expect(strip()[0]).toHaveAccessibleName('Monday, Trail technique, today')
     expect(within(detail()).getByRole('button', { name: 'Complete Trail technique' })).toBeInTheDocument()
@@ -121,9 +130,8 @@ describe('TrainingScreen — week strip and day detail', () => {
 
   it('previews Rest as −2 Fitness and −8 Fatigue', async () => {
     seedCareer(withAthlete(newGame(), { fatigue: 10 }))
-    const user = userEvent.setup()
     await renderApp('/training')
-    await user.selectOptions(within(detail()).getByLabelText('Session for Monday'), 'Rest')
+    await pick('Session for Monday', 'Rest')
     expect(effect('XP')).toBe('0 | 0 → 0')
     expect(effect('Fitness')).toBe('−2 | 20.0 → 18.0')
     expect(detail()).not.toHaveTextContent('Trains')
@@ -231,7 +239,7 @@ describe('TrainingScreen — completing sessions', () => {
     const user = userEvent.setup()
     const first = await renderApp('/training')
     await completeToday(user)
-    await user.selectOptions(within(detail()).getByLabelText('Session for Tuesday'), 'Hills')
+    await pick('Session for Tuesday', 'Hills')
     first.unmount()
 
     await renderApp('/training')
@@ -247,7 +255,7 @@ describe('TrainingScreen — completing sessions', () => {
     await completeToday(user)
     expect(readSave()!.state.fitnessDecayReference).toBe(T0 + 5 * HOUR)
 
-    await user.selectOptions(within(detail()).getByLabelText('Session for Tuesday'), 'Rest')
+    await pick('Session for Tuesday', 'Rest')
     vi.setSystemTime(T0 + 9 * HOUR)
     await user.click(await within(detail()).findByRole('button', { name: 'Take rest day (Tue)' }, { timeout: 1500 }))
     expect(readSave()!.state.fitnessDecayReference).toBe(T0 + 9 * HOUR)
@@ -265,7 +273,7 @@ describe('TrainingScreen — completing sessions', () => {
     expect(within(detail()).getByText(/Recovery rest after a training day: Fitness kept\./)).toBeInTheDocument()
     await completeToday(user)
     expect(readSave()!.state.athlete.fitness).toBe(20 + 0.5 + 0.75)
-    await user.selectOptions(within(detail()).getByLabelText('Session for Thursday'), 'Rest')
+    await pick('Session for Thursday', 'Rest')
     expect(await within(detail()).findByText(/A second rest in a row: Fitness −2\./)).toBeInTheDocument()
   })
 
@@ -294,7 +302,6 @@ describe('TrainingScreen — completing sessions', () => {
 describe('TrainingScreen — injury', () => {
   it('warns in the day detail before an injuring session', async () => {
     seedCareer(withAthlete(newGame(), { fatigue: 92 }))
-    const user = userEvent.setup()
     await renderApp('/training')
     expect(effect('XP')).toBe('0 | 0 → 0')
     expect(effect('Fitness')).toBe('−15 | 20.0 → 5.0')
@@ -305,7 +312,7 @@ describe('TrainingScreen — injury', () => {
     expect(within(detail()).getByRole('button', { name: 'Complete anyway — injury' })).toBeInTheDocument()
 
     // Switching to Rest removes the risk.
-    await user.selectOptions(within(detail()).getByLabelText('Session for Monday'), 'Rest')
+    await pick('Session for Monday', 'Rest')
     expect(within(detail()).queryByRole('alert')).not.toBeInTheDocument()
   })
 
@@ -337,7 +344,7 @@ describe('TrainingScreen — injury', () => {
     expect(readSave()!.state).toMatchObject({ athlete: { xp: 91, fitness: 25, fatigue: 97 }, forcedRestDays: 5 })
 
     // During forced rest the session is locked and each Rest day counts down (and costs 2 Fitness).
-    expect(within(detail()).getByLabelText('Session for Tuesday')).toBeDisabled()
+    expect(sessions('Session for Tuesday')).toBeDisabled()
     expect(detail()).toHaveTextContent('Injured: 5 forced rest days left. Session locked.')
     await completeToday(user)
     expect(detail()).toHaveTextContent('Injured: 4 forced rest days left. Session locked.')

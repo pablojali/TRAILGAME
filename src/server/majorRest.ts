@@ -612,3 +612,18 @@ export async function checkTickSecret(config: ServerConfig, secret: string | nul
   })
   return response.ok && (await response.json()) === true
 }
+
+/**
+ * Whether a key is the project's secret key (Trail Studio's server, owner request 23 December
+ * 2026): `studio_service_check` answers true only for the service role, so the database decides,
+ * with no copy of the key here. Publishable keys and user tokens are refused.
+ */
+export async function checkStudioKey(config: ServerConfig, key: string | null): Promise<boolean> {
+  // The database refuses a publishable key or a user's token anyway (they never run as the service role).
+  if (!key || key.length < 20) return false
+  const headers: Record<string, string> = { apikey: key, 'Content-Type': 'application/json' }
+  // A legacy service_role JWT goes in Authorization too; a secret key (sb_secret_…) is enough as apikey.
+  if (key.split('.').length === 3) headers.Authorization = `Bearer ${key}`
+  const response = await fetch(`${config.url}/rest/v1/rpc/studio_service_check`, { method: 'POST', headers, body: '{}' })
+  return response.ok && (await response.json().catch(() => false)) === true
+}

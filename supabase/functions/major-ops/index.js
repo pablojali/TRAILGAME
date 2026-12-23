@@ -2256,6 +2256,16 @@ function careerRunnerRow(state, createdAt, updatedAt) {
     racesPerWeek: null
   };
 }
+var PLAYER_ACTIONS = /* @__PURE__ */ new Set([
+  "majors",
+  "register",
+  "change-distance",
+  "withdraw",
+  "save-plan",
+  "ready",
+  "race-state",
+  "decide"
+]);
 var MEDIA_EDITABLE = ["DRAFT", "SCHEDULED", "REGISTRATION_OPEN", "LOCKED", "STARTING"];
 var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 var RACE_ID = /^[A-Z]+-[0-9]{3}$/;
@@ -2334,20 +2344,29 @@ async function handleMajorOp(token, body, deps) {
     await deps.store.advance(now);
     return ok(await advanceMajorRaces(deps.race, now));
   }
-  const userId = await deps.authenticate(token);
-  if (!userId) return refuse(401, "not-signed-in");
-  const request = parseMajorRequest(body);
-  if (!request) return refuse(400, "bad-request");
-  try {
-    const played = await playerOp(request, userId, deps);
-    if (played) return played;
-  } catch (error) {
-    if (error instanceof MajorStoreError) return refuse(error.refusal === "not-found" ? 404 : 409, error.refusal);
-    throw error;
+  let userId = null;
+  let request;
+  if (deps.studioAuthorized) {
+    request = parseMajorRequest(body);
+    if (!request) return refuse(400, "bad-request");
+    if (request.action === "whoami") return ok({ userId: null, admin: true });
+    if (PLAYER_ACTIONS.has(request.action)) return refuse(403, "not-a-player");
+  } else {
+    userId = await deps.authenticate(token);
+    if (!userId) return refuse(401, "not-signed-in");
+    request = parseMajorRequest(body);
+    if (!request) return refuse(400, "bad-request");
+    try {
+      const played = await playerOp(request, userId, deps);
+      if (played) return played;
+    } catch (error) {
+      if (error instanceof MajorStoreError) return refuse(error.refusal === "not-found" ? 404 : 409, error.refusal);
+      throw error;
+    }
+    const admin = await deps.store.isAdmin(userId);
+    if (request.action === "whoami") return ok({ userId, admin });
+    if (!admin) return refuse(403, "not-admin");
   }
-  const admin = await deps.store.isAdmin(userId);
-  if (request.action === "whoami") return ok({ userId, admin });
-  if (!admin) return refuse(403, "not-admin");
   try {
     switch (request.action) {
       case "config-get":
@@ -3592,6 +3611,13 @@ async function checkTickSecret(config2, secret) {
   });
   return response.ok && await response.json() === true;
 }
+async function checkStudioKey(config2, key) {
+  if (!key || key.length < 20) return false;
+  const headers = { apikey: key, "Content-Type": "application/json" };
+  if (key.split(".").length === 3) headers.Authorization = `Bearer ${key}`;
+  const response = await fetch(`${config2.url}/rest/v1/rpc/studio_service_check`, { method: "POST", headers, body: "{}" });
+  return response.ok && await response.json().catch(() => false) === true;
+}
 
 // src/server/supabaseRest.ts
 async function authenticateWithSupabase(config2, token) {
@@ -3711,6 +3737,8 @@ Deno.serve(async (request) => {
       race: createSupabaseRaceStore(settings),
       // The scheduler (pg_cron + pg_net) sends the secret kept in Vault; it is never in a browser.
       tickAuthorized: body?.action === "tick" && await checkTickSecret(settings, tickSecret(request)),
+      // Trail Studio's server sends the project's secret key (never a browser): the administration.
+      studioAuthorized: request.headers.has("x-studio-key") && await checkStudioKey(settings, request.headers.get("x-studio-key")),
       loadCareer: (userId) => loadServerCareer(createSupabaseCareerOpsStore(settings), userId, Date.now()),
       authenticate: (value) => authenticateWithSupabase(settings, value),
       now: () => Date.now()

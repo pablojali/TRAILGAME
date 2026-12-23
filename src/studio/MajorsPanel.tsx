@@ -1,18 +1,17 @@
-import { useCallback, useEffect, useState, type ChangeEvent, type ReactNode } from 'react'
-import type { Session } from '@supabase/supabase-js'
+import { useCallback, useEffect, useState, type ChangeEvent } from 'react'
 import { nextSundayStart, validateBands, type MajorBand, type MajorConfig, type MajorStatus } from '../domain/major/major'
 import { RACES } from '../domain/races/races'
 import type { MajorEvent } from '../server/majorOps'
 import { MajorMedia } from './MajorMedia'
 import { MajorReport } from './MajorReport'
 import { BAND_ERRORS, errorText } from './majorTexts'
-import { bothTimes, currentSession, majorClient, majorOps, sendMagicLink, signOut } from './majorClient'
+import { bothTimes, majorOps } from './majorClient'
 
 /**
  * Sunday Major administration (owner specification, phase 1, 10 November 2026): the global
  * configuration (start time in UTC, windows, level bands) and the events (create and edit drafts,
- * publish, cancel). Everything is saved in the database through `major-ops`, which checks the admin
- * rights: no pull request, no code published.
+ * publish, cancel). Everything is saved in the database through `major-ops`, called by the Studio's
+ * server with the project's secret key: no pull request, no code published.
  */
 const STATUS: Record<MajorStatus, string> = {
   DRAFT: 'Draft',
@@ -27,100 +26,9 @@ const STATUS: Record<MajorStatus, string> = {
 
 const raceName = (id: string) => RACES.find((r) => r.id === id)?.name ?? id
 
+/** No sign-in of its own (owner request, 23 December 2026): the studio key opens it, the server holds the rights. */
 export function MajorsPanel() {
-  return (
-    <AdminGate title="Majors">
-      <MajorsAdmin />
-    </AdminGate>
-  )
-}
-
-/**
- * The Studio's Supabase sign-in and admin check (Majors, Corredores): the children show only to an
- * administrator. The server checks the rights again on every request.
- */
-export function AdminGate({ title, children }: { title: string; children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null)
-  const [checked, setChecked] = useState(false)
-  const [who, setWho] = useState<{ userId: string; admin: boolean } | null>(null)
-  const [error, setError] = useState('')
-
-  useEffect(() => {
-    void currentSession().then((s) => {
-      setSession(s)
-      setChecked(true)
-    })
-    const { data } = majorClient().auth.onAuthStateChange((_event, s) => setSession(s))
-    return () => data.subscription.unsubscribe()
-  }, [])
-
-  useEffect(() => {
-    if (!session) return setWho(null)
-    void majorOps({ action: 'whoami' }).then((r) => {
-      if (r.ok) setWho({ userId: r.userId as string, admin: r.admin === true })
-      else setError(errorText(r.error))
-    })
-  }, [session])
-
-  if (!checked) return <p className="loading">Checking the session…</p>
-  if (!session) return <SignIn title={title} />
-  if (!who) return <p className="loading">{error || 'Checking your permissions…'}</p>
-  if (!who.admin) {
-    return (
-      <section className="connect">
-        <h1>{title}</h1>
-        <p>Your account is not a Trail Studio admin yet.</p>
-        <p>
-          Give Claude this id to grant permissions: <code>{who.userId}</code>
-        </p>
-        <button type="button" className="ghost" onClick={() => void signOut()}>
-          Sign out
-        </button>
-      </section>
-    )
-  }
-  return <>{children}</>
-}
-
-function SignIn({ title }: { title: string }) {
-  const [email, setEmail] = useState('')
-  const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle')
-  const [error, setError] = useState('')
-  return (
-    <section className="connect">
-      <h1>{title}</h1>
-      <p>Sign in with your game account's email (the one you linked in Settings). You get a link that brings you back here.</p>
-      <label htmlFor="major-email">Email</label>
-      <input id="major-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
-      {state === 'sent' ? (
-        <p className="notice" role="status">
-          Check your email and open the link in this browser.
-        </p>
-      ) : (
-        <button
-          type="button"
-          className="primary"
-          disabled={state === 'sending' || !email.includes('@')}
-          onClick={async () => {
-            setState('sending')
-            setError('')
-            const problem = await sendMagicLink(email.trim())
-            if (problem) {
-              setError(`Could not send the link: ${problem}`)
-              setState('idle')
-            } else setState('sent')
-          }}
-        >
-          Send me the link
-        </button>
-      )}
-    </section>
-  )
+  return <MajorsAdmin />
 }
 
 interface Draft {
@@ -209,9 +117,6 @@ function MajorsAdmin() {
     <div className="majors">
       <header className="majorsHead">
         <h2>Sunday Majors</h2>
-        <button type="button" className="ghost small" onClick={() => void signOut()}>
-          Sign out
-        </button>
       </header>
       {notice && (
         <p className="notice" role="status">

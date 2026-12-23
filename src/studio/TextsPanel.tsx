@@ -28,7 +28,6 @@ const placeholders = (value: TextValue | undefined) =>
  * code). Placeholders such as {name} must stay as in English.
  */
 export function TextsPanel({
-  token,
   ws,
   addTexts,
   setText,
@@ -37,7 +36,6 @@ export function TextsPanel({
 }: {
   /** Only these texts (one screen, keys starting with `prefix`), without the screen list. */
   only?: { screen: string; prefix: string }
-  token: string
   ws: Workspace
   addTexts(files: Record<string, TextFile>): void
   setText(path: string, key: string, value: TextValue): void
@@ -55,10 +53,10 @@ export function TextsPanel({
     let live = true
     void (async () => {
       try {
-        const files = await listFolder(token, 'src/i18n/locales/en')
+        const files = await listFolder('src/i18n/locales/en')
         const names = files.filter((f) => f.name.endsWith('.json')).map((f) => f.name.slice(0, -5))
         const missing = names.flatMap((s) => LANGUAGES.map((l) => pathOf(l, s))).filter((p) => !ws.texts[p])
-        const read = await Promise.all(missing.map(async (p) => [p, await readFile(token, p)] as const))
+        const read = await Promise.all(missing.map(async (p) => [p, await readFile(p)] as const))
         if (!live) return
         const texts: Record<string, TextFile> = {}
         for (const [p, base] of read) {
@@ -75,7 +73,7 @@ export function TextsPanel({
     return () => {
       live = false
     }
-  }, [token, screens, ws.texts, addTexts, drafts])
+  }, [screens, ws.texts, addTexts, drafts])
 
   const keys = useMemo(() => {
     if (!loaded || !screens) return []

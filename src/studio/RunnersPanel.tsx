@@ -1,21 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { RunnerRow } from '../server/majorOps'
-import { AdminGate } from './MajorsPanel'
 import { errorText } from './majorTexts'
-import { majorOps, signOut } from './majorClient'
+import { majorOps } from './majorClient'
 import { filterRunners, runnerStats, sortRunners, type Count, type RunnerKindFilter, type RunnerSort } from './runnersStats'
 
 /**
  * Corredores (owner request, 14 November 2026): every runner in the game, the players' careers and
  * the ranking NPCs, to follow how many there are and their levels, countries and sex. Read from the
- * database through `major-ops` (admins only); no account detail reaches the browser.
+ * database through `major-ops` (the Studio's server, with the secret key); no account detail reaches the browser.
  */
 export function RunnersPanel() {
-  return (
-    <AdminGate title="Runners">
-      <Runners />
-    </AdminGate>
-  )
+  return <Runners />
 }
 
 const SORTS: Record<RunnerSort, string> = {
@@ -82,9 +77,6 @@ function Runners() {
         <span>
           <button type="button" className="ghost small" onClick={() => void load()}>
             Refresh
-          </button>{' '}
-          <button type="button" className="ghost small" onClick={() => void signOut()}>
-            Sign out
           </button>
         </span>
       </header>

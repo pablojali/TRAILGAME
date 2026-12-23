@@ -87,6 +87,7 @@ select pg_temp.act_as('00000000-0000-0000-0000-0000000000a3');
 select public.chat_send('camp', 'Ana', 'mensaje feo');
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000a2');
 create temporary table ugly as select (public.chat_read('camp', 'Ana') -> 'messages' -> -1 ->> 'id')::bigint id;
+grant select on ugly to public;
 select pg_temp.expect(public.chat_report((select id from ugly)), 'Bo reports it');
 select public.chat_report((select id from ugly));
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000a3');
@@ -97,20 +98,25 @@ select pg_temp.expect((public.chat_read('camp', 'Ana') -> 'messages' -> -1 ->> '
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000a4');
 select public.chat_report((select id from ugly));
 select pg_temp.expect((public.chat_read('camp', 'Ana') -> 'messages' -> -1 ->> 'body') <> 'mensaje feo', 'three runners: hidden until reviewed');
+-- Trail Studio reaches the review with the project's secret key only (23 December 2026): not even an
+-- admin's own session.
+select pg_temp.expect_error($$select public.chat_admin_reports()$$, 'an admin''s session is not Trail Studio');
+select pg_temp.act_as('service');
 select pg_temp.expect(public.chat_admin_reports() -> 0 ->> 'reports' = '3' and public.chat_admin_reports() -> 0 ->> 'where' = 'Ana'
   and public.chat_admin_reports() -> 0 ->> 'name' = 'Cy', 'Trail Studio sees the report, where and who');
 select pg_temp.expect(public.chat_admin_resolve((select id from ugly), 'keep'), 'kept');
-select pg_temp.expect((public.chat_read('camp', 'Ana') -> 'messages' -> -1 ->> 'body') = 'mensaje feo', 'shown again');
 select pg_temp.expect(jsonb_array_length(public.chat_admin_reports()) = 0, 'reviewed');
+select pg_temp.act_as('00000000-0000-0000-0000-0000000000a4');
+select pg_temp.expect((public.chat_read('camp', 'Ana') -> 'messages' -> -1 ->> 'body') = 'mensaje feo', 'shown again');
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000a2');
 select public.chat_report((select id from ugly));
-select pg_temp.act_as('00000000-0000-0000-0000-0000000000a4');
+select pg_temp.act_as('service');
 select pg_temp.expect(public.chat_admin_resolve((select id from ugly), 'ban'), 'hidden and its author banned');
 select pg_temp.expect(public.chat_admin_bans() -> 0 ->> 'name' = 'Cy', 'the banned list');
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000a3');
 select pg_temp.expect((public.chat_read('camp', 'Bo') ->> 'banned') = 'true', 'Cy knows');
 select pg_temp.expect_error($$select public.chat_send('camp', 'Bo', 'hola')$$, 'banned everywhere');
-select pg_temp.act_as('00000000-0000-0000-0000-0000000000a4');
+select pg_temp.act_as('service');
 select pg_temp.expect(public.chat_admin_unban('cy'), 'ban lifted');
 select pg_temp.expect(public.chat_admin_set_words(array[' Feo ', 'feo', '', 'malo']) = 2, 'the words replaced');
 select pg_temp.expect(public.chat_admin_words() = array['feo', 'malo'], 'the new list');

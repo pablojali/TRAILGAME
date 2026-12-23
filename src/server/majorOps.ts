@@ -116,14 +116,15 @@ export interface PlayerMajor extends MajorEvent {
 export interface MajorStore {
   isAdmin(userId: string): Promise<boolean>
   getConfig(): Promise<MajorConfig>
-  setConfig(config: MajorConfig, userId: string): Promise<void>
+  /** `actor`: the admin's user id, or null for Trail Studio (the secret key). */
+  setConfig(config: MajorConfig, actor: string | null): Promise<void>
   listEvents(): Promise<MajorEvent[]>
-  createEvent(input: MajorEventInput, userId: string): Promise<MajorEvent>
+  createEvent(input: MajorEventInput, actor: string | null): Promise<MajorEvent>
   /** Only while DRAFT; null when the event is not a draft (or does not exist). */
   updateDraft(id: string, input: MajorEventInput): Promise<MajorEvent | null>
-  publish(id: string, userId: string, now: number): Promise<MajorEvent>
-  cancel(id: string, userId: string, reason: string): Promise<MajorEvent>
-  log(eventId: string | null, userId: string, kind: string, detail: Record<string, unknown>): Promise<void>
+  publish(id: string, actor: string | null, now: number): Promise<MajorEvent>
+  cancel(id: string, actor: string | null, reason: string): Promise<MajorEvent>
+  log(eventId: string | null, actor: string | null, kind: string, detail: Record<string, unknown>): Promise<void>
   getEvent(id: string): Promise<MajorEvent>
   /** A one-time signed upload to `path` in the media bucket: the token for the upload. */
   signUpload(path: string): Promise<string>
@@ -258,6 +259,11 @@ export interface MajorOpsDeps {
   race: RaceStore
   /** True when the request carries the scheduler's secret (the `tick` action). */
   tickAuthorized?: boolean
+  /**
+   * True when the request carries the project's secret key (Trail Studio's server, owner request
+   * 23 December 2026): the administration, with no user. Checked by the function before calling here.
+   */
+  studioAuthorized?: boolean
   /** The player's career as the server has it (Fitness decay applied); null if none. */
   loadCareer(userId: string): Promise<GameState | null>
   authenticate(token: string | null): Promise<string | null>
@@ -286,6 +292,18 @@ export type MajorRequest =
   | { action: 'tick' }
   | { action: 'race-state'; id: string }
   | { action: 'decide'; id: string; segment: number; stop: AidStop; intensity: Intensity }
+
+/** The player's own actions: never for Trail Studio. */
+const PLAYER_ACTIONS: ReadonlySet<MajorRequest['action']> = new Set([
+  'majors',
+  'register',
+  'change-distance',
+  'withdraw',
+  'save-plan',
+  'ready',
+  'race-state',
+  'decide',
+])
 
 export interface MajorResponse {
   status: number
@@ -400,20 +418,30 @@ export async function handleMajorOp(token: string | null, body: unknown, deps: M
     await deps.store.advance(now)
     return ok(await advanceMajorRaces(deps.race, now))
   }
-  const userId = await deps.authenticate(token)
-  if (!userId) return refuse(401, 'not-signed-in')
-  const request = parseMajorRequest(body)
-  if (!request) return refuse(400, 'bad-request')
-  try {
-    const played = await playerOp(request, userId, deps)
-    if (played) return played
-  } catch (error) {
-    if (error instanceof MajorStoreError) return refuse(error.refusal === 'not-found' ? 404 : 409, error.refusal)
-    throw error
+  let userId: string | null = null
+  let request: MajorRequest | null
+  if (deps.studioAuthorized) {
+    // Trail Studio: the administration only, no player.
+    request = parseMajorRequest(body)
+    if (!request) return refuse(400, 'bad-request')
+    if (request.action === 'whoami') return ok({ userId: null, admin: true })
+    if (PLAYER_ACTIONS.has(request.action)) return refuse(403, 'not-a-player')
+  } else {
+    userId = await deps.authenticate(token)
+    if (!userId) return refuse(401, 'not-signed-in')
+    request = parseMajorRequest(body)
+    if (!request) return refuse(400, 'bad-request')
+    try {
+      const played = await playerOp(request, userId, deps)
+      if (played) return played
+    } catch (error) {
+      if (error instanceof MajorStoreError) return refuse(error.refusal === 'not-found' ? 404 : 409, error.refusal)
+      throw error
+    }
+    const admin = await deps.store.isAdmin(userId)
+    if (request.action === 'whoami') return ok({ userId, admin })
+    if (!admin) return refuse(403, 'not-admin')
   }
-  const admin = await deps.store.isAdmin(userId)
-  if (request.action === 'whoami') return ok({ userId, admin })
-  if (!admin) return refuse(403, 'not-admin')
 
   try {
     switch (request.action) {

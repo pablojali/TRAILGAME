@@ -1,18 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
-import { AdminGate } from './MajorsPanel'
-import { majorClient } from './majorClient'
+import { studioRpc } from './majorClient'
 
 /**
  * Chat moderation (owner request, 3 December 2026): the messages runners reported in the firepits
  * and the Majors' rooms, the runners banned from every chat, and the word filter. Database
- * functions chat_admin_* (administrators in major_admins only; the database checks it).
+ * functions chat_admin_*, called by the Studio's server with the secret key (only it may run them).
  */
 export function ChatPanel() {
-  return (
-    <AdminGate title="Chat">
-      <ChatAdmin />
-    </AdminGate>
-  )
+  return <ChatAdmin />
 }
 
 interface Report {
@@ -35,8 +30,7 @@ interface Ban {
 }
 
 async function call<T>(name: string, args?: Record<string, unknown>): Promise<{ data: T | null; error: string }> {
-  const { data, error } = await majorClient().rpc(name, args)
-  return error ? { data: null, error: error.message } : { data: data as T, error: '' }
+  return studioRpc<T>(name, args)
 }
 
 const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })

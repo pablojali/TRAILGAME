@@ -59,16 +59,16 @@ const ESSENTIAL: Partial<Record<CampScene, string>> = { exterior: 'Enter' }
 const ESSENTIAL_ACTION: Partial<Record<CampScene, string>> = { exterior: 'enter' }
 const isFree = (values: Record<string, string>) => values.level === '0' && values.price === '0'
 
-function useFolder(token: string, path: string): RepoFile[] | null {
+function useFolder(path: string): RepoFile[] | null {
   const [files, setFiles] = useState<{ path: string; files: RepoFile[] } | null>(null)
   useEffect(() => {
     let live = true
-    if (!folders().has(path)) folders().set(path, listFolder(token, path).catch(() => []))
+    if (!folders().has(path)) folders().set(path, listFolder(path).catch(() => []))
     void folders().get(path)!.then((list) => live && setFiles({ path, files: list }))
     return () => {
       live = false
     }
-  }, [token, path])
+  }, [path])
   return files?.path === path ? files.files : null
 }
 
@@ -99,7 +99,7 @@ function rowError(doc: CsvDoc, values: Record<string, string>): string {
  * picture is on the same 3200 × 1600 canvas; it goes to assets/ui/basecamp/source and CI prepares
  * the game's WebP when the proposal is published.
  */
-export function BaseCampPanel({ token, ws, setWs, scene }: { token: string; ws: Workspace; setWs(ws: Workspace): void; scene: CampScene }) {
+export function BaseCampPanel({ ws, setWs, scene }: { ws: Workspace; setWs(ws: Workspace): void; scene: CampScene }) {
   const doc = ws.docs.basecamp
   const CAMP_CANVAS = CAMP_CANVASES[scene]
   const sceneRows = rows(doc).filter((r) => r.values.scene === scene)
@@ -108,8 +108,8 @@ export function BaseCampPanel({ token, ws, setWs, scene }: { token: string; ws: 
   /** Requires and Replaces offer the piece's own family (owner request, 1 December 2026), or every piece. */
   const [allPieces, setAllPieces] = useState(false)
   /** What a click on a background's preview places: its door (0) or slot 1 to 4. */
-  const sources = useFolder(token, campSourceFolder(scene))
-  const outputs = useFolder(token, campOutputFolder(scene))
+  const sources = useFolder(campSourceFolder(scene))
+  const outputs = useFolder(campOutputFolder(scene))
   const current = sceneRows.find((r) => r.values.id === selected) ?? sceneRows[0]
   const v = current?.values
   const baseIds = new Set(rows(ws.docsBase.basecamp).map((r) => r.values.id))

@@ -29,7 +29,6 @@ function Harness({ onWs }: { onWs(ws: Workspace): void }) {
   const [ws, setWs] = useState({ uploads: {}, docs: { equipment: EQUIPMENT } } as unknown as Workspace)
   return (
     <MajorVillagePanel
-      token="t"
       ws={ws}
       setWs={(next) => {
         setWs(next)

@@ -66,7 +66,6 @@ function status(from: string, until: string, now: number): { text: string; tone:
  * 19 November 2026: some can be turned off).
  */
 export function NotificationsPanel(props: {
-  token: string
   ws: Workspace
   setWs(ws: Workspace): void
   addTexts(files: Record<string, TextFile>): void
@@ -135,7 +134,7 @@ export function NotificationsPanel(props: {
               )
             })}
           </ul>
-          <TextsPanel token={props.token} ws={ws} addTexts={props.addTexts} setText={props.setText} drafts={props.drafts} only={{ screen: 'common', prefix: 'inbox.' }} />
+          <TextsPanel ws={ws} addTexts={props.addTexts} setText={props.setText} drafts={props.drafts} only={{ screen: 'common', prefix: 'inbox.' }} />
         </section>
       ) : (
         <div className="split">

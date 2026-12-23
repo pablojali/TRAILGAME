@@ -41,8 +41,12 @@ select pg_temp.expect(public.analytics_track('10000000-0000-0000-0000-0000000000
 select pg_temp.expect_error($$ select public.studio_analytics() $$, 'a player cannot read the analysis');
 select pg_temp.expect_error($$ select public.studio_analytics_exclude('00000000-0000-0000-0000-0000000000b1', true) $$, 'a player cannot leave anyone out');
 
--- Trail Studio.
+-- Trail Studio: the project's secret key only (23 December 2026), not even an admin's session.
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000b3');
+select pg_temp.expect_error($$ select public.studio_analytics() $$, 'an admin''s session is not Trail Studio');
+select pg_temp.act_as('anon');
+select pg_temp.expect_error($$ select public.studio_analytics() $$, 'nor a visitor');
+select pg_temp.act_as('service');
 create temp table a as select public.studio_analytics() as v;
 select pg_temp.expect((select (v -> 'totals' ->> 'players')::int from a) = 2, 'two players');
 select pg_temp.expect((select (v -> 'totals' ->> 'linked')::int from a) = 1, 'one linked account');
@@ -64,6 +68,6 @@ select pg_temp.expect((select (v -> 'totals' ->> 'visits')::int from a) = 1, 'an
 select pg_temp.expect((select jsonb_array_length(v -> 'players') from a) = 2, 'she stays in the list');
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000b1');
 select pg_temp.expect(public.analytics_track('10000000-0000-0000-0000-000000000003', 0, 'web', 'abc') = false, 'her game stops sending');
-select pg_temp.act_as('00000000-0000-0000-0000-0000000000b3');
+select pg_temp.act_as('service');
 select pg_temp.expect(public.studio_analytics_exclude('00000000-0000-0000-0000-0000000000b1', false) = false, 'Ana counts again');
 do $$ begin raise notice 'ALL ANALYTICS CHECKS PASSED'; end $$;

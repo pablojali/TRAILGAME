@@ -12,13 +12,13 @@ import { SexPicker } from './SexPicker'
  * frames, backdrops and scenery go straight to the engine's folder with the next proposal; once it
  * is published, the test screen (/race-demo) uses them. Later each race will choose its own.
  */
-export function MotorPanel({ token, ws, setWs }: { token: string; ws: Workspace; setWs(ws: Workspace): void }) {
+export function MotorPanel({ ws, setWs }: { ws: Workspace; setWs(ws: Workspace): void }) {
   const [error, setError] = useState('')
   const [sex, setSex] = useState<UploadSex>(null)
-  const bodies = useFolder(token, `${ENGINE_ROOT}/runner/bodies`)
-  const scene = useFolder(token, `${ENGINE_ROOT}/scene`)
-  const decor = useFolder(token, `${ENGINE_ROOT}/decor`)
-  const packs = useFolder(token, `${ENGINE_ROOT}/runner/accessories`)
+  const bodies = useFolder(`${ENGINE_ROOT}/runner/bodies`)
+  const scene = useFolder(`${ENGINE_ROOT}/scene`)
+  const decor = useFolder(`${ENGINE_ROOT}/decor`)
+  const packs = useFolder(`${ENGINE_ROOT}/runner/accessories`)
 
   async function addFrames(files: FileList) {
     setError('')

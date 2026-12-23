@@ -2,23 +2,18 @@ import { Fragment, useCallback, useEffect, useState } from 'react'
 import { getLevel } from '../domain/athlete/levels'
 import { EQUIPMENT_ITEMS } from '../domain/equipment/items'
 import { RACES } from '../domain/races/races'
-import { AdminGate } from './MajorsPanel'
-import { majorClient } from './majorClient'
+import { studioRpc } from './majorClient'
 import { duration, entrySeeds, raceTime } from './analysis'
 
 /**
  * Analysis (owner request, 14 December 2026): how the public game is played and what happened in
  * each career: visits, retention, play time, training and races, equipment, Majors, and every
  * player with their runner name, account, races (with the engine's seeds) and sessions. Database
- * functions studio_analytics* (administrators in major_admins only). Refreshes every 30 seconds;
+ * functions studio_analytics*, called by the Studio's server with the secret key. Refreshes every 30 seconds;
  * the only change made here is leaving an account out of the figures (testers, the owner).
  */
 export function AnalysisPanel() {
-  return (
-    <AdminGate title="Analysis">
-      <Analysis />
-    </AdminGate>
-  )
+  return <Analysis />
 }
 
 interface Totals {
@@ -139,8 +134,8 @@ function Analysis() {
   const [error, setError] = useState('')
 
   const load = useCallback(async () => {
-    const { data: value, error: problem } = await majorClient().rpc('studio_analytics')
-    if (problem) setError(`Could not read the analysis: ${problem.message}`)
+    const { data: value, error: problem } = await studioRpc<AnalysisData>('studio_analytics')
+    if (problem) setError(`Could not read the analysis: ${problem}`)
     else {
       setError('')
       setData(value as AnalysisData)
@@ -391,7 +386,7 @@ function Players({ players, reload }: { players: PlayerRow[]; reload: () => Prom
 
   async function exclude(player: PlayerRow) {
     setBusy(true)
-    await majorClient().rpc('studio_analytics_exclude', { p_user: player.id, p_out: !player.excluded })
+    await studioRpc('studio_analytics_exclude', { p_user: player.id, p_out: !player.excluded })
     await reload()
     setBusy(false)
   }
@@ -512,9 +507,7 @@ export interface PlayerDetailData {
 function PlayerDetail({ id }: { id: string }) {
   const [detail, setDetail] = useState<PlayerDetailData | null | undefined>(undefined)
   useEffect(() => {
-    void majorClient()
-      .rpc('studio_analytics_player', { p_user: id })
-      .then(({ data, error }) => setDetail(error ? null : (data as PlayerDetailData | null)))
+    void studioRpc<PlayerDetailData | null>('studio_analytics_player', { p_user: id }).then(({ data, error }) => setDetail(error ? null : data))
   }, [id])
   if (detail === undefined) return <p className="loading">Reading the career…</p>
   if (detail === null) return <p className="error">Could not read this career.</p>

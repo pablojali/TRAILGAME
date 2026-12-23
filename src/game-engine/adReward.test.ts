@@ -94,6 +94,18 @@ describe('rewarded ad: saves', () => {
     expect(old.status === 'loaded' && 'ads' in old.state).toBe(false)
     expect(parseSave(serializeSave({ ...newGame(), ads: { day: 'today' } }), T0).status).toBe('incompatible')
   })
+
+  it('keeps what a pending ad is for: a race bonus or the daily reward (23 December 2026)', () => {
+    // The server reads the career back between the start and the claim: losing the race made the
+    // race bonus's claim a coin ad, which gives nothing to a runner who has shoes.
+    const pending = (p: NonNullable<GameState['ads']>['pending']) => {
+      const loaded = parseSave(serializeSave({ ...newGame(), ads: { pending: p } }), T0)
+      return loaded.status === 'loaded' ? loaded.state.ads?.pending : null
+    }
+    expect(pending({ id: AD, startedAt: T0, raceEntryId: 'entry-1' })).toEqual({ id: AD, startedAt: T0, raceEntryId: 'entry-1' })
+    expect(pending({ id: AD, startedAt: T0, daily: true })).toEqual({ id: AD, startedAt: T0, daily: true })
+    expect(pending({ id: AD, startedAt: T0 })).toEqual({ id: AD, startedAt: T0 })
+  })
 })
 
 describe('rewarded ad: the race bonus (owner request, 16 December 2026)', () => {
@@ -114,7 +126,7 @@ describe('rewarded ad: the race bonus (owner request, 16 December 2026)', () => 
     return { ...newGame(), coins: 500, raceEntries: [entry] }
   }
   const watchBonus = (state: GameState, now = FINISH + 60_000) => {
-    const started = startAd(state, AD, now, WEAR, 'entry-1')
+    const started = startAd(state, AD, now, WEAR, { raceEntryId: 'entry-1' })
     if (!started.ok) return started
     return claimAd(started.state, AD, now + AD_MIN_SECONDS * 1000, WEAR)
   }
@@ -148,7 +160,7 @@ describe('rewarded ad: the race bonus (owner request, 16 December 2026)', () => 
   })
 
   it('refuses a claim before the ad has lasted its minimum, and a claim for another ad', () => {
-    const started = startAd(raced(), AD, FINISH, WEAR, 'entry-1')
+    const started = startAd(raced(), AD, FINISH, WEAR, { raceEntryId: 'entry-1' })
     if (!started.ok) throw new Error(started.error)
     expect(claimAd(started.state, AD, FINISH + 1000, WEAR)).toEqual({ ok: false, error: 'ad-not-completed' })
     expect(claimAd(started.state, '22222222-2222-4222-8222-222222222222', FINISH + AD_MIN_SECONDS * 1000, WEAR).ok).toBe(false)

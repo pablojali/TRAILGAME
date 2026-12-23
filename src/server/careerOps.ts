@@ -18,6 +18,7 @@ import { applyMajorReward, type MajorRewardPayload } from '../game-engine/majorR
 import { wearOn } from '../domain/equipment/wear'
 import { gearStatus } from '../game-engine/wear'
 import { claimAd, startAd } from '../game-engine/adReward'
+import { claimDailyReward } from '../game-engine/dailyReward'
 
 /**
  * Server-authoritative career operations, run in the Supabase Edge Function `career-ops`.
@@ -89,6 +90,8 @@ export type OperationKind =
   /** B-6d: a rewarded ad starts, then its reward is claimed (both recorded with the kind `claim`). */
   | 'ad-start'
   | 'ad-claim'
+  /** Daily reward (23 December 2026): recorded with the kind `claim`. */
+  | 'daily-claim'
   /** Coaches (22 December 2026): hiring a coach (recorded with the kind `buy`). */
   | 'coach-hire'
 
@@ -128,7 +131,9 @@ export type CareerOpRequest =
    * id. The server decides the coins: eligibility, today's limit, the ad's minimum length.
    */
   /** `raceEntryId`: the ad is for that NPC race's bonus (owner request, 16 December 2026). */
-  | ({ action: 'ad-start'; operationId: string; raceEntryId?: string } & WithSnapshot)
+  | ({ action: 'ad-start'; operationId: string; raceEntryId?: string; daily?: true } & WithSnapshot)
+  /** Daily reward (owner request, 23 December 2026): today's XP and coins (recorded with the kind `claim`). */
+  | ({ action: 'daily-claim'; operationId: string } & WithSnapshot)
   | ({ action: 'ad-claim'; operationId: string; adId: string } & WithSnapshot)
   /** `price`: the price the player saw; the catalog's price is charged, and a different one refused. */
   | ({ action: 'buy'; operationId: string; itemId: string; price: number } & WithSnapshot)
@@ -291,9 +296,15 @@ function compute(request: CareerOpRequest, career: GameState, now: number): Comp
       return { ok: true, state: next, result: { finished: true, ...result, ...gearOf(next) } }
     }
     case 'ad-start': {
-      const started = startAd(career, request.operationId, now, undefined, request.raceEntryId)
+      const target = request.daily ? { daily: true as const } : request.raceEntryId !== undefined ? { raceEntryId: request.raceEntryId } : undefined
+      const started = startAd(career, request.operationId, now, undefined, target)
       if (!started.ok) return { ok: false, error: started.error }
       return { ok: true, state: started.state, result: { adId: request.operationId } }
+    }
+    case 'daily-claim': {
+      const claimed = claimDailyReward(career, now)
+      if (!claimed.ok) return { ok: false, error: claimed.error }
+      return { ok: true, state: claimed.state, result: { ...claimed.reward } }
     }
     case 'ad-claim': {
       const claimed = claimAd(career, request.adId, now)
@@ -392,8 +403,11 @@ function validRequest(body: unknown): body is CareerOpRequest {
         base &&
         typeof request.operationId === 'string' &&
         UUID.test(request.operationId) &&
-        (request.raceEntryId === undefined || (typeof request.raceEntryId === 'string' && request.raceEntryId.length <= 64))
+        (request.raceEntryId === undefined || (typeof request.raceEntryId === 'string' && request.raceEntryId.length <= 64)) &&
+        (request.daily === undefined || (request.daily === true && request.raceEntryId === undefined))
       )
+    case 'daily-claim':
+      return base && typeof request.operationId === 'string' && UUID.test(request.operationId)
     case 'ad-claim':
       return base && typeof request.operationId === 'string' && UUID.test(request.operationId) && typeof request.adId === 'string' && UUID.test(request.adId)
     case 'withdraw-race':
@@ -501,7 +515,7 @@ export async function handleCareerOp(token: string | null, body: unknown, deps: 
       kind:
         request.action === 'withdraw-race'
           ? 'train'
-          : request.action === 'ad-start' || request.action === 'ad-claim'
+          : request.action === 'ad-start' || request.action === 'ad-claim' || request.action === 'daily-claim'
             ? 'claim'
             : request.action === 'coach-hire'
               ? 'buy'

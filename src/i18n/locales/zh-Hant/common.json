@@ -282,5 +282,18 @@
   "update.permission": "請允許從 Trail Running Manager 安裝，然後回來：更新會自動繼續。",
   "update.installing": "Android 正在安裝更新。完成後請再次開啟應用程式。",
   "update.failed": "下載失敗。請檢查網路連線後再試一次。",
-  "update.store": "新版本正在送往 Google Play。請稍後再試。"
+  "update.store": "新版本正在送往 Google Play。請稍後再試。",
+  "daily.title": "每日獎勵",
+  "daily.body": "歡迎回來！這是今天的獎勵。",
+  "daily.collect": "領取",
+  "daily.collecting": "領取中…",
+  "daily.collected": "已領取！明天再來。",
+  "daily.adWatch": "看影片：+{coins} 金幣",
+  "daily.adPlaying": "播放中…",
+  "daily.adGranted": "已加入 +{coins} 金幣。",
+  "daily.adGone": "今天的影片獎勵已經用過了。",
+  "daily.adOffline": "沒有連線：請稍後再試。",
+  "daily.adNoVideo": "目前沒有可用的影片。請稍後再試。",
+  "daily.error": "現在無法領取。請檢查連線後再試一次。",
+  "daily.later": "稍後"
 }

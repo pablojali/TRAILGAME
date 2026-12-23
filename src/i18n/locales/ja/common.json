@@ -282,5 +282,18 @@
   "update.permission": "Trail Running Manager からのインストールを許可して戻ってください。アップデートは自動で続きます。",
   "update.installing": "Android がアップデートをインストールしています。完了したらアプリをもう一度開いてください。",
   "update.failed": "ダウンロードに失敗しました。接続を確認してもう一度お試しください。",
-  "update.store": "新しいバージョンを Google Play に配信中です。しばらくしてからもう一度お試しください。"
+  "update.store": "新しいバージョンを Google Play に配信中です。しばらくしてからもう一度お試しください。",
+  "daily.title": "デイリー報酬",
+  "daily.body": "おかえりなさい！今日の報酬です。",
+  "daily.collect": "受け取る",
+  "daily.collecting": "受け取り中…",
+  "daily.collected": "受け取りました！また明日来てください。",
+  "daily.adWatch": "動画を見る：+{coins} コイン",
+  "daily.adPlaying": "再生中…",
+  "daily.adGranted": "+{coins} コインを追加しました。",
+  "daily.adGone": "今日の動画ボーナスは使用済みです。",
+  "daily.adOffline": "接続がありません。後でもう一度お試しください。",
+  "daily.adNoVideo": "今は動画がありません。後でもう一度お試しください。",
+  "daily.error": "今は受け取れませんでした。接続を確認してもう一度お試しください。",
+  "daily.later": "あとで"
 }

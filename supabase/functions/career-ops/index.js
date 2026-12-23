@@ -681,7 +681,7 @@ var wear_bands_default = "# Shoe durability bands (owner decision, 22 November 2
 var wear_km_default = "# Equipment wear (owner decision, 22 November 2026): the km each training session wears the equipped gear by.\n# Races wear it by their own distance. Starting proposal, for the owner to change. Every session type has one row.\nsession,km\neasy-run,8\nintervals,6\nhills,6\nlong-run,18\ntrail-technique,4\nstrength,0\nrest,0\n";
 
 // raw:src/data/economy.csv
-var economy_default = "# Economy (owner decision, 16 November 2026). One row per value.\n# coins_per_premium: credits (coins) a player pays for 1 Premium Coin. The exchange goes one way only, coins to Premium.\n# wear_speed: multiplies the wear of every item with a life_km (equipment.csv). 1 = as in the table, above 1 wears faster, 0 = wear off (owner decision, 22 November 2026).\n# ad_reward_coins: coins a rewarded ad gives a runner who cannot race and cannot afford the cheapest shoes. ad_rewards_per_day: most coin-granting ads per real day (UTC); more ads can be watched but give no coins (owner decision D11, 22 November 2026).\n# race_ad_bonus_pct: after an NPC race, a rewarded ad adds this percent of the race's coins and XP, once per race, within a day (owner request, 16 December 2026). 0 = off.\nkey,value\ncoins_per_premium,100\nwear_speed,1\nad_reward_coins,20\nad_rewards_per_day,2\nrace_ad_bonus_pct,50\n";
+var economy_default = "# Economy (owner decision, 16 November 2026). One row per value.\n# coins_per_premium: credits (coins) a player pays for 1 Premium Coin. The exchange goes one way only, coins to Premium.\n# wear_speed: multiplies the wear of every item with a life_km (equipment.csv). 1 = as in the table, above 1 wears faster, 0 = wear off (owner decision, 22 November 2026).\n# ad_reward_coins: coins a rewarded ad gives a runner who cannot race and cannot afford the cheapest shoes. ad_rewards_per_day: most coin-granting ads per real day (UTC); more ads can be watched but give no coins (owner decision D11, 22 November 2026).\n# race_ad_bonus_pct: after an NPC race, a rewarded ad adds this percent of the race's coins and XP, once per race, within a day (owner request, 16 December 2026). 0 = off.\n# daily_xp, daily_coins: what opening the game gives, once per real day (UTC). daily_ad_coins: the coins a rewarded ad adds to it, once per day (owner request, 23 December 2026). 0 = none.\nkey,value\ncoins_per_premium,100\nwear_speed,1\nad_reward_coins,20\nad_rewards_per_day,2\nrace_ad_bonus_pct,50\ndaily_xp,10\ndaily_coins,20\ndaily_ad_coins,30\n";
 
 // src/domain/economy/premium.ts
 function parseEconomy(text) {
@@ -695,7 +695,12 @@ function parseEconomy(text) {
   if (adRewardCoins < 0 || adRewardsPerDay < 0) throw new Error("economy.csv: ad_reward_coins and ad_rewards_per_day must be 0 or more");
   const raceAdBonusPct = values.has("race_ad_bonus_pct") ? csvInt(values.get("race_ad_bonus_pct"), "economy.csv race_ad_bonus_pct") : 0;
   if (raceAdBonusPct < 0) throw new Error("economy.csv: race_ad_bonus_pct must be 0 or more");
-  return { coinsPerPremium, wearSpeed, adRewardCoins, adRewardsPerDay, raceAdBonusPct };
+  const daily = (key) => values.has(key) ? csvInt(values.get(key), `economy.csv ${key}`) : 0;
+  const dailyXp = daily("daily_xp");
+  const dailyCoins = daily("daily_coins");
+  const dailyAdCoins = daily("daily_ad_coins");
+  if (dailyXp < 0 || dailyCoins < 0 || dailyAdCoins < 0) throw new Error("economy.csv: daily_xp, daily_coins and daily_ad_coins must be 0 or more");
+  return { coinsPerPremium, wearSpeed, adRewardCoins, adRewardsPerDay, raceAdBonusPct, dailyXp, dailyCoins, dailyAdCoins };
 }
 var ECONOMY = parseEconomy(economy_default);
 var COINS_PER_PREMIUM = ECONOMY.coinsPerPremium;
@@ -703,6 +708,7 @@ var WEAR_SPEED = ECONOMY.wearSpeed;
 var AD_REWARD_COINS = ECONOMY.adRewardCoins;
 var AD_REWARDS_PER_DAY = ECONOMY.adRewardsPerDay;
 var RACE_AD_BONUS_PCT = ECONOMY.raceAdBonusPct;
+var DAILY_REWARD = { xp: ECONOMY.dailyXp, coins: ECONOMY.dailyCoins, adCoins: ECONOMY.dailyAdCoins };
 var MAX_EXCHANGE = 1e3;
 
 // src/domain/equipment/wear.ts
@@ -3215,6 +3221,9 @@ function parseGameState(value, now) {
     if (!ads) return null;
     parsed.ads = ads;
   }
+  if (isRecord(value.daily) && typeof value.daily.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.daily.day)) {
+    parsed.daily = { day: value.daily.day, ...value.daily.ad === true ? { ad: true } : {} };
+  }
   const coachHire = parseCoachHire(value.coachHire);
   if (coachHire) parsed.coachHire = coachHire;
   parsed.achievementLevelsRewarded = rewarded === void 0 ? getReachedLevels(parsed) : { ...rewarded };
@@ -3244,6 +3253,8 @@ function parseAds(value) {
     const p = value.pending;
     if (!isRecord(p) || typeof p.id !== "string" || p.id.length === 0 || p.id.length > 64 || !isFiniteNumber(p.startedAt)) return null;
     ads.pending = { id: p.id, startedAt: p.startedAt };
+    if (typeof p.raceEntryId === "string" && p.raceEntryId.length > 0 && p.raceEntryId.length <= 64) ads.pending.raceEntryId = p.raceEntryId;
+    else if (p.daily === true) ads.pending.daily = true;
   }
   if (value.day !== void 0) {
     if (typeof value.day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value.day)) return null;
@@ -3370,6 +3381,30 @@ function applyMajorReward(state, payload, wear = WEAR) {
   };
 }
 
+// src/game-engine/dailyReward.ts
+var DAILY_RULES = DAILY_REWARD;
+function dailyRewardDue(state, now, rules = DAILY_RULES) {
+  return (rules.xp > 0 || rules.coins > 0) && state.daily?.day !== adDay(now);
+}
+function dailyAdDue(state, now, rules = DAILY_RULES) {
+  return rules.adCoins > 0 && state.daily?.day === adDay(now) && !state.daily.ad;
+}
+function claimDailyReward(state, now, rules = DAILY_RULES) {
+  if (rules.xp <= 0 && rules.coins <= 0) return { ok: false, error: "daily-off" };
+  if (!dailyRewardDue(state, now, rules)) return { ok: false, error: "already-claimed" };
+  const { state: rewarded } = applyAchievementRewards({
+    ...state,
+    coins: state.coins + rules.coins,
+    athlete: { ...state.athlete, xp: state.athlete.xp + rules.xp },
+    daily: { day: adDay(now) }
+  });
+  return { ok: true, state: rewarded, reward: { xp: rules.xp, coins: rules.coins } };
+}
+function claimDailyAd(state, now, rules = DAILY_RULES) {
+  if (!dailyAdDue(state, now, rules)) return null;
+  return { state: { ...state, coins: state.coins + rules.adCoins, daily: { day: state.daily.day, ad: true } }, coins: rules.adCoins };
+}
+
 // src/game-engine/adReward.ts
 var AD_MIN_SECONDS = 5;
 var AD_RULES = { coins: AD_REWARD_COINS, perDay: AD_REWARDS_PER_DAY, raceBonusPct: RACE_AD_BONUS_PCT };
@@ -3400,7 +3435,12 @@ function isStuckWithoutShoes(state, config2 = WEAR) {
 function adRewardsToday(state, now) {
   return state.ads?.day === adDay(now) ? state.ads.rewarded ?? 0 : 0;
 }
-function startAd(state, adId, now, config2 = WEAR, raceEntryId, rules = AD_RULES) {
+function startAd(state, adId, now, config2 = WEAR, target, rules = AD_RULES, daily = DAILY_RULES) {
+  if (target && "daily" in target) {
+    if (!dailyAdDue(state, now, daily)) return { ok: false, error: "no-bonus" };
+    return { ok: true, state: { ...state, ads: { ...state.ads, pending: { id: adId, startedAt: now, daily: true } } } };
+  }
+  const raceEntryId = target?.raceEntryId;
   if (raceEntryId !== void 0) {
     if (!raceAdBonus(state, raceEntryId, now, rules)) return { ok: false, error: "no-bonus" };
     return { ok: true, state: { ...state, ads: { ...state.ads, pending: { id: adId, startedAt: now, raceEntryId } } } };
@@ -3408,9 +3448,18 @@ function startAd(state, adId, now, config2 = WEAR, raceEntryId, rules = AD_RULES
   if (!wearOn(config2)) return { ok: false, error: "ads-off" };
   return { ok: true, state: { ...state, ads: { ...state.ads, pending: { id: adId, startedAt: now } } } };
 }
-function claimAd(state, adId, now, config2 = WEAR, rules = AD_RULES) {
+function claimAd(state, adId, now, config2 = WEAR, rules = AD_RULES, daily = DAILY_RULES) {
   const pending = state.ads?.pending;
   if (pending?.raceEntryId !== void 0 && pending.id === adId) return claimRaceBonus(state, pending, now, rules);
+  if (pending?.daily && pending.id === adId) {
+    if (now - pending.startedAt < AD_MIN_SECONDS * 1e3) return { ok: false, error: "ad-not-completed" };
+    const ads = { ...state.ads };
+    delete ads.pending;
+    const used2 = { ...state, ads };
+    const added = claimDailyAd(used2, pending.startedAt, daily);
+    if (!added) return { ok: true, state: used2, outcome: { granted: false, reason: "not-eligible" } };
+    return { ok: true, state: added.state, outcome: { granted: true, coins: added.coins } };
+  }
   if (!wearOn(config2)) return { ok: false, error: "ads-off" };
   if (!pending || pending.id !== adId) return { ok: false, error: "no-ad" };
   if (now - pending.startedAt < AD_MIN_SECONDS * 1e3) return { ok: false, error: "ad-not-completed" };
@@ -3540,9 +3589,15 @@ function compute(request, career, now) {
       return { ok: true, state: next, result: { finished: true, ...result, ...gearOf(next) } };
     }
     case "ad-start": {
-      const started = startAd(career, request.operationId, now, void 0, request.raceEntryId);
+      const target = request.daily ? { daily: true } : request.raceEntryId !== void 0 ? { raceEntryId: request.raceEntryId } : void 0;
+      const started = startAd(career, request.operationId, now, void 0, target);
       if (!started.ok) return { ok: false, error: started.error };
       return { ok: true, state: started.state, result: { adId: request.operationId } };
+    }
+    case "daily-claim": {
+      const claimed = claimDailyReward(career, now);
+      if (!claimed.ok) return { ok: false, error: claimed.error };
+      return { ok: true, state: claimed.state, result: { ...claimed.reward } };
     }
     case "ad-claim": {
       const claimed = claimAd(career, request.adId, now);
@@ -3617,7 +3672,9 @@ function validRequest(body) {
     case "race-step":
       return base && typeof request.operationId === "string" && UUID.test(request.operationId) && Number.isInteger(request.segment) && typeof request.stop === "string" && typeof request.intensity === "string";
     case "ad-start":
-      return base && typeof request.operationId === "string" && UUID.test(request.operationId) && (request.raceEntryId === void 0 || typeof request.raceEntryId === "string" && request.raceEntryId.length <= 64);
+      return base && typeof request.operationId === "string" && UUID.test(request.operationId) && (request.raceEntryId === void 0 || typeof request.raceEntryId === "string" && request.raceEntryId.length <= 64) && (request.daily === void 0 || request.daily === true && request.raceEntryId === void 0);
+    case "daily-claim":
+      return base && typeof request.operationId === "string" && UUID.test(request.operationId);
     case "ad-claim":
       return base && typeof request.operationId === "string" && UUID.test(request.operationId) && typeof request.adId === "string" && UUID.test(request.adId);
     case "withdraw-race":
@@ -3688,7 +3745,7 @@ async function handleCareerOp(token, body, deps) {
       // A withdrawal closes a day like a training day: recorded as `train`, so the database's list
       // of operation kinds needs no migration.
       // A rewarded ad is recorded as a `claim` (B-6d), for the same reason.
-      kind: request.action === "withdraw-race" ? "train" : request.action === "ad-start" || request.action === "ad-claim" ? "claim" : request.action === "coach-hire" ? "buy" : request.action,
+      kind: request.action === "withdraw-race" ? "train" : request.action === "ad-start" || request.action === "ad-claim" || request.action === "daily-claim" ? "claim" : request.action === "coach-hire" ? "buy" : request.action,
       response: computed.result ? { result: computed.result } : {}
     });
     if (committed.status === "saved") {

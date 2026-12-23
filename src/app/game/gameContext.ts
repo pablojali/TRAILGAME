@@ -1,5 +1,6 @@
 import type { HireCoachError } from '../../game-engine/coaches'
-import type { AdError, AdOutcome } from '../../game-engine/adReward'
+import type { AdError, AdOutcome, AdTarget } from '../../game-engine/adReward'
+import type { DailyError } from '../../game-engine/dailyReward'
 import type { Currency } from '../../domain/basecamp/catalog'
 import type { CampBuyError, CampUseError, ExchangeError } from '../../game-engine/camp'
 import type { AchievementEarned } from '../../game-engine/achievements'
@@ -39,6 +40,9 @@ export type GamePhase =
 
 /** A career came from the cloud: restored on this device, or newer from another device. */
 /** What watching a rewarded ad gave (B-6d). */
+/** Daily reward (owner request, 23 December 2026): what today's claim gave, or why nothing. */
+export type DailyResult = { ok: true; reward: { xp: number; coins: number } } | { ok: false; error: DailyError | ServerError }
+
 export type WatchAdResult =
   | { ok: true; outcome: AdOutcome }
   /** `ad-unavailable` / `offline`: the provider showed no ad, or it was closed early: nothing given. */
@@ -106,7 +110,9 @@ export interface GameContextValue {
    * outcome says whether coins were given, or why not. With `raceEntryId`, the ad is for that NPC
    * race's bonus (owner request, 16 December 2026): coins and XP on top of the race's.
    */
-  watchRewardedAd(raceEntryId?: string): Promise<WatchAdResult>
+  watchRewardedAd(target?: AdTarget): Promise<WatchAdResult>
+  /** Daily reward (owner request, 23 December 2026): today's XP and coins, once per real day. */
+  claimDaily(): Promise<DailyResult>
   /** Real ads play here (AdMob in the Android app), not the simulated stand-in: the race bonus needs them. */
   realAds: boolean
   allocateAttributePoint(attribute: AttributeId, expectedSpent: number): Promise<AllocationError | ServerError | null>

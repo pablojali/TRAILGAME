@@ -287,5 +287,18 @@
   "update.permission": "Consenti l’installazione da Trail Running Manager e torna qui: l’aggiornamento prosegue da solo.",
   "update.installing": "Android sta installando l’aggiornamento. Riapri l’app quando ha finito.",
   "update.failed": "Il download non è riuscito. Controlla la connessione e riprova.",
-  "update.store": "La nuova versione sta arrivando su Google Play. Riprova tra un po’."
+  "update.store": "La nuova versione sta arrivando su Google Play. Riprova tra un po’.",
+  "daily.title": "Premio giornaliero",
+  "daily.body": "Bentornato! Ecco il premio di oggi.",
+  "daily.collect": "Riscuoti",
+  "daily.collecting": "Riscossione…",
+  "daily.collected": "Riscosso! Torna domani per altro.",
+  "daily.adWatch": "Guarda un video: +{coins} monete",
+  "daily.adPlaying": "In riproduzione…",
+  "daily.adGranted": "+{coins} monete aggiunte.",
+  "daily.adGone": "Il bonus video di oggi è già stato usato.",
+  "daily.adOffline": "Nessuna connessione: riprova più tardi.",
+  "daily.adNoVideo": "Nessun video disponibile ora. Riprova più tardi.",
+  "daily.error": "Impossibile riscuoterlo ora. Controlla la connessione e riprova.",
+  "daily.later": "Più tardi"
 }

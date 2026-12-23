@@ -110,6 +110,8 @@ export interface GameState {
    * Server-owned. Missing: no ad watched.
    */
   ads?: AdsState
+  /** Daily reward (owner request, 23 December 2026): the UTC day last claimed, and whether its ad was watched. */
+  daily?: DailyState
   /**
    * Equipment wear (A-5): how many times each item was replaced, so each new pair's wear
    * notifications are new ones. Server-owned. Missing: none replaced.
@@ -134,9 +136,16 @@ export interface CoachHire {
   left?: { id: string; week: number }
 }
 
+export interface DailyState {
+  /** "YYYY-MM-DD" (UTC). */
+  day: string
+  /** The rewarded ad of that day was watched. */
+  ad?: true
+}
+
 export interface AdsState {
   /** `raceEntryId`: the ad is for that race's bonus (owner request, 16 December 2026). */
-  pending?: { id: string; startedAt: number; raceEntryId?: string }
+  pending?: { id: string; startedAt: number; raceEntryId?: string; daily?: true }
   /** "YYYY-MM-DD" (UTC). */
   day?: string
   rewarded?: number

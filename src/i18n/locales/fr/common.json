@@ -287,5 +287,18 @@
   "update.permission": "Autorise l’installation depuis Trail Running Manager puis reviens : la mise à jour continue toute seule.",
   "update.installing": "Android installe la mise à jour. Rouvre l’app quand c’est fini.",
   "update.failed": "Le téléchargement a échoué. Vérifie ta connexion et réessaie.",
-  "update.store": "La nouvelle version arrive sur Google Play. Réessaie dans un moment."
+  "update.store": "La nouvelle version arrive sur Google Play. Réessaie dans un moment.",
+  "daily.title": "Récompense du jour",
+  "daily.body": "Bon retour ! Voici ta récompense du jour.",
+  "daily.collect": "Récupérer",
+  "daily.collecting": "Récupération…",
+  "daily.collected": "Récupéré ! Reviens demain pour plus.",
+  "daily.adWatch": "Regarde une vidéo : +{coins} pièces",
+  "daily.adPlaying": "Lecture…",
+  "daily.adGranted": "+{coins} pièces ajoutées.",
+  "daily.adGone": "Le bonus vidéo du jour est déjà utilisé.",
+  "daily.adOffline": "Pas de connexion : réessaie plus tard.",
+  "daily.adNoVideo": "Aucune vidéo disponible pour le moment. Réessaie plus tard.",
+  "daily.error": "Impossible de la récupérer maintenant. Vérifie ta connexion et réessaie.",
+  "daily.later": "Plus tard"
 }

@@ -20,7 +20,7 @@ import {
   type EquipmentItem,
   type EquipmentSlot,
 } from '../../domain/equipment/items'
-import { isEquipped, type BuyError, type EquipError, type RaceLockError } from '../../game-engine/equipment'
+import { isEquipped, lockedUntil, type BuyError, type EquipError, type RaceLockError } from '../../game-engine/equipment'
 import { wearOn, wearStatus, type WearStatus } from '../../domain/equipment/wear'
 import { usedOf } from '../../game-engine/wear'
 import { WearMeter } from '../wear/WearMeter'
@@ -36,6 +36,7 @@ const BUY_ERRORS: Record<BuyError | RaceLockError | ServerError, MessageKey> = {
   'already-owned': 'equipment.buyError.already-owned',
   'insufficient-coins': 'equipment.buyError.insufficient-coins',
   'price-changed': 'equipment.buyError.price-changed',
+  'level-locked': 'equipment.buyError.level-locked',
   'not-for-sale': 'equipment.buyError.not-for-sale',
   offline: 'equipment.buyError.offline',
   'server-error': 'equipment.buyError.server-error',
@@ -411,8 +412,17 @@ function SlotCards({ slot, onBack, onOpen }: { slot: EquipmentSlot; onBack(): vo
 }
 
 /** The status at the bottom of a shop card: owned, worn, price or what is missing. */
-function shopStatus(item: EquipmentItem, coins: number, owned: boolean, worn: boolean, t: Translate): { text: string; tone: string } {
+function shopStatus(
+  item: EquipmentItem,
+  coins: number,
+  owned: boolean,
+  worn: boolean,
+  lockedLevel: number | null,
+  t: Translate,
+): { text: string; tone: string } {
   const need = (short: number) => t('equipment.status.need', { coins: t('common.coins', { count: short }) })
+  // Unlocked by the player's level (owner request, 23 December 2026).
+  if (!owned && lockedLevel !== null) return { text: t('equipment.status.locked', { level: lockedLevel }), tone: styles.statusPending! }
   if (isConsumable(item)) {
     const short = item.price === null ? 0 : item.price - coins
     if (short > 0) return { text: need(short), tone: styles.statusShort! }
@@ -465,7 +475,7 @@ export function ItemCard({ item, onOpen }: { item: EquipmentItem; onOpen(itemId:
   const owned = state.ownedEquipment.includes(item.id)
   const worn = isEquipped(state, item.id)
   const { t, locale } = useI18n()
-  const status = shopStatus(item, state.coins, owned, worn, t)
+  const status = shopStatus(item, state.coins, owned, worn, lockedUntil(state, item), t)
   const wear = ownedWear(state, item)
   const wearLine = wear ? t('wear.cardStatus', { pct: wear.durabilityPct, band: wear.band ? bandText(wear.band, t) : wear.wornOut ? t('wear.band.wornOut') : '' }) : ''
   const priceText =
@@ -553,6 +563,8 @@ export function ItemDetail({
   const replaceable = wear !== null && wear.used > 0 && price !== null
   const [confirming, setConfirming] = useState(false)
   const locked = raceLocked(state)
+  // The item's level is above the player's (owner request, 23 December 2026): not for sale yet.
+  const levelLocked = owned ? null : lockedUntil(state, item)
 
   useEffect(() => {
     heading.current?.focus()
@@ -633,7 +645,12 @@ export function ItemDetail({
         <p className={styles.muted}>{itemDescription(item, locale)}</p>
       </div>
 
-      {shortfall > 0 && !owned && (
+      {levelLocked !== null && (
+        <p role="note" className={styles.warning}>
+          {t('equipment.unlocksAt', { level: levelLocked })}
+        </p>
+      )}
+      {shortfall > 0 && !owned && levelLocked === null && (
         <p id={shortfallId} className={styles.warning}>
           {t('equipment.youNeed', { coins: coins(shortfall) })}
         </p>
@@ -723,7 +740,7 @@ export function ItemDetail({
           </button>
         ) : price === null ? (
           <p className={styles.muted}>{t('equipment.notForSale')}</p>
-        ) : (
+        ) : levelLocked !== null ? null : (
           <button
             type="button"
             className={`${button.button} ${button.primary}`}

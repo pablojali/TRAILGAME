@@ -1272,6 +1272,10 @@ function cheapestShoesPrice() {
 }
 
 // src/game-engine/equipment.ts
+function lockedUntil(state, item) {
+  if (!item.level) return null;
+  return getLevel(state.athlete.xp) < item.level ? item.level : null;
+}
 function setItemEquipped(state, itemId, equipped, wear = WEAR) {
   const item = getEquipmentItem(itemId);
   if (!item) return { ok: false, error: "unknown-item" };
@@ -1290,6 +1294,7 @@ function buyItem(state, itemId, confirmedPrice, wear = WEAR) {
   const replacement = owned && wearOn(wear) && wears(item) && usedOf(state, itemId) > 0;
   if (!consumable && owned && !replacement) return { ok: false, error: "already-owned" };
   if (item.price === null) return { ok: false, error: "not-for-sale" };
+  if (!owned && lockedUntil(state, item) !== null) return { ok: false, error: "level-locked" };
   if (item.price !== confirmedPrice) return { ok: false, error: "price-changed" };
   if (item.price > state.coins) return { ok: false, error: "insufficient-coins" };
   if (consumable) {

@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { EQUIPMENT_ITEMS, getEquipmentItem, getRaceEffect, OWNED_FROM_START } from '../domain/equipment/items'
-import { execute, newGame } from '../test/gameFixtures'
-import { buyItem, isEquipped, setItemEquipped } from './equipment'
+import { getLevel, LEVEL_THRESHOLDS } from '../domain/athlete/levels'
+import { EQUIPMENT_ITEMS, getEquipmentItem, getRaceEffect, isConsumable, OWNED_FROM_START } from '../domain/equipment/items'
+import { execute, newGame as freshGame, unlocked, withAthlete } from '../test/gameFixtures'
+import { buyItem, isEquipped, lockedUntil, setItemEquipped } from './equipment'
+
+// Buying tests run at the top level (every item unlocked); the lock has its own tests below.
+const newGame = (...args: Parameters<typeof freshGame>) => unlocked(freshGame(...args))
 
 describe('equipment', () => {
   it('sells gels and cereal bars in packs of 3 for 10 coins, adding to the stock (owner decision)', () => {
@@ -118,5 +122,27 @@ describe('shop', () => {
     // Poles lvl 2 replaced poles lvl 1 in the same slot; lvl 1 stays owned.
     expect(state.equipment).toEqual(['trail-shoes', 'poles-2'])
     expect(state.ownedEquipment).toContain('poles')
+  })
+})
+
+describe('level unlocks (owner request, 23 December 2026)', () => {
+  it('an item above the player level cannot be bought until the player reaches it', () => {
+    const item = EQUIPMENT_ITEMS.find((i) => (i.level ?? 0) > 1 && i.price !== null && !isConsumable(i))!
+    const start = { ...freshGame(), coins: 100_000 }
+    expect(getLevel(start.athlete.xp)).toBeLessThan(item.level!)
+    expect(lockedUntil(start, item)).toBe(item.level)
+    expect(buyItem(start, item.id, item.price!)).toEqual({ ok: false, error: 'level-locked' })
+    const minXp = LEVEL_THRESHOLDS.find((t) => t.level === item.level)!.minXp
+    expect(lockedUntil(withAthlete(start, { xp: minXp - 1 }), item)).toBe(item.level)
+    const levelled = withAthlete(start, { xp: minXp })
+    expect(lockedUntil(levelled, item)).toBeNull()
+    expect(buyItem(levelled, item.id, item.price!).ok).toBe(true)
+  })
+
+  it('locks consumables with a level too, and never items without one', () => {
+    const start = { ...freshGame(), coins: 100_000 }
+    for (const item of EQUIPMENT_ITEMS) {
+      expect(lockedUntil(start, item)).toBe(item.level && item.level > getLevel(start.athlete.xp) ? item.level : null)
+    }
   })
 })

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { GameState } from '../game-engine/gameState'
 import { executeCurrentDay } from '../game-engine/training'
 import { applyFitnessDecay } from '../game-engine/fitnessDecay'
-import { execute, newGame, onSunday, T0, withAthlete, withEntry } from '../test/gameFixtures'
+import { execute, newGame, onSunday, T0, unlocked, withAthlete, withEntry } from '../test/gameFixtures'
 import { getRace } from '../domain/races/races'
 import { getRaceRewards, raceCurrentDay } from '../game-engine/races'
 import { getEditionField } from '../game-engine/raceEngine'
@@ -324,6 +324,8 @@ describe('career-ops: snapshot saves and new careers', () => {
 
 describe('career-ops: economy and equipment on the server (Phase 3B.2)', () => {
   const rich = (coins: number) => ({ ...newGame(), coins })
+  // Every item unlocked by level (equipment levels, owner request 23 December 2026).
+  const richTop = (coins: number) => ({ ...unlocked(newGame()), coins })
   const call = (memory: ReturnType<typeof memoryStore>, body: Record<string, unknown>, user = 'ana') =>
     handleCareerOp(`token-${user}`, { baseVersion: 1, ...body }, deps(memory))
 
@@ -345,7 +347,7 @@ describe('career-ops: economy and equipment on the server (Phase 3B.2)', () => {
 
   it('refuses unknown items, a price that is not the catalog\'s, and missing coins', async () => {
     const memory = memoryStore()
-    memory.seed('ana', rich(30))
+    memory.seed('ana', richTop(30))
     expect((await call(memory, { action: 'buy', operationId: op(1), itemId: 'jetpack', price: 0 })).body).toMatchObject({ ok: false, error: 'unknown-item' })
     // The client cannot set the price: a cheaper (or any other) price is refused.
     expect((await call(memory, { action: 'buy', operationId: op(2), itemId: 'trail-shoes', price: 1 })).body).toMatchObject({ ok: false, error: 'price-changed' })
@@ -429,9 +431,18 @@ describe('career-ops: economy and equipment on the server (Phase 3B.2)', () => {
     expect(trained.body).toMatchObject({ ok: true, state: { camp: { owned: ['admin-refuge'], using: ['mailbox'] } } })
   })
 
+  it('refuses an item above the career\'s level, whatever the snapshot says (23 December 2026)', async () => {
+    const memory = memoryStore()
+    memory.seed('ana', rich(1_000))
+    const forged = { ...richTop(1_000) }
+    const response = await call(memory, { action: 'buy', operationId: op(1), itemId: 'trail-shoes', price: 70, snapshot: forged })
+    expect(response.body).toMatchObject({ ok: false, error: 'level-locked', state: { coins: 1_000 } })
+    expect(memory.stateOf('ana').ownedEquipment).toEqual(['starter-shoes'])
+  })
+
   it('ignores coins and items in the snapshot sent with a purchase', async () => {
     const memory = memoryStore()
-    memory.seed('ana', rich(10))
+    memory.seed('ana', richTop(10))
     const forged = { ...rich(5_000), ownedEquipment: ['starter-shoes', 'hydration-backpack-2'] }
     const response = await call(memory, { action: 'buy', operationId: op(1), itemId: 'trail-shoes', price: 70, snapshot: forged })
     expect(response.body).toMatchObject({ ok: false, error: 'insufficient-coins', state: { coins: 10 } })

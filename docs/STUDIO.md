@@ -354,6 +354,10 @@ request, no code publish.
   build, makes the layer and the shop's cropped picture. A name with `{sex}` asks for two files
   (men, women). Since 27 November 2026 shoes are uploaded here too, like any other item (their older
   art stays mapped in the art script's `FOOTWEAR` until replaced).
+- **Equipamiento › level** (23 December 2026): an item's level is the runner's level that unlocks
+  it. Below it the shop shows the item as locked ("Locked until level N") with no Buy button, and
+  the server refuses the purchase (`level-locked`). Empty level: never locked. An item already
+  owned can always be replaced. Gels and bars and accessories (glasses, caps) follow the same rule.
 - **Equipamiento › Delete item** (27 November 2026): removes the item from the table. Careers that own,
   wear or have wear on it simply lose it when they load (`src/repositories/gameRepository.ts`); race
   history keeps its id. The starting kit (`OWNED_FROM_START`, the starter shoes) can't be deleted.

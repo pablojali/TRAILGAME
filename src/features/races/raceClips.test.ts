@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest'
 const CLIPS = import.meta.glob<string>('/assets/race/clips/*/*.{mp4,webm}', { query: '?raw', import: 'default', eager: true })
 
 describe('clip files (owner uploads)', () => {
+  // Checks each clip uploaded; none is fine (the owner removed them all on 23 December 2026).
   it('are real videos named segment-N: a rename on GitHub once left a 2-byte file instead of the video', () => {
-    expect(Object.keys(CLIPS).length).toBeGreaterThan(0)
     for (const [path, content] of Object.entries(CLIPS)) {
       expect(path, path).toMatch(/\/RACE-\d{3}\/segment-\d+\.(mp4|webm)$/)
       expect(content.length, path).toBeGreaterThan(20_000)

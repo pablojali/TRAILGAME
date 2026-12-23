@@ -107,6 +107,10 @@ daily limit.
 
 - **Where:** only in the Android app (shell 3, `@capacitor-community/admob`). On the web the offer is
   not shown (except while developing, with the simulated ad).
+- **Loaded ahead** (testers' report, 23 December 2026: the video took several seconds to start):
+  the app loads one ad a few seconds after it opens and the next one right after each ad, so
+  "Watch a video" usually shows it at once. A loaded ad older than 50 minutes is loaded again
+  (AdMob drops them after an hour). Web code only (`src/app/game/admobProvider.ts`): no new APK.
 - **Test ads for now:** the app id (`AndroidManifest.xml`) and the rewarded unit
   (`src/app/game/admobProvider.ts`) are Google's sample ids, which only show test ads. With the owner's
   AdMob account: put the real app id in the manifest (a new APK: raise the shell) and the real unit id

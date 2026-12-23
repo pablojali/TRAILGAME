@@ -72,7 +72,13 @@ function texts(item: InboxItem, t: Translate, locale: string, announcements: rea
       return { title: t('inbox.decay.title'), body: t('notice.decay', { lost: Number(v.lost), count: Number(v.count) }) }
     case 'ranking': {
       const where = v.scope === 'country' && v.country ? countryName(String(v.country), locale) : t('inbox.ranking.world')
-      const title = t(`inbox.ranking.${String(v.change) as 'entered' | 'up' | 'down' | 'left'}`, { where })
+      // Entering or leaving a top (10, 3 or first place: owner request, 23 December 2026). Older
+      // notices have no top (the top 10) and may be a move within it (up, down).
+      const top = Number(v.top ?? 10)
+      const title =
+        (v.change === 'entered' || v.change === 'left') && top === 1
+          ? t(v.change === 'entered' ? 'inbox.ranking.enteredFirst' : 'inbox.ranking.leftFirst', { where })
+          : t(`inbox.ranking.${String(v.change) as 'entered' | 'up' | 'down' | 'left'}`, { where, top })
       const body =
         v.change === 'left'
           ? t('inbox.ranking.leftBody', { previous: Number(v.previous) })

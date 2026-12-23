@@ -343,6 +343,11 @@ interface TodayActionsProps {
   onComplete(): void
 }
 
+/** The colour of an effect, as in the session list: green when good, orange when bad, grey when none. */
+function tone(change: number, goodWhenUp: boolean): string {
+  return change === 0 ? styles.flat! : change > 0 === goodWhenUp ? styles.good! : styles.bad!
+}
+
 function TodayActions({ state, error, cooldown, busy, onPlan, onComplete }: TodayActionsProps) {
   const { athlete, week } = state
   const today = week.days[week.currentDayIndex]!
@@ -388,7 +393,7 @@ function TodayActions({ state, error, cooldown, busy, onPlan, onComplete }: Toda
         <div>
           <dt>{t('stat.xp')}</dt>
           <dd>
-            <span className={styles.delta}>{formatDelta(effects.xpGained)}</span>
+            <span className={`${styles.delta} ${tone(effects.xpGained, true)}`}>{formatDelta(effects.xpGained)}</span>
             <span className={styles.result}>
               {athlete.xp} → {athlete.xp + effects.xpGained}
             </span>
@@ -397,7 +402,7 @@ function TodayActions({ state, error, cooldown, busy, onPlan, onComplete }: Toda
         <div>
           <dt>{t('stat.fitness')}</dt>
           <dd>
-            <span className={styles.delta}>{formatDelta(effects.fitnessChange)}</span>
+            <span className={`${styles.delta} ${tone(effects.fitnessChange, true)}`}>{formatDelta(effects.fitnessChange)}</span>
             <span className={styles.result}>
               {formatStat(athlete.fitness)} → {formatStat(athlete.fitness + effects.fitnessChange)}
             </span>
@@ -406,7 +411,7 @@ function TodayActions({ state, error, cooldown, busy, onPlan, onComplete }: Toda
         <div>
           <dt>{t('stat.fatigue')}</dt>
           <dd>
-            <span className={styles.delta}>{formatFatigueDelta(effects.fatigueChange)}</span>
+            <span className={`${styles.delta} ${tone(effects.fatigueChange, false)}`}>{formatFatigueDelta(effects.fatigueChange)}</span>
             <span className={styles.result}>
               {formatFatigue(athlete.fatigue)} → {formatFatigue(athlete.fatigue + effects.fatigueChange)}
             </span>

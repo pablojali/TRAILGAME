@@ -57,23 +57,24 @@ export function buildInbox(state: GameState, now: number, transient: Transient =
       values: { race: race.name, position: entry.result.position, field: entry.result.fieldSize, points: entry.result.rankingPoints ?? 0 },
     })
   }
-  // Equipment wear (A-5): each equipped item that wears, once per threshold reached, for each pair
-  // (a replacement starts the thresholds again).
+  // Equipment wear (A-5): each equipped item that wears, one notice for the lowest threshold reached,
+  // for each pair (a replacement starts the thresholds again). Only the latest: every notice shows
+  // the durability left now, so the earlier thresholds would repeat the same message (tester
+  // report, 23 December 2026). Crossing the next threshold makes a new notice.
   for (const id of state.equipment) {
     const status = wearStatus(id, usedOf(state, id))
     if (!status) continue
     const pair = state.replacements?.[id] ?? 0
     const risk = status.band ? status.band.raceStart !== 'ok' : false
-    for (const threshold of GEAR_THRESHOLDS) {
-      if (status.durabilityPct > threshold) continue
-      if (threshold === 9 && !risk && status.band) continue
-      items.push({
-        id: `gear:${id}:${pair}:${threshold}`,
-        kind: 'gear',
-        link: `/equipment?slot=${getEquipmentItem(id)?.slot ?? 'shoes'}&item=${id}`,
-        values: { item: id, pct: status.durabilityPct, threshold },
-      })
-    }
+    const reached = GEAR_THRESHOLDS.filter((threshold) => status.durabilityPct <= threshold && !(threshold === 9 && !risk && status.band))
+    const threshold = reached.at(-1)
+    if (threshold === undefined) continue
+    items.push({
+      id: `gear:${id}:${pair}:${threshold}`,
+      kind: 'gear',
+      link: `/equipment?slot=${getEquipmentItem(id)?.slot ?? 'shoes'}&item=${id}`,
+      values: { item: id, pct: status.durabilityPct, threshold },
+    })
   }
   // Challenge levels reached.
   for (const progress of getAchievements(state)) {

@@ -292,7 +292,7 @@
   "update.store": "La nuova versione sta arrivando su Google Play. Riprova tra un po’.",
   "daily.title": "Premio giornaliero",
   "daily.body": "Bentornato! Ecco il premio di oggi.",
-  "daily.collect": "Riscuoti",
+  "daily.collect": "Riscuoti il premio",
   "daily.collecting": "Riscossione…",
   "daily.collected": "Riscosso! Torna domani per altro.",
   "daily.adWatch": "Guarda un video: +{coins} monete, +{xp} XP",
@@ -302,5 +302,9 @@
   "daily.adOffline": "Nessuna connessione: riprova più tardi.",
   "daily.adNoVideo": "Nessun video disponibile ora. Riprova più tardi.",
   "daily.error": "Impossibile riscuoterlo ora. Controlla la connessione e riprova.",
-  "daily.later": "Più tardi"
+  "daily.later": "Più tardi",
+  "daily.welcome": "Bentornato!",
+  "daily.tagline": "Anche il tuo impegno merita una ricompensa.",
+  "daily.when": "{date} · Stagione {season}",
+  "daily.close": "Chiudi"
 }

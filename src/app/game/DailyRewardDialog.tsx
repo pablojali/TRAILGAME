@@ -1,12 +1,15 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
-import button from '../../components/Button.module.css'
 import { adDay } from '../../game-engine/adReward'
 import { DAILY_RULES, dailyAdDue, dailyRewardDue } from '../../game-engine/dailyReward'
 import { useI18n } from '../../i18n/i18n'
 import { useGame } from './gameContext'
 import { inRace } from './inRace'
-import styles from './LevelUpDialog.module.css'
+import styles from './DailyRewardDialog.module.css'
+import sceneUrl from '../../../assets/ui/daily/daily-reward-scene.jpg'
+import coinsUrl from '../../../assets/ui/daily/coins.png'
+import xpUrl from '../../../assets/ui/daily/xp.png'
+import { rankingSeason } from '../../domain/ranking/ranking'
 
 /**
  * The daily reward (owner request, 23 December 2026): on the first visit of a real (UTC) day the
@@ -72,72 +75,79 @@ export function DailyRewardDialog() {
       else setMessage({ text: result.ok ? t('daily.adGone') : result.error === 'offline' ? t('daily.adOffline') : t('daily.adNoVideo'), done: result.ok })
     })
 
+  // Top right of the card (owner request): today's date and the ranking season.
+  const season = rankingSeason(now)
+  const date = new Date(now).toLocaleDateString(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' })
+  const when = season > 0 ? t('daily.when', { date, season: season % 100 }) : date
+
   return (
     <div className={styles.backdrop}>
-      <section role="dialog" aria-modal="true" aria-labelledby={titleId} className={styles.dialog}>
-        <span className={styles.trophy} aria-hidden="true">
-          <svg viewBox="0 0 24 24">
-            <path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-4-6-1s4 1 6 1c2 0 6 2 6-1s-4-3-6 1" />
-          </svg>
-        </span>
-        <h2 id={titleId} ref={heading} tabIndex={-1} className={`${styles.title} ${styles.challengeTitle}`}>
-          {t('daily.title')}
-        </h2>
-        <p className={styles.challengeText}>{stage === 'offer' ? t('daily.body') : t('daily.collected')}</p>
-        <ul className={styles.challengeRewards}>
-          {DAILY_RULES.coins > 0 && (
-            <li>
-              <span className={styles.rewardIconCoin} aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                  <circle cx="9" cy="9" r="6" />
-                  <path d="M15.5 9.5a6 6 0 1 1-6 6M9 6.5v5" />
-                </svg>
-              </span>
-              <span className={styles.rewardValue}>+{number(DAILY_RULES.coins)}</span>
-              <span className={styles.rewardLabel}>{t('challenge.coins')}</span>
-            </li>
-          )}
-          {DAILY_RULES.xp > 0 && (
-            <li>
-              <span className={styles.rewardIconCoin} aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                  <path d="M13 2L4 14h7l-1 8 9-12h-7z" />
-                </svg>
-              </span>
-              <span className={styles.rewardValue}>+{number(DAILY_RULES.xp)}</span>
-              <span className={styles.rewardLabel}>XP</span>
-            </li>
-          )}
-        </ul>
-        {message && (
-          <p role="status" className={message.done ? styles.claimed : styles.challengeText}>
-            {message.text}
-          </p>
-        )}
-        <div className={styles.actions}>
-          {stage === 'offer' ? (
-            <button type="button" className={`${button.button} ${button.primary}`} aria-disabled={busy || undefined} onClick={() => void collect()}>
-              {busy ? t('daily.collecting') : t('daily.collect')}
-            </button>
-          ) : (
-            <>
-              {adDue && !message?.done && (
-                <button type="button" className={`${button.button} ${button.primary}`} aria-disabled={busy || undefined} onClick={() => void watch()}>
-                  <span aria-hidden="true">▶ </span>
-                  {busy ? t('daily.adPlaying') : t('daily.adWatch', { coins: number(DAILY_RULES.adCoins), xp: number(DAILY_RULES.adXp) })}
-                </button>
-              )}
-              <button type="button" className={`${button.button} ${button.secondary}`} onClick={close}>
-                {t('common.continue')}
-              </button>
-            </>
-          )}
+      <section role="dialog" aria-modal="true" aria-labelledby={titleId} className={styles.card}>
+        <button type="button" className={styles.close} aria-label={t('daily.close')} onClick={close}>
+          ✕
+        </button>
+        <div className={styles.scene} style={{ backgroundImage: `url(${sceneUrl})` }}>
+          <div className={styles.bar}>
+            <span className={styles.brand}>
+              <svg viewBox="0 0 30 20" aria-hidden="true">
+                <path d="M1 19 11 4l4 6 3-4 11 13z" fill="#fff" />
+                <path d="M11 4 8.5 8.5 11 7.5l2 2z" fill="#1d3a2c" />
+              </svg>
+              {t('nav.basecamp')}
+            </span>
+            <span className={styles.when}>{when}</span>
+          </div>
         </div>
-        {stage === 'offer' && message && !message.done && (
-          <button type="button" className={`${button.button} ${button.secondary}`} onClick={close}>
-            {t('daily.later')}
-          </button>
-        )}
+        <div className={styles.body}>
+          <h2 id={titleId} ref={heading} tabIndex={-1} className={styles.title}>
+            {t('daily.welcome')}
+          </h2>
+          <p className={styles.tagline}>{t('daily.tagline')}</p>
+          <div className={styles.ribbon}>
+            <span>{t('daily.title')}</span>
+          </div>
+          <ul className={styles.tiles}>
+            {DAILY_RULES.coins > 0 && (
+              <li className={styles.tile}>
+                <img src={coinsUrl} alt="" />
+                <span className={styles.amount}>+{number(DAILY_RULES.coins)}</span>
+                <span className={styles.label}>{t('challenge.coins')}</span>
+              </li>
+            )}
+            {DAILY_RULES.xp > 0 && (
+              <li className={styles.tile}>
+                <img src={xpUrl} alt="" />
+                <span className={styles.amount}>+{number(DAILY_RULES.xp)}</span>
+                <span className={styles.label}>XP</span>
+              </li>
+            )}
+          </ul>
+          {stage === 'collected' && !message && <p className={styles.collected}>{t('daily.collected')}</p>}
+          {message && (
+            <p role="status" className={message.done ? styles.collected : styles.note}>
+              {message.text}
+            </p>
+          )}
+          <div className={styles.actions}>
+            {stage === 'offer' ? (
+              <button type="button" className={styles.primary} aria-disabled={busy || undefined} onClick={() => void collect()}>
+                {busy ? t('daily.collecting') : t('daily.collect')}
+              </button>
+            ) : (
+              <>
+                {adDue && !message?.done && (
+                  <button type="button" className={styles.primary} aria-disabled={busy || undefined} onClick={() => void watch()}>
+                    <span aria-hidden="true">▶ </span>
+                    {busy ? t('daily.adPlaying') : t('daily.adWatch', { coins: number(DAILY_RULES.adCoins), xp: number(DAILY_RULES.adXp) })}
+                  </button>
+                )}
+                <button type="button" className={styles.secondary} onClick={close}>
+                  {t('common.continue')}
+                </button>
+              </>
+            )}
+          </div>
+        </div>
       </section>
     </div>
   )

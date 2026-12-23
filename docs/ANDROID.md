@@ -96,6 +96,15 @@ After an NPC race, the result offers **+50% of the race's coins and XP** for wat
 video (owner request, 16 December 2026; `race_ad_bonus_pct` in `src/data/economy.csv`), once per race,
 within a day of the finish. Majors have none.
 
+The **daily reward** (owner request, 23 December 2026) offers one more video. The first visit of each
+real (UTC) day shows a "Daily reward" card: collecting gives `daily_xp` (10) XP and `daily_coins`
+(20) coins. Afterwards a video adds `daily_ad_coins` (10) coins and `daily_ad_xp` (10) XP, once per
+day: 30 coins and 20 XP in all. The four values are in
+`src/data/economy.csv`, editable in Trail Studio › Balance; 0 turns a part off. The server decides
+everything (`daily-claim`, and `ad-start` with `daily: true`). The card is `src/app/game/DailyRewardDialog.tsx`;
+the rules are in `src/game-engine/dailyReward.ts`. The coins are never counted in the shoes ad's
+daily limit.
+
 - **Where:** only in the Android app (shell 3, `@capacitor-community/admob`). On the web the offer is
   not shown (except while developing, with the simulated ad).
 - **Test ads for now:** the app id (`AndroidManifest.xml`) and the rewarded unit

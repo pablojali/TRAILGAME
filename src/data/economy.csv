@@ -3,9 +3,14 @@
 # wear_speed: multiplies the wear of every item with a life_km (equipment.csv). 1 = as in the table, above 1 wears faster, 0 = wear off (owner decision, 22 November 2026).
 # ad_reward_coins: coins a rewarded ad gives a runner who cannot race and cannot afford the cheapest shoes. ad_rewards_per_day: most coin-granting ads per real day (UTC); more ads can be watched but give no coins (owner decision D11, 22 November 2026).
 # race_ad_bonus_pct: after an NPC race, a rewarded ad adds this percent of the race's coins and XP, once per race, within a day (owner request, 16 December 2026). 0 = off.
+# daily_xp, daily_coins: what opening the game gives, once per real day (UTC). daily_ad_coins, daily_ad_xp: the coins and XP a rewarded ad adds to it, once per day (owner request, 23 December 2026). 0 = none.
 key,value
 coins_per_premium,100
 wear_speed,1
 ad_reward_coins,20
 ad_rewards_per_day,2
 race_ad_bonus_pct,50
+daily_xp,10
+daily_coins,20
+daily_ad_coins,10
+daily_ad_xp,10

@@ -26,7 +26,7 @@ export function RaceAdBonus({ entry }: { entry: FinishedRaceEntry }) {
     pending.current = true
     setBusy(true)
     setMessage(null)
-    const result = await watchRewardedAd(entry.id)
+    const result = await watchRewardedAd({ raceEntryId: entry.id })
     pending.current = false
     setBusy(false)
     if (result.ok && result.outcome.granted) {

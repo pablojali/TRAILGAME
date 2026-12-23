@@ -305,7 +305,7 @@ var wear_bands_default = "# Shoe durability bands (owner decision, 22 November 2
 var wear_km_default = "# Equipment wear (owner decision, 22 November 2026): the km each training session wears the equipped gear by.\n# Races wear it by their own distance. Starting proposal, for the owner to change. Every session type has one row.\nsession,km\neasy-run,8\nintervals,6\nhills,6\nlong-run,18\ntrail-technique,4\nstrength,0\nrest,0\n";
 
 // raw:src/data/economy.csv
-var economy_default = "# Economy (owner decision, 16 November 2026). One row per value.\n# coins_per_premium: credits (coins) a player pays for 1 Premium Coin. The exchange goes one way only, coins to Premium.\n# wear_speed: multiplies the wear of every item with a life_km (equipment.csv). 1 = as in the table, above 1 wears faster, 0 = wear off (owner decision, 22 November 2026).\n# ad_reward_coins: coins a rewarded ad gives a runner who cannot race and cannot afford the cheapest shoes. ad_rewards_per_day: most coin-granting ads per real day (UTC); more ads can be watched but give no coins (owner decision D11, 22 November 2026).\n# race_ad_bonus_pct: after an NPC race, a rewarded ad adds this percent of the race's coins and XP, once per race, within a day (owner request, 16 December 2026). 0 = off.\nkey,value\ncoins_per_premium,100\nwear_speed,1\nad_reward_coins,20\nad_rewards_per_day,2\nrace_ad_bonus_pct,50\n";
+var economy_default = "# Economy (owner decision, 16 November 2026). One row per value.\n# coins_per_premium: credits (coins) a player pays for 1 Premium Coin. The exchange goes one way only, coins to Premium.\n# wear_speed: multiplies the wear of every item with a life_km (equipment.csv). 1 = as in the table, above 1 wears faster, 0 = wear off (owner decision, 22 November 2026).\n# ad_reward_coins: coins a rewarded ad gives a runner who cannot race and cannot afford the cheapest shoes. ad_rewards_per_day: most coin-granting ads per real day (UTC); more ads can be watched but give no coins (owner decision D11, 22 November 2026).\n# race_ad_bonus_pct: after an NPC race, a rewarded ad adds this percent of the race's coins and XP, once per race, within a day (owner request, 16 December 2026). 0 = off.\n# daily_xp, daily_coins: what opening the game gives, once per real day (UTC). daily_ad_coins, daily_ad_xp: the coins and XP a rewarded ad adds to it, once per day (owner request, 23 December 2026). 0 = none.\nkey,value\ncoins_per_premium,100\nwear_speed,1\nad_reward_coins,20\nad_rewards_per_day,2\nrace_ad_bonus_pct,50\ndaily_xp,10\ndaily_coins,20\ndaily_ad_coins,10\ndaily_ad_xp,10\n";
 
 // src/domain/economy/premium.ts
 function parseEconomy(text) {
@@ -319,7 +319,15 @@ function parseEconomy(text) {
   if (adRewardCoins < 0 || adRewardsPerDay < 0) throw new Error("economy.csv: ad_reward_coins and ad_rewards_per_day must be 0 or more");
   const raceAdBonusPct = values.has("race_ad_bonus_pct") ? csvInt(values.get("race_ad_bonus_pct"), "economy.csv race_ad_bonus_pct") : 0;
   if (raceAdBonusPct < 0) throw new Error("economy.csv: race_ad_bonus_pct must be 0 or more");
-  return { coinsPerPremium, wearSpeed, adRewardCoins, adRewardsPerDay, raceAdBonusPct };
+  const daily = (key) => values.has(key) ? csvInt(values.get(key), `economy.csv ${key}`) : 0;
+  const dailyXp = daily("daily_xp");
+  const dailyCoins = daily("daily_coins");
+  const dailyAdCoins = daily("daily_ad_coins");
+  const dailyAdXp = daily("daily_ad_xp");
+  if (dailyXp < 0 || dailyCoins < 0 || dailyAdCoins < 0 || dailyAdXp < 0) {
+    throw new Error("economy.csv: daily_xp, daily_coins, daily_ad_coins and daily_ad_xp must be 0 or more");
+  }
+  return { coinsPerPremium, wearSpeed, adRewardCoins, adRewardsPerDay, raceAdBonusPct, dailyXp, dailyCoins, dailyAdCoins, dailyAdXp };
 }
 var ECONOMY = parseEconomy(economy_default);
 var COINS_PER_PREMIUM = ECONOMY.coinsPerPremium;
@@ -327,6 +335,7 @@ var WEAR_SPEED = ECONOMY.wearSpeed;
 var AD_REWARD_COINS = ECONOMY.adRewardCoins;
 var AD_REWARDS_PER_DAY = ECONOMY.adRewardsPerDay;
 var RACE_AD_BONUS_PCT = ECONOMY.raceAdBonusPct;
+var DAILY_REWARD = { xp: ECONOMY.dailyXp, coins: ECONOMY.dailyCoins, adCoins: ECONOMY.dailyAdCoins, adXp: ECONOMY.dailyAdXp };
 
 // src/domain/training/sessions.ts
 var TRAINING_SESSIONS = {
@@ -3073,6 +3082,9 @@ function parseGameState(value, now) {
     if (!ads) return null;
     parsed.ads = ads;
   }
+  if (isRecord2(value.daily) && typeof value.daily.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.daily.day)) {
+    parsed.daily = { day: value.daily.day, ...value.daily.ad === true ? { ad: true } : {} };
+  }
   const coachHire = parseCoachHire(value.coachHire);
   if (coachHire) parsed.coachHire = coachHire;
   parsed.achievementLevelsRewarded = rewarded === void 0 ? getReachedLevels(parsed) : { ...rewarded };
@@ -3102,6 +3114,8 @@ function parseAds(value) {
     const p = value.pending;
     if (!isRecord2(p) || typeof p.id !== "string" || p.id.length === 0 || p.id.length > 64 || !isFiniteNumber(p.startedAt)) return null;
     ads.pending = { id: p.id, startedAt: p.startedAt };
+    if (typeof p.raceEntryId === "string" && p.raceEntryId.length > 0 && p.raceEntryId.length <= 64) ads.pending.raceEntryId = p.raceEntryId;
+    else if (p.daily === true) ads.pending.daily = true;
   }
   if (value.day !== void 0) {
     if (typeof value.day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value.day)) return null;

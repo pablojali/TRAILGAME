@@ -8,7 +8,8 @@ import type { RaceStore } from './majorOrchestrator'
 // Equipment wear on (wear_speed 1), for this file only: the server decides wear, the injury draw and
 // the race-entry checks (brief B-6a). The test setup already loaded the engine with wear off, so the
 // server is loaded again here with the table changed.
-vi.doMock('../data/economy.csv?raw', () => ({ default: 'key,value\ncoins_per_premium,100\nwear_speed,1\n' }))
+// The daily reward on too (owner's values, 23 December 2026).
+vi.doMock('../data/economy.csv?raw', () => ({ default: 'key,value\ncoins_per_premium,100\nwear_speed,1\ndaily_xp,10\ndaily_coins,20\ndaily_ad_coins,10\ndaily_ad_xp,10\n' }))
 vi.resetModules()
 const { handleCareerOp } = await import('./careerOps')
 const { handleMajorOp } = await import('./majorOps')
@@ -161,5 +162,32 @@ describe('career-ops: rewarded ad (B-6d)', () => {
     const claimed = await handleCareerOp('t', { action: 'ad-claim', operationId: op(33), baseVersion: 2, adId: op(31) }, clockDeps)
     expect(claimed.body).toMatchObject({ ok: true, result: { granted: true, coins: 20 } })
     expect(memory.state().coins).toBe(25)
+  })
+})
+
+describe('career-ops: daily reward (owner request, 23 December 2026)', () => {
+  it('gives 10 XP and 20 coins once per UTC day, then 10 coins and 10 XP for its ad (30 and 20 in all), read back from the saved career', async () => {
+    const memory = memoryStore({ ...shod(), coins: 5 })
+    let now = NOW
+    const clockDeps = { store: memory.store, authenticate: async () => 'ana', now: () => now }
+    const xp = memory.state().athlete.xp
+    // The ad before the day is claimed: nothing to add.
+    expect((await handleCareerOp('t', { action: 'ad-start', operationId: op(40), baseVersion: 1, daily: true }, clockDeps)).body).toMatchObject({ ok: false, error: 'no-bonus' })
+    const claimed = await handleCareerOp('t', { action: 'daily-claim', operationId: op(41), baseVersion: 1 }, clockDeps)
+    expect(claimed.body).toMatchObject({ ok: true, result: { xp: 10, coins: 20 } })
+    expect(memory.state()).toMatchObject({ coins: 25, athlete: { xp: xp + 10 } })
+    expect((await handleCareerOp('t', { action: 'daily-claim', operationId: op(42), baseVersion: 2 }, clockDeps)).body).toMatchObject({ ok: false, error: 'already-claimed' })
+    const started = await handleCareerOp('t', { action: 'ad-start', operationId: op(43), baseVersion: 2, daily: true }, clockDeps)
+    expect(started.body).toMatchObject({ ok: true, result: { adId: op(43) } })
+    now += 6000
+    // The career is read back from the store here: the ad must still be the daily one.
+    const watched = await handleCareerOp('t', { action: 'ad-claim', operationId: op(44), baseVersion: 3, adId: op(43) }, clockDeps)
+    expect(watched.body).toMatchObject({ ok: true, result: { granted: true, coins: 10, xp: 10 } })
+    expect(memory.state()).toMatchObject({ coins: 35, athlete: { xp: xp + 20 } })
+    expect((await handleCareerOp('t', { action: 'ad-start', operationId: op(45), baseVersion: 4, daily: true }, clockDeps)).body).toMatchObject({ ok: false, error: 'no-bonus' })
+    // The next UTC day: due again.
+    now += 24 * 3_600_000
+    expect((await handleCareerOp('t', { action: 'daily-claim', operationId: op(46), baseVersion: 4 }, clockDeps)).body).toMatchObject({ ok: true, result: { coins: 20 } })
+    expect((await handleCareerOp('t', { action: 'ad-start', operationId: op(47), baseVersion: 5, daily: true, raceEntryId: 'x' }, clockDeps)).status).toBe(400)
   })
 })

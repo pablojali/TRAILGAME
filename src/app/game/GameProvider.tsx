@@ -12,7 +12,8 @@ import { setAppearance } from '../../game-engine/appearance'
 import { buyItem, setItemEquipped, type BuyError, type EquipError, type RaceLockError } from '../../game-engine/equipment'
 import type { RaceGearError } from '../../game-engine/wear'
 import { getLevel } from '../../domain/athlete/levels'
-import { claimAd, startAd, type AdError, type AdOutcome } from '../../game-engine/adReward'
+import { adDay, claimAd, startAd, type AdError, type AdOutcome, type AdTarget } from '../../game-engine/adReward'
+import { claimDailyReward, type DailyError } from '../../game-engine/dailyReward'
 import { simulatedAdProvider, type RewardedAdProvider } from './ads'
 import { admobAdProvider, admobAvailable } from './admobProvider'
 import { hireCoach, type HireCoachError } from '../../game-engine/coaches'
@@ -53,7 +54,7 @@ import {
   type LevelUp,
   type RaceStepResponse,
   type StartCareerError,
-  type WatchAdResult,
+  type WatchAdResult, type DailyResult,
 } from './gameContext'
 
 /** With no career on this device, how long the game waits for one in the cloud before offering a new career. */
@@ -433,7 +434,7 @@ export function GameProvider({ children, repository, clock = Date.now, identity,
     [commit, currentState, ops, runServerOp, sync, noteLevels, noteChallenges],
   )
 
-  const watchRewardedAd = useCallback(async (raceEntryId?: string): Promise<WatchAdResult> => {
+  const watchRewardedAd = useCallback(async (target?: AdTarget): Promise<WatchAdResult> => {
     let state = currentState()
     if (!state) return { ok: false, error: 'server-error' }
     const levelBefore = getLevel(state.athlete.xp)
@@ -446,13 +447,14 @@ export function GameProvider({ children, repository, clock = Date.now, identity,
         operationId,
         baseVersion: sync?.knownVersion() ?? null,
         snapshot: state,
-        ...(raceEntryId !== undefined ? { raceEntryId } : {}),
+        ...(target && 'raceEntryId' in target ? { raceEntryId: target.raceEntryId } : {}),
+        ...(target && 'daily' in target ? { daily: true } : {}),
       }))
       if (!started.ok) return { ok: false, error: serverError<AdError>(started.error) }
       adId = (started.result as { adId: string }).adId
     } else {
       adId = crypto.randomUUID()
-      const started = startAd(state, adId, clockRef.current(), undefined, raceEntryId)
+      const started = startAd(state, adId, clockRef.current(), undefined, target)
       if (!started.ok) return { ok: false, error: started.error }
       commit({ kind: 'playing', state: started.state })
     }
@@ -480,6 +482,30 @@ export function GameProvider({ children, repository, clock = Date.now, identity,
     noteLevels(levelBefore, getLevel(claimed.state.athlete.xp))
     return { ok: true, outcome: claimed.outcome }
   }, [adProvider, commit, currentState, noteLevels, ops, runServerOp, sync])
+
+  // Daily reward (owner request, 23 December 2026): today's XP and coins, decided by the server.
+  const claimDaily = useCallback(async (): Promise<DailyResult> => {
+    const state = currentState()
+    if (!state) return { ok: false, error: 'server-error' }
+    const levelBefore = getLevel(state.athlete.xp)
+    if (ops) {
+      const response = await runServerOp(`daily:${adDay(clockRef.current())}`, (operationId) => ({
+        action: 'daily-claim',
+        operationId,
+        baseVersion: sync?.knownVersion() ?? null,
+        snapshot: state,
+      }))
+      if (!response.ok) return { ok: false, error: serverError<DailyError>(response.error) }
+      const after = currentState()
+      if (after) noteLevels(levelBefore, getLevel(after.athlete.xp))
+      return { ok: true, reward: response.result as { xp: number; coins: number } }
+    }
+    const claimed = claimDailyReward(state, clockRef.current())
+    if (!claimed.ok) return { ok: false, error: claimed.error }
+    commit({ kind: 'playing', state: claimed.state })
+    noteLevels(levelBefore, getLevel(claimed.state.athlete.xp))
+    return { ok: true, reward: claimed.reward }
+  }, [commit, currentState, noteLevels, ops, runServerOp, sync])
 
   const allocate = useCallback(
     async (attribute: AttributeId, expectedSpent: number): Promise<AllocationError | ServerError | null> => {
@@ -795,6 +821,7 @@ export function GameProvider({ children, repository, clock = Date.now, identity,
       executeDay,
       withdrawRace,
       watchRewardedAd,
+      claimDaily,
       realAds: adProvider.kind === 'real',
       allocateAttributePoint: allocate,
       enterRace: enter,
@@ -831,6 +858,7 @@ export function GameProvider({ children, repository, clock = Date.now, identity,
       executeDay,
       withdrawRace,
       watchRewardedAd,
+      claimDaily,
       adProvider,
       allocate,
       enter,

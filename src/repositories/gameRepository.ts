@@ -576,6 +576,10 @@ export function parseGameState(value: unknown, now: number): GameState | null {
     if (!ads) return null
     parsed.ads = ads
   }
+  // Missing or invalid: no daily reward claimed yet (owner request, 23 December 2026).
+  if (isRecord(value.daily) && typeof value.daily.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.daily.day)) {
+    parsed.daily = { day: value.daily.day, ...(value.daily.ad === true ? { ad: true as const } : {}) }
+  }
   // Missing or invalid: the first free coach (coaches, 22 December 2026); never charges anything.
   const coachHire = parseCoachHire(value.coachHire)
   if (coachHire) parsed.coachHire = coachHire
@@ -614,6 +618,9 @@ function parseAds(value: unknown): AdsState | null {
     const p = value.pending
     if (!isRecord(p) || typeof p.id !== 'string' || p.id.length === 0 || p.id.length > 64 || !isFiniteNumber(p.startedAt)) return null
     ads.pending = { id: p.id, startedAt: p.startedAt }
+    // What the ad is for: a race's bonus or the daily reward (kept, or the claim would not know).
+    if (typeof p.raceEntryId === 'string' && p.raceEntryId.length > 0 && p.raceEntryId.length <= 64) ads.pending.raceEntryId = p.raceEntryId
+    else if (p.daily === true) ads.pending.daily = true
   }
   if (value.day !== undefined) {
     if (typeof value.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value.day)) return null

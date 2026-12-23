@@ -289,5 +289,18 @@
   "update.permission": "Allow installing from Trail Running Manager, then come back: the update carries on by itself.",
   "update.installing": "Android is installing the update. Open the app again when it finishes.",
   "update.failed": "The download failed. Check your connection and try again.",
-  "update.store": "The new version is on its way to Google Play. Try again in a while."
+  "update.store": "The new version is on its way to Google Play. Try again in a while.",
+  "daily.title": "Daily reward",
+  "daily.body": "Welcome back! Here is today's reward.",
+  "daily.collect": "Collect",
+  "daily.collecting": "Collecting…",
+  "daily.collected": "Collected! Come back tomorrow for more.",
+  "daily.adWatch": "Watch a video: +{coins} coins, +{xp} XP",
+  "daily.adPlaying": "Playing…",
+  "daily.adGranted": "+{coins} coins and +{xp} XP added.",
+  "daily.adGone": "Today's video bonus is already used.",
+  "daily.adOffline": "No connection: try again later.",
+  "daily.adNoVideo": "No video available right now. Try again later.",
+  "daily.error": "Could not collect it now. Check your connection and try again.",
+  "daily.later": "Later"
 }

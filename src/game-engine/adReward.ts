@@ -4,6 +4,7 @@ import { AD_REWARD_COINS, AD_REWARDS_PER_DAY, RACE_AD_BONUS_PCT } from '../domai
 import { applyAchievementRewards } from './achievements'
 import type { FinishedRaceEntry, GameState } from './gameState'
 import { cheapestShoesPrice, usedOf } from './wear'
+import { claimDailyAd, dailyAdDue, DAILY_RULES, type DailyRules } from './dailyReward'
 
 /**
  * Rewarded ad for coins (brief B-6d, owner decision D11 of 22 November 2026). A runner who cannot
@@ -87,18 +88,28 @@ export type AdError =
   /** A race bonus for a race that has none to give (a Major, already taken, too late). */
   | 'no-bonus'
 
+/** What an ad is for, besides the coin ad of a runner stuck without shoes. */
+export type AdTarget = { raceEntryId: string } | { daily: true }
+
 /**
- * Starts an ad: the server keeps its id and when it started. With `raceEntryId`, the ad is for that
- * race's bonus (any time it has one); without, it is the coin ad of a runner stuck without shoes.
+ * Starts an ad: the server keeps its id and when it started. For a race (`raceEntryId`), the ad is
+ * for that race's bonus (any time it has one); for the daily reward, the coins it adds (owner
+ * request, 23 December 2026); otherwise it is the coin ad of a runner stuck without shoes.
  */
 export function startAd(
   state: GameState,
   adId: string,
   now: number,
   config: WearConfig = WEAR,
-  raceEntryId?: string,
+  target?: AdTarget,
   rules: AdRules = AD_RULES,
+  daily: DailyRules = DAILY_RULES,
 ): { ok: true; state: GameState } | { ok: false; error: AdError } {
+  if (target && 'daily' in target) {
+    if (!dailyAdDue(state, now, daily)) return { ok: false, error: 'no-bonus' }
+    return { ok: true, state: { ...state, ads: { ...state.ads, pending: { id: adId, startedAt: now, daily: true } } } }
+  }
+  const raceEntryId = target?.raceEntryId
   if (raceEntryId !== undefined) {
     if (!raceAdBonus(state, raceEntryId, now, rules)) return { ok: false, error: 'no-bonus' }
     return { ok: true, state: { ...state, ads: { ...state.ads, pending: { id: adId, startedAt: now, raceEntryId } } } }
@@ -121,9 +132,20 @@ export function claimAd(
   now: number,
   config: WearConfig = WEAR,
   rules: AdRules = AD_RULES,
+  daily: DailyRules = DAILY_RULES,
 ): { ok: true; state: GameState; outcome: AdOutcome } | { ok: false; error: AdError } {
   const pending = state.ads?.pending
   if (pending?.raceEntryId !== undefined && pending.id === adId) return claimRaceBonus(state, pending, now, rules)
+  if (pending?.daily && pending.id === adId) {
+    if (now - pending.startedAt < AD_MIN_SECONDS * 1000) return { ok: false, error: 'ad-not-completed' }
+    const ads = { ...state.ads }
+    delete ads.pending
+    const used: GameState = { ...state, ads }
+    // Measured when the ad started, so an ad started just before midnight UTC still counts.
+    const added = claimDailyAd(used, pending.startedAt, daily)
+    if (!added) return { ok: true, state: used, outcome: { granted: false, reason: 'not-eligible' } }
+    return { ok: true, state: added.state, outcome: { granted: true, coins: added.coins, xp: added.xp } }
+  }
   if (!wearOn(config)) return { ok: false, error: 'ads-off' }
   if (!pending || pending.id !== adId) return { ok: false, error: 'no-ad' }
   if (now - pending.startedAt < AD_MIN_SECONDS * 1000) return { ok: false, error: 'ad-not-completed' }

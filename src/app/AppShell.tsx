@@ -21,6 +21,7 @@ import { useGame } from './game/gameContext'
 import { GameNotices } from './game/GameNotices'
 import { LevelUpDialog } from './game/LevelUpDialog'
 import { ChallengeDialog } from './game/ChallengeDialog'
+import { DailyRewardDialog } from './game/DailyRewardDialog'
 import { NAV_ITEMS } from './navigation'
 import { useImmersiveMode } from './immersive'
 import { useI18n } from '../i18n/i18n'
@@ -159,6 +160,7 @@ export function AppShell() {
       <ConflictDialog />
       <LevelUpDialog />
       <ChallengeDialog />
+      <DailyRewardDialog />
       <ScrollRestoration />
     </div>
   )

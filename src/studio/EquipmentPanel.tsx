@@ -120,7 +120,7 @@ export function EquipmentPanel({
     const id = `new-item-${n}`
     setWs({
       ...ws,
-      docs: { ...ws.docs, equipment: insertRow(ws.docs.equipment, { id, name: 'New item', type: 'shoes', level: '1', price: '50', description: '', name_es: 'Artículo nuevo' }) },
+      docs: { ...ws.docs, equipment: insertRow(ws.docs.equipment, { id, name: 'New item', type: 'shoes', level: '1', price: '50', description: '' }) },
     })
     select(id)
   }

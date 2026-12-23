@@ -100,3 +100,24 @@ describe("owner's tables", () => {
     expect(items.find((item) => item.id === 'starter-shoes')?.translations?.es?.name).toBeTruthy()
   })
 })
+
+describe('translations in the owner tables (23 December 2026)', () => {
+  // The Studio used to fill a new item's translations with "New item" in each language; after the
+  // English name was changed they stayed, so players saw "Artículo nuevo" in the shop.
+  const PLACEHOLDER = /^(new item|art[ií]culo nuevo|nouvel article|nuovo articolo|neuer artikel|新物品|新しいアイテム)$/i
+  const files = import.meta.glob('./*.csv', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+
+  it('has no "New item" placeholder left in any language', () => {
+    const left: string[] = []
+    for (const [file, text] of Object.entries(files)) {
+      const lines = text.split(/\r?\n/).filter((line) => line && !line.startsWith('#'))
+      const header = lines[0]!.split(',')
+      for (const line of lines.slice(1)) {
+        line.split(',').forEach((cell, i) => {
+          if (PLACEHOLDER.test(cell.trim())) left.push(`${file} ${line.split(',')[0]} ${header[i]}`)
+        })
+      }
+    }
+    expect(left).toEqual([])
+  })
+})

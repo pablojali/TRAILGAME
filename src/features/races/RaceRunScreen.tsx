@@ -589,8 +589,11 @@ function Meter({ label, value, tone }: { label: string; value: number; tone: 'en
   )
 }
 
-/** Time between two checkpoints of the live segment, ms: about 30 s a segment (owner, 5 December 2026: twice the 15 s of 30 November). */
-const LIVE_STEP_MS = 30000 / LIVE_CHECKPOINTS
+/**
+ * Time between two checkpoints of the live segment, ms: about 20 s a segment (owner, 23 December
+ * 2026; 30 s from 5 December, 15 s on 30 November).
+ */
+const LIVE_STEP_MS = 20000 / LIVE_CHECKPOINTS
 /** The runners move this often (ms), between checkpoints too, so they glide instead of jumping (owner report, 2 December 2026). */
 const LIVE_TICK_MS = 100
 const LIVE_TICKS = (LIVE_CHECKPOINTS * LIVE_STEP_MS) / LIVE_TICK_MS
@@ -599,8 +602,8 @@ const LIVE_HOLD_MS = 5000
 
 /**
  * The segment just run, followed live as in the Majors (owner request, 30 November 2026): the
- * tracking (profile with its checkpoints, the map, the top 5 and the gaps), revealed over about 30
- * s (owner, 5 December 2026); Skip shows the end. Then on to the aid station or the finish, with a tap or by itself
+ * tracking (profile with its checkpoints, the map, the top 5 and the gaps), revealed over about 20
+ * s (owner, 23 December 2026); Skip shows the end. Then on to the aid station or the finish, with a tap or by itself
  * shortly after (owner report, 30 November 2026: the button below the map was missed). The clock
  * follows the player, who reaches the aid station at the end; those ahead are already there, those
  * behind still running (owner report, 2 December 2026).

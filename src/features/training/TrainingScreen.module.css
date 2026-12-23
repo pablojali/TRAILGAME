@@ -280,6 +280,19 @@
   font-weight: 800;
 }
 
+/* The same colours as the session list (SessionPicker.module.css). */
+.good {
+  color: #7ee08a;
+}
+
+.bad {
+  color: #ff9a6b;
+}
+
+.flat {
+  color: var(--text-muted);
+}
+
 .result {
   color: var(--text-muted);
   font-size: var(--font-size-sm);

@@ -1,0 +1,70 @@
+/* The day's session chooser: closed like the old dropdown, open with the visual list. */
+.dropdown {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-sunken);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.trigger:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.trigger.open {
+  border-color: #f5a623;
+}
+
+.name {
+  flex: 1;
+  font-size: var(--font-size-lg);
+  font-weight: 800;
+}
+
+.chevron {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--transition-fast);
+}
+
+.open .chevron {
+  transform: rotate(180deg);
+}
+
+.list {
+  animation: drop 160ms ease-out;
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list,
+  .chevron {
+    animation: none;
+    transition: none;
+  }
+}

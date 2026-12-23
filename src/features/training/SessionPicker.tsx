@@ -18,7 +18,8 @@ interface SessionPickerProps {
 
 /**
  * The visual session list (owner design, 23 December 2026): one row per session with its icon, name,
- * short description and effects (XP, Fitness, Fatigue, the attribute it trains); the chosen one is
+ * short description and effects (XP, Fatigue, the attribute it trains; Fitness left out at the owner's
+ * request, to keep it light); the chosen one is
  * highlighted. Native radio buttons, so keyboards and screen readers get a normal radio group.
  */
 export function SessionPicker({ label, value, disabled, effectsOf, onPick }: SessionPickerProps) {
@@ -58,12 +59,6 @@ export function SessionPicker({ label, value, disabled, effectsOf, onPick }: Ses
             <span className={styles.effects} id={`${base}-${id}-fx`}>
               <span className={`${styles.effect} ${tone(effects.xpGained, true)}`}>
                 <span className={styles.effectLabel}>{t('stat.xp')}</span> {formatDelta(effects.xpGained)}
-              </span>
-              <span className={`${styles.effect} ${tone(effects.fitnessChange, true)}`}>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M13 2 4 14h6l-1 8 9-12h-6z" />
-                </svg>
-                <span className={styles.srOnly}>{t('stat.fitness')}</span> {formatDelta(effects.fitnessChange)}
               </span>
               <span className={`${styles.effect} ${tone(effects.fatigueChange, false)}`}>
                 <svg viewBox="0 0 24 24" aria-hidden="true">

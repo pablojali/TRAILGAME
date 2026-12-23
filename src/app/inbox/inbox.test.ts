@@ -55,27 +55,41 @@ describe('Inbox (owner request, 6 November 2026)', () => {
 
 describe('ranking notifications (owner request, 7 November 2026)', () => {
   const S = 202611
-  it('notifies entering the top 10, each move inside it and leaving it, and nothing else', async () => {
+  it('notifies entering and leaving the top 10, the top 3 and first place, never a move inside one (23 December 2026)', async () => {
     const { rankingEvent, rememberRank } = await import('./inbox')
-    expect(rankingEvent('world', S, undefined, 12, NOV)).toBeNull()
-    expect(rankingEvent('world', S, undefined, 7, NOV)).toMatchObject({ kind: 'ranking', values: { scope: 'world', change: 'entered', rank: 7 } })
-    expect(rankingEvent('world', S, 12, 10, NOV)?.values.change).toBe('entered')
-    expect(rankingEvent('world', S, 7, 4, NOV)?.values).toMatchObject({ change: 'up', rank: 4, previous: 7 })
-    expect(rankingEvent('world', S, 4, 6, NOV)?.values).toMatchObject({ change: 'down', rank: 6, previous: 4 })
-    expect(rankingEvent('world', S, 6, 6, NOV)).toBeNull()
-    expect(rankingEvent('world', S, 9, 15, NOV)?.values).toMatchObject({ change: 'left', previous: 9 })
-    expect(rankingEvent('world', S, 9, null, NOV)?.values.change).toBe('left')
-    expect(rankingEvent('world', S, 30, 40, NOV)).toBeNull()
+    const ev = (before: number | null | undefined, after: number | null) => rankingEvent('world', S, before, after, NOV)?.values ?? null
+    expect(ev(undefined, 12)).toBeNull()
+    expect(ev(undefined, 7)).toMatchObject({ scope: 'world', change: 'entered', top: 10, rank: 7 })
+    expect(ev(12, 10)).toMatchObject({ change: 'entered', top: 10 })
+    // Moves inside a top: nothing (the owner removed "down", and "up" with it).
+    expect(ev(7, 4)).toBeNull()
+    expect(ev(4, 6)).toBeNull()
+    expect(ev(3, 2)).toBeNull()
+    expect(ev(6, 6)).toBeNull()
+    // The top 3 and first place.
+    expect(ev(5, 3)).toMatchObject({ change: 'entered', top: 3, rank: 3, previous: 5 })
+    expect(ev(2, 1)).toMatchObject({ change: 'entered', top: 1 })
+    expect(ev(15, 1)).toMatchObject({ change: 'entered', top: 1 })
+    expect(ev(1, 2)).toMatchObject({ change: 'left', top: 1, rank: 2, previous: 1 })
+    expect(ev(3, 5)).toMatchObject({ change: 'left', top: 3 })
+    // Out of the top 10 altogether: that is the notice, whatever top it was in.
+    expect(ev(9, 15)).toMatchObject({ change: 'left', top: 10, previous: 9 })
+    expect(ev(1, null)).toMatchObject({ change: 'left', top: 10 })
+    expect(ev(30, 40)).toBeNull()
 
     // Remembered per scope and season; each event shows in the Inbox, unread.
     let memory = rememberRank({ seen: {}, read: [] }, 'country', S, 3, NOV, 'AR')
     memory = rememberRank(memory, 'country', S, 3, NOV + 1, 'AR')
     memory = rememberRank(memory, 'country', S, 2, NOV + 2, 'AR')
-    expect(memory.ranks).toEqual({ 'country:202611': 2 })
-    expect(memory.events!.map((e) => e.values.change)).toEqual(['up', 'entered'])
-    const { list } = arrange([], memory, NOV + 3)
+    memory = rememberRank(memory, 'country', S, 1, NOV + 3, 'AR')
+    expect(memory.ranks).toEqual({ 'country:202611': 1 })
+    expect(memory.events!.map((e) => [e.values.change, e.values.top])).toEqual([
+      ['entered', 1],
+      ['entered', 3],
+    ])
+    const { list } = arrange([], memory, NOV + 4)
     expect(list.map((i) => [i.kind, i.values.change, i.unread])).toEqual([
-      ['ranking', 'up', true],
+      ['ranking', 'entered', true],
       ['ranking', 'entered', true],
     ])
   })

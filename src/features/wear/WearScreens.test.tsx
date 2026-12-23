@@ -118,11 +118,13 @@ describe('Training and Inbox with wear', () => {
     expect(screen.getByText(/Your shoes are almost worn out: each session carries a risk of injury\./)).toBeInTheDocument()
   })
 
-  it('notifies each threshold once per pair, and again for a replaced pair', () => {
+  it('notifies the lowest threshold reached, once per pair, and again for a replaced pair', () => {
     const ids = (state: GameState) => buildInbox(state, T0).filter((i) => i.kind === 'gear').map((i) => i.id)
     expect(ids(shod(0.5))).toEqual([])
     expect(ids(shod(0.65))).toEqual(['gear:starter-shoes:0:40'])
-    expect(ids(shod(0.95))).toEqual(['gear:starter-shoes:0:40', 'gear:starter-shoes:0:20', 'gear:starter-shoes:0:10', 'gear:starter-shoes:0:9'])
+    // 15% left is past 40% and 20%: one notice, not the same "15% left" twice (tester report, 23 December 2026).
+    expect(ids(shod(0.85))).toEqual(['gear:starter-shoes:0:20'])
+    expect(ids(shod(0.95))).toEqual(['gear:starter-shoes:0:9'])
     expect(ids(shod(0.65, { replacements: { 'starter-shoes': 1 } }))).toEqual(['gear:starter-shoes:1:40'])
   })
 })

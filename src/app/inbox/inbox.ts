@@ -166,8 +166,22 @@ export type RankingScope = 'world' | 'country'
 export const TOP_POSITIONS = 10
 
 /**
- * The notification for a new ranking position, if any: entering the top 10, moving within it, or
- * leaving it. `previous` undefined means no position is known yet for this season and scope.
+ * The tops a notification is sent for, widest first (owner request, 23 December 2026): entering or
+ * leaving the top 10, the top 3 and first place. Moving inside a top is not notified.
+ */
+export const TOP_TIERS = [10, 3, 1] as const
+
+/** The narrowest top a position is in; null outside the top 10 (or no position). */
+function tierOf(rank: number | null | undefined): number | null {
+  if (rank === null || rank === undefined) return null
+  return [...TOP_TIERS].reverse().find((top) => rank <= top) ?? null
+}
+
+/**
+ * The notification for a new ranking position, if any: entering the top 10, the top 3 or first
+ * place, or leaving one of them. Entering names the narrowest top reached; leaving names the
+ * narrowest top left (out of the top 10 when the position is outside it). `previous` undefined
+ * means no position is known yet for this season and scope.
  */
 export function rankingEvent(
   scope: RankingScope,
@@ -177,18 +191,19 @@ export function rankingEvent(
   now: number,
   country?: string,
 ): InboxItem | null {
-  const inTop = (rank: number | null | undefined) => rank !== null && rank !== undefined && rank <= TOP_POSITIONS
-  let change: 'entered' | 'up' | 'down' | 'left' | null = null
-  if (inTop(current) && !inTop(previous)) change = 'entered'
-  else if (inTop(current) && inTop(previous) && current !== previous) change = current! < previous! ? 'up' : 'down'
-  else if (!inTop(current) && inTop(previous)) change = 'left'
-  if (!change) return null
+  const before = tierOf(previous)
+  const after = tierOf(current)
+  if (before === after) return null
+  // A smaller tier is a better one; none (null) is the worst.
+  const better = after !== null && (before === null || after < before)
+  const change: 'entered' | 'left' = better ? 'entered' : 'left'
+  const top = better ? after : after === null ? TOP_POSITIONS : before!
   return {
     id: `ranking:${scope}:${season}:${now}`,
     kind: 'ranking',
     at: now,
     link: '/career',
-    values: { scope, change, rank: current ?? 0, previous: previous ?? 0, ...(country ? { country } : {}) },
+    values: { scope, change, top, rank: current ?? 0, previous: previous ?? 0, ...(country ? { country } : {}) },
   }
 }
 

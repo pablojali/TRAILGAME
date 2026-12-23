@@ -1679,8 +1679,11 @@ messages (which used to be banners). Read ids and first-seen times are kept in l
 **Top 10** (owner request, 7 November 2026): while the app is open the Inbox checks the player's
 position in the world and country rankings of the current season (on opening, after each race and
 every 10 minutes, `get_ranking` with limit 10; the player's row always comes back). Positions are
-kept per scope and season on the device; entering the top 10, moving within it and leaving it make
-notifications (`rankingEvent` / `rememberRank`), stored with the Inbox memory.
+kept per scope and season on the device. Since 23 December 2026 (owner request) only entering or
+leaving a top makes a notification: the top 10, the top 3 and first place (`TOP_TIERS`). Moving
+inside a top (up or down) is not notified. Entering names the narrowest top reached; leaving names
+the narrowest top left, or the top 10 when the position falls outside it (`rankingEvent` /
+`rememberRank`, stored with the Inbox memory).
 
 ### Race catalog table (owner request, 5 November 2026)
 

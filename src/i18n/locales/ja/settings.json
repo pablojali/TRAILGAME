@@ -23,5 +23,8 @@
   "cloud.error": "クラウドセーブを利用できません。この端末に保存しました",
   "settings.privacy": "プライバシー",
   "settings.shareStats": "プレイ統計を共有",
-  "settings.shareStatsHint": "プレイの頻度と時間をランナーと結びつけて記録し、ゲームの改善に役立てます。"
+  "settings.shareStatsHint": "プレイの頻度と時間をランナーと結びつけて記録し、ゲームの改善に役立てます。",
+  "settings.adPrivacy": "広告のプライバシー",
+  "settings.adPrivacyHint": "報酬のために見る動画をパーソナライズするかどうかを選べます。",
+  "settings.adPrivacyOpen": "広告のプライバシー設定"
 }

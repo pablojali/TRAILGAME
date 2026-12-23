@@ -1,14 +1,22 @@
 import { describe, expect, it, vi } from 'vitest'
-import { admobAdProvider, type AdmobApi } from './admobProvider'
+import { ADMOB_REWARDED_UNIT, ADMOB_TEST_UNIT, admobAdProvider, type AdmobApi } from './admobProvider'
 
 /** A fake AdMob: counts loads; the shown ad earns its reward and closes. */
-function fakeAdmob({ failLoads = 0 } = {}) {
+function fakeAdmob({ failLoads = 0, shell = 10, consent = true } = {}) {
   const listeners: Record<string, () => void> = {}
   let fails = failLoads
-  const api: AdmobApi & { loads: number } = {
+  const api: AdmobApi & { loads: number; asked: boolean[]; units: string[] } = {
     loads: 0,
+    asked: [] as boolean[],
+    units: [] as string[],
+    shell: async () => shell,
+    consent: vi.fn(async (ask: boolean) => {
+      api.asked.push(ask)
+      return consent || ask
+    }),
     initialize: vi.fn(async () => {}),
-    prepareRewardVideoAd: vi.fn(async () => {
+    prepareRewardVideoAd: vi.fn(async ({ adId }: { adId: string }) => {
+      api.units.push(adId)
       api.loads++
       if (fails > 0) {
         fails--
@@ -61,5 +69,28 @@ describe('AdMob provider: the next ad is loaded ahead (testers, 23 December 2026
   it('gives nothing when no ad can be loaded', async () => {
     const provider = admobAdProvider(fakeAdmob({ failLoads: 5 }), { preloadAfterMs: null })
     expect(await provider.show()).toEqual({ completed: false, reason: 'unavailable' })
+  })
+
+  it("uses the owner's unit from shell 10 and Google's test unit before (their app id is in the APK)", async () => {
+    const real = fakeAdmob({ shell: 10 })
+    expect(await admobAdProvider(real, { preloadAfterMs: null }).show()).toEqual({ completed: true })
+    expect(real.units[0]).toBe(ADMOB_REWARDED_UNIT)
+    expect(real.initialize).toHaveBeenCalledWith({ initializeForTesting: false })
+    const old = fakeAdmob({ shell: 9 })
+    expect(await admobAdProvider(old, { preloadAfterMs: null }).show()).toEqual({ completed: true })
+    expect(old.units[0]).toBe(ADMOB_TEST_UNIT)
+    expect(old.consent).not.toHaveBeenCalled()
+  })
+
+  it("loads nothing ahead while Google's consent question is unanswered; asks it on the tap", async () => {
+    vi.useFakeTimers()
+    const api = fakeAdmob({ consent: false })
+    const provider = admobAdProvider(api, { now: () => 0, preloadAfterMs: 4000 })
+    await vi.advanceTimersByTimeAsync(4000)
+    expect(api.asked).toEqual([false])
+    expect(api.loads).toBe(0)
+    vi.useRealTimers()
+    expect(await provider.show()).toEqual({ completed: true })
+    expect(api.asked[1]).toBe(true)
   })
 })

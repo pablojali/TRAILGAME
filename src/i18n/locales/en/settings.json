@@ -23,5 +23,8 @@
   "cloud.error": "Cloud save unavailable; saved on this device",
   "settings.privacy": "Privacy",
   "settings.shareStats": "Share play statistics",
-  "settings.shareStatsHint": "How often and how long you play, linked to your runner, so we can improve the game."
+  "settings.shareStatsHint": "How often and how long you play, linked to your runner, so we can improve the game.",
+  "settings.adPrivacy": "Ad privacy",
+  "settings.adPrivacyHint": "Choose whether the videos you watch for rewards may be personalised.",
+  "settings.adPrivacyOpen": "Ad privacy settings"
 }

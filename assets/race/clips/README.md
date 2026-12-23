@@ -10,9 +10,8 @@ ends at the finish line. A missing clip is skipped (the game goes straight to th
 Segments per race: RACE-001…004: 2 · RACE-005, 006: 3 · RACE-007: 4 · RACE-008: 5 · RACE-009: 6 ·
 RACE-010: 7 · RACE-013: 7 · RACE-011, 012, 014…017: 8 (a race's segments follow its distance and climb).
 
-Clips so far: RACE-001 segments 1 and 2 (owner videos of 7 November 2026, exported at 720p from
-InShot, converted to 720 × 1280 with their sound, 4.3 and 2.5 MB) and RACE-002 segment 1 (6 November
-2026, 720 × 1280 with sound, 3.0 MB).
+Clips so far: none. The owner removed all of them on 23 December 2026 (RACE-001 segments 1 and 2,
+RACE-002 segment 1, RACE-003 segments 1 and 2); races go straight from Start to the aid stations.
 
 **Upload tips:** export at 720p (InShot or CapCut) so the file stays under GitHub's 25 MB upload
 limit; WhatsApp shrinks videos to 480p. Upload the file already named `segment-1.mp4` (rename it on your computer first).

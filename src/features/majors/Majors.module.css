@@ -395,7 +395,7 @@
 
 .gapCards {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
   margin: 0;
 }
@@ -408,14 +408,30 @@
 }
 
 .gapCards dt {
-  overflow: hidden;
+  overflow-wrap: anywhere;
   color: var(--text-muted);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.03em;
-  text-overflow: ellipsis;
+  line-height: 1.25;
   text-transform: uppercase;
-  white-space: nowrap;
+}
+
+/* The player, between the runners ahead and behind. */
+.gapCards div.gapMe {
+  border-color: var(--accent);
+  text-align: center;
+}
+
+.gapMe dd b {
+  font-size: var(--font-size-xl);
+}
+
+.gapMeKm {
+  display: block;
+  color: var(--text-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
 }
 
 .gapCards dd {
@@ -936,22 +952,6 @@
   background: rgb(240 124 42 / 0.2);
 }
 
-.trackerMe {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 6px var(--space-2);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius-sm);
-  font-variant-numeric: tabular-nums;
-}
-
-.trackerMe b {
-  font-size: var(--font-size-lg);
-}
 
 /* Immersive live race: the way out (owner request, 15 November 2026). */
 .exit {

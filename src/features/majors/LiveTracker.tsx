@@ -52,6 +52,7 @@ export function SegmentTracker({
   runners,
   step,
   follow = false,
+  compact = false,
 }: {
   raceId: string
   segment: RaceSegment
@@ -62,6 +63,8 @@ export function SegmentTracker({
   step: number
   /** The clock follows the player (their departure to their arrival) instead of the whole field. */
   follow?: boolean
+  /** Without the top 5 (a race against NPCs, owner request 22 December 2026: no scrolling). */
+  compact?: boolean
 }) {
   const { t } = useI18n()
   const shares = useMemo(() => checkpointShares(segment.pieces), [segment])
@@ -153,36 +156,40 @@ export function SegmentTracker({
         />
       )}
       <div className={styles.trackerBox}>
-        <ol className={styles.trackerTop}>
-          {rows.slice(0, 5).map((row) => {
-            const runner = bySlot.get(row.slot)!
-            return (
-              <li key={row.slot} aria-current={runner.me || undefined}>
-                <span className={styles.pos}>{row.position}</span>
-                <span className={styles.who}>{runner.name}</span>
-                <span className={styles.gap}>{gap(row)}</span>
-              </li>
-            )
-          })}
-        </ol>
-        {mine && (
-          <p className={styles.trackerMe}>
-            <span>
-              {t('major.live.you')}: <b>{mine.position}º</b> / {rows.length}
-            </span>
-            {change !== 0 && (
-              <span className={change > 0 ? styles.positionUp : styles.positionDown}>
-                {change > 0 ? `▲ +${change}` : `▼ ${change}`}
-              </span>
-            )}
-            <span>{t('major.live.tracker.km', { km: km(mine.progress) })}</span>
-          </p>
+        {!compact && (
+          <ol className={styles.trackerTop}>
+            {rows.slice(0, 5).map((row) => {
+              const runner = bySlot.get(row.slot)!
+              return (
+                <li key={row.slot} aria-current={runner.me || undefined}>
+                  <span className={styles.pos}>{row.position}</span>
+                  <span className={styles.who}>{runner.name}</span>
+                  <span className={styles.gap}>{gap(row)}</span>
+                </li>
+              )
+            })}
+          </ol>
         )}
+        {/* Ahead, the player, behind: one row of three (owner request, 22 December 2026). */}
         {mine && (
           <dl className={styles.gapCards}>
             <div>
               <dt>{ahead ? t('major.live.ahead', { name: bySlot.get(ahead.slot)!.name }) : t('major.live.leading')}</dt>
               <dd className={styles.gapAhead}>{ahead ? `+${between(ahead, mine)}` : '—'}</dd>
+            </div>
+            <div className={styles.gapMe}>
+              <dt>{t('major.live.you')}</dt>
+              <dd>
+                <b>{mine.position}º</b> / {rows.length}
+              </dd>
+              <span className={styles.gapMeKm}>
+                {t('major.live.tracker.km', { km: km(mine.progress) })}
+                {change !== 0 && (
+                  <span className={change > 0 ? styles.positionUp : styles.positionDown}>
+                    {change > 0 ? ` ▲ +${change}` : ` ▼ ${change}`}
+                  </span>
+                )}
+              </span>
             </div>
             <div>
               <dt>{behind ? t('major.live.behind', { name: bySlot.get(behind.slot)!.name }) : t('major.live.last')}</dt>

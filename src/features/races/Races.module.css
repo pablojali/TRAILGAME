@@ -461,14 +461,25 @@
   color: var(--text-muted);
 }
 
+/* Shaded rows, so each place reads over the race photo (owner request, 22 December 2026). */
+.standingsTable tbody tr {
+  background: rgb(10 12 14 / 0.72);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.8);
+}
+
+.standingsTable tbody tr:nth-child(even) {
+  background: rgb(10 12 14 / 0.56);
+}
+
 /* A line where the next prize band starts. */
 .bandStart td,
 .bandStart th {
   border-top: 1px solid var(--border);
 }
 
-.youRow {
-  background: rgb(240 124 42 / 0.16);
+.standingsTable tbody tr.youRow {
+  background: rgb(240 124 42 / 0.42);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 .youRow th,

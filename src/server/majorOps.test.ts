@@ -162,6 +162,17 @@ describe('major-ops (Sunday Major, phase 1)', () => {
     expect((await handleMajorOp(ADMIN, { action: 'nope' }, deps(store))).status).toBe(400)
   })
 
+  it('Trail Studio (the secret key, 23 December 2026): the administration with no user, never a player', async () => {
+    const { store, logs } = fakeStore()
+    const studio = { ...deps(store), studioAuthorized: true, authenticate: async () => null }
+    expect((await handleMajorOp(null, { action: 'whoami' }, studio)).body).toEqual({ ok: true, userId: null, admin: true })
+    const created = await handleMajorOp(null, { action: 'event-create', event: EVENT }, studio)
+    expect(created.body).toMatchObject({ ok: true, event: { name: 'Major de noviembre' } })
+    expect(logs.at(-1)).toBe('created')
+    expect((await handleMajorOp(null, { action: 'majors' }, studio)).body).toEqual({ ok: false, error: 'not-a-player' })
+    expect((await handleMajorOp(null, { action: 'register', id: ID }, studio)).status).toBe(403)
+  })
+
   it('creates, edits, publishes and cancels, refusing invalid input and edits after publishing', async () => {
     const { store, logs } = fakeStore()
     const created = await handleMajorOp(ADMIN, { action: 'event-create', event: EVENT }, deps(store))

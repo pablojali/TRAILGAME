@@ -1,4 +1,5 @@
 import { MIN_KEY_LENGTH, newSession, sameSecret, sessionCookie, signedIn } from '../studio-server/auth'
+import { handleStudioApi, type StudioEnv } from '../studio-server/api'
 
 /**
  * The lock on Trail Studio (owner request, 22 December 2026): every
@@ -14,8 +15,7 @@ import { MIN_KEY_LENGTH, newSession, sameSecret, sessionCookie, signedIn } from 
  * the public game never runs this.
  */
 
-interface Env {
-  STUDIO_KEY?: string
+interface Env extends StudioEnv {
   /** The static files (Cloudflare Pages). */
   ASSETS?: { fetch(request: Request): Promise<Response> }
 }
@@ -60,6 +60,13 @@ export async function onRequest({ request, env, next }: Context): Promise<Respon
     return loginPage(prefix, null, 401)
   }
   if (path === '/studio-login') return redirect('/', null)
+
+  // Straight on pages.dev the API is asked for at /trail/api/studio/...: the static files cannot
+  // answer it, so it is run from here (through the hub it arrives as /api/studio/... and the
+  // function answers).
+  if (unprefixed !== null && path.startsWith('/api/studio/')) {
+    return handleStudioApi(request, env, path.slice('/api/studio/'.length))
+  }
 
   let response: Response
   if (unprefixed !== null && env.ASSETS) {

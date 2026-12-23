@@ -1,6 +1,6 @@
 import { handleMajorOp } from '../majorOps'
 import { loadServerCareer } from '../careerOps'
-import { checkTickSecret, createSupabaseMajorStore, createSupabaseRaceStore } from '../majorRest'
+import { checkStudioKey, checkTickSecret, createSupabaseMajorStore, createSupabaseRaceStore } from '../majorRest'
 import { authenticateWithSupabase, createSupabaseCareerOpsStore, type ServerConfig } from '../supabaseRest'
 
 /**
@@ -52,6 +52,8 @@ Deno.serve(async (request) => {
       race: createSupabaseRaceStore(settings),
       // The scheduler (pg_cron + pg_net) sends the secret kept in Vault; it is never in a browser.
       tickAuthorized: (body as { action?: unknown } | null)?.action === 'tick' && (await checkTickSecret(settings, tickSecret(request))),
+      // Trail Studio's server sends the project's secret key (never a browser): the administration.
+      studioAuthorized: request.headers.has('x-studio-key') && (await checkStudioKey(settings, request.headers.get('x-studio-key'))),
       loadCareer: (userId) => loadServerCareer(createSupabaseCareerOpsStore(settings), userId, Date.now()),
       authenticate: (value) => authenticateWithSupabase(settings, value),
       now: () => Date.now(),

@@ -1594,6 +1594,7 @@ var STARTING_COINS = 25;
 
 // src/game-engine/gameState.ts
 var DAYS_PER_WEEK = 7;
+var ACCOUNT_PACKS = ["reward-freedom", "trail-supporter"];
 var DEFAULT_WEEK_PLAN = [
   // 4 training days and 3 rest days (owner decision, 29 October 2026). Sunday is also race day.
   "easy-run",
@@ -3224,6 +3225,11 @@ function parseGameState(value, now) {
     if (!ads) return null;
     parsed.ads = ads;
   }
+  if (isRecord(value.account)) {
+    const packs = Array.isArray(value.account.packs) ? ACCOUNT_PACKS.filter((pack) => value.account.packs.includes(pack)) : [];
+    const account = { ...value.account.founder === true ? { founder: true } : {}, ...packs.length ? { packs } : {} };
+    if (account.founder || account.packs) parsed.account = account;
+  }
   if (isRecord(value.daily) && typeof value.daily.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.daily.day)) {
     parsed.daily = { day: value.daily.day, ...value.daily.ad === true ? { ad: true } : {} };
   }
@@ -3401,6 +3407,10 @@ function claimDailyReward(state, now, rules = DAILY_RULES) {
     athlete: { ...state.athlete, xp: state.athlete.xp + rules.xp },
     daily: { day: adDay(now) }
   });
+  const freedom = hasRewardFreedom(rewarded) ? claimDailyAd(rewarded, now, rules) : null;
+  if (freedom) {
+    return { ok: true, state: freedom.state, reward: { xp: rules.xp, coins: rules.coins, freedom: { coins: freedom.coins, xp: freedom.xp } } };
+  }
   return { ok: true, state: rewarded, reward: { xp: rules.xp, coins: rules.coins } };
 }
 function claimDailyAd(state, now, rules = DAILY_RULES) {
@@ -3483,6 +3493,23 @@ function claimAd(state, adId, now, config2 = WEAR, rules = AD_RULES, daily = DAI
     outcome: { granted: true, coins: rules.coins }
   };
 }
+function hasRewardFreedom(state) {
+  const packs = state.account?.packs ?? [];
+  return packs.includes("reward-freedom") || packs.includes("trail-supporter");
+}
+function withFreedomRaceBonus(state, entryId, now, rules = AD_RULES) {
+  if (!hasRewardFreedom(state)) return state;
+  const bonus = raceAdBonus(state, entryId, now, rules);
+  return bonus ? addRaceBonus(state, entryId, { ...bonus, freedom: true }) : state;
+}
+function addRaceBonus(state, entryId, bonus) {
+  return applyAchievementRewards({
+    ...state,
+    coins: state.coins + bonus.coins,
+    athlete: { ...state.athlete, xp: state.athlete.xp + bonus.xp },
+    raceEntries: state.raceEntries.map((e) => e.id === entryId && e.status === "finished" ? { ...e, result: { ...e.result, adBonus: bonus } } : e)
+  }).state;
+}
 function claimRaceBonus(state, pending, now, rules) {
   if (now - pending.startedAt < AD_MIN_SECONDS * 1e3) return { ok: false, error: "ad-not-completed" };
   const entryId = pending.raceEntryId;
@@ -3491,13 +3518,7 @@ function claimRaceBonus(state, pending, now, rules) {
   const used = { ...state, ads };
   const bonus = raceAdBonus(state, entryId, pending.startedAt, rules);
   if (!bonus) return { ok: true, state: used, outcome: { granted: false, reason: "not-eligible" } };
-  const { state: rewarded } = applyAchievementRewards({
-    ...used,
-    coins: used.coins + bonus.coins,
-    athlete: { ...used.athlete, xp: used.athlete.xp + bonus.xp },
-    raceEntries: used.raceEntries.map((e) => e.id === entryId && e.status === "finished" ? { ...e, result: { ...e.result, adBonus: bonus } } : e)
-  });
-  return { ok: true, state: rewarded, outcome: { granted: true, coins: bonus.coins, xp: bonus.xp } };
+  return { ok: true, state: addRaceBonus(used, entryId, bonus), outcome: { granted: true, coins: bonus.coins, xp: bonus.xp } };
 }
 
 // src/server/careerOps.ts
@@ -3557,7 +3578,27 @@ async function isAdmin(deps, userId) {
     return false;
   }
 }
-var withAdminPieces = (state, admin) => admin ? withExclusivePieces(state) : state;
+async function accountOf(deps, userId) {
+  if (!deps.store.account) return void 0;
+  try {
+    return await deps.store.account(userId) ?? {};
+  } catch {
+    return void 0;
+  }
+}
+async function serverFacts(deps, userId) {
+  const [admin, account] = await Promise.all([isAdmin(deps, userId), accountOf(deps, userId)]);
+  return { admin, account };
+}
+function withServerFacts(state, facts) {
+  const withPieces = facts.admin ? withExclusivePieces(state) : state;
+  if (facts.account === void 0) return withPieces;
+  const next = { ...withPieces };
+  delete next.account;
+  const { founder, packs } = facts.account;
+  if (founder || packs?.length) next.account = { ...founder ? { founder: true } : {}, ...packs?.length ? { packs: [...packs] } : {} };
+  return next;
+}
 async function markMajorRewards(deps, rewards) {
   if (rewards.length === 0) return;
   try {
@@ -3594,7 +3635,8 @@ function compute(request, career, now) {
       const stepped = stepRace(career, decisions, now);
       if (!stepped.ok) return { ok: false, error: stepped.error };
       if (!stepped.value.finished) return { ok: true, state: stepped.value.state, result: { finished: false } };
-      const { state: next, ...result } = stepped.value.value;
+      const { state: raced, ...result } = stepped.value.value;
+      const next = withFreedomRaceBonus(raced, result.entry.id, now);
       return { ok: true, state: next, result: { finished: true, ...result, ...gearOf(next) } };
     }
     case "ad-start": {
@@ -3731,7 +3773,7 @@ async function handleCareerOp(token, body, deps) {
   const previous = await deps.store.operation(request.operationId);
   if (previous) return replay(userId, previous, deps, now);
   const rewards = await pendingMajorRewards(deps, userId);
-  const admin = await isAdmin(deps, userId);
+  const facts = await serverFacts(deps, userId);
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     const record = await deps.store.load(userId);
     if (!record) return fail(409, "no-career");
@@ -3739,7 +3781,7 @@ async function handleCareerOp(token, body, deps) {
     if (!server) return fail(409, "cloud-unreadable");
     const client = request.baseVersion === record.version && request.snapshot !== void 0 ? parseGameState(request.snapshot, now) : null;
     const merged = client ? mergeClientFields(server, client, now) : server;
-    const career = withAdminPieces(withMajorRewards(applyFitnessDecay(merged, now).state, rewards), admin);
+    const career = withServerFacts(withMajorRewards(applyFitnessDecay(merged, now).state, rewards), facts);
     if (request.action === "claim" && career.raceEntries.length === server.raceEntries.length) {
       await markMajorRewards(deps, rewards);
       return { status: 200, body: { ok: true, state: career, version: record.version } };
@@ -3779,7 +3821,7 @@ async function save(userId, request, deps, now) {
   const client = parseGameState(request.snapshot, now);
   if (!client) return fail(400, "malformed-snapshot");
   const rewards = await pendingMajorRewards(deps, userId);
-  const admin = await isAdmin(deps, userId);
+  const facts = await serverFacts(deps, userId);
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     const record = await deps.store.load(userId);
     if (!record) {
@@ -3792,7 +3834,7 @@ async function save(userId, request, deps, now) {
     const server = readRecord(record, now);
     if (!server) return fail(409, "cloud-unreadable", { version: record.version });
     if (request.baseVersion !== record.version) return fail(409, "conflict", { state: server, version: record.version });
-    const merged = withAdminPieces(withMajorRewards(mergeClientFields(applyFitnessDecay(server, now).state, client, now), rewards), admin);
+    const merged = withServerFacts(withMajorRewards(mergeClientFields(applyFitnessDecay(server, now).state, client, now), rewards), facts);
     const committed = await deps.store.commit({ userId, baseVersion: record.version, state: merged, operationId: null, kind: "save", response: null });
     if (committed.status === "saved") {
       await markMajorRewards(deps, rewards);
@@ -3805,7 +3847,7 @@ async function save(userId, request, deps, now) {
 async function newCareer(userId, request, deps, now) {
   const created = parseGameState(JSON.parse(JSON.stringify(createInitialGameState(STARTING_PROFILE, now, request.identity))), now);
   if (!created) return fail(400, "bad-request");
-  const fresh = withAdminPieces(created, await isAdmin(deps, userId));
+  const fresh = withServerFacts(created, await serverFacts(deps, userId));
   const record = await deps.store.load(userId);
   const baseVersion = record ? record.version : null;
   if (request.baseVersion !== baseVersion) return fail(409, "conflict", { version: baseVersion });
@@ -3883,6 +3925,13 @@ function createSupabaseCareerOpsStore(config2) {
     async isAdmin(userId) {
       const rows = await get(`major_admins?user_id=eq.${encodeURIComponent(userId)}&select=user_id`);
       return rows.length > 0;
+    },
+    async account(userId) {
+      const rows = await get(`profiles?id=eq.${encodeURIComponent(userId)}&select=founder,packs`);
+      const row = rows[0];
+      if (!row) return null;
+      const packs = ACCOUNT_PACKS.filter((pack) => row.packs?.includes(pack));
+      return { ...row.founder ? { founder: true } : {}, ...packs.length ? { packs } : {} };
     },
     async markMajorRewards(ids) {
       const list = ids.map((id) => encodeURIComponent(id)).join(",");

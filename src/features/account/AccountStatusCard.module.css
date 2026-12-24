@@ -1,0 +1,6 @@
+.list {
+  margin: var(--space-3) 0 0;
+  padding-left: 1.2em;
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+}

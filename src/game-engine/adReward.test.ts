@@ -3,7 +3,7 @@ import { WEAR, type WearConfig } from '../domain/equipment/wear'
 import { parseEconomy } from '../domain/economy/premium'
 import { parseSave, SCHEMA_VERSION } from '../repositories/gameRepository'
 import { newGame, T0 } from '../test/gameFixtures'
-import { AD_MIN_SECONDS, AD_RULES, adRewardsLeft, claimAd, isStuckWithoutShoes, raceAdBonus, startAd } from './adReward'
+import { AD_MIN_SECONDS, AD_RULES, adRewardsLeft, claimAd, hasRewardFreedom, isStuckWithoutShoes, raceAdBonus, startAd, withFreedomRaceBonus } from './adReward'
 import type { FinishedRaceEntry, GameState, RaceResult } from './gameState'
 
 /**
@@ -150,6 +150,25 @@ describe('rewarded ad: the race bonus (owner request, 16 December 2026)', () => 
     // Once per race.
     expect(raceAdBonus(claimed.state, 'entry-1', FINISH)).toBeNull()
     expect(watchBonus(claimed.state)).toEqual({ ok: false, error: 'no-bonus' })
+  })
+
+  it('Reward Freedom (owner request, 24 December 2026): the bonus at once, without the video, once', () => {
+    expect(hasRewardFreedom(raced())).toBe(false)
+    expect(withFreedomRaceBonus(raced(), 'entry-1', FINISH)).toEqual(raced())
+    for (const pack of ['reward-freedom', 'trail-supporter'] as const) {
+      const state = { ...raced(100, 200), account: { packs: [pack] } }
+      expect(hasRewardFreedom(state)).toBe(true)
+      const given = withFreedomRaceBonus(state, 'entry-1', FINISH)
+      expect(given.coins).toBe(550)
+      expect(given.athlete.xp).toBe(state.athlete.xp + 100)
+      expect((given.raceEntries[0] as FinishedRaceEntry).result.adBonus).toEqual({ coins: 50, xp: 100, freedom: true })
+      // Once: nothing more, and no video for it.
+      expect(withFreedomRaceBonus(given, 'entry-1', FINISH)).toEqual(given)
+      expect(watchBonus(given)).toEqual({ ok: false, error: 'no-bonus' })
+    }
+    // A Major has no bonus, pack or not.
+    const major = { ...raced(100, 200, { major: { eventId: 'm', name: 'Sky Ridge' } }), account: { packs: ['trail-supporter' as const] } }
+    expect(withFreedomRaceBonus(major, 'entry-1', FINISH)).toEqual(major)
   })
 
   it('gives no bonus for a Major, an unknown race, a race over a day ago, or when off', () => {

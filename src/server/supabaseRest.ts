@@ -1,5 +1,5 @@
 import type { MajorRewardPayload } from '../game-engine/majorRewards'
-import type { GameState } from '../game-engine/gameState'
+import { ACCOUNT_PACKS, type GameState } from '../game-engine/gameState'
 import { SCHEMA_VERSION } from '../repositories/gameRepository'
 import type { CareerOpsStore, CommitStatus } from './careerOps'
 
@@ -91,6 +91,14 @@ export function createSupabaseCareerOpsStore(config: ServerConfig): CareerOpsSto
     async isAdmin(userId) {
       const rows = await get<{ user_id: string }>(`major_admins?user_id=eq.${encodeURIComponent(userId)}&select=user_id`)
       return rows.length > 0
+    },
+
+    async account(userId) {
+      const rows = await get<{ founder: boolean; packs: string[] | null }>(`profiles?id=eq.${encodeURIComponent(userId)}&select=founder,packs`)
+      const row = rows[0]
+      if (!row) return null
+      const packs = ACCOUNT_PACKS.filter((pack) => row.packs?.includes(pack))
+      return { ...(row.founder ? { founder: true as const } : {}), ...(packs.length ? { packs } : {}) }
     },
 
     async markMajorRewards(ids) {

@@ -9,7 +9,7 @@ import { buyItem, setItemEquipped } from '../game-engine/equipment'
 import { buyCampItem, exchangePremium, setCampItemUsed, withExclusivePieces } from '../game-engine/camp'
 import { EXCLUSIVE_IDS } from '../domain/basecamp/catalog'
 import type { Currency } from '../domain/basecamp/catalog'
-import { createInitialGameState, type AthleteIdentity, type GameState } from '../game-engine/gameState'
+import { createInitialGameState, type AccountStatus, type AthleteIdentity, type GameState } from '../game-engine/gameState'
 import type { AidStop, Intensity } from '../domain/races/strategyConfig'
 import { enterRace, startRace, stepRace, withdrawFromRace } from '../game-engine/races'
 import { executeCurrentDay, planSession, type DayRef } from '../game-engine/training'
@@ -17,7 +17,7 @@ import { parseGameState, SCHEMA_VERSION } from '../repositories/gameRepository'
 import { applyMajorReward, type MajorRewardPayload } from '../game-engine/majorRewards'
 import { wearOn } from '../domain/equipment/wear'
 import { gearStatus } from '../game-engine/wear'
-import { claimAd, startAd } from '../game-engine/adReward'
+import { claimAd, startAd, withFreedomRaceBonus } from '../game-engine/adReward'
 import { claimDailyReward } from '../game-engine/dailyReward'
 
 /**
@@ -62,6 +62,8 @@ export interface CareerOpsStore {
   markMajorRewards?(ids: string[]): Promise<void>
   /** Whether the user is an admin (major_admins): admins get the exclusive Base Camp pieces. */
   isAdmin?(userId: string): Promise<boolean>
+  /** The account status of the user's profile (Trail Founder, packs bought); null without a profile. */
+  account?(userId: string): Promise<AccountStatus | null>
 }
 
 export interface CareerOpsDeps {
@@ -245,7 +247,39 @@ async function isAdmin(deps: CareerOpsDeps, userId: string): Promise<boolean> {
   }
 }
 
-const withAdminPieces = (state: GameState, admin: boolean) => (admin ? withExclusivePieces(state) : state)
+/**
+ * The account status from the database (owner request, 24 December 2026). Undefined when it cannot be
+ * read: the career keeps the status it was saved with.
+ */
+async function accountOf(deps: CareerOpsDeps, userId: string): Promise<AccountStatus | undefined> {
+  if (!deps.store.account) return undefined
+  try {
+    return (await deps.store.account(userId)) ?? {}
+  } catch {
+    return undefined
+  }
+}
+
+interface ServerFacts {
+  admin: boolean
+  account: AccountStatus | undefined
+}
+
+async function serverFacts(deps: CareerOpsDeps, userId: string): Promise<ServerFacts> {
+  const [admin, account] = await Promise.all([isAdmin(deps, userId), accountOf(deps, userId)])
+  return { admin, account }
+}
+
+/** The career with what only the server knows: the admin's pieces and the account status. */
+function withServerFacts(state: GameState, facts: ServerFacts): GameState {
+  const withPieces = facts.admin ? withExclusivePieces(state) : state
+  if (facts.account === undefined) return withPieces
+  const next = { ...withPieces }
+  delete next.account
+  const { founder, packs } = facts.account
+  if (founder || packs?.length) next.account = { ...(founder ? { founder: true as const } : {}), ...(packs?.length ? { packs: [...packs] } : {}) }
+  return next
+}
 
 async function markMajorRewards(deps: CareerOpsDeps, rewards: readonly { id: string }[]) {
   if (rewards.length === 0) return
@@ -292,7 +326,9 @@ function compute(request: CareerOpRequest, career: GameState, now: number): Comp
       const stepped = stepRace(career, decisions, now)
       if (!stepped.ok) return { ok: false, error: stepped.error }
       if (!stepped.value.finished) return { ok: true, state: stepped.value.state, result: { finished: false } }
-      const { state: next, ...result } = stepped.value.value
+      const { state: raced, ...result } = stepped.value.value
+      // Reward Freedom (owner request, 24 December 2026): the race's ad bonus given at once.
+      const next = withFreedomRaceBonus(raced, result.entry.id, now)
       return { ok: true, state: next, result: { finished: true, ...result, ...gearOf(next) } }
     }
     case 'ad-start': {
@@ -488,7 +524,7 @@ export async function handleCareerOp(token: string | null, body: unknown, deps: 
   if (previous) return replay(userId, previous, deps, now)
 
   const rewards = await pendingMajorRewards(deps, userId)
-  const admin = await isAdmin(deps, userId)
+  const facts = await serverFacts(deps, userId)
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     const record = await deps.store.load(userId)
     if (!record) return fail(409, 'no-career')
@@ -496,7 +532,7 @@ export async function handleCareerOp(token: string | null, body: unknown, deps: 
     if (!server) return fail(409, 'cloud-unreadable')
     const client = request.baseVersion === record.version && request.snapshot !== undefined ? parseGameState(request.snapshot, now) : null
     const merged = client ? mergeClientFields(server, client, now) : server
-    const career = withAdminPieces(withMajorRewards(applyFitnessDecay(merged, now).state, rewards), admin)
+    const career = withServerFacts(withMajorRewards(applyFitnessDecay(merged, now).state, rewards), facts)
     // Nothing waiting: nothing to save.
     if (request.action === 'claim' && career.raceEntries.length === server.raceEntries.length) {
       await markMajorRewards(deps, rewards)
@@ -553,7 +589,7 @@ async function save(userId: string, request: Extract<CareerOpRequest, { action: 
   const client = parseGameState(request.snapshot, now)
   if (!client) return fail(400, 'malformed-snapshot')
   const rewards = await pendingMajorRewards(deps, userId)
-  const admin = await isAdmin(deps, userId)
+  const facts = await serverFacts(deps, userId)
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     const record = await deps.store.load(userId)
     if (!record) {
@@ -566,7 +602,7 @@ async function save(userId: string, request: Extract<CareerOpRequest, { action: 
     const server = readRecord(record, now)
     if (!server) return fail(409, 'cloud-unreadable', { version: record.version })
     if (request.baseVersion !== record.version) return fail(409, 'conflict', { state: server, version: record.version })
-    const merged = withAdminPieces(withMajorRewards(mergeClientFields(applyFitnessDecay(server, now).state, client, now), rewards), admin)
+    const merged = withServerFacts(withMajorRewards(mergeClientFields(applyFitnessDecay(server, now).state, client, now), rewards), facts)
     const committed = await deps.store.commit({ userId, baseVersion: record.version, state: merged, operationId: null, kind: 'save', response: null })
     if (committed.status === 'saved') {
       await markMajorRewards(deps, rewards)
@@ -586,7 +622,7 @@ async function newCareer(userId: string, request: Extract<CareerOpRequest, { act
   // an older client asks for.
   const created = parseGameState(JSON.parse(JSON.stringify(createInitialGameState(STARTING_PROFILE, now, request.identity))), now)
   if (!created) return fail(400, 'bad-request')
-  const fresh = withAdminPieces(created, await isAdmin(deps, userId))
+  const fresh = withServerFacts(created, await serverFacts(deps, userId))
   const record = await deps.store.load(userId)
   const baseVersion = record ? record.version : null
   if (request.baseVersion !== baseVersion) return fail(409, 'conflict', { version: baseVersion })

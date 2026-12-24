@@ -8,6 +8,7 @@ import { Screen, ScrollPanel } from '../../components/Screen'
 import { getAccountService, type AccountService } from '../../repositories/supabase/accountLinking'
 import { CLOUD_STATUS_TEXT } from '../../app/cloud/cloudText'
 import { AccountCard } from './AccountCard'
+import { AccountStatusCard } from '../account/AccountStatusCard'
 import { setSharingStats, useSharingStats } from '../../app/playStats'
 import styles from './SettingsScreen.module.css'
 import { adPrivacyOptionsNeeded, showAdPrivacyOptions } from '../../app/game/admobProvider'
@@ -23,6 +24,7 @@ export function SettingsScreen({ accountService = getAccountService() }: { accou
       <ScrollPanel label={t('settings.title')}>
         <LanguageCard />
         <RunnerCard />
+        <AccountStatusCard />
         {accountService && <AccountCard service={accountService} />}
         <CloudSaveCard />
         {accountService && <PrivacyCard />}

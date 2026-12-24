@@ -498,7 +498,7 @@ export function GameProvider({ children, repository, clock = Date.now, identity,
       if (!response.ok) return { ok: false, error: serverError<DailyError>(response.error) }
       const after = currentState()
       if (after) noteLevels(levelBefore, getLevel(after.athlete.xp))
-      return { ok: true, reward: response.result as { xp: number; coins: number } }
+      return { ok: true, reward: response.result as Extract<DailyResult, { ok: true }>['reward'] }
     }
     const claimed = claimDailyReward(state, clockRef.current())
     if (!claimed.ok) return { ok: false, error: claimed.error }

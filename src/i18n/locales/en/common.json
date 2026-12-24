@@ -306,5 +306,6 @@
   "daily.welcome": "Welcome back!",
   "daily.tagline": "Your effort deserves a reward too.",
   "daily.when": "{date} · Season {season}",
-  "daily.close": "Close"
+  "daily.close": "Close",
+  "daily.freedom": "Reward Freedom: +{coins} coins and +{xp} XP more."
 }

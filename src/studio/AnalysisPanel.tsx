@@ -1,3 +1,4 @@
+import { FounderWindow } from './FounderWindow'
 import { Fragment, useCallback, useEffect, useState } from 'react'
 import { getLevel } from '../domain/athlete/levels'
 import { EQUIPMENT_ITEMS } from '../domain/equipment/items'
@@ -164,6 +165,7 @@ function Analysis() {
         Accounts you leave out disappear from the figures. Refreshes every 30 seconds.
       </p>
       {error && <p className="error">{error}</p>}
+      <FounderWindow />
       {!data ? !error && <p className="loading">Reading the analysis…</p> : <Report data={data} reload={load} />}
     </div>
   )

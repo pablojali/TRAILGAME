@@ -70,5 +70,14 @@
   "account.deleteWarning": "Esto borra tu cuenta para siempre: tu corredor y su carrera, monedas, equipamiento, amigos, mensajes del chat y resultados de los Mayores, en este dispositivo y en nuestros servidores. No se puede deshacer.",
   "account.deleteConfirm": "Borrar todo",
   "account.deleting": "Borrando…",
-  "account.deleteFailed": "No se pudo borrar tu cuenta. No se borró nada; revisa tu conexión y vuelve a intentarlo."
+  "account.deleteFailed": "No se pudo borrar tu cuenta. No se borró nada; revisa tu conexión y vuelve a intentarlo.",
+  "status.title": "Estado de la cuenta",
+  "status.regular": "Regular player",
+  "status.founder": "Trail Founder",
+  "status.supporter": "Trail Supporter",
+  "status.rewardFreedom": "Reward Freedom",
+  "status.regularHint": "Gratis. Los vídeos opcionales dan recompensas extra.",
+  "status.founderHint": "Jugaste la beta. Gratis y permanente: ¡gracias!",
+  "status.supporterHint": "Apoyas el juego: ¡gracias!",
+  "status.freedomHint": "El bonus de +{pct}% en carreras y el extra diario, sin vídeos."
 }

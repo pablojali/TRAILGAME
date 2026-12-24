@@ -26,6 +26,8 @@ export const STUDIO_RPCS = new Set([
   'chat_admin_unban',
   'chat_admin_words',
   'chat_admin_set_words',
+  'studio_founder_window',
+  'studio_set_founder_window',
 ])
 
 export function cleanUrl(value: string | undefined): string {

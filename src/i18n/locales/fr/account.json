@@ -70,5 +70,14 @@
   "account.deleteWarning": "Cela supprime ton compte pour toujours : ton coureur et sa carrière, pièces, équipement, amis, messages du chat et résultats des Majeurs, sur cet appareil et sur nos serveurs. C’est irréversible.",
   "account.deleteConfirm": "Tout supprimer",
   "account.deleting": "Suppression…",
-  "account.deleteFailed": "Ton compte n’a pas pu être supprimé. Rien n’a été effacé ; vérifie ta connexion et réessaie."
+  "account.deleteFailed": "Ton compte n’a pas pu être supprimé. Rien n’a été effacé ; vérifie ta connexion et réessaie.",
+  "status.title": "Statut du compte",
+  "status.regular": "Regular player",
+  "status.founder": "Trail Founder",
+  "status.supporter": "Trail Supporter",
+  "status.rewardFreedom": "Reward Freedom",
+  "status.regularHint": "Gratuit. Les vidéos facultatives donnent des récompenses en plus.",
+  "status.founderHint": "Tu as joué à la bêta. Gratuit et permanent : merci !",
+  "status.supporterHint": "Tu soutiens le jeu : merci !",
+  "status.freedomHint": "Le bonus de +{pct} % en course et le bonus quotidien, sans vidéos."
 }

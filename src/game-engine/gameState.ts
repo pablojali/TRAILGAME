@@ -122,6 +122,23 @@ export interface GameState {
    * Missing: the first free coach (careers from before coaches could be chosen).
    */
   coachHire?: CoachHire
+  /**
+   * The player's account status (owner request, 24 December 2026): Trail Founder (accounts from the
+   * beta, free and permanent) and the packs bought. Server-owned: copied from the database's profile
+   * on every server operation, never taken from the client. Missing: a regular player.
+   */
+  account?: AccountStatus
+}
+
+/** A pack bought with real money (owner request, 24 December 2026). */
+export type AccountPack = 'reward-freedom' | 'trail-supporter'
+export const ACCOUNT_PACKS: readonly AccountPack[] = ['reward-freedom', 'trail-supporter']
+
+export interface AccountStatus {
+  /** An account from the beta: Trail Founder, for good. */
+  founder?: true
+  /** The packs bought, each once. Missing: none. */
+  packs?: AccountPack[]
 }
 
 export interface CoachHire {
@@ -317,7 +334,7 @@ export interface RaceResult {
    * The ad bonus added after the race (owner request, 16 December 2026): coins and XP on top of
    * coinsAwarded and xpAwarded, once. Missing: none taken.
    */
-  adBonus?: { coins: number; xp: number }
+  adBonus?: { coins: number; xp: number; freedom?: true }
 }
 
 /** Deterministic plan used for the first week and every following week. */

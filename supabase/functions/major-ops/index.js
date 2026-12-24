@@ -2059,6 +2059,7 @@ var STARTING_COINS = 25;
 
 // src/game-engine/gameState.ts
 var DAYS_PER_WEEK = 7;
+var ACCOUNT_PACKS = ["reward-freedom", "trail-supporter"];
 
 // src/game-engine/raceSchedule.ts
 var RACE_DAY_INDEX = DAYS_PER_WEEK - 1;
@@ -3082,6 +3083,11 @@ function parseGameState(value, now) {
     if (!ads) return null;
     parsed.ads = ads;
   }
+  if (isRecord2(value.account)) {
+    const packs = Array.isArray(value.account.packs) ? ACCOUNT_PACKS.filter((pack) => value.account.packs.includes(pack)) : [];
+    const account = { ...value.account.founder === true ? { founder: true } : {}, ...packs.length ? { packs } : {} };
+    if (account.founder || account.packs) parsed.account = account;
+  }
   if (isRecord2(value.daily) && typeof value.daily.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.daily.day)) {
     parsed.daily = { day: value.daily.day, ...value.daily.ad === true ? { ad: true } : {} };
   }
@@ -3701,6 +3707,13 @@ function createSupabaseCareerOpsStore(config2) {
     async isAdmin(userId) {
       const rows = await get(`major_admins?user_id=eq.${encodeURIComponent(userId)}&select=user_id`);
       return rows.length > 0;
+    },
+    async account(userId) {
+      const rows = await get(`profiles?id=eq.${encodeURIComponent(userId)}&select=founder,packs`);
+      const row = rows[0];
+      if (!row) return null;
+      const packs = ACCOUNT_PACKS.filter((pack) => row.packs?.includes(pack));
+      return { ...row.founder ? { founder: true } : {}, ...packs.length ? { packs } : {} };
     },
     async markMajorRewards(ids) {
       const list = ids.map((id) => encodeURIComponent(id)).join(",");

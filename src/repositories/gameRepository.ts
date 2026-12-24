@@ -27,6 +27,7 @@ import { isProfileId, PROFILE_ATTRIBUTE_TOTAL } from '../domain/athlete/profiles
 import { INJURY_REST_DAYS } from '../domain/training/injury'
 import { isSessionType } from '../domain/training/sessions'
 import {
+  ACCOUNT_PACKS,
   DAYS_PER_WEEK,
   type AdsState,
   type CoachHire,
@@ -575,6 +576,14 @@ export function parseGameState(value: unknown, now: number): GameState | null {
     const ads = parseAds(value.ads)
     if (!ads) return null
     parsed.ads = ads
+  }
+  // The account status (owner request, 24 December 2026): unknown packs are dropped.
+  if (isRecord(value.account)) {
+    const packs = Array.isArray(value.account.packs)
+      ? ACCOUNT_PACKS.filter((pack) => (value.account as { packs: unknown[] }).packs.includes(pack))
+      : []
+    const account = { ...(value.account.founder === true ? { founder: true as const } : {}), ...(packs.length ? { packs } : {}) }
+    if (account.founder || account.packs) parsed.account = account
   }
   // Missing or invalid: no daily reward claimed yet (owner request, 23 December 2026).
   if (isRecord(value.daily) && typeof value.daily.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.daily.day)) {

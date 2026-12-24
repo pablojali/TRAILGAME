@@ -70,5 +70,14 @@
   "account.deleteWarning": "This deletes your account for good: your runner and career, coins, equipment, friends, chat messages and Major results, on this device and on our servers. It cannot be undone.",
   "account.deleteConfirm": "Delete everything",
   "account.deleting": "Deleting…",
-  "account.deleteFailed": "Your account could not be deleted. Nothing was removed; check your connection and try again."
+  "account.deleteFailed": "Your account could not be deleted. Nothing was removed; check your connection and try again.",
+  "status.title": "Account status",
+  "status.regular": "Regular player",
+  "status.founder": "Trail Founder",
+  "status.supporter": "Trail Supporter",
+  "status.rewardFreedom": "Reward Freedom",
+  "status.regularHint": "Free to play. Optional videos give extra rewards.",
+  "status.founderHint": "You played the beta. Free and permanent: thank you!",
+  "status.supporterHint": "You support the game: thank you!",
+  "status.freedomHint": "The +{pct}% race bonus and the daily extra, without videos."
 }

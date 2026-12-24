@@ -404,6 +404,30 @@ Do not build every table in the first commit. Implement only the schema needed f
 - Validate inputs and handle network errors, duplicate submissions and retries.
 - Provide loading, empty, success and error states in the UI.
 
+### Account statuses (owner request, 24 December 2026)
+
+Each player has one or more statuses:
+- **Regular player:** free, with ads and everything else in the game.
+- **Trail Founder:** accounts created during the beta, free and for good.
+- **Trail Supporter:** bought in the app (5.99 €).
+
+How it works:
+- The statuses live on the database's profile (`20261224100000_account_status.sql`).
+  - `profiles.founder` is set by a trigger while `account_config.founder_open` is true.
+  - The window is open now. Every account that existed on 24 December 2026 is a founder.
+  - The owner closes the window in Trail Studio (Analysis › Account statuses) when the game launches.
+- `profiles.packs` holds the packs bought:
+  - `reward-freedom` (1.99 €);
+  - `trail-supporter`, which includes Reward Freedom.
+  - Only the service role writes packs, once a purchase is verified (Google Play Billing: the next step).
+- Every career op copies the profile's status into `GameState.account`.
+  - The client's copy is never taken.
+  - If the profile cannot be read, the career keeps the status it was saved with.
+- **Reward Freedom** gives the ad bonuses without the ads:
+  - the NPC race +50% is added at the finish (`adBonus.freedom`);
+  - the daily video extra is added when the daily reward is collected (`reward.freedom`).
+- The statuses show in Settings (Account status) and on a runner's card in the chat (Founder and Supporter only).
+
 ---
 
 ## 10. Future integrations

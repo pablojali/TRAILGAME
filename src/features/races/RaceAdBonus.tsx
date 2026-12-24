@@ -18,6 +18,18 @@ export function RaceAdBonus({ entry }: { entry: FinishedRaceEntry }) {
   const [message, setMessage] = useState<{ text: string; done: boolean } | null>(null)
   const pending = useRef(false)
   const bonus = raceAdBonus(state, entry.id, Date.now())
+  // Reward Freedom (owner request, 24 December 2026): the bonus was added at the finish, no video.
+  const freedom = entry.result.adBonus?.freedom ? entry.result.adBonus : null
+  if (freedom) {
+    return (
+      <section className={styles.card} aria-labelledby={`bonus-${entry.id}`}>
+        <h2 id={`bonus-${entry.id}`} className={styles.title}>
+          {t('result.adBonus.title', { pct: AD_RULES.raceBonusPct })}
+        </h2>
+        <p className={styles.granted}>{t('result.adBonus.freedom', { coins: freedom.coins, xp: freedom.xp })}</p>
+      </section>
+    )
+  }
   if (!realAds && !import.meta.env.DEV) return null
   if (!bonus && !message) return null
 

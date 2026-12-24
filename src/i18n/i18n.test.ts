@@ -40,3 +40,12 @@ describe('languages (owner request, 4 November 2026)', () => {
     expect(translate('zh-Hant', 'inbox.race.body', { position: ordinal(3, 'zh-Hant'), field: 30, points: 12 })).toBe('30 人中第 3 名 · 12 排名積分')
   })
 })
+
+describe('years in texts (owner report, 24 December 2026)', () => {
+  it('are written without a thousands separator, other numbers keep theirs', () => {
+    expect(translate('en', 'ranking.season', { season: 12, year: 2026 })).toBe('Season 12 · 2026')
+    expect(translate('es', 'ranking.season', { season: 12, year: 2026 })).toBe('Temporada 12 · 2026')
+    expect(translate('de', 'result.rankingValue', { points: 1500, season: 12, year: 2026 })).toContain('2026')
+    expect(translate('en', 'result.rankingValue', { points: 1500, season: 12, year: 2026 })).toContain('1,500')
+  })
+})

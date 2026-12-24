@@ -13,7 +13,8 @@ here yet.
    - the logo, a loading bar ("Getting the latest version…", then "Loading your career…");
    - the version below (`Version 0.1.0 · build a1b2c3d`), in the player's language.
 3. **The trailer,** full screen, the first time only (before the runner is created; Skip). The
-   video is `public/trailer.mp4`; without it the game goes straight on.
+   video is `public/trailer.mp4`; without it the game goes straight on. The owner's trailer (24 December
+   2026): 9 s, InShot export with its black side bars cropped to 608 × 1080, H.264 with sound, 2.8 MB.
 4. **The game,** as it is on main at that moment, always inside the app: `server.allowNavigation`
    keeps the game's addresses (the subdomain and `trailgame-f01.pages.dev`) in the WebView, so a
    redirect between them never opens the browser. Other links (Strava, sponsors) open in the browser.

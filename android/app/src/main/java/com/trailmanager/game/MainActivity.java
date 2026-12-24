@@ -10,6 +10,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AppUpdatePlugin.class);
         // Signing in with Google Play Games (PlayGamesPlugin).
         registerPlugin(PlayGamesPlugin.class);
+        // Google Play purchases: the packs (BillingPlugin, shell 11).
+        registerPlugin(BillingPlugin.class);
         super.onCreate(savedInstanceState);
         // Play Games starts with the app, so its own sign-in runs at the opening (shell 9).
         PlayGamesPlugin.initialize(this);

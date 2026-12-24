@@ -1,4 +1,5 @@
 import { handleCareerOp } from '../careerOps'
+import { createPlayVerifier, type PlayVerifier, type ServiceAccount } from '../googlePlay'
 import { authenticateWithSupabase, createSupabaseCareerOpsStore, type ServerConfig } from '../supabaseRest'
 
 /**
@@ -28,6 +29,23 @@ function config(): ServerConfig {
   return { url, anonKey, serviceRoleKey }
 }
 
+/**
+ * Google Play, for the packs (owner request, 24 December 2026): the service account's JSON key in
+ * the secret GOOGLE_PLAY_SERVICE_ACCOUNT. Without it, purchases answer `purchases-off`.
+ */
+let play: PlayVerifier | undefined | null = null
+function playVerifier(): PlayVerifier | undefined {
+  if (play !== null) return play
+  const key = Deno.env.get('GOOGLE_PLAY_SERVICE_ACCOUNT')
+  try {
+    play = key ? createPlayVerifier(JSON.parse(key) as ServiceAccount, Deno.env.get('GOOGLE_PLAY_PACKAGE') ?? 'com.trailmanager.game') : undefined
+  } catch {
+    console.error('GOOGLE_PLAY_SERVICE_ACCOUNT is not valid JSON')
+    play = undefined
+  }
+  return play
+}
+
 Deno.serve(async (request) => {
   if (request.method === 'OPTIONS') return new Response('ok', { headers: CORS })
   if (request.method !== 'POST') return json(405, { ok: false, error: 'method-not-allowed' })
@@ -44,6 +62,7 @@ Deno.serve(async (request) => {
       store: createSupabaseCareerOpsStore(settings),
       authenticate: (value) => authenticateWithSupabase(settings, value),
       now: () => Date.now(),
+      play: playVerifier(),
     })
     return json(result.status, result.body)
   } catch (error) {

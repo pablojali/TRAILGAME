@@ -12,7 +12,7 @@ import type { AppearanceError } from '../../game-engine/appearance'
 import type { AllocationError } from '../../game-engine/attributes'
 import type { BuyError, EquipError, RaceLockError } from '../../game-engine/equipment'
 import type { RaceGearError } from '../../game-engine/wear'
-import type { AthleteIdentity, CoachProgress, GameState } from '../../game-engine/gameState'
+import type { AccountPack, AthleteIdentity, CoachProgress, GameState } from '../../game-engine/gameState'
 import type {
   RaceDayResult,
   RaceEntryError,
@@ -45,6 +45,17 @@ export type GamePhase =
 export type DailyResult =
   | { ok: true; reward: { xp: number; coins: number; freedom?: { coins: number; xp: number } } }
   | { ok: false; error: DailyError | ServerError }
+
+/**
+ * The packs on sale (owner request, 24 December 2026): only in the Play Store app; null elsewhere
+ * (the web, the testers' APK, an older app). `prices`: as Google Play shows them; missing until read.
+ */
+export interface PackShop {
+  prices: Partial<Record<AccountPack, string>>
+}
+
+/** `pending`: Google Play waits for the payment; the pack comes once it is paid. */
+export type BuyPackResult = { ok: true } | { ok: false; error: 'cancelled' | 'pending' | 'unavailable' | 'offline' | 'server-error' | 'refused' }
 
 export type WatchAdResult =
   | { ok: true; outcome: AdOutcome }
@@ -118,6 +129,10 @@ export interface GameContextValue {
   claimDaily(): Promise<DailyResult>
   /** Real ads play here (AdMob in the Android app), not the simulated stand-in: the race bonus needs them. */
   realAds: boolean
+  /** The packs on sale here (Play Store app only), or null. */
+  packShop: PackShop | null
+  /** Buys a pack through Google Play; the server checks it with Google and gives it. */
+  buyPack(pack: AccountPack): Promise<BuyPackResult>
   allocateAttributePoint(attribute: AttributeId, expectedSpent: number): Promise<AllocationError | ServerError | null>
   /** Enters a race (free; level checked) once. Server-decided with Supabase (Phase 3B.2). */
   enterRace(raceId: string): Promise<RaceEntryError | RaceGearError | ServerError | null>

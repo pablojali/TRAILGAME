@@ -79,5 +79,21 @@
   "status.regularHint": "Free to play. Optional videos give extra rewards.",
   "status.founderHint": "You played the beta. Free and permanent: thank you!",
   "status.supporterHint": "You support the game: thank you!",
-  "status.freedomHint": "The +{pct}% race bonus and the daily extra, without videos."
+  "status.freedomHint": "The +{pct}% race bonus and the daily extra, without videos.",
+  "packs.title": "Packs",
+  "packs.once": "One-time purchase",
+  "packs.special": "One-time purchase · Special pack",
+  "packs.freedom.race": "+{pct}% XP and coins in NPC races, no video",
+  "packs.freedom.daily": "The daily reward's extra, no video",
+  "packs.freedom.videos": "Videos stay available for everyone else.",
+  "packs.supporter.all": "Everything in Reward Freedom",
+  "packs.supporter.premium": "{count} Premium Coins",
+  "packs.supporter.badge": "The Trail Supporter badge on your profile",
+  "packs.buy": "Buy {price}",
+  "packs.buying": "Opening Google Play…",
+  "packs.owned": "Bought ✓",
+  "packs.included": "Included in Trail Supporter ✓",
+  "packs.thanks": "Thank you! Your pack is active.",
+  "packs.pending": "Google Play is waiting for the payment. The pack comes as soon as it is paid.",
+  "packs.error": "The purchase could not be completed. If you were charged, the pack will come: try again later."
 }

@@ -305,7 +305,7 @@ var wear_bands_default = "# Shoe durability bands (owner decision, 22 November 2
 var wear_km_default = "# Equipment wear (owner decision, 22 November 2026): the km each training session wears the equipped gear by.\n# Races wear it by their own distance. Starting proposal, for the owner to change. Every session type has one row.\nsession,km\neasy-run,8\nintervals,6\nhills,6\nlong-run,18\ntrail-technique,4\nstrength,0\nrest,0\n";
 
 // raw:src/data/economy.csv
-var economy_default = "# Economy (owner decision, 16 November 2026). One row per value.\n# coins_per_premium: credits (coins) a player pays for 1 Premium Coin. The exchange goes one way only, coins to Premium.\n# wear_speed: multiplies the wear of every item with a life_km (equipment.csv). 1 = as in the table, above 1 wears faster, 0 = wear off (owner decision, 22 November 2026).\n# ad_reward_coins: coins a rewarded ad gives a runner who cannot race and cannot afford the cheapest shoes. ad_rewards_per_day: most coin-granting ads per real day (UTC); more ads can be watched but give no coins (owner decision D11, 22 November 2026).\n# race_ad_bonus_pct: after an NPC race, a rewarded ad adds this percent of the race's coins and XP, once per race, within a day (owner request, 16 December 2026). 0 = off.\n# daily_xp, daily_coins: what opening the game gives, once per real day (UTC). daily_ad_coins, daily_ad_xp: the coins and XP a rewarded ad adds to it, once per day (owner request, 23 December 2026). 0 = none.\nkey,value\ncoins_per_premium,100\nwear_speed,1\nad_reward_coins,20\nad_rewards_per_day,2\nrace_ad_bonus_pct,50\ndaily_xp,10\ndaily_coins,20\ndaily_ad_coins,10\ndaily_ad_xp,10\n";
+var economy_default = "# Economy (owner decision, 16 November 2026). One row per value.\n# coins_per_premium: credits (coins) a player pays for 1 Premium Coin. The exchange goes one way only, coins to Premium.\n# wear_speed: multiplies the wear of every item with a life_km (equipment.csv). 1 = as in the table, above 1 wears faster, 0 = wear off (owner decision, 22 November 2026).\n# ad_reward_coins: coins a rewarded ad gives a runner who cannot race and cannot afford the cheapest shoes. ad_rewards_per_day: most coin-granting ads per real day (UTC); more ads can be watched but give no coins (owner decision D11, 22 November 2026).\n# race_ad_bonus_pct: after an NPC race, a rewarded ad adds this percent of the race's coins and XP, once per race, within a day (owner request, 16 December 2026). 0 = off.\n# daily_xp, daily_coins: what opening the game gives, once per real day (UTC). daily_ad_coins, daily_ad_xp: the coins and XP a rewarded ad adds to it, once per day (owner request, 23 December 2026). 0 = none.\n# supporter_premium_coins: the Premium Coins the Trail Supporter pack (5.99 \u20AC, Google Play) gives, once (owner decision, 24 December 2026). 0 = none.\nkey,value\ncoins_per_premium,100\nwear_speed,1\nad_reward_coins,20\nad_rewards_per_day,2\nrace_ad_bonus_pct,50\ndaily_xp,10\ndaily_coins,20\ndaily_ad_coins,10\ndaily_ad_xp,10\nsupporter_premium_coins,100\n";
 
 // src/domain/economy/premium.ts
 function parseEconomy(text) {
@@ -327,7 +327,9 @@ function parseEconomy(text) {
   if (dailyXp < 0 || dailyCoins < 0 || dailyAdCoins < 0 || dailyAdXp < 0) {
     throw new Error("economy.csv: daily_xp, daily_coins, daily_ad_coins and daily_ad_xp must be 0 or more");
   }
-  return { coinsPerPremium, wearSpeed, adRewardCoins, adRewardsPerDay, raceAdBonusPct, dailyXp, dailyCoins, dailyAdCoins, dailyAdXp };
+  const supporterPremiumCoins = daily("supporter_premium_coins");
+  if (supporterPremiumCoins < 0) throw new Error("economy.csv: supporter_premium_coins must be 0 or more");
+  return { coinsPerPremium, wearSpeed, adRewardCoins, adRewardsPerDay, raceAdBonusPct, dailyXp, dailyCoins, dailyAdCoins, dailyAdXp, supporterPremiumCoins };
 }
 var ECONOMY = parseEconomy(economy_default);
 var COINS_PER_PREMIUM = ECONOMY.coinsPerPremium;
@@ -336,6 +338,7 @@ var AD_REWARD_COINS = ECONOMY.adRewardCoins;
 var AD_REWARDS_PER_DAY = ECONOMY.adRewardsPerDay;
 var RACE_AD_BONUS_PCT = ECONOMY.raceAdBonusPct;
 var DAILY_REWARD = { xp: ECONOMY.dailyXp, coins: ECONOMY.dailyCoins, adCoins: ECONOMY.dailyAdCoins, adXp: ECONOMY.dailyAdXp };
+var SUPPORTER_PREMIUM_COINS = ECONOMY.supporterPremiumCoins;
 
 // src/domain/training/sessions.ts
 var TRAINING_SESSIONS = {
@@ -3083,6 +3086,10 @@ function parseGameState(value, now) {
     if (!ads) return null;
     parsed.ads = ads;
   }
+  if (Array.isArray(value.packGifts)) {
+    const gifts = ACCOUNT_PACKS.filter((pack) => value.packGifts.includes(pack));
+    if (gifts.length) parsed.packGifts = gifts;
+  }
   if (isRecord2(value.account)) {
     const packs = Array.isArray(value.account.packs) ? ACCOUNT_PACKS.filter((pack) => value.account.packs.includes(pack)) : [];
     const account = { ...value.account.founder === true ? { founder: true } : {}, ...packs.length ? { packs } : {} };
@@ -3714,6 +3721,17 @@ function createSupabaseCareerOpsStore(config2) {
       if (!row) return null;
       const packs = ACCOUNT_PACKS.filter((pack) => row.packs?.includes(pack));
       return { ...row.founder ? { founder: true } : {}, ...packs.length ? { packs } : {} };
+    },
+    async recordPurchase({ userId, pack, productId, token, orderId }) {
+      const response = await fetch(`${config2.url}/rest/v1/rpc/record_purchase`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ p_user: userId, p_pack: pack, p_product: productId, p_token: token, p_order: orderId })
+      });
+      if (!response.ok) throw new Error(`Database write failed (${response.status}): ${await response.text()}`);
+      const status = await response.json();
+      if (status !== "recorded" && status !== "mine" && status !== "other") throw new Error("record_purchase answered nothing known");
+      return status;
     },
     async markMajorRewards(ids) {
       const list = ids.map((id) => encodeURIComponent(id)).join(",");

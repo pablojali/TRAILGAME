@@ -577,6 +577,11 @@ export function parseGameState(value: unknown, now: number): GameState | null {
     if (!ads) return null
     parsed.ads = ads
   }
+  // The packs whose gift was given (owner decision, 24 December 2026): unknown packs dropped.
+  if (Array.isArray(value.packGifts)) {
+    const gifts = ACCOUNT_PACKS.filter((pack) => (value.packGifts as unknown[]).includes(pack))
+    if (gifts.length) parsed.packGifts = gifts
+  }
   // The account status (owner request, 24 December 2026): unknown packs are dropped.
   if (isRecord(value.account)) {
     const packs = Array.isArray(value.account.packs)

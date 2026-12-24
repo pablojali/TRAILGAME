@@ -79,5 +79,21 @@
   "status.regularHint": "Gratuit. Les vidéos facultatives donnent des récompenses en plus.",
   "status.founderHint": "Tu as joué à la bêta. Gratuit et permanent : merci !",
   "status.supporterHint": "Tu soutiens le jeu : merci !",
-  "status.freedomHint": "Le bonus de +{pct} % en course et le bonus quotidien, sans vidéos."
+  "status.freedomHint": "Le bonus de +{pct} % en course et le bonus quotidien, sans vidéos.",
+  "packs.title": "Packs",
+  "packs.once": "Achat unique",
+  "packs.special": "Achat unique · Pack spécial",
+  "packs.freedom.race": "+{pct} % d'XP et de pièces en courses PNJ, sans vidéo",
+  "packs.freedom.daily": "Le bonus de la récompense quotidienne, sans vidéo",
+  "packs.freedom.videos": "Les vidéos restent disponibles pour les autres.",
+  "packs.supporter.all": "Tout le contenu de Reward Freedom",
+  "packs.supporter.premium": "{count} Premium Coins",
+  "packs.supporter.badge": "Le badge Trail Supporter sur ton profil",
+  "packs.buy": "Acheter {price}",
+  "packs.buying": "Ouverture de Google Play…",
+  "packs.owned": "Acheté ✓",
+  "packs.included": "Inclus dans Trail Supporter ✓",
+  "packs.thanks": "Merci ! Ton pack est actif.",
+  "packs.pending": "Google Play attend le paiement. Le pack arrive dès qu'il est payé.",
+  "packs.error": "L'achat n'a pas pu aboutir. Si tu as payé, le pack arrivera : réessaie plus tard."
 }

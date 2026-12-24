@@ -128,6 +128,11 @@ export interface GameState {
    * on every server operation, never taken from the client. Missing: a regular player.
    */
   account?: AccountStatus
+  /**
+   * The packs whose one-time gift was given (Trail Supporter's Premium Coins, owner decision 24
+   * December 2026). Server-owned. Missing: none.
+   */
+  packGifts?: AccountPack[]
 }
 
 /** A pack bought with real money (owner request, 24 December 2026). */

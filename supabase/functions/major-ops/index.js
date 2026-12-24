@@ -3092,8 +3092,12 @@ function parseGameState(value, now) {
   }
   if (isRecord2(value.account)) {
     const packs = Array.isArray(value.account.packs) ? ACCOUNT_PACKS.filter((pack) => value.account.packs.includes(pack)) : [];
-    const account = { ...value.account.founder === true ? { founder: true } : {}, ...packs.length ? { packs } : {} };
-    if (account.founder || account.packs) parsed.account = account;
+    const account = {
+      ...value.account.founder === true ? { founder: true } : {},
+      ...packs.length ? { packs } : {},
+      ...value.account.registered === true ? { registered: true } : {}
+    };
+    if (account.founder || account.packs || account.registered) parsed.account = account;
   }
   if (isRecord2(value.daily) && typeof value.daily.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.daily.day)) {
     parsed.daily = { day: value.daily.day, ...value.daily.ad === true ? { ad: true } : {} };
@@ -3716,11 +3720,16 @@ function createSupabaseCareerOpsStore(config2) {
       return rows.length > 0;
     },
     async account(userId) {
-      const rows = await get(`profiles?id=eq.${encodeURIComponent(userId)}&select=founder,packs`);
-      const row = rows[0];
+      const response = await fetch(`${config2.url}/rest/v1/rpc/account_of`, { method: "POST", headers, body: JSON.stringify({ p_user: userId }) });
+      if (!response.ok) throw new Error(`Database read failed (${response.status})`);
+      const row = await response.json();
       if (!row) return null;
       const packs = ACCOUNT_PACKS.filter((pack) => row.packs?.includes(pack));
-      return { ...row.founder ? { founder: true } : {}, ...packs.length ? { packs } : {} };
+      return {
+        ...row.founder ? { founder: true } : {},
+        ...packs.length ? { packs } : {},
+        ...row.registered ? { registered: true } : {}
+      };
     },
     async recordPurchase({ userId, pack, productId, token, orderId }) {
       const response = await fetch(`${config2.url}/rest/v1/rpc/record_purchase`, {

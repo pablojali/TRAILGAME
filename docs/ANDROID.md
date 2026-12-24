@@ -141,6 +141,7 @@ Where and how it works:
 - **Where:** only in the Google Play app, from shell 11 (`BillingPlugin.java`, Play Billing Library 8).
   - The packs are in Settings › Account status.
   - The web, the testers' APK and older apps show no packs (owner: none on the web for now).
+  - Only a registered account (Play Games or email) can buy; a guest is asked to sign in first.
 - **Who decides:** the server.
   - The app opens Google Play's purchase sheet with the player's tag (a SHA-256 of their account id).
   - The `career-ops` function asks Google whether the purchase is real, paid and tagged for this player.

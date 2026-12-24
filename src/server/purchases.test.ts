@@ -14,14 +14,14 @@ const NOW = T0 + 3_600_000
 const op = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 
 /** A player 'ana' with a career, a profile with packs, and purchases recorded by token. */
-function world(state: GameState = newGame()) {
+function world(state: GameState = newGame(), registered = true) {
   let record: CareerRecord = { version: 1, schemaVersion: SCHEMA_VERSION, state: JSON.parse(JSON.stringify(state)) }
   const packs = new Set<AccountPack>()
   const owners = new Map<string, string>()
   const store: CareerOpsStore = {
     load: async () => structuredClone(record),
     operation: async () => null,
-    account: async () => (packs.size ? { packs: [...packs] } : {}),
+    account: async () => ({ ...(packs.size ? { packs: [...packs] } : {}), ...(registered ? { registered: true as const } : {}) }),
     async recordPurchase({ userId, pack, token }) {
       const owner = owners.get(token)
       if (owner && owner !== userId) return 'other'
@@ -56,7 +56,7 @@ describe('Google Play packs on the server', () => {
     const { play, acknowledged } = await google()
     const response = await handleCareerOp('t', buy(1), deps(w.store, play))
     expect(response.body).toMatchObject({ ok: true, result: { pack: 'trail-supporter' } })
-    expect(w.state().account).toEqual({ packs: ['trail-supporter'] })
+    expect(w.state().account).toEqual({ packs: ['trail-supporter'], registered: true })
     expect(w.state().premiumCoins).toBe(100)
     expect(acknowledged).toEqual(['token-0001'])
     // The app checking its purchases again: nothing more.
@@ -70,7 +70,7 @@ describe('Google Play packs on the server', () => {
     const w = world()
     const { play, acknowledged } = await google({ acknowledgementState: 1 })
     expect((await handleCareerOp('t', buy(4, 'reward_freedom'), deps(w.store, play))).body).toMatchObject({ ok: true, result: { pack: 'reward-freedom' } })
-    expect(w.state().account).toEqual({ packs: ['reward-freedom'] })
+    expect(w.state().account).toEqual({ packs: ['reward-freedom'], registered: true })
     expect(w.state().premiumCoins).toBeUndefined()
     expect(acknowledged).toEqual([])
   })
@@ -87,6 +87,13 @@ describe('Google Play packs on the server', () => {
     expect(await refused(buy(10, 'gold_pack'), (await google()).play)).toMatchObject({ ok: false, error: 'bad-request' })
     expect(w.packs.size).toBe(0)
     expect(w.state().premiumCoins).toBeUndefined()
+  })
+
+  it('refuses a guest (owner, 24 December 2026): only a registered account buys', async () => {
+    const w = world(newGame(), false)
+    const { play } = await google()
+    expect((await handleCareerOp('t', buy(12), deps(w.store, play))).body).toMatchObject({ ok: false, error: 'purchase-needs-account' })
+    expect(w.packs.size).toBe(0)
   })
 
   it('refuses a token already recorded for another account', async () => {

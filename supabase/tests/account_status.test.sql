@@ -2,7 +2,7 @@
 -- open, packs written only by the server, and Trail Studio's window.
 \set ON_ERROR_STOP on
 
-insert into auth.users (id, is_anonymous) values ('00000000-0000-0000-0000-0000000000c1', true);
+insert into auth.users (id, is_anonymous) values ('00000000-0000-0000-0000-0000000000c1', false);
 insert into public.profiles (id) values ('00000000-0000-0000-0000-0000000000c1');
 select pg_temp.expect((select founder from public.profiles where id = '00000000-0000-0000-0000-0000000000c1'), 'an account from the beta is a founder');
 
@@ -20,7 +20,7 @@ select pg_temp.expect((public.studio_founder_window() ->> 'founderOpen')::boolea
 select pg_temp.expect((public.studio_set_founder_window(false) ->> 'founderOpen')::boolean = false, 'the Studio closes it');
 reset role;
 
-insert into auth.users (id, is_anonymous) values ('00000000-0000-0000-0000-0000000000c2', true);
+insert into auth.users (id, is_anonymous) values ('00000000-0000-0000-0000-0000000000c2', false);
 insert into public.profiles (id, founder) values ('00000000-0000-0000-0000-0000000000c2', true);
 select pg_temp.expect(not (select founder from public.profiles where id = '00000000-0000-0000-0000-0000000000c2'), 'an account after the launch is a regular player, whatever the insert asks');
 select pg_temp.expect((select founder from public.profiles where id = '00000000-0000-0000-0000-0000000000c1'), 'a founder stays one');

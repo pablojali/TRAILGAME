@@ -77,7 +77,7 @@
   "status.supporter": "Trail Supporter",
   "status.rewardFreedom": "Reward Freedom",
   "status.regularHint": "免費遊玩。選擇觀看影片可獲得額外獎勵。",
-  "status.founderHint": "你參與了測試版。免費且永久：謝謝你！",
+  "status.founderHint": "你在測試期間註冊。免費且永久：謝謝你！",
   "status.supporterHint": "你支持這款遊戲：謝謝你！",
   "status.freedomHint": "比賽 +{pct}% 獎勵與每日額外獎勵，無需觀看影片。",
   "packs.title": "禮包",
@@ -95,5 +95,6 @@
   "packs.included": "已包含於 Trail Supporter ✓",
   "packs.thanks": "謝謝！你的禮包已啟用。",
   "packs.pending": "Google Play 正在等待付款，付款完成後即會發放禮包。",
-  "packs.error": "無法完成購買。若已付款，禮包會送達：請稍後再試。"
+  "packs.error": "無法完成購買。若已付款，禮包會送達：請稍後再試。",
+  "packs.signIn": "請以 Play Games 或電子郵件登入（設定 › 帳號）後購買禮包，換手機也能保留。"
 }

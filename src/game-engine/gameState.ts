@@ -144,6 +144,11 @@ export interface AccountStatus {
   founder?: true
   /** The packs bought, each once. Missing: none. */
   packs?: AccountPack[]
+  /**
+   * Signed in with Play Games or an email, not an anonymous guest (owner, 24 December 2026): only a
+   * registered account can be a Trail Founder or buy a pack.
+   */
+  registered?: true
 }
 
 export interface CoachHire {

@@ -419,7 +419,10 @@ How it works:
 - `profiles.packs` holds the packs bought:
   - `reward-freedom` (1.99 €);
   - `trail-supporter`, which includes Reward Freedom.
-  - Only the service role writes packs, once a purchase is verified (Google Play Billing: the next step).
+  - Only the service role writes packs: `record_purchase` (`20261224120000_play_purchases.sql`), once
+    `career-ops` has checked the Google Play purchase with Google (`purchase` op, `src/server/googlePlay.ts`).
+  - Trail Supporter's 100 Premium Coins (economy.csv `supporter_premium_coins`) are given once
+    (`GameState.packGifts`). The packs are sold only in the Play Store app (shell 11); see docs/ANDROID.md.
 - Every career op copies the profile's status into `GameState.account`.
   - The client's copy is never taken.
   - If the profile cannot be read, the career keeps the status it was saved with.

@@ -9,7 +9,9 @@ import { buyItem, setItemEquipped } from '../game-engine/equipment'
 import { buyCampItem, exchangePremium, setCampItemUsed, withExclusivePieces } from '../game-engine/camp'
 import { EXCLUSIVE_IDS } from '../domain/basecamp/catalog'
 import type { Currency } from '../domain/basecamp/catalog'
-import { createInitialGameState, type AccountStatus, type AthleteIdentity, type GameState } from '../game-engine/gameState'
+import { createInitialGameState, type AccountPack, type AccountStatus, type AthleteIdentity, type GameState } from '../game-engine/gameState'
+import { packOfProduct, withPackGifts } from '../game-engine/packs'
+import { accountTag, type PlayVerifier } from './googlePlay'
 import type { AidStop, Intensity } from '../domain/races/strategyConfig'
 import { enterRace, startRace, stepRace, withdrawFromRace } from '../game-engine/races'
 import { executeCurrentDay, planSession, type DayRef } from '../game-engine/training'
@@ -64,6 +66,11 @@ export interface CareerOpsStore {
   isAdmin?(userId: string): Promise<boolean>
   /** The account status of the user's profile (Trail Founder, packs bought); null without a profile. */
   account?(userId: string): Promise<AccountStatus | null>
+  /**
+   * Records a verified Google Play purchase and adds its pack to the profile, once. `other`: the
+   * purchase token is another account's.
+   */
+  recordPurchase?(input: { userId: string; pack: AccountPack; productId: string; token: string; orderId: string | null }): Promise<'recorded' | 'mine' | 'other'>
 }
 
 export interface CareerOpsDeps {
@@ -71,6 +78,8 @@ export interface CareerOpsDeps {
   /** The signed-in user's id for a bearer token, or null if it is not valid. */
   authenticate(token: string | null): Promise<string | null>
   now(): number
+  /** Google Play, for the packs (owner request, 24 December 2026). Missing: purchases off. */
+  play?: PlayVerifier
 }
 
 export type OperationKind =
@@ -94,6 +103,7 @@ export type OperationKind =
   | 'ad-claim'
   /** Daily reward (23 December 2026): recorded with the kind `claim`. */
   | 'daily-claim'
+  | 'purchase'
   /** Coaches (22 December 2026): hiring a coach (recorded with the kind `buy`). */
   | 'coach-hire'
 
@@ -136,6 +146,7 @@ export type CareerOpRequest =
   | ({ action: 'ad-start'; operationId: string; raceEntryId?: string; daily?: true } & WithSnapshot)
   /** Daily reward (owner request, 23 December 2026): today's XP and coins (recorded with the kind `claim`). */
   | ({ action: 'daily-claim'; operationId: string } & WithSnapshot)
+  | ({ action: 'purchase'; operationId: string; productId: string; purchaseToken: string } & WithSnapshot)
   | ({ action: 'ad-claim'; operationId: string; adId: string } & WithSnapshot)
   /** `price`: the price the player saw; the catalog's price is charged, and a different one refused. */
   | ({ action: 'buy'; operationId: string; itemId: string; price: number } & WithSnapshot)
@@ -278,7 +289,42 @@ function withServerFacts(state: GameState, facts: ServerFacts): GameState {
   delete next.account
   const { founder, packs } = facts.account
   if (founder || packs?.length) next.account = { ...(founder ? { founder: true as const } : {}), ...(packs?.length ? { packs: [...packs] } : {}) }
-  return next
+  // Trail Supporter's Premium Coins, once the account has the pack (owner decision, 24 December 2026).
+  return withPackGifts(next)
+}
+
+type PurchaseCheck = { ok: true; acknowledge: boolean } | { ok: false; status: number; error: string }
+
+/**
+ * A Google Play purchase made in the app: real, bought (not pending or cancelled), for this player
+ * (the tag the app set), and not already another account's. Then recorded, with its pack on the
+ * profile. Retrying is safe: a purchase already this player's is recorded once.
+ */
+async function confirmPurchase(
+  userId: string,
+  request: Extract<CareerOpRequest, { action: 'purchase' }>,
+  deps: CareerOpsDeps,
+): Promise<PurchaseCheck> {
+  const pack = packOfProduct(request.productId)
+  if (!deps.play || !deps.store.recordPurchase || !pack) return { ok: false, status: 503, error: 'purchases-off' }
+  const bought = await deps.play.purchase(request.productId, request.purchaseToken)
+  if (!bought) return { ok: false, status: 422, error: 'purchase-unknown' }
+  if (bought.purchaseState === 2) return { ok: false, status: 422, error: 'purchase-pending' }
+  if (bought.purchaseState !== 0) return { ok: false, status: 422, error: 'purchase-cancelled' }
+  if (bought.obfuscatedExternalAccountId !== (await accountTag(userId))) return { ok: false, status: 403, error: 'purchase-other-account' }
+  const recorded = await deps.store.recordPurchase({ userId, pack, productId: request.productId, token: request.purchaseToken, orderId: bought.orderId ?? null })
+  if (recorded === 'other') return { ok: false, status: 403, error: 'purchase-other-account' }
+  return { ok: true, acknowledge: bought.acknowledgementState !== 1 }
+}
+
+/** Tells Google the pack was given. A failure is retried the next time the app checks its purchases. */
+async function acknowledgePurchase(deps: CareerOpsDeps, request: CareerOpRequest) {
+  if (request.action !== 'purchase' || !deps.play) return
+  try {
+    await deps.play.acknowledge(request.productId, request.purchaseToken)
+  } catch (error) {
+    console.error('Google Play acknowledge failed', error instanceof Error ? error.message : error)
+  }
 }
 
 async function markMajorRewards(deps: CareerOpsDeps, rewards: readonly { id: string }[]) {
@@ -337,6 +383,9 @@ function compute(request: CareerOpRequest, career: GameState, now: number): Comp
       if (!started.ok) return { ok: false, error: started.error }
       return { ok: true, state: started.state, result: { adId: request.operationId } }
     }
+    case 'purchase':
+      // The pack and its gift came with the account status (confirmPurchase, withServerFacts).
+      return { ok: true, state: career, result: { pack: packOfProduct(request.productId) } }
     case 'daily-claim': {
       const claimed = claimDailyReward(career, now)
       if (!claimed.ok) return { ok: false, error: claimed.error }
@@ -442,6 +491,17 @@ function validRequest(body: unknown): body is CareerOpRequest {
         (request.raceEntryId === undefined || (typeof request.raceEntryId === 'string' && request.raceEntryId.length <= 64)) &&
         (request.daily === undefined || (request.daily === true && request.raceEntryId === undefined))
       )
+    case 'purchase':
+      return (
+        base &&
+        typeof request.operationId === 'string' &&
+        UUID.test(request.operationId) &&
+        typeof request.productId === 'string' &&
+        packOfProduct(request.productId) !== null &&
+        typeof request.purchaseToken === 'string' &&
+        request.purchaseToken.length >= 8 &&
+        request.purchaseToken.length <= 1024
+      )
     case 'daily-claim':
       return base && typeof request.operationId === 'string' && UUID.test(request.operationId)
     case 'ad-claim':
@@ -523,6 +583,11 @@ export async function handleCareerOp(token: string | null, body: unknown, deps: 
   const previous = await deps.store.operation(request.operationId)
   if (previous) return replay(userId, previous, deps, now)
 
+  // A pack (owner request, 24 December 2026): Google confirms the purchase and the profile gets
+  // the pack before the career is read, so the career below has it.
+  const purchase = request.action === 'purchase' ? await confirmPurchase(userId, request, deps) : null
+  if (purchase && !purchase.ok) return fail(purchase.status, purchase.error)
+
   const rewards = await pendingMajorRewards(deps, userId)
   const facts = await serverFacts(deps, userId)
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
@@ -534,7 +599,11 @@ export async function handleCareerOp(token: string | null, body: unknown, deps: 
     const merged = client ? mergeClientFields(server, client, now) : server
     const career = withServerFacts(withMajorRewards(applyFitnessDecay(merged, now).state, rewards), facts)
     // Nothing waiting: nothing to save.
-    if (request.action === 'claim' && career.raceEntries.length === server.raceEntries.length) {
+    if (
+      request.action === 'claim' &&
+      career.raceEntries.length === server.raceEntries.length &&
+      (career.packGifts?.length ?? 0) === (server.packGifts?.length ?? 0)
+    ) {
       await markMajorRewards(deps, rewards)
       return { status: 200, body: { ok: true, state: career, version: record.version } }
     }
@@ -553,13 +622,14 @@ export async function handleCareerOp(token: string | null, body: unknown, deps: 
           ? 'train'
           : request.action === 'ad-start' || request.action === 'ad-claim' || request.action === 'daily-claim'
             ? 'claim'
-            : request.action === 'coach-hire'
+            : request.action === 'coach-hire' || request.action === 'purchase'
               ? 'buy'
               : request.action,
       response: computed.result ? { result: computed.result } : {},
     })
     if (committed.status === 'saved') {
       await markMajorRewards(deps, rewards)
+      if (purchase?.ok && purchase.acknowledge) await acknowledgePurchase(deps, request)
       return { status: 200, body: { ok: true, state: computed.state, version: committed.version!, result: computed.result } }
     }
     if (committed.status === 'duplicate') return replay(userId, { userId, response: committed.response }, deps, now)

@@ -3,6 +3,7 @@ import { Card } from '../../components/Card'
 import { AD_RULES, hasRewardFreedom } from '../../game-engine/adReward'
 import { useI18n } from '../../i18n/i18n'
 import { ownStatuses } from './accountStatus'
+import { PackShop } from './PackShop'
 import { StatusBadges } from './StatusBadges'
 import styles from './AccountStatusCard.module.css'
 
@@ -32,6 +33,7 @@ export function AccountStatusCard() {
           </li>
         )}
       </ul>
+      <PackShop />
     </Card>
   )
 }

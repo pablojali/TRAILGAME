@@ -101,6 +101,18 @@ export function createSupabaseCareerOpsStore(config: ServerConfig): CareerOpsSto
       return { ...(row.founder ? { founder: true as const } : {}), ...(packs.length ? { packs } : {}) }
     },
 
+    async recordPurchase({ userId, pack, productId, token, orderId }) {
+      const response = await fetch(`${config.url}/rest/v1/rpc/record_purchase`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ p_user: userId, p_pack: pack, p_product: productId, p_token: token, p_order: orderId }),
+      })
+      if (!response.ok) throw new Error(`Database write failed (${response.status}): ${await response.text()}`)
+      const status = (await response.json()) as unknown
+      if (status !== 'recorded' && status !== 'mine' && status !== 'other') throw new Error('record_purchase answered nothing known')
+      return status
+    },
+
     async markMajorRewards(ids) {
       const list = ids.map((id) => encodeURIComponent(id)).join(',')
       const response = await fetch(`${config.url}/rest/v1/major_rewards?id=in.(${list})&claimed_at=is.null`, {

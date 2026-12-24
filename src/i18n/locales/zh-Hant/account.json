@@ -79,5 +79,21 @@
   "status.regularHint": "免費遊玩。選擇觀看影片可獲得額外獎勵。",
   "status.founderHint": "你參與了測試版。免費且永久：謝謝你！",
   "status.supporterHint": "你支持這款遊戲：謝謝你！",
-  "status.freedomHint": "比賽 +{pct}% 獎勵與每日額外獎勵，無需觀看影片。"
+  "status.freedomHint": "比賽 +{pct}% 獎勵與每日額外獎勵，無需觀看影片。",
+  "packs.title": "禮包",
+  "packs.once": "單次購買",
+  "packs.special": "單次購買 · 特別禮包",
+  "packs.freedom.race": "NPC 比賽 XP 與金幣 +{pct}%，無需影片",
+  "packs.freedom.daily": "每日獎勵的額外部分，無需影片",
+  "packs.freedom.videos": "未購買者仍可觀看影片。",
+  "packs.supporter.all": "包含 Reward Freedom 全部內容",
+  "packs.supporter.premium": "{count} Premium Coins",
+  "packs.supporter.badge": "個人檔案上的 Trail Supporter 徽章",
+  "packs.buy": "購買 {price}",
+  "packs.buying": "正在開啟 Google Play…",
+  "packs.owned": "已購買 ✓",
+  "packs.included": "已包含於 Trail Supporter ✓",
+  "packs.thanks": "謝謝！你的禮包已啟用。",
+  "packs.pending": "Google Play 正在等待付款，付款完成後即會發放禮包。",
+  "packs.error": "無法完成購買。若已付款，禮包會送達：請稍後再試。"
 }

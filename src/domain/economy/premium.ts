@@ -22,6 +22,8 @@ export interface Economy {
   dailyCoins: number
   dailyAdCoins: number
   dailyAdXp: number
+  /** Trail Supporter (owner decision, 24 December 2026): the Premium Coins the pack gives, once. */
+  supporterPremiumCoins: number
 }
 
 export function parseEconomy(text: string): Economy {
@@ -47,7 +49,10 @@ export function parseEconomy(text: string): Economy {
   if (dailyXp < 0 || dailyCoins < 0 || dailyAdCoins < 0 || dailyAdXp < 0) {
     throw new Error('economy.csv: daily_xp, daily_coins, daily_ad_coins and daily_ad_xp must be 0 or more')
   }
-  return { coinsPerPremium, wearSpeed, adRewardCoins, adRewardsPerDay, raceAdBonusPct, dailyXp, dailyCoins, dailyAdCoins, dailyAdXp }
+  // Trail Supporter (owner decision, 24 December 2026): missing = 0, none.
+  const supporterPremiumCoins = daily('supporter_premium_coins')
+  if (supporterPremiumCoins < 0) throw new Error('economy.csv: supporter_premium_coins must be 0 or more')
+  return { coinsPerPremium, wearSpeed, adRewardCoins, adRewardsPerDay, raceAdBonusPct, dailyXp, dailyCoins, dailyAdCoins, dailyAdXp, supporterPremiumCoins }
 }
 
 const ECONOMY = parseEconomy(economyCsv)
@@ -65,6 +70,9 @@ export const RACE_AD_BONUS_PCT = ECONOMY.raceAdBonusPct
 
 /** Daily reward (economy.csv daily_xp, daily_coins, daily_ad_coins). */
 export const DAILY_REWARD = { xp: ECONOMY.dailyXp, coins: ECONOMY.dailyCoins, adCoins: ECONOMY.dailyAdCoins, adXp: ECONOMY.dailyAdXp }
+
+/** Premium Coins the Trail Supporter pack gives, once (economy.csv supporter_premium_coins). */
+export const SUPPORTER_PREMIUM_COINS = ECONOMY.supporterPremiumCoins
 
 /** Most Premium Coins one exchange gives. */
 export const MAX_EXCHANGE = 1000

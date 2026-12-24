@@ -6,7 +6,7 @@ import { STARTING_PROFILE } from '../../domain/athlete/profiles'
 import type { SessionType } from '../../domain/training/sessions'
 import { allocateAttributePoint, type AllocationError } from '../../game-engine/attributes'
 import { applyFitnessDecay } from '../../game-engine/fitnessDecay'
-import { createInitialGameState, type AthleteIdentity, type CoachProgress, type GameState } from '../../game-engine/gameState'
+import { ACCOUNT_PACKS, createInitialGameState, type AccountPack, type AthleteIdentity, type CoachProgress, type GameState } from '../../game-engine/gameState'
 import type { Appearance } from '../../domain/athlete/appearance'
 import { setAppearance } from '../../game-engine/appearance'
 import { buyItem, setItemEquipped, type BuyError, type EquipError, type RaceLockError } from '../../game-engine/equipment'
@@ -16,6 +16,8 @@ import { adDay, claimAd, startAd, type AdError, type AdOutcome, type AdTarget } 
 import { claimDailyReward, type DailyError } from '../../game-engine/dailyReward'
 import { simulatedAdProvider, type RewardedAdProvider } from './ads'
 import { admobAdProvider, admobAvailable } from './admobProvider'
+import { Billing, billingAvailable, purchaseError, type BillingApi, type NativePurchase } from './billingProvider'
+import { accountTag, packOfProduct, PLAY_PRODUCTS } from '../../game-engine/packs'
 import { hireCoach, type HireCoachError } from '../../game-engine/coaches'
 import { buyCampItem, exchangePremium, setCampItemUsed, type CampBuyError, type CampUseError, type ExchangeError } from '../../game-engine/camp'
 import type { Currency } from '../../domain/basecamp/catalog'
@@ -54,7 +56,7 @@ import {
   type LevelUp,
   type RaceStepResponse,
   type StartCareerError,
-  type WatchAdResult, type DailyResult,
+  type WatchAdResult, type DailyResult, type BuyPackResult, type PackShop,
 } from './gameContext'
 
 /** With no career on this device, how long the game waits for one in the cloud before offering a new career. */
@@ -71,6 +73,8 @@ interface GameProviderProps {
    * Supabase. It runs beside the game and never blocks it or touches the local save.
    */
   identity?: PlayerIdentity | null
+  /** Google Play purchases; defaults to the app's when it can buy (Play Store app, shell 11), else none (null). */
+  billing?: BillingApi | null
   /** Cloud saves; defaults to the configured ones, or none (null) without Supabase. */
   cloud?: CloudSync | null
   /**
@@ -104,7 +108,7 @@ function serverError<T extends string>(error: string): T | ServerError {
   return error as T
 }
 
-export function GameProvider({ children, repository, clock = Date.now, identity, cloud, ops: opsProp, ads: adsProp }: GameProviderProps) {
+export function GameProvider({ children, repository, clock = Date.now, identity, cloud, ops: opsProp, ads: adsProp, billing: billingProp }: GameProviderProps) {
   // Latest clock, also read by the repository (decay reference fallback when loading).
   const clockRef = useRef(clock)
   useEffect(() => {
@@ -484,6 +488,101 @@ export function GameProvider({ children, repository, clock = Date.now, identity,
   }, [adProvider, commit, currentState, noteLevels, ops, runServerOp, sync])
 
   // Daily reward (owner request, 23 December 2026): today's XP and coins, decided by the server.
+  // Google Play packs (owner request, 24 December 2026): only in the Play Store app.
+  const [billing, setBilling] = useState<BillingApi | null>(billingProp ?? null)
+  const [packShop, setPackShop] = useState<PackShop | null>(null)
+  useEffect(() => {
+    if (billingProp !== undefined || !ops) return
+    let live = true
+    void billingAvailable().then((available) => live && available && setBilling(Billing))
+    return () => {
+      live = false
+    }
+  }, [billingProp, ops])
+  useEffect(() => {
+    if (!billing || !ops) return
+    let live = true
+    setPackShop({ prices: {} })
+    billing.products({ productIds: ACCOUNT_PACKS.map((pack) => PLAY_PRODUCTS[pack]) }).then(
+      ({ products }) => {
+        const prices: PackShop['prices'] = {}
+        for (const product of products) {
+          const pack = packOfProduct(product.productId)
+          if (pack && product.price) prices[pack] = product.price
+        }
+        if (live) setPackShop({ prices })
+      },
+      () => undefined,
+    )
+    return () => {
+      live = false
+    }
+  }, [billing, ops])
+
+  /** Sends a Google Play purchase to the server, which checks it with Google and gives its pack. */
+  const givePurchase = useCallback(
+    async (purchase: NativePurchase): Promise<BuyPackResult> => {
+      const state = currentState()
+      if (!state || !ops) return { ok: false, error: 'server-error' }
+      const response = await runServerOp(`purchase:${purchase.purchaseToken}`, (operationId) => ({
+        action: 'purchase',
+        operationId,
+        baseVersion: sync?.knownVersion() ?? null,
+        snapshot: state,
+        productId: purchase.productId,
+        purchaseToken: purchase.purchaseToken,
+      }))
+      if (response.ok) return { ok: true }
+      if (response.error === 'offline') return { ok: false, error: 'offline' }
+      if (response.error === 'purchase-pending') return { ok: false, error: 'pending' }
+      return { ok: false, error: response.error === 'server-error' ? 'server-error' : 'refused' }
+    },
+    [currentState, ops, runServerOp, sync],
+  )
+
+  const buyPack = useCallback(
+    async (pack: AccountPack): Promise<BuyPackResult> => {
+      if (!billing || !player) return { ok: false, error: 'unavailable' }
+      const userId = await player.start()
+      if (!userId) return { ok: false, error: 'offline' }
+      let purchase: NativePurchase
+      try {
+        purchase = await billing.buy({ productId: PLAY_PRODUCTS[pack], accountTag: await accountTag(userId) })
+      } catch (error) {
+        const reason = purchaseError(error)
+        if (reason === 'cancelled') return { ok: false, error: 'cancelled' }
+        if (reason !== 'owned') return { ok: false, error: 'unavailable' }
+        // Already bought (e.g. on another phone): give it from the purchases Google Play holds.
+        const owned = (await billing.owned().catch(() => ({ purchases: [] as NativePurchase[] }))).purchases
+        const found = owned.find((p) => p.productId === PLAY_PRODUCTS[pack])
+        if (!found) return { ok: false, error: 'unavailable' }
+        purchase = found
+      }
+      if (purchase.pending) return { ok: false, error: 'pending' }
+      return givePurchase(purchase)
+    },
+    [billing, player, givePurchase],
+  )
+
+  // Purchases not given yet (the app closed mid-purchase, a payment that was pending, a pack not
+  // acknowledged): given when the career opens, once per opening.
+  const restored = useRef(false)
+  const playing = phase.kind === 'playing'
+  useEffect(() => {
+    if (!billing || !ops || !playing || restored.current) return
+    restored.current = true
+    void billing.owned().then(
+      async ({ purchases }) => {
+        for (const purchase of purchases) {
+          const pack = packOfProduct(purchase.productId)
+          const has = pack !== null && (currentState()?.account?.packs ?? []).includes(pack)
+          if (pack && !purchase.pending && (!has || !purchase.acknowledged)) await givePurchase(purchase)
+        }
+      },
+      () => undefined,
+    )
+  }, [billing, ops, playing, currentState, givePurchase])
+
   const claimDaily = useCallback(async (): Promise<DailyResult> => {
     const state = currentState()
     if (!state) return { ok: false, error: 'server-error' }
@@ -823,6 +922,8 @@ export function GameProvider({ children, repository, clock = Date.now, identity,
       watchRewardedAd,
       claimDaily,
       realAds: adProvider.kind === 'real',
+      packShop,
+      buyPack,
       allocateAttributePoint: allocate,
       enterRace: enter,
       claimMajorResults,
@@ -860,6 +961,8 @@ export function GameProvider({ children, repository, clock = Date.now, identity,
       watchRewardedAd,
       claimDaily,
       adProvider,
+      packShop,
+      buyPack,
       allocate,
       enter,
       claimMajorResults,

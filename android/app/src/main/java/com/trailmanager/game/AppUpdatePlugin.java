@@ -19,7 +19,7 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 public class AppUpdatePlugin extends Plugin {
 
     /** This APK's shell version. */
-    static final int SHELL = 10;
+    static final int SHELL = 11;
 
     @PluginMethod
     public void info(PluginCall call) {

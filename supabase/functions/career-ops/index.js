@@ -681,7 +681,7 @@ var wear_bands_default = "# Shoe durability bands (owner decision, 22 November 2
 var wear_km_default = "# Equipment wear (owner decision, 22 November 2026): the km each training session wears the equipped gear by.\n# Races wear it by their own distance. Starting proposal, for the owner to change. Every session type has one row.\nsession,km\neasy-run,8\nintervals,6\nhills,6\nlong-run,18\ntrail-technique,4\nstrength,0\nrest,0\n";
 
 // raw:src/data/economy.csv
-var economy_default = "# Economy (owner decision, 16 November 2026). One row per value.\n# coins_per_premium: credits (coins) a player pays for 1 Premium Coin. The exchange goes one way only, coins to Premium.\n# wear_speed: multiplies the wear of every item with a life_km (equipment.csv). 1 = as in the table, above 1 wears faster, 0 = wear off (owner decision, 22 November 2026).\n# ad_reward_coins: coins a rewarded ad gives a runner who cannot race and cannot afford the cheapest shoes. ad_rewards_per_day: most coin-granting ads per real day (UTC); more ads can be watched but give no coins (owner decision D11, 22 November 2026).\n# race_ad_bonus_pct: after an NPC race, a rewarded ad adds this percent of the race's coins and XP, once per race, within a day (owner request, 16 December 2026). 0 = off.\n# daily_xp, daily_coins: what opening the game gives, once per real day (UTC). daily_ad_coins, daily_ad_xp: the coins and XP a rewarded ad adds to it, once per day (owner request, 23 December 2026). 0 = none.\nkey,value\ncoins_per_premium,100\nwear_speed,1\nad_reward_coins,20\nad_rewards_per_day,2\nrace_ad_bonus_pct,50\ndaily_xp,10\ndaily_coins,20\ndaily_ad_coins,10\ndaily_ad_xp,10\n";
+var economy_default = "# Economy (owner decision, 16 November 2026). One row per value.\n# coins_per_premium: credits (coins) a player pays for 1 Premium Coin. The exchange goes one way only, coins to Premium.\n# wear_speed: multiplies the wear of every item with a life_km (equipment.csv). 1 = as in the table, above 1 wears faster, 0 = wear off (owner decision, 22 November 2026).\n# ad_reward_coins: coins a rewarded ad gives a runner who cannot race and cannot afford the cheapest shoes. ad_rewards_per_day: most coin-granting ads per real day (UTC); more ads can be watched but give no coins (owner decision D11, 22 November 2026).\n# race_ad_bonus_pct: after an NPC race, a rewarded ad adds this percent of the race's coins and XP, once per race, within a day (owner request, 16 December 2026). 0 = off.\n# daily_xp, daily_coins: what opening the game gives, once per real day (UTC). daily_ad_coins, daily_ad_xp: the coins and XP a rewarded ad adds to it, once per day (owner request, 23 December 2026). 0 = none.\n# supporter_premium_coins: the Premium Coins the Trail Supporter pack (5.99 \u20AC, Google Play) gives, once (owner decision, 24 December 2026). 0 = none.\nkey,value\ncoins_per_premium,100\nwear_speed,1\nad_reward_coins,20\nad_rewards_per_day,2\nrace_ad_bonus_pct,50\ndaily_xp,10\ndaily_coins,20\ndaily_ad_coins,10\ndaily_ad_xp,10\nsupporter_premium_coins,100\n";
 
 // src/domain/economy/premium.ts
 function parseEconomy(text) {
@@ -703,7 +703,9 @@ function parseEconomy(text) {
   if (dailyXp < 0 || dailyCoins < 0 || dailyAdCoins < 0 || dailyAdXp < 0) {
     throw new Error("economy.csv: daily_xp, daily_coins, daily_ad_coins and daily_ad_xp must be 0 or more");
   }
-  return { coinsPerPremium, wearSpeed, adRewardCoins, adRewardsPerDay, raceAdBonusPct, dailyXp, dailyCoins, dailyAdCoins, dailyAdXp };
+  const supporterPremiumCoins = daily("supporter_premium_coins");
+  if (supporterPremiumCoins < 0) throw new Error("economy.csv: supporter_premium_coins must be 0 or more");
+  return { coinsPerPremium, wearSpeed, adRewardCoins, adRewardsPerDay, raceAdBonusPct, dailyXp, dailyCoins, dailyAdCoins, dailyAdXp, supporterPremiumCoins };
 }
 var ECONOMY = parseEconomy(economy_default);
 var COINS_PER_PREMIUM = ECONOMY.coinsPerPremium;
@@ -712,6 +714,7 @@ var AD_REWARD_COINS = ECONOMY.adRewardCoins;
 var AD_REWARDS_PER_DAY = ECONOMY.adRewardsPerDay;
 var RACE_AD_BONUS_PCT = ECONOMY.raceAdBonusPct;
 var DAILY_REWARD = { xp: ECONOMY.dailyXp, coins: ECONOMY.dailyCoins, adCoins: ECONOMY.dailyAdCoins, adXp: ECONOMY.dailyAdXp };
+var SUPPORTER_PREMIUM_COINS = ECONOMY.supporterPremiumCoins;
 var MAX_EXCHANGE = 1e3;
 
 // src/domain/equipment/wear.ts
@@ -1645,6 +1648,82 @@ function getCurrentDay(week) {
   const day = week.days[week.currentDayIndex];
   if (!day) throw new Error(`Invalid current day index ${week.currentDayIndex}`);
   return day;
+}
+
+// src/game-engine/packs.ts
+var PLAY_PRODUCTS = {
+  "reward-freedom": "reward_freedom",
+  "trail-supporter": "trail_supporter"
+};
+function packOfProduct(productId) {
+  const found = Object.keys(PLAY_PRODUCTS).find((pack) => PLAY_PRODUCTS[pack] === productId);
+  return found ?? null;
+}
+function withPackGifts(state, premiumCoins = SUPPORTER_PREMIUM_COINS) {
+  const packs = state.account?.packs ?? [];
+  if (!packs.includes("trail-supporter") || state.packGifts?.includes("trail-supporter")) return state;
+  return {
+    ...state,
+    premiumCoins: (state.premiumCoins ?? 0) + premiumCoins,
+    packGifts: [...state.packGifts ?? [], "trail-supporter"]
+  };
+}
+async function accountTag(userId) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(userId));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// src/server/googlePlay.ts
+var base64url = (bytes) => btoa(typeof bytes === "string" ? bytes : String.fromCharCode(...bytes)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+async function signedJwt(account, now) {
+  const header = base64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+  const iat = Math.floor(now / 1e3);
+  const claims = base64url(
+    JSON.stringify({
+      iss: account.client_email,
+      scope: "https://www.googleapis.com/auth/androidpublisher",
+      aud: "https://oauth2.googleapis.com/token",
+      iat,
+      exp: iat + 3600
+    })
+  );
+  const pem = account.private_key.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
+  const der = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(`${header}.${claims}`));
+  return `${header}.${claims}.${base64url(new Uint8Array(signature))}`;
+}
+function createPlayVerifier(account, packageName, fetcher = fetch, now = Date.now) {
+  let cached = null;
+  async function accessToken() {
+    if (cached && cached.until > now()) return cached.token;
+    const response = await fetcher("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: await signedJwt(account, now()) }).toString()
+    });
+    if (!response.ok) throw new Error(`Google sign-in failed (${response.status})`);
+    const { access_token: token, expires_in: expiresIn } = await response.json();
+    cached = { token, until: now() + ((expiresIn ?? 3600) - 60) * 1e3 };
+    return token;
+  }
+  const url = (productId, token) => `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${encodeURIComponent(packageName)}/purchases/products/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(token)}`;
+  return {
+    async purchase(productId, token) {
+      const response = await fetcher(url(productId, token), { headers: { Authorization: `Bearer ${await accessToken()}` } });
+      if (response.status === 400 || response.status === 404 || response.status === 410) return null;
+      if (!response.ok) throw new Error(`Google Play read failed (${response.status})`);
+      return await response.json();
+    },
+    async acknowledge(productId, token) {
+      const response = await fetcher(`${url(productId, token)}:acknowledge`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${await accessToken()}`, "Content-Type": "application/json" },
+        body: "{}"
+      });
+      if (!response.ok) throw new Error(`Google Play acknowledge failed (${response.status})`);
+    }
+  };
 }
 
 // raw:src/data/ranking_points.csv
@@ -3225,6 +3304,10 @@ function parseGameState(value, now) {
     if (!ads) return null;
     parsed.ads = ads;
   }
+  if (Array.isArray(value.packGifts)) {
+    const gifts = ACCOUNT_PACKS.filter((pack) => value.packGifts.includes(pack));
+    if (gifts.length) parsed.packGifts = gifts;
+  }
   if (isRecord(value.account)) {
     const packs = Array.isArray(value.account.packs) ? ACCOUNT_PACKS.filter((pack) => value.account.packs.includes(pack)) : [];
     const account = { ...value.account.founder === true ? { founder: true } : {}, ...packs.length ? { packs } : {} };
@@ -3597,7 +3680,27 @@ function withServerFacts(state, facts) {
   delete next.account;
   const { founder, packs } = facts.account;
   if (founder || packs?.length) next.account = { ...founder ? { founder: true } : {}, ...packs?.length ? { packs: [...packs] } : {} };
-  return next;
+  return withPackGifts(next);
+}
+async function confirmPurchase(userId, request, deps) {
+  const pack = packOfProduct(request.productId);
+  if (!deps.play || !deps.store.recordPurchase || !pack) return { ok: false, status: 503, error: "purchases-off" };
+  const bought = await deps.play.purchase(request.productId, request.purchaseToken);
+  if (!bought) return { ok: false, status: 422, error: "purchase-unknown" };
+  if (bought.purchaseState === 2) return { ok: false, status: 422, error: "purchase-pending" };
+  if (bought.purchaseState !== 0) return { ok: false, status: 422, error: "purchase-cancelled" };
+  if (bought.obfuscatedExternalAccountId !== await accountTag(userId)) return { ok: false, status: 403, error: "purchase-other-account" };
+  const recorded = await deps.store.recordPurchase({ userId, pack, productId: request.productId, token: request.purchaseToken, orderId: bought.orderId ?? null });
+  if (recorded === "other") return { ok: false, status: 403, error: "purchase-other-account" };
+  return { ok: true, acknowledge: bought.acknowledgementState !== 1 };
+}
+async function acknowledgePurchase(deps, request) {
+  if (request.action !== "purchase" || !deps.play) return;
+  try {
+    await deps.play.acknowledge(request.productId, request.purchaseToken);
+  } catch (error) {
+    console.error("Google Play acknowledge failed", error instanceof Error ? error.message : error);
+  }
 }
 async function markMajorRewards(deps, rewards) {
   if (rewards.length === 0) return;
@@ -3645,6 +3748,8 @@ function compute(request, career, now) {
       if (!started.ok) return { ok: false, error: started.error };
       return { ok: true, state: started.state, result: { adId: request.operationId } };
     }
+    case "purchase":
+      return { ok: true, state: career, result: { pack: packOfProduct(request.productId) } };
     case "daily-claim": {
       const claimed = claimDailyReward(career, now);
       if (!claimed.ok) return { ok: false, error: claimed.error };
@@ -3724,6 +3829,8 @@ function validRequest(body) {
       return base && typeof request.operationId === "string" && UUID.test(request.operationId) && Number.isInteger(request.segment) && typeof request.stop === "string" && typeof request.intensity === "string";
     case "ad-start":
       return base && typeof request.operationId === "string" && UUID.test(request.operationId) && (request.raceEntryId === void 0 || typeof request.raceEntryId === "string" && request.raceEntryId.length <= 64) && (request.daily === void 0 || request.daily === true && request.raceEntryId === void 0);
+    case "purchase":
+      return base && typeof request.operationId === "string" && UUID.test(request.operationId) && typeof request.productId === "string" && packOfProduct(request.productId) !== null && typeof request.purchaseToken === "string" && request.purchaseToken.length >= 8 && request.purchaseToken.length <= 1024;
     case "daily-claim":
       return base && typeof request.operationId === "string" && UUID.test(request.operationId);
     case "ad-claim":
@@ -3772,6 +3879,8 @@ async function handleCareerOp(token, body, deps) {
   if (request.action === "save") return save(userId, request, deps, now);
   const previous = await deps.store.operation(request.operationId);
   if (previous) return replay(userId, previous, deps, now);
+  const purchase = request.action === "purchase" ? await confirmPurchase(userId, request, deps) : null;
+  if (purchase && !purchase.ok) return fail(purchase.status, purchase.error);
   const rewards = await pendingMajorRewards(deps, userId);
   const facts = await serverFacts(deps, userId);
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
@@ -3782,7 +3891,7 @@ async function handleCareerOp(token, body, deps) {
     const client = request.baseVersion === record.version && request.snapshot !== void 0 ? parseGameState(request.snapshot, now) : null;
     const merged = client ? mergeClientFields(server, client, now) : server;
     const career = withServerFacts(withMajorRewards(applyFitnessDecay(merged, now).state, rewards), facts);
-    if (request.action === "claim" && career.raceEntries.length === server.raceEntries.length) {
+    if (request.action === "claim" && career.raceEntries.length === server.raceEntries.length && (career.packGifts?.length ?? 0) === (server.packGifts?.length ?? 0)) {
       await markMajorRewards(deps, rewards);
       return { status: 200, body: { ok: true, state: career, version: record.version } };
     }
@@ -3796,11 +3905,12 @@ async function handleCareerOp(token, body, deps) {
       // A withdrawal closes a day like a training day: recorded as `train`, so the database's list
       // of operation kinds needs no migration.
       // A rewarded ad is recorded as a `claim` (B-6d), for the same reason.
-      kind: request.action === "withdraw-race" ? "train" : request.action === "ad-start" || request.action === "ad-claim" || request.action === "daily-claim" ? "claim" : request.action === "coach-hire" ? "buy" : request.action,
+      kind: request.action === "withdraw-race" ? "train" : request.action === "ad-start" || request.action === "ad-claim" || request.action === "daily-claim" ? "claim" : request.action === "coach-hire" || request.action === "purchase" ? "buy" : request.action,
       response: computed.result ? { result: computed.result } : {}
     });
     if (committed.status === "saved") {
       await markMajorRewards(deps, rewards);
+      if (purchase?.ok && purchase.acknowledge) await acknowledgePurchase(deps, request);
       return { status: 200, body: { ok: true, state: computed.state, version: committed.version, result: computed.result } };
     }
     if (committed.status === "duplicate") return replay(userId, { userId, response: committed.response }, deps, now);
@@ -3933,6 +4043,17 @@ function createSupabaseCareerOpsStore(config2) {
       const packs = ACCOUNT_PACKS.filter((pack) => row.packs?.includes(pack));
       return { ...row.founder ? { founder: true } : {}, ...packs.length ? { packs } : {} };
     },
+    async recordPurchase({ userId, pack, productId, token, orderId }) {
+      const response = await fetch(`${config2.url}/rest/v1/rpc/record_purchase`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ p_user: userId, p_pack: pack, p_product: productId, p_token: token, p_order: orderId })
+      });
+      if (!response.ok) throw new Error(`Database write failed (${response.status}): ${await response.text()}`);
+      const status = await response.json();
+      if (status !== "recorded" && status !== "mine" && status !== "other") throw new Error("record_purchase answered nothing known");
+      return status;
+    },
     async markMajorRewards(ids) {
       const list = ids.map((id) => encodeURIComponent(id)).join(",");
       const response = await fetch(`${config2.url}/rest/v1/major_rewards?id=in.(${list})&claimed_at=is.null`, {
@@ -3961,6 +4082,18 @@ function config() {
   if (!url || !anonKey || !serviceRoleKey) throw new Error("Supabase environment missing");
   return { url, anonKey, serviceRoleKey };
 }
+var play = null;
+function playVerifier() {
+  if (play !== null) return play;
+  const key = Deno.env.get("GOOGLE_PLAY_SERVICE_ACCOUNT");
+  try {
+    play = key ? createPlayVerifier(JSON.parse(key), Deno.env.get("GOOGLE_PLAY_PACKAGE") ?? "com.trailmanager.game") : void 0;
+  } catch {
+    console.error("GOOGLE_PLAY_SERVICE_ACCOUNT is not valid JSON");
+    play = void 0;
+  }
+  return play;
+}
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (request.method !== "POST") return json(405, { ok: false, error: "method-not-allowed" });
@@ -3976,7 +4109,8 @@ Deno.serve(async (request) => {
     const result = await handleCareerOp(token, body, {
       store: createSupabaseCareerOpsStore(settings),
       authenticate: (value) => authenticateWithSupabase(settings, value),
-      now: () => Date.now()
+      now: () => Date.now(),
+      play: playVerifier()
     });
     return json(result.status, result.body);
   } catch (error) {

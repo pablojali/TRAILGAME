@@ -1,0 +1,87 @@
+import { useRef, useState } from 'react'
+import { useGame } from '../../app/game/gameContext'
+import button from '../../components/Button.module.css'
+import { SUPPORTER_PREMIUM_COINS } from '../../domain/economy/premium'
+import { AD_RULES } from '../../game-engine/adReward'
+import type { AccountPack } from '../../game-engine/gameState'
+import { useI18n, type MessageKey } from '../../i18n/i18n'
+import styles from './PackShop.module.css'
+
+const PACKS: { pack: AccountPack; name: MessageKey; tag: MessageKey; lines: MessageKey[] }[] = [
+  { pack: 'reward-freedom', name: 'status.rewardFreedom', tag: 'packs.once', lines: ['packs.freedom.race', 'packs.freedom.daily'] },
+  { pack: 'trail-supporter', name: 'status.supporter', tag: 'packs.special', lines: ['packs.supporter.all', 'packs.supporter.premium', 'packs.supporter.badge'] },
+]
+
+/**
+ * The packs (owner design, 24 December 2026): Reward Freedom and Trail Supporter, bought through
+ * Google Play in the Android app only (none on the web for now, owner). Prices as Google Play shows
+ * them; the server checks each purchase with Google before the pack is given.
+ */
+export function PackShop() {
+  const { phase, packShop, buyPack } = useGame()
+  const { t } = useI18n()
+  const [busy, setBusy] = useState<AccountPack | null>(null)
+  const [message, setMessage] = useState<{ text: string; done: boolean } | null>(null)
+  const pending = useRef(false)
+  if (!packShop || phase.kind !== 'playing') return null
+  const owned = phase.state.account?.packs ?? []
+
+  async function buy(pack: AccountPack) {
+    if (pending.current) return
+    pending.current = true
+    setBusy(pack)
+    setMessage(null)
+    const result = await buyPack(pack)
+    pending.current = false
+    setBusy(null)
+    if (result.ok) setMessage({ text: t('packs.thanks'), done: true })
+    else if (result.error === 'pending') setMessage({ text: t('packs.pending'), done: false })
+    else if (result.error !== 'cancelled') setMessage({ text: t('packs.error'), done: false })
+  }
+
+  const vars = { pct: AD_RULES.raceBonusPct, count: SUPPORTER_PREMIUM_COINS }
+  return (
+    <section className={styles.shop} aria-labelledby="packs-title">
+      <h3 id="packs-title" className={styles.title}>
+        {t('packs.title')}
+      </h3>
+      {PACKS.map(({ pack, name, tag, lines }) => {
+        const has = owned.includes(pack)
+        const included = pack === 'reward-freedom' && !has && owned.includes('trail-supporter')
+        const price = packShop.prices[pack]
+        return (
+          <article key={pack} className={`${styles.pack} ${styles[pack]}`} aria-label={t(name)}>
+            <header className={styles.head}>
+              <strong>{t(name)}</strong>
+              {price && <span className={styles.price}>{price}</span>}
+            </header>
+            <span className={styles.tag}>{t(tag)}</span>
+            <ul className={styles.lines}>
+              {lines.map((line) => (
+                <li key={line}>{t(line, vars)}</li>
+              ))}
+            </ul>
+            {pack === 'reward-freedom' && <p className={styles.note}>{t('packs.freedom.videos')}</p>}
+            {has || included ? (
+              <p className={styles.owned}>{t(has ? 'packs.owned' : 'packs.included')}</p>
+            ) : (
+              <button
+                type="button"
+                className={`${button.button} ${button.primary}`}
+                aria-disabled={busy !== null || !price || undefined}
+                onClick={() => price && void buy(pack)}
+              >
+                {busy === pack ? t('packs.buying') : t('packs.buy', { price: price ?? '…' })}
+              </button>
+            )}
+          </article>
+        )
+      })}
+      {message && (
+        <p role="status" className={message.done ? styles.owned : styles.note}>
+          {message.text}
+        </p>
+      )}
+    </section>
+  )
+}

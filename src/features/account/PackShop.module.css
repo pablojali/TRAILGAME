@@ -1,0 +1,64 @@
+/* The packs (owner design, 24 December 2026). */
+.shop {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
+.pack {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: rgb(0 0 0 / 25%);
+}
+
+.trail-supporter {
+  border-color: rgb(255 154 60 / 55%);
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.price {
+  color: #7ee08a;
+  font-size: 1.15em;
+  font-weight: 700;
+}
+
+.tag {
+  justify-self: start;
+  padding: 0.15em 0.6em;
+  border-radius: 999px;
+  background: rgb(126 224 138 / 14%);
+  color: #7ee08a;
+  font-size: var(--font-size-xs, 0.75rem);
+  font-weight: 700;
+}
+
+.lines {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.owned {
+  margin: 0;
+  color: #7ee08a;
+  font-weight: 700;
+}

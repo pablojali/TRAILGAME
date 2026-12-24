@@ -128,6 +128,41 @@ daily limit.
   still claim without watching: AdMob's server-side verification (its signed callback to the server)
   closes that once the real ad unit exists.
 
+## Packs: Google Play purchases (owner request, 24 December 2026)
+
+The packs are one-time purchases:
+
+| Pack | Price | Product id | What it gives |
+|---|---|---|---|
+| Reward Freedom | 1.99 € | `reward_freedom` | The NPC race +50% and the daily extra, without videos. |
+| Trail Supporter | 5.99 € | `trail_supporter` | Everything in Reward Freedom, 100 Premium Coins (economy.csv `supporter_premium_coins`) and the Trail Supporter status. |
+
+Where and how it works:
+- **Where:** only in the Google Play app, from shell 11 (`BillingPlugin.java`, Play Billing Library 8).
+  - The packs are in Settings › Account status.
+  - The web, the testers' APK and older apps show no packs (owner: none on the web for now).
+- **Who decides:** the server.
+  - The app opens Google Play's purchase sheet with the player's tag (a SHA-256 of their account id).
+  - The `career-ops` function asks Google whether the purchase is real, paid and tagged for this player.
+  - It then records it (`play_purchases`; a token can belong to one account only) and adds the pack to the profile.
+  - It gives the Premium Coins once, and acknowledges the purchase (Google refunds one not acknowledged within 3 days).
+  - A purchase not given yet (the app closed mid-purchase, a pending payment now paid) is given the next time the game opens.
+
+### Setting it up (owner)
+
+1. **Play Console › Monetize with Play › Products › In-app products:** create two one-time products and activate them.
+   - `reward_freedom`, price 1.99 €.
+   - `trail_supporter`, price 5.99 €.
+   - Play needs the payments profile (merchant account) set up first.
+2. **Google Cloud (the project linked to Play Console) › IAM › Service accounts:** create a service account, for example `play-purchases`, and download a JSON key.
+   - In Google Cloud's API Library, enable the **Google Play Android Developer API**.
+3. **Play Console › Users and permissions › Invite new users:**
+   - Add the service account's email.
+   - App permissions on Trail Manager: **View financial data** and **Manage orders and subscriptions**.
+4. **Supabase › Edge Functions › Secrets:** add `GOOGLE_PLAY_SERVICE_ACCOUNT`, whose value is the whole JSON key.
+   - Without it, purchases answer "not available" and nothing is charged.
+5. **Testing:** Play Console › Settings › License testing. Add your Google account, then buy from an internal-testing install; test purchases are not charged.
+
 ## Play Games sign-in (owner decision, 19 December 2026)
 
 In the Android app the account is the player's **Google Play Games** profile, not Google sign-in

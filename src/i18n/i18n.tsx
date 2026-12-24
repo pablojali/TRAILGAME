@@ -95,6 +95,8 @@ export function translate(locale: Locale, key: MessageKey, vars: Vars = {}): str
   return text.replace(/\{(\w+)\}/g, (match, name: string) => {
     const value = vars[name]
     if (value === undefined) return match
+    // A year is never grouped: "2026", not "2,026" or "2.026" (owner report, 24 December 2026).
+    if (name === 'year') return String(value)
     return typeof value === 'number' ? value.toLocaleString(locale) : value
   })
 }

@@ -535,6 +535,7 @@ export function GameProvider({ children, repository, clock = Date.now, identity,
       if (response.ok) return { ok: true }
       if (response.error === 'offline') return { ok: false, error: 'offline' }
       if (response.error === 'purchase-pending') return { ok: false, error: 'pending' }
+      if (response.error === 'purchase-needs-account') return { ok: false, error: 'needs-account' }
       return { ok: false, error: response.error === 'server-error' ? 'server-error' : 'refused' }
     },
     [currentState, ops, runServerOp, sync],
@@ -543,6 +544,8 @@ export function GameProvider({ children, repository, clock = Date.now, identity,
   const buyPack = useCallback(
     async (pack: AccountPack): Promise<BuyPackResult> => {
       if (!billing || !player) return { ok: false, error: 'unavailable' }
+      // Only a registered account buys (owner, 24 December 2026).
+      if (!currentState()?.account?.registered) return { ok: false, error: 'needs-account' }
       const userId = await player.start()
       if (!userId) return { ok: false, error: 'offline' }
       let purchase: NativePurchase
@@ -561,7 +564,7 @@ export function GameProvider({ children, repository, clock = Date.now, identity,
       if (purchase.pending) return { ok: false, error: 'pending' }
       return givePurchase(purchase)
     },
-    [billing, player, givePurchase],
+    [billing, player, givePurchase, currentState],
   )
 
   // Purchases not given yet (the app closed mid-purchase, a payment that was pending, a pack not
@@ -569,7 +572,7 @@ export function GameProvider({ children, repository, clock = Date.now, identity,
   const restored = useRef(false)
   const playing = phase.kind === 'playing'
   useEffect(() => {
-    if (!billing || !ops || !playing || restored.current) return
+    if (!billing || !ops || !playing || restored.current || !currentState()?.account?.registered) return
     restored.current = true
     void billing.owned().then(
       async ({ purchases }) => {

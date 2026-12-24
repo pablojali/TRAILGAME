@@ -94,11 +94,18 @@ export function createSupabaseCareerOpsStore(config: ServerConfig): CareerOpsSto
     },
 
     async account(userId) {
-      const rows = await get<{ founder: boolean; packs: string[] | null }>(`profiles?id=eq.${encodeURIComponent(userId)}&select=founder,packs`)
-      const row = rows[0]
+      // account_of (20261224130000_registered_accounts.sql): the profile's status and whether the
+      // account is registered (not an anonymous guest).
+      const response = await fetch(`${config.url}/rest/v1/rpc/account_of`, { method: 'POST', headers, body: JSON.stringify({ p_user: userId }) })
+      if (!response.ok) throw new Error(`Database read failed (${response.status})`)
+      const row = (await response.json()) as { founder?: boolean; packs?: string[] | null; registered?: boolean } | null
       if (!row) return null
       const packs = ACCOUNT_PACKS.filter((pack) => row.packs?.includes(pack))
-      return { ...(row.founder ? { founder: true as const } : {}), ...(packs.length ? { packs } : {}) }
+      return {
+        ...(row.founder ? { founder: true as const } : {}),
+        ...(packs.length ? { packs } : {}),
+        ...(row.registered ? { registered: true as const } : {}),
+      }
     },
 
     async recordPurchase({ userId, pack, productId, token, orderId }) {

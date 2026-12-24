@@ -77,7 +77,7 @@
   "status.supporter": "Trail Supporter",
   "status.rewardFreedom": "Reward Freedom",
   "status.regularHint": "無料でプレイ。任意の動画で追加報酬がもらえます。",
-  "status.founderHint": "ベータ版をプレイしてくれました。無料・永久です。ありがとう！",
+  "status.founderHint": "ベータ期間中に登録してくれました。無料・永久です。ありがとう！",
   "status.supporterHint": "ゲームを応援してくれてありがとう！",
   "status.freedomHint": "レースの+{pct}%ボーナスと毎日の追加報酬を動画なしで。",
   "packs.title": "パック",
@@ -95,5 +95,6 @@
   "packs.included": "Trail Supporterに含まれています ✓",
   "packs.thanks": "ありがとう！パックが有効になりました。",
   "packs.pending": "Google Playが支払いを待っています。支払いが完了するとパックが届きます。",
-  "packs.error": "購入を完了できませんでした。支払い済みならパックは届きます。後でもう一度お試しください。"
+  "packs.error": "購入を完了できませんでした。支払い済みならパックは届きます。後でもう一度お試しください。",
+  "packs.signIn": "パックを購入するには Play Games かメールでログインしてください（設定 › アカウント）。どの端末でも使えます。"
 }

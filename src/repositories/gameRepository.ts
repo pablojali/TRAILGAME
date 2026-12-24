@@ -587,8 +587,12 @@ export function parseGameState(value: unknown, now: number): GameState | null {
     const packs = Array.isArray(value.account.packs)
       ? ACCOUNT_PACKS.filter((pack) => (value.account as { packs: unknown[] }).packs.includes(pack))
       : []
-    const account = { ...(value.account.founder === true ? { founder: true as const } : {}), ...(packs.length ? { packs } : {}) }
-    if (account.founder || account.packs) parsed.account = account
+    const account = {
+      ...(value.account.founder === true ? { founder: true as const } : {}),
+      ...(packs.length ? { packs } : {}),
+      ...(value.account.registered === true ? { registered: true as const } : {}),
+    }
+    if (account.founder || account.packs || account.registered) parsed.account = account
   }
   // Missing or invalid: no daily reward claimed yet (owner request, 23 December 2026).
   if (isRecord(value.daily) && typeof value.daily.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.daily.day)) {

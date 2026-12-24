@@ -55,7 +55,7 @@ export interface PackShop {
 }
 
 /** `pending`: Google Play waits for the payment; the pack comes once it is paid. */
-export type BuyPackResult = { ok: true } | { ok: false; error: 'cancelled' | 'pending' | 'unavailable' | 'offline' | 'server-error' | 'refused' }
+export type BuyPackResult = { ok: true } | { ok: false; error: 'cancelled' | 'pending' | 'unavailable' | 'offline' | 'server-error' | 'refused' | 'needs-account' }
 
 export type WatchAdResult =
   | { ok: true; outcome: AdOutcome }

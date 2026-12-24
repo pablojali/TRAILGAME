@@ -77,7 +77,7 @@
   "status.supporter": "Trail Supporter",
   "status.rewardFreedom": "Reward Freedom",
   "status.regularHint": "Free to play. Optional videos give extra rewards.",
-  "status.founderHint": "You played the beta. Free and permanent: thank you!",
+  "status.founderHint": "You signed up during the beta. Free and permanent: thank you!",
   "status.supporterHint": "You support the game: thank you!",
   "status.freedomHint": "The +{pct}% race bonus and the daily extra, without videos.",
   "packs.title": "Packs",
@@ -95,5 +95,6 @@
   "packs.included": "Included in Trail Supporter ✓",
   "packs.thanks": "Thank you! Your pack is active.",
   "packs.pending": "Google Play is waiting for the payment. The pack comes as soon as it is paid.",
-  "packs.error": "The purchase could not be completed. If you were charged, the pack will come: try again later."
+  "packs.error": "The purchase could not be completed. If you were charged, the pack will come: try again later.",
+  "packs.signIn": "Sign in with Play Games or an email (Settings › Account) to buy a pack, so it stays yours on any phone."
 }

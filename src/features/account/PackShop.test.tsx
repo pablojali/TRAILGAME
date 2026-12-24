@@ -18,7 +18,7 @@ const { GameProvider } = await import('../../app/game/GameProvider')
 const { AccountStatusCard } = await import('./AccountStatusCard')
 
 /** The app in the Play Store: the real server over an in-memory database, and a fake Google Play. */
-function world(initial: GameState = newGame()) {
+function world(initial: GameState = newGame(), registered = true) {
   let record: CareerRecord = { version: 1, schemaVersion: SCHEMA_VERSION, state: JSON.parse(JSON.stringify(initial)) }
   const packs = new Set<AccountPack>()
   const google = new Map<string, NativePurchase>()
@@ -26,7 +26,7 @@ function world(initial: GameState = newGame()) {
   const store: CareerOpsStore = {
     load: async () => structuredClone(record),
     operation: async () => null,
-    account: async () => (packs.size ? { packs: [...packs].sort() } : {}),
+    account: async () => ({ ...(packs.size ? { packs: [...packs].sort() } : {}), ...(registered ? { registered: true as const } : {}) }),
     async recordPurchase({ pack }) {
       if (packs.has(pack)) return 'mine'
       packs.add(pack)
@@ -70,8 +70,8 @@ function world(initial: GameState = newGame()) {
   return { ops, billing, identity, google, acknowledged, server: () => record.state as GameState }
 }
 
-function renderShop(w: ReturnType<typeof world>, billing: BillingApi | null = w.billing) {
-  localStorage.setItem('trailgame.save', JSON.stringify({ schemaVersion: SCHEMA_VERSION, savedAt: new Date(0).toISOString(), state: newGame() }))
+function renderShop(w: ReturnType<typeof world>, billing: BillingApi | null = w.billing, state: GameState = { ...newGame(), account: { registered: true } }) {
+  localStorage.setItem('trailgame.save', JSON.stringify({ schemaVersion: SCHEMA_VERSION, savedAt: new Date(0).toISOString(), state }))
   render(
     <GameProvider repository={createLocalStorageGameRepository(localStorage, () => T0)} clock={() => T0} identity={w.identity} cloud={null} ops={w.ops} billing={billing}>
       <AccountStatusCard />
@@ -88,7 +88,7 @@ describe('the packs (owner request, 24 December 2026)', () => {
     expect(screen.getByRole('button', { name: 'Buy 1,99 €' })).toBeInTheDocument()
     await user.click(buy)
     await waitFor(() => expect(screen.getByText('Thank you! Your pack is active.')).toBeInTheDocument())
-    expect(w.server().account).toEqual({ packs: ['trail-supporter'] })
+    expect(w.server().account).toEqual({ packs: ['trail-supporter'], registered: true })
     expect(w.server().premiumCoins).toBe(100)
     expect(w.acknowledged).toEqual(['token-trail_supporter'])
     expect(screen.getByText('Bought ✓')).toBeInTheDocument()
@@ -101,9 +101,16 @@ describe('the packs (owner request, 24 December 2026)', () => {
     w.google.set('token-paid', { productId: 'reward_freedom', purchaseToken: 'token-paid', pending: false, acknowledged: false })
     w.google.set('token-pending', { productId: 'trail_supporter', purchaseToken: 'token-pending', pending: true, acknowledged: false })
     renderShop(w)
-    await waitFor(() => expect(w.server().account).toEqual({ packs: ['reward-freedom'] }))
+    await waitFor(() => expect(w.server().account).toEqual({ packs: ['reward-freedom'], registered: true }))
     // The pending payment is given once Google says it is paid, not before.
     expect(w.acknowledged).toEqual(['token-paid'])
+  })
+
+  it('asks a guest to sign in before buying (owner, 24 December 2026)', async () => {
+    const w = world(newGame(), false)
+    renderShop(w, w.billing, newGame())
+    expect(await screen.findByText(/^Sign in with Play Games or an email/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Buy/ })).toBeNull()
   })
 
   it('shows no packs outside the Play Store app (the web)', async () => {

@@ -408,17 +408,21 @@ Do not build every table in the first commit. Implement only the schema needed f
 
 Each player has one or more statuses:
 - **Regular player:** free, with ads and everything else in the game.
-- **Trail Founder:** accounts created during the beta, free and for good.
+- **Trail Founder:** accounts registered (Play Games or email, not an anonymous guest) during the
+  beta, free and for good (owner, 24 December 2026).
 - **Trail Supporter:** bought in the app (5.99 €).
 
 How it works:
 - The statuses live on the database's profile (`20261224100000_account_status.sql`).
-  - `profiles.founder` is set by a trigger while `account_config.founder_open` is true.
-  - The window is open now. Every account that existed on 24 December 2026 is a founder.
+  - `profiles.founder` is set while `account_config.founder_open` is true, for a registered account:
+    when its profile is created, or when a guest registers (`20261224130000_registered_accounts.sql`).
+  - The window is open now. Every registered account that existed on 24 December 2026 is a founder.
   - The owner closes the window in Trail Studio (Analysis › Account statuses) when the game launches.
 - `profiles.packs` holds the packs bought:
   - `reward-freedom` (1.99 €);
   - `trail-supporter`, which includes Reward Freedom.
+  - Only a registered account can buy a pack (a guest's would be lost with the phone): the server
+    answers `purchase-needs-account`, and the shop asks a guest to sign in first.
   - Only the service role writes packs: `record_purchase` (`20261224120000_play_purchases.sql`), once
     `career-ops` has checked the Google Play purchase with Google (`purchase` op, `src/server/googlePlay.ts`).
   - Trail Supporter's 100 Premium Coins (economy.csv `supporter_premium_coins`) are given once

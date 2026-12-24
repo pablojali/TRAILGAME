@@ -287,8 +287,14 @@ function withServerFacts(state: GameState, facts: ServerFacts): GameState {
   if (facts.account === undefined) return withPieces
   const next = { ...withPieces }
   delete next.account
-  const { founder, packs } = facts.account
-  if (founder || packs?.length) next.account = { ...(founder ? { founder: true as const } : {}), ...(packs?.length ? { packs: [...packs] } : {}) }
+  const { founder, packs, registered } = facts.account
+  if (founder || packs?.length || registered) {
+    next.account = {
+      ...(founder ? { founder: true as const } : {}),
+      ...(packs?.length ? { packs: [...packs] } : {}),
+      ...(registered ? { registered: true as const } : {}),
+    }
+  }
   // Trail Supporter's Premium Coins, once the account has the pack (owner decision, 24 December 2026).
   return withPackGifts(next)
 }
@@ -307,6 +313,10 @@ async function confirmPurchase(
 ): Promise<PurchaseCheck> {
   const pack = packOfProduct(request.productId)
   if (!deps.play || !deps.store.recordPurchase || !pack) return { ok: false, status: 503, error: 'purchases-off' }
+  // Only a registered account buys (owner, 24 December 2026): a guest's pack would be lost with the phone.
+  const account = await accountOf(deps, userId)
+  if (account === undefined) return { ok: false, status: 503, error: 'server-error' }
+  if (!account.registered) return { ok: false, status: 403, error: 'purchase-needs-account' }
   const bought = await deps.play.purchase(request.productId, request.purchaseToken)
   if (!bought) return { ok: false, status: 422, error: 'purchase-unknown' }
   if (bought.purchaseState === 2) return { ok: false, status: 422, error: 'purchase-pending' }

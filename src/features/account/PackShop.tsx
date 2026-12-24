@@ -25,6 +25,8 @@ export function PackShop() {
   const pending = useRef(false)
   if (!packShop || phase.kind !== 'playing') return null
   const owned = phase.state.account?.packs ?? []
+  // A guest signs in first (owner, 24 December 2026): a guest's pack would be lost with the phone.
+  const registered = phase.state.account?.registered === true
 
   async function buy(pack: AccountPack) {
     if (pending.current) return
@@ -36,6 +38,7 @@ export function PackShop() {
     setBusy(null)
     if (result.ok) setMessage({ text: t('packs.thanks'), done: true })
     else if (result.error === 'pending') setMessage({ text: t('packs.pending'), done: false })
+    else if (result.error === 'needs-account') setMessage({ text: t('packs.signIn'), done: false })
     else if (result.error !== 'cancelled') setMessage({ text: t('packs.error'), done: false })
   }
 
@@ -62,7 +65,7 @@ export function PackShop() {
               ))}
             </ul>
             {pack === 'reward-freedom' && <p className={styles.note}>{t('packs.freedom.videos')}</p>}
-            {has || included ? (
+            {!registered && !has ? null : has || included ? (
               <p className={styles.owned}>{t(has ? 'packs.owned' : 'packs.included')}</p>
             ) : (
               <button
@@ -77,6 +80,7 @@ export function PackShop() {
           </article>
         )
       })}
+      {!registered && <p className={styles.note}>{t('packs.signIn')}</p>}
       {message && (
         <p role="status" className={message.done ? styles.owned : styles.note}>
           {message.text}

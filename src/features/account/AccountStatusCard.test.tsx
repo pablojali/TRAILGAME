@@ -23,7 +23,7 @@ describe('account status', () => {
     expect(status.getByText('Trail Founder')).toBeInTheDocument()
     expect(status.queryByText('Regular player')).toBeNull()
     expect(status.getByText('Reward Freedom')).toBeInTheDocument()
-    expect(status.getByText(/You played the beta/)).toBeInTheDocument()
+    expect(status.getByText(/You signed up during the beta/)).toBeInTheDocument()
   })
 
   it('orders a runner card\'s statuses: Supporter, then Founder; Regular when neither', () => {

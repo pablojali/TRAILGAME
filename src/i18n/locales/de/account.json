@@ -77,7 +77,7 @@
   "status.supporter": "Trail Supporter",
   "status.rewardFreedom": "Reward Freedom",
   "status.regularHint": "Kostenlos. Optionale Videos geben Extra-Belohnungen.",
-  "status.founderHint": "Du hast die Beta gespielt. Kostenlos und dauerhaft: danke!",
+  "status.founderHint": "Du hast dich in der Beta registriert. Kostenlos und dauerhaft: danke!",
   "status.supporterHint": "Du unterstützt das Spiel: danke!",
   "status.freedomHint": "Der +{pct}%-Rennbonus und das tägliche Extra, ohne Videos.",
   "packs.title": "Pakete",
@@ -95,5 +95,6 @@
   "packs.included": "In Trail Supporter enthalten ✓",
   "packs.thanks": "Danke! Dein Paket ist aktiv.",
   "packs.pending": "Google Play wartet auf die Zahlung. Das Paket kommt, sobald sie eingeht.",
-  "packs.error": "Der Kauf konnte nicht abgeschlossen werden. Wurde bezahlt, kommt das Paket: versuche es später erneut."
+  "packs.error": "Der Kauf konnte nicht abgeschlossen werden. Wurde bezahlt, kommt das Paket: versuche es später erneut.",
+  "packs.signIn": "Melde dich mit Play Games oder einer E-Mail an (Einstellungen › Konto), um ein Paket zu kaufen – so gehört es dir auf jedem Handy."
 }

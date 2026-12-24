@@ -49,6 +49,9 @@ export interface RunnerCard {
   xp: number
   sex?: Sex
   appearance?: Appearance
+  /** A player's status (owner request, 24 December 2026): Trail Founder, Trail Supporter. */
+  founder?: true
+  supporter?: true
 }
 
 /** Most characters of a message (the database's limit). */
@@ -108,6 +111,8 @@ export function toCard(value: unknown): RunnerCard | null {
     card.sex = v.sex
     card.appearance = parseAppearance(v.appearance, v.sex)
   }
+  if (v.founder === true) card.founder = true
+  if (v.supporter === true) card.supporter = true
   return card
 }
 

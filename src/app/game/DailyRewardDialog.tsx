@@ -63,7 +63,8 @@ export function DailyRewardDialog() {
       const result = await claimDaily()
       if (result.ok) {
         setStage('collected')
-        setMessage(null)
+        const freedom = result.reward.freedom
+        setMessage(freedom ? { text: t('daily.freedom', { coins: freedom.coins, xp: freedom.xp }), done: true } : null)
       } else if (result.error === 'already-claimed') setStage('collected')
       else setMessage({ text: t('daily.error'), done: false })
     })

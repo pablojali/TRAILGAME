@@ -62,5 +62,6 @@
   "result.adBonus.offline": "Pas de connexion : la vidéo n’a pas pu être lue. Réessaie.",
   "result.adBonus.noVideo": "Pas de bonus : la vidéo n’a pas été vue jusqu’au bout. Réessaie dans un instant.",
   "result.adBonus.coins": "Pièces",
-  "result.adBonus.xp": "XP"
+  "result.adBonus.xp": "XP",
+  "result.adBonus.freedom": "Reward Freedom : +{coins} pièces · +{xp} XP ajoutés"
 }

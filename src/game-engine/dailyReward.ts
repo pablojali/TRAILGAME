@@ -1,5 +1,6 @@
 import { DAILY_REWARD } from '../domain/economy/premium'
-import { adDay } from './adReward'
+
+import { adDay, hasRewardFreedom } from './adReward'
 import { applyAchievementRewards } from './achievements'
 import type { GameState } from './gameState'
 
@@ -38,7 +39,7 @@ export function claimDailyReward(
   state: GameState,
   now: number,
   rules: DailyRules = DAILY_RULES,
-): { ok: true; state: GameState; reward: { xp: number; coins: number } } | { ok: false; error: DailyError } {
+): { ok: true; state: GameState; reward: { xp: number; coins: number; freedom?: { coins: number; xp: number } } } | { ok: false; error: DailyError } {
   if (rules.xp <= 0 && rules.coins <= 0) return { ok: false, error: 'daily-off' }
   if (!dailyRewardDue(state, now, rules)) return { ok: false, error: 'already-claimed' }
   const { state: rewarded } = applyAchievementRewards({
@@ -47,6 +48,11 @@ export function claimDailyReward(
     athlete: { ...state.athlete, xp: state.athlete.xp + rules.xp },
     daily: { day: adDay(now) },
   })
+  // Reward Freedom (owner request, 24 December 2026): the ad's extra too, without the ad.
+  const freedom = hasRewardFreedom(rewarded) ? claimDailyAd(rewarded, now, rules) : null
+  if (freedom) {
+    return { ok: true, state: freedom.state, reward: { xp: rules.xp, coins: rules.coins, freedom: { coins: freedom.coins, xp: freedom.xp } } }
+  }
   return { ok: true, state: rewarded, reward: { xp: rules.xp, coins: rules.coins } }
 }
 

@@ -111,6 +111,82 @@ function createPlayGamesDeps(supabase, google) {
   };
 }
 
+// src/domain/athlete/countries.ts
+var COUNTRY_CODES = "AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(" ");
+var CODES = new Set(COUNTRY_CODES);
+
+// src/domain/athlete/headFiles.ts
+var HEAD_FILES = [
+  "lvl1_men_head_tone1",
+  "lvl1_men_head_tone3",
+  "lvl1_men_head_tone4",
+  "lvl1_women_head_tone1",
+  "lvl1_women_head_tone2",
+  "lvl1_women_head_tone3",
+  "lvl1_women_head_tone4",
+  "lvl2_men_head_tone1",
+  "lvl2_men_head_tone3",
+  "lvl2_men_head_tone4",
+  "lvl2_women_head_tone2",
+  "lvl2_women_head_tone3",
+  "lvl2_women_head_tone4",
+  "lvl5_women_head_tone1"
+];
+
+// src/domain/athlete/heads.ts
+var NAME = /^lvl(\d+)_(men|women)_head(?:_(\d{2}))?_tone(\d)$/;
+function buildHeadCatalog(files) {
+  const byId = /* @__PURE__ */ new Map();
+  for (const file of files) {
+    const match = NAME.exec(file);
+    if (!match) continue;
+    const [, level, sexName, design, tone] = match;
+    const sex = sexName === "men" ? "male" : "female";
+    const id = `head-l${Number(level)}-${design ?? "01"}`;
+    const key = `${sex}/${id}`;
+    const head = byId.get(key) ?? { id, sex, level: Number(level), label: "", files: {} };
+    head.files[Number(tone)] = file;
+    byId.set(key, head);
+  }
+  const heads = [...byId.values()].sort((a, b) => a.level - b.level || a.id.localeCompare(b.id));
+  for (const sex of ["female", "male"]) {
+    heads.filter((h) => h.sex === sex).forEach((h, i) => h.label = `Hairstyle ${i + 1}`);
+  }
+  return heads;
+}
+var HEADS = buildHeadCatalog(HEAD_FILES);
+
+// src/domain/athlete/shirtFiles.ts
+var SHIRT_FILES = [
+  { file: "lvl3_men_shirt_02", label: "Green T-shirt" },
+  { file: "lvl3_men_shirt_03", label: "Steel blue T-shirt" },
+  { file: "lvl1_women_shirt_01", label: "Blue tank top" },
+  { file: "lvl2_women_shirt_01", label: "Coral tank top" },
+  { file: "lvl2_women_shirt_02", label: "Teal and grey tank top" },
+  { file: "lvl3_men_shirt", label: "New shirt" },
+  { file: "lvl5_men_shirt_02", label: "New shirt" }
+];
+
+// src/domain/athlete/shirts.ts
+var NAME2 = /^lvl(\d+)_(men|women)_shirt(?:_(\d{2}))?$/;
+function buildShirtCatalog(files) {
+  const shirts = [];
+  for (const { file, label } of files) {
+    const match = NAME2.exec(file);
+    if (!match) continue;
+    const [, level, sexName, design] = match;
+    shirts.push({
+      id: `shirt-l${Number(level)}-${design ?? "01"}`,
+      sex: sexName === "men" ? "male" : "female",
+      level: Number(level),
+      label,
+      file
+    });
+  }
+  return shirts.sort((a, b) => a.level - b.level || a.id.localeCompare(b.id));
+}
+var SHIRTS = buildShirtCatalog(SHIRT_FILES);
+
 // src/data/csv.ts
 function parseCsv(text) {
   const rows = [];
@@ -167,111 +243,6 @@ function csvNumber(value, where, fallback) {
   if (value === void 0 || value === "" || !Number.isFinite(n)) throw new Error(`${where}: "${value}" is not a number`);
   return n;
 }
-
-// raw:src/data/wear_bands.csv
-var wear_bands_default = "# Shoe durability bands (owner decision, 22 November 2026). Durability left in whole percent, from_pct to to_pct (both included); the bands cover 0 to 100 once.\n# effect_factor: share of the shoes' race bonus that is kept (0 to 1). injury_risk_pct: chance of an injury in each training session (0 to 100).\n# race_start: ok, dnf (the shoes break during the race) or blocked (the runner cannot start).\nfrom_pct,to_pct,label,effect_factor,injury_risk_pct,race_start\n40,100,Normal,1,0,ok\n20,39,Slight penalty,0.75,0,ok\n10,19,Heavy penalty,0.4,0,ok\n1,9,High risk,0,10,dnf\n0,0,Worn out,0,10,blocked\n";
-
-// raw:src/data/wear_km.csv
-var wear_km_default = "# Equipment wear (owner decision, 22 November 2026): the km each training session wears the equipped gear by.\n# Races wear it by their own distance. Starting proposal, for the owner to change. Every session type has one row.\nsession,km\neasy-run,8\nintervals,6\nhills,6\nlong-run,18\ntrail-technique,4\nstrength,0\nrest,0\n";
-
-// raw:src/data/economy.csv
-var economy_default = "# Economy (owner decision, 16 November 2026). One row per value.\n# coins_per_premium: credits (coins) a player pays for 1 Premium Coin. The exchange goes one way only, coins to Premium.\n# wear_speed: multiplies the wear of every item with a life_km (equipment.csv). 1 = as in the table, above 1 wears faster, 0 = wear off (owner decision, 22 November 2026).\n# ad_reward_coins: coins a rewarded ad gives a runner who cannot race and cannot afford the cheapest shoes. ad_rewards_per_day: most coin-granting ads per real day (UTC); more ads can be watched but give no coins (owner decision D11, 22 November 2026).\n# race_ad_bonus_pct: after an NPC race, a rewarded ad adds this percent of the race's coins and XP, once per race, within a day (owner request, 16 December 2026). 0 = off.\n# daily_xp, daily_coins: what opening the game gives, once per real day (UTC). daily_ad_coins, daily_ad_xp: the coins and XP a rewarded ad adds to it, once per day (owner request, 23 December 2026). 0 = none.\nkey,value\ncoins_per_premium,100\nwear_speed,1\nad_reward_coins,20\nad_rewards_per_day,2\nrace_ad_bonus_pct,50\ndaily_xp,10\ndaily_coins,20\ndaily_ad_coins,10\ndaily_ad_xp,10\n";
-
-// src/domain/economy/premium.ts
-function parseEconomy(text) {
-  const values = new Map(parseCsv(text).map((row) => [row.key, row.value]));
-  const coinsPerPremium = csvInt(values.get("coins_per_premium"), "economy.csv coins_per_premium");
-  if (coinsPerPremium < 1) throw new Error("economy.csv: coins_per_premium must be 1 or more");
-  const wearSpeed = csvNumber(values.get("wear_speed"), "economy.csv wear_speed", 0);
-  if (!(wearSpeed >= 0)) throw new Error("economy.csv: wear_speed must be 0 or more");
-  const adRewardCoins = values.has("ad_reward_coins") ? csvInt(values.get("ad_reward_coins"), "economy.csv ad_reward_coins") : 20;
-  const adRewardsPerDay = values.has("ad_rewards_per_day") ? csvInt(values.get("ad_rewards_per_day"), "economy.csv ad_rewards_per_day") : 2;
-  if (adRewardCoins < 0 || adRewardsPerDay < 0) throw new Error("economy.csv: ad_reward_coins and ad_rewards_per_day must be 0 or more");
-  const raceAdBonusPct = values.has("race_ad_bonus_pct") ? csvInt(values.get("race_ad_bonus_pct"), "economy.csv race_ad_bonus_pct") : 0;
-  if (raceAdBonusPct < 0) throw new Error("economy.csv: race_ad_bonus_pct must be 0 or more");
-  const daily = (key) => values.has(key) ? csvInt(values.get(key), `economy.csv ${key}`) : 0;
-  const dailyXp = daily("daily_xp");
-  const dailyCoins = daily("daily_coins");
-  const dailyAdCoins = daily("daily_ad_coins");
-  const dailyAdXp = daily("daily_ad_xp");
-  if (dailyXp < 0 || dailyCoins < 0 || dailyAdCoins < 0 || dailyAdXp < 0) {
-    throw new Error("economy.csv: daily_xp, daily_coins, daily_ad_coins and daily_ad_xp must be 0 or more");
-  }
-  return { coinsPerPremium, wearSpeed, adRewardCoins, adRewardsPerDay, raceAdBonusPct, dailyXp, dailyCoins, dailyAdCoins, dailyAdXp };
-}
-var ECONOMY = parseEconomy(economy_default);
-var COINS_PER_PREMIUM = ECONOMY.coinsPerPremium;
-var WEAR_SPEED = ECONOMY.wearSpeed;
-var AD_REWARD_COINS = ECONOMY.adRewardCoins;
-var AD_REWARDS_PER_DAY = ECONOMY.adRewardsPerDay;
-var RACE_AD_BONUS_PCT = ECONOMY.raceAdBonusPct;
-var DAILY_REWARD = { xp: ECONOMY.dailyXp, coins: ECONOMY.dailyCoins, adCoins: ECONOMY.dailyAdCoins, adXp: ECONOMY.dailyAdXp };
-
-// src/domain/training/sessions.ts
-var TRAINING_SESSIONS = {
-  "easy-run": {
-    id: "easy-run",
-    label: "Easy run",
-    description: "Relaxed aerobic running.",
-    xp: 9,
-    fitnessDelta: 0.5,
-    fatigueDelta: 5,
-    attribute: "endurance"
-  },
-  intervals: {
-    id: "intervals",
-    label: "Intervals",
-    description: "Hard repeats with short recoveries.",
-    xp: 16,
-    fitnessDelta: 0.75,
-    fatigueDelta: 14,
-    attribute: "speed"
-  },
-  hills: {
-    id: "hills",
-    label: "Hills",
-    description: "Repeated climbs and descents.",
-    xp: 14,
-    fitnessDelta: 0.5,
-    fatigueDelta: 12,
-    attribute: "climbing"
-  },
-  "long-run": {
-    id: "long-run",
-    label: "Long run",
-    description: "Extended time on feet.",
-    xp: 18,
-    fitnessDelta: 1,
-    fatigueDelta: 16,
-    attribute: "endurance"
-  },
-  strength: {
-    id: "strength",
-    label: "Strength",
-    description: "Gym and conditioning work.",
-    xp: 11,
-    fitnessDelta: 0.5,
-    fatigueDelta: 4,
-    attribute: "recovery"
-  },
-  "trail-technique": {
-    id: "trail-technique",
-    label: "Trail technique",
-    description: "Footwork on rough and technical ground.",
-    xp: 11,
-    fitnessDelta: 0.25,
-    fatigueDelta: 3,
-    attribute: "technical"
-  },
-  rest: {
-    id: "rest",
-    label: "Rest",
-    description: "Recover and reduce fatigue.",
-    xp: 0,
-    fitnessDelta: -2,
-    fatigueDelta: -8
-  }
-};
 
 // raw:src/data/equipment.csv
 var equipment_default = `# Equipment (owner table, 3 November 2026). One row per item. Keep each id once and never rename it (saves use it).
@@ -412,6 +383,111 @@ function parseEquipment(text) {
   return items;
 }
 var EQUIPMENT_ITEMS = parseEquipment(equipment_default);
+
+// raw:src/data/wear_bands.csv
+var wear_bands_default = "# Shoe durability bands (owner decision, 22 November 2026). Durability left in whole percent, from_pct to to_pct (both included); the bands cover 0 to 100 once.\n# effect_factor: share of the shoes' race bonus that is kept (0 to 1). injury_risk_pct: chance of an injury in each training session (0 to 100).\n# race_start: ok, dnf (the shoes break during the race) or blocked (the runner cannot start).\nfrom_pct,to_pct,label,effect_factor,injury_risk_pct,race_start\n40,100,Normal,1,0,ok\n20,39,Slight penalty,0.75,0,ok\n10,19,Heavy penalty,0.4,0,ok\n1,9,High risk,0,10,dnf\n0,0,Worn out,0,10,blocked\n";
+
+// raw:src/data/wear_km.csv
+var wear_km_default = "# Equipment wear (owner decision, 22 November 2026): the km each training session wears the equipped gear by.\n# Races wear it by their own distance. Starting proposal, for the owner to change. Every session type has one row.\nsession,km\neasy-run,8\nintervals,6\nhills,6\nlong-run,18\ntrail-technique,4\nstrength,0\nrest,0\n";
+
+// raw:src/data/economy.csv
+var economy_default = "# Economy (owner decision, 16 November 2026). One row per value.\n# coins_per_premium: credits (coins) a player pays for 1 Premium Coin. The exchange goes one way only, coins to Premium.\n# wear_speed: multiplies the wear of every item with a life_km (equipment.csv). 1 = as in the table, above 1 wears faster, 0 = wear off (owner decision, 22 November 2026).\n# ad_reward_coins: coins a rewarded ad gives a runner who cannot race and cannot afford the cheapest shoes. ad_rewards_per_day: most coin-granting ads per real day (UTC); more ads can be watched but give no coins (owner decision D11, 22 November 2026).\n# race_ad_bonus_pct: after an NPC race, a rewarded ad adds this percent of the race's coins and XP, once per race, within a day (owner request, 16 December 2026). 0 = off.\n# daily_xp, daily_coins: what opening the game gives, once per real day (UTC). daily_ad_coins, daily_ad_xp: the coins and XP a rewarded ad adds to it, once per day (owner request, 23 December 2026). 0 = none.\nkey,value\ncoins_per_premium,100\nwear_speed,1\nad_reward_coins,20\nad_rewards_per_day,2\nrace_ad_bonus_pct,50\ndaily_xp,10\ndaily_coins,20\ndaily_ad_coins,10\ndaily_ad_xp,10\n";
+
+// src/domain/economy/premium.ts
+function parseEconomy(text) {
+  const values = new Map(parseCsv(text).map((row) => [row.key, row.value]));
+  const coinsPerPremium = csvInt(values.get("coins_per_premium"), "economy.csv coins_per_premium");
+  if (coinsPerPremium < 1) throw new Error("economy.csv: coins_per_premium must be 1 or more");
+  const wearSpeed = csvNumber(values.get("wear_speed"), "economy.csv wear_speed", 0);
+  if (!(wearSpeed >= 0)) throw new Error("economy.csv: wear_speed must be 0 or more");
+  const adRewardCoins = values.has("ad_reward_coins") ? csvInt(values.get("ad_reward_coins"), "economy.csv ad_reward_coins") : 20;
+  const adRewardsPerDay = values.has("ad_rewards_per_day") ? csvInt(values.get("ad_rewards_per_day"), "economy.csv ad_rewards_per_day") : 2;
+  if (adRewardCoins < 0 || adRewardsPerDay < 0) throw new Error("economy.csv: ad_reward_coins and ad_rewards_per_day must be 0 or more");
+  const raceAdBonusPct = values.has("race_ad_bonus_pct") ? csvInt(values.get("race_ad_bonus_pct"), "economy.csv race_ad_bonus_pct") : 0;
+  if (raceAdBonusPct < 0) throw new Error("economy.csv: race_ad_bonus_pct must be 0 or more");
+  const daily = (key) => values.has(key) ? csvInt(values.get(key), `economy.csv ${key}`) : 0;
+  const dailyXp = daily("daily_xp");
+  const dailyCoins = daily("daily_coins");
+  const dailyAdCoins = daily("daily_ad_coins");
+  const dailyAdXp = daily("daily_ad_xp");
+  if (dailyXp < 0 || dailyCoins < 0 || dailyAdCoins < 0 || dailyAdXp < 0) {
+    throw new Error("economy.csv: daily_xp, daily_coins, daily_ad_coins and daily_ad_xp must be 0 or more");
+  }
+  return { coinsPerPremium, wearSpeed, adRewardCoins, adRewardsPerDay, raceAdBonusPct, dailyXp, dailyCoins, dailyAdCoins, dailyAdXp };
+}
+var ECONOMY = parseEconomy(economy_default);
+var COINS_PER_PREMIUM = ECONOMY.coinsPerPremium;
+var WEAR_SPEED = ECONOMY.wearSpeed;
+var AD_REWARD_COINS = ECONOMY.adRewardCoins;
+var AD_REWARDS_PER_DAY = ECONOMY.adRewardsPerDay;
+var RACE_AD_BONUS_PCT = ECONOMY.raceAdBonusPct;
+var DAILY_REWARD = { xp: ECONOMY.dailyXp, coins: ECONOMY.dailyCoins, adCoins: ECONOMY.dailyAdCoins, adXp: ECONOMY.dailyAdXp };
+
+// src/domain/training/sessions.ts
+var TRAINING_SESSIONS = {
+  "easy-run": {
+    id: "easy-run",
+    label: "Easy run",
+    description: "Relaxed aerobic running.",
+    xp: 9,
+    fitnessDelta: 0.5,
+    fatigueDelta: 5,
+    attribute: "endurance"
+  },
+  intervals: {
+    id: "intervals",
+    label: "Intervals",
+    description: "Hard repeats with short recoveries.",
+    xp: 16,
+    fitnessDelta: 0.75,
+    fatigueDelta: 14,
+    attribute: "speed"
+  },
+  hills: {
+    id: "hills",
+    label: "Hills",
+    description: "Repeated climbs and descents.",
+    xp: 14,
+    fitnessDelta: 0.5,
+    fatigueDelta: 12,
+    attribute: "climbing"
+  },
+  "long-run": {
+    id: "long-run",
+    label: "Long run",
+    description: "Extended time on feet.",
+    xp: 18,
+    fitnessDelta: 1,
+    fatigueDelta: 16,
+    attribute: "endurance"
+  },
+  strength: {
+    id: "strength",
+    label: "Strength",
+    description: "Gym and conditioning work.",
+    xp: 11,
+    fitnessDelta: 0.5,
+    fatigueDelta: 4,
+    attribute: "recovery"
+  },
+  "trail-technique": {
+    id: "trail-technique",
+    label: "Trail technique",
+    description: "Footwork on rough and technical ground.",
+    xp: 11,
+    fitnessDelta: 0.25,
+    fatigueDelta: 3,
+    attribute: "technical"
+  },
+  rest: {
+    id: "rest",
+    label: "Rest",
+    description: "Recover and reduce fatigue.",
+    xp: 0,
+    fitnessDelta: -2,
+    fatigueDelta: -8
+  }
+};
 
 // src/domain/equipment/wear.ts
 var RACE_STARTS = ["ok", "dnf", "blocked"];
@@ -964,82 +1040,6 @@ function joinCatalogs(main, exclusive) {
 var CAMP_ITEMS = joinCatalogs(parseCampCatalog(basecamp_default), parseCampCatalog(basecamp_exclusive_default, { exclusive: true }));
 var EXCLUSIVE_IDS = CAMP_ITEMS.filter((item) => item.exclusive).map((item) => item.id);
 var BY_ID2 = new Map(CAMP_ITEMS.map((item) => [item.id, item]));
-
-// src/domain/athlete/headFiles.ts
-var HEAD_FILES = [
-  "lvl1_men_head_tone1",
-  "lvl1_men_head_tone3",
-  "lvl1_men_head_tone4",
-  "lvl1_women_head_tone1",
-  "lvl1_women_head_tone2",
-  "lvl1_women_head_tone3",
-  "lvl1_women_head_tone4",
-  "lvl2_men_head_tone1",
-  "lvl2_men_head_tone3",
-  "lvl2_men_head_tone4",
-  "lvl2_women_head_tone2",
-  "lvl2_women_head_tone3",
-  "lvl2_women_head_tone4",
-  "lvl5_women_head_tone1"
-];
-
-// src/domain/athlete/heads.ts
-var NAME = /^lvl(\d+)_(men|women)_head(?:_(\d{2}))?_tone(\d)$/;
-function buildHeadCatalog(files) {
-  const byId = /* @__PURE__ */ new Map();
-  for (const file of files) {
-    const match = NAME.exec(file);
-    if (!match) continue;
-    const [, level, sexName, design, tone] = match;
-    const sex = sexName === "men" ? "male" : "female";
-    const id = `head-l${Number(level)}-${design ?? "01"}`;
-    const key = `${sex}/${id}`;
-    const head = byId.get(key) ?? { id, sex, level: Number(level), label: "", files: {} };
-    head.files[Number(tone)] = file;
-    byId.set(key, head);
-  }
-  const heads = [...byId.values()].sort((a, b) => a.level - b.level || a.id.localeCompare(b.id));
-  for (const sex of ["female", "male"]) {
-    heads.filter((h) => h.sex === sex).forEach((h, i) => h.label = `Hairstyle ${i + 1}`);
-  }
-  return heads;
-}
-var HEADS = buildHeadCatalog(HEAD_FILES);
-
-// src/domain/athlete/shirtFiles.ts
-var SHIRT_FILES = [
-  { file: "lvl3_men_shirt_02", label: "Green T-shirt" },
-  { file: "lvl3_men_shirt_03", label: "Steel blue T-shirt" },
-  { file: "lvl1_women_shirt_01", label: "Blue tank top" },
-  { file: "lvl2_women_shirt_01", label: "Coral tank top" },
-  { file: "lvl2_women_shirt_02", label: "Teal and grey tank top" },
-  { file: "lvl3_men_shirt", label: "New shirt" },
-  { file: "lvl5_men_shirt_02", label: "New shirt" }
-];
-
-// src/domain/athlete/shirts.ts
-var NAME2 = /^lvl(\d+)_(men|women)_shirt(?:_(\d{2}))?$/;
-function buildShirtCatalog(files) {
-  const shirts = [];
-  for (const { file, label } of files) {
-    const match = NAME2.exec(file);
-    if (!match) continue;
-    const [, level, sexName, design] = match;
-    shirts.push({
-      id: `shirt-l${Number(level)}-${design ?? "01"}`,
-      sex: sexName === "men" ? "male" : "female",
-      level: Number(level),
-      label,
-      file
-    });
-  }
-  return shirts.sort((a, b) => a.level - b.level || a.id.localeCompare(b.id));
-}
-var SHIRTS = buildShirtCatalog(SHIRT_FILES);
-
-// src/domain/athlete/countries.ts
-var COUNTRY_CODES = "AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(" ");
-var CODES = new Set(COUNTRY_CODES);
 
 // src/domain/races/strategyConfig.ts
 var INTENSITIES = ["recovery", "easy", "target", "hard"];

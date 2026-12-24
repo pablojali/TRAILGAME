@@ -384,6 +384,11 @@ the banned runners (lift a ban), and edits the word filter. Its changes go strai
 The Analysis tab (through the Studio's API, with the secret key) shows how the public game is
 played. It refreshes every 30 seconds.
 
+**Account statuses** (24 December 2026) sit at the top of the tab:
+- How many accounts are Trail Founders and Trail Supporters.
+- The founder window. While it is open, every new account is a Trail Founder.
+- Close it when the game launches. Existing founders stay founders.
+
 - **What it shows:**
   - Totals: players with and without an account, new players, visits, active players, playing now.
   - Retention: came back, day 1, day 7 and day 30, in UTC days.

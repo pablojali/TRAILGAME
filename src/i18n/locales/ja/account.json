@@ -70,5 +70,14 @@
   "account.deleteWarning": "アカウントを完全に削除します。ランナーとキャリア、コイン、装備、フレンド、チャットメッセージ、メジャー大会の結果が、この端末とサーバーから消えます。元に戻せません。",
   "account.deleteConfirm": "すべて削除",
   "account.deleting": "削除中…",
-  "account.deleteFailed": "アカウントを削除できませんでした。何も削除されていません。接続を確認してもう一度お試しください。"
+  "account.deleteFailed": "アカウントを削除できませんでした。何も削除されていません。接続を確認してもう一度お試しください。",
+  "status.title": "アカウントステータス",
+  "status.regular": "Regular player",
+  "status.founder": "Trail Founder",
+  "status.supporter": "Trail Supporter",
+  "status.rewardFreedom": "Reward Freedom",
+  "status.regularHint": "無料でプレイ。任意の動画で追加報酬がもらえます。",
+  "status.founderHint": "ベータ版をプレイしてくれました。無料・永久です。ありがとう！",
+  "status.supporterHint": "ゲームを応援してくれてありがとう！",
+  "status.freedomHint": "レースの+{pct}%ボーナスと毎日の追加報酬を動画なしで。"
 }

@@ -70,5 +70,14 @@
   "account.deleteWarning": "這會永久刪除你的帳號：你的跑者與生涯、金幣、裝備、好友、聊天訊息和大賽成績，包括此裝置和我們伺服器上的資料。此操作無法復原。",
   "account.deleteConfirm": "全部刪除",
   "account.deleting": "正在刪除…",
-  "account.deleteFailed": "無法刪除你的帳號。沒有任何資料被移除，請檢查連線後再試一次。"
+  "account.deleteFailed": "無法刪除你的帳號。沒有任何資料被移除，請檢查連線後再試一次。",
+  "status.title": "帳號狀態",
+  "status.regular": "Regular player",
+  "status.founder": "Trail Founder",
+  "status.supporter": "Trail Supporter",
+  "status.rewardFreedom": "Reward Freedom",
+  "status.regularHint": "免費遊玩。選擇觀看影片可獲得額外獎勵。",
+  "status.founderHint": "你參與了測試版。免費且永久：謝謝你！",
+  "status.supporterHint": "你支持這款遊戲：謝謝你！",
+  "status.freedomHint": "比賽 +{pct}% 獎勵與每日額外獎勵，無需觀看影片。"
 }

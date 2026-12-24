@@ -23,6 +23,17 @@ describe('daily reward', () => {
     expect(() => parseEconomy('key,value\ncoins_per_premium,100\ndaily_coins,-1\n')).toThrow()
   })
 
+  it('Reward Freedom (owner request, 24 December 2026): the video extra too, without the video', () => {
+    const start = { ...newGame(), account: { packs: ['reward-freedom' as const] } }
+    const claimed = claimDailyReward(start, T0, R)
+    if (!claimed.ok) throw new Error(claimed.error)
+    expect(claimed.reward).toEqual({ xp: 10, coins: 20, freedom: { coins: 10, xp: 10 } })
+    expect(claimed.state.coins).toBe(start.coins + 30)
+    expect(claimed.state.athlete.xp).toBe(start.athlete.xp + 20)
+    expect(claimed.state.daily).toEqual({ day: '2026-01-01', ad: true })
+    expect(dailyAdDue(claimed.state, T0, R)).toBe(false)
+  })
+
   it('gives XP and coins once per real (UTC) day', () => {
     const start = newGame()
     expect(dailyRewardDue(start, T0, R)).toBe(true)

@@ -70,5 +70,14 @@
   "account.deleteWarning": "Questo elimina il tuo account per sempre: il tuo corridore e la sua carriera, monete, attrezzatura, amici, messaggi della chat e risultati dei Major, su questo dispositivo e sui nostri server. Non si può annullare.",
   "account.deleteConfirm": "Elimina tutto",
   "account.deleting": "Eliminazione…",
-  "account.deleteFailed": "Non è stato possibile eliminare l’account. Non è stato cancellato nulla; controlla la connessione e riprova."
+  "account.deleteFailed": "Non è stato possibile eliminare l’account. Non è stato cancellato nulla; controlla la connessione e riprova.",
+  "status.title": "Stato dell'account",
+  "status.regular": "Regular player",
+  "status.founder": "Trail Founder",
+  "status.supporter": "Trail Supporter",
+  "status.rewardFreedom": "Reward Freedom",
+  "status.regularHint": "Gratis. I video facoltativi danno ricompense extra.",
+  "status.founderHint": "Hai giocato la beta. Gratis e per sempre: grazie!",
+  "status.supporterHint": "Sostieni il gioco: grazie!",
+  "status.freedomHint": "Il bonus del +{pct}% nelle gare e l'extra giornaliero, senza video."
 }

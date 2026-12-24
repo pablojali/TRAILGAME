@@ -8,6 +8,8 @@ import { getLevel } from '../../domain/athlete/levels'
 import { useI18n } from '../../i18n/i18n'
 import { getChatService, type ChatService, type RunnerCard } from '../../repositories/supabase/chatClient'
 import { visitPath } from '../basecamp/visits'
+import { accountStatuses } from '../account/accountStatus'
+import { StatusBadges } from '../account/StatusBadges'
 import styles from './Chat.module.css'
 
 /**
@@ -66,6 +68,7 @@ export function RunnerCardPopup({
             <p className={styles.cardStats}>
               {t('chat.card.level', { level: getLevel(card.xp) })} · {t('chat.card.xp', { xp: card.xp.toLocaleString(locale) })}
             </p>
+            <StatusBadges statuses={accountStatuses(card)} hideRegular />
             <Link
               className={styles.send}
               to={visitPath(card.name)}

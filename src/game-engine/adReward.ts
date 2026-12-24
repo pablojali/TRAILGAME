@@ -161,6 +161,34 @@ export function claimAd(
   }
 }
 
+/**
+ * Reward Freedom (owner request, 24 December 2026): a player with the pack (or Trail Supporter, which
+ * includes it) gets the ad bonuses without watching the ads.
+ */
+export function hasRewardFreedom(state: GameState): boolean {
+  const packs = state.account?.packs ?? []
+  return packs.includes('reward-freedom') || packs.includes('trail-supporter')
+}
+
+/**
+ * A finished NPC race's bonus given at once, without an ad, to a player with Reward Freedom; the
+ * career unchanged otherwise (no pack, a Major, already given, or nothing to add).
+ */
+export function withFreedomRaceBonus(state: GameState, entryId: string, now: number, rules: AdRules = AD_RULES): GameState {
+  if (!hasRewardFreedom(state)) return state
+  const bonus = raceAdBonus(state, entryId, now, rules)
+  return bonus ? addRaceBonus(state, entryId, { ...bonus, freedom: true }) : state
+}
+
+function addRaceBonus(state: GameState, entryId: string, bonus: { coins: number; xp: number; freedom?: true }): GameState {
+  return applyAchievementRewards({
+    ...state,
+    coins: state.coins + bonus.coins,
+    athlete: { ...state.athlete, xp: state.athlete.xp + bonus.xp },
+    raceEntries: state.raceEntries.map((e) => (e.id === entryId && e.status === 'finished' ? { ...e, result: { ...e.result, adBonus: bonus } } : e)),
+  }).state
+}
+
 /** Adds a race's ad bonus: its coins and XP, kept on the result so it is given once. */
 function claimRaceBonus(
   state: GameState,
@@ -176,11 +204,5 @@ function claimRaceBonus(
   // Measured when the ad started, so a race finished just under a day ago is not lost while it plays.
   const bonus = raceAdBonus(state, entryId, pending.startedAt, rules)
   if (!bonus) return { ok: true, state: used, outcome: { granted: false, reason: 'not-eligible' } }
-  const { state: rewarded } = applyAchievementRewards({
-    ...used,
-    coins: used.coins + bonus.coins,
-    athlete: { ...used.athlete, xp: used.athlete.xp + bonus.xp },
-    raceEntries: used.raceEntries.map((e) => (e.id === entryId && e.status === 'finished' ? { ...e, result: { ...e.result, adBonus: bonus } } : e)),
-  })
-  return { ok: true, state: rewarded, outcome: { granted: true, coins: bonus.coins, xp: bonus.xp } }
+  return { ok: true, state: addRaceBonus(used, entryId, bonus), outcome: { granted: true, coins: bonus.coins, xp: bonus.xp } }
 }

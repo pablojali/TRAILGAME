@@ -70,5 +70,14 @@
   "account.deleteWarning": "Damit wird dein Konto endgültig gelöscht: dein Läufer und seine Karriere, Münzen, Ausrüstung, Freunde, Chatnachrichten und Major-Ergebnisse, auf diesem Gerät und auf unseren Servern. Das lässt sich nicht rückgängig machen.",
   "account.deleteConfirm": "Alles löschen",
   "account.deleting": "Wird gelöscht…",
-  "account.deleteFailed": "Dein Konto konnte nicht gelöscht werden. Es wurde nichts entfernt; prüfe deine Verbindung und versuche es erneut."
+  "account.deleteFailed": "Dein Konto konnte nicht gelöscht werden. Es wurde nichts entfernt; prüfe deine Verbindung und versuche es erneut.",
+  "status.title": "Kontostatus",
+  "status.regular": "Regular player",
+  "status.founder": "Trail Founder",
+  "status.supporter": "Trail Supporter",
+  "status.rewardFreedom": "Reward Freedom",
+  "status.regularHint": "Kostenlos. Optionale Videos geben Extra-Belohnungen.",
+  "status.founderHint": "Du hast die Beta gespielt. Kostenlos und dauerhaft: danke!",
+  "status.supporterHint": "Du unterstützt das Spiel: danke!",
+  "status.freedomHint": "Der +{pct}%-Rennbonus und das tägliche Extra, ohne Videos."
 }

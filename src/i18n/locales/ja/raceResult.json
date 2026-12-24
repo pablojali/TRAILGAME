@@ -62,5 +62,6 @@
   "result.adBonus.offline": "接続がありません。動画を再生できませんでした。もう一度お試しください。",
   "result.adBonus.noVideo": "ボーナスなし：動画が最後まで再生されませんでした。少ししてからもう一度お試しください。",
   "result.adBonus.coins": "コイン",
-  "result.adBonus.xp": "XP"
+  "result.adBonus.xp": "XP",
+  "result.adBonus.freedom": "Reward Freedom：+{coins}コイン・+{xp} XP 追加"
 }

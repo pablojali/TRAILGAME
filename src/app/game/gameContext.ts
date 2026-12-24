@@ -41,7 +41,10 @@ export type GamePhase =
 /** A career came from the cloud: restored on this device, or newer from another device. */
 /** What watching a rewarded ad gave (B-6d). */
 /** Daily reward (owner request, 23 December 2026): what today's claim gave, or why nothing. */
-export type DailyResult = { ok: true; reward: { xp: number; coins: number } } | { ok: false; error: DailyError | ServerError }
+/** `freedom`: what Reward Freedom added without the video (owner request, 24 December 2026). */
+export type DailyResult =
+  | { ok: true; reward: { xp: number; coins: number; freedom?: { coins: number; xp: number } } }
+  | { ok: false; error: DailyError | ServerError }
 
 export type WatchAdResult =
   | { ok: true; outcome: AdOutcome }

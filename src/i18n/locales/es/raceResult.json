@@ -62,5 +62,6 @@
   "result.adBonus.offline": "Sin conexión: el video no se pudo reproducir. Vuelve a intentarlo.",
   "result.adBonus.noVideo": "Sin bonus: el video no se vio hasta el final. Vuelve a intentarlo en un momento.",
   "result.adBonus.coins": "Monedas",
-  "result.adBonus.xp": "XP"
+  "result.adBonus.xp": "XP",
+  "result.adBonus.freedom": "Reward Freedom: +{coins} monedas · +{xp} XP sumados"
 }

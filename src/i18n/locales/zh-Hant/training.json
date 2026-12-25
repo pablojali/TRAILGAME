@@ -72,5 +72,8 @@
   "coachPlan.reason.sunday-fatigue": "週日疲勞：{fatigue}",
   "coachPlan.end": "週末：體能 {fitness}・疲勞 {fatigue}",
   "coachPlan.endRace": "賽前：體能 {fitness}・疲勞 {fatigue}",
-  "coachPlan.run": "採用並執行"
+  "coachPlan.run": "採用並執行",
+  "coachPlan.racePlan": "比賽計畫",
+  "coachPlan.ignore": "忽略",
+  "coachPlan.reason.fatigue": "疲勞 {fatigue}"
 }

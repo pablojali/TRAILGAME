@@ -190,12 +190,10 @@ describe('TrainingScreen — completing sessions', () => {
     const user = userEvent.setup()
     await renderApp('/training')
     await completeToday(user)
-    expect(feedback()).toHaveTextContent('Level up! Now Level 2. +2 attribute points.')
-    // Women tone 2 (the default runner): the Level 2 hairstyle and tank top.
-    expect(feedback()).toHaveTextContent('New look unlocked: Hairstyle 2, Coral tank top.')
-    expect(screen.getByRole('link', { name: 'Change look' })).toHaveAttribute('href', '/appearance')
-    await user.click(within(feedback()!).getByRole('link', { name: 'Allocate points' }))
-    expect(screen.getByRole('heading', { level: 1, name: 'Attributes' })).toBeInTheDocument()
+    // The level-up dialog says it (the day's box is gone, owner request 25 December 2026).
+    const dialog = await screen.findByRole('dialog', { name: 'Level up!' })
+    expect(dialog).toHaveTextContent('Hairstyle 2')
+    expect(feedback()).not.toHaveTextContent('Level up')
   })
 
   it('celebrates a level up in a dialog with its rewards, closed with Continue', async () => {
@@ -420,4 +418,20 @@ describe('TrainingScreen — accept and run the week', () => {
     expect(end).toContain(`Fatigue ${Math.round(athlete.fatigue)}`)
     await screen.findByRole('region', { name: "Coach's plan" }, { timeout: 4000 })
   }, 20000)
+})
+
+describe('TrainingScreen — the coach in the plan', () => {
+  beforeEach(() => {
+    seedCareer()
+  })
+
+  it('shows the coach next to the plan; tapping it opens the coaches, and the arrow comes back', async () => {
+    const user = userEvent.setup()
+    await renderApp('/training')
+    const card = screen.getByRole('region', { name: "Coach's plan" })
+    await user.click(within(card).getByRole('link', { name: /Chloé/ }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Coaches' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Back' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Training' })).toBeInTheDocument()
+  })
 })

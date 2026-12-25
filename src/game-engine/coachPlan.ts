@@ -29,6 +29,8 @@ export const WEEK_STRATEGIES: readonly WeekStrategy[] = ['load', 'pre-race', 're
 export type CoachReason =
   | { id: 'fatigue-high'; fatigue: number }
   | { id: 'fatigue-low'; fatigue: number }
+  /** Between fresh and high: only the value. */
+  | { id: 'fatigue'; fatigue: number }
   | { id: 'hard-race'; race: string }
   | { id: 'race-entered'; race: string }
   | { id: 'no-race' }
@@ -76,6 +78,11 @@ const SPECIALTY_SESSION: Partial<Record<AttributeId, SessionType>> = {
 }
 
 const HARD: ReadonlySet<SessionType> = new Set(['intervals', 'hills', 'long-run', 'trail-technique'])
+
+function fatigueReason(fatigue: number): CoachReason {
+  if (fatigue >= COACH_FATIGUE_HIGH) return { id: 'fatigue-high', fatigue }
+  return fatigue < COACH_FATIGUE_LOW ? { id: 'fatigue-low', fatigue } : { id: 'fatigue', fatigue }
+}
 
 /** The race on this week's Sunday, if the player entered one. */
 function sundayRace(state: GameState): Race | undefined {
@@ -183,7 +190,7 @@ export function coachWeekOptions(state: GameState): WeekOption[] {
     const reasons: CoachReason[] = []
     if (strategy === 'recovery') {
       if (hardRace) reasons.push({ id: 'hard-race', race: last!.name })
-      reasons.push(fatigue >= COACH_FATIGUE_HIGH ? { id: 'fatigue-high', fatigue } : { id: 'fatigue-low', fatigue })
+      reasons.push(fatigueReason(fatigue))
     } else if (strategy === 'pre-race') {
       reasons.push(race ? { id: 'race-entered', race: race.name } : { id: 'no-race' })
       if (race && state.week.currentDayIndex >= 3) reasons.push({ id: 'late-entry' })
@@ -191,7 +198,7 @@ export function coachWeekOptions(state: GameState): WeekOption[] {
       if (level >= 2 && profile) reasons.push({ id: 'race-profile', profile })
       if (level >= 2 && sundayFatigue !== null) reasons.push({ id: 'sunday-fatigue', fatigue: sundayFatigue })
     } else {
-      reasons.push(fatigue >= COACH_FATIGUE_HIGH ? { id: 'fatigue-high', fatigue } : { id: 'fatigue-low', fatigue })
+      reasons.push(fatigueReason(fatigue))
       if (raceEntered) reasons.push({ id: 'race-entered', race: race?.name ?? '' })
     }
     if (level >= 1 && coach.attribute && SPECIALTY_SESSION[coach.attribute] && strategy !== 'recovery') {

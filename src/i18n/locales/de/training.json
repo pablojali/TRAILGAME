@@ -73,5 +73,8 @@
   "coachPlan.reason.sunday-fatigue": "Ermüdung am Sonntag: {fatigue}",
   "coachPlan.end": "Wochenende: Fitness {fitness} · Ermüdung {fatigue}",
   "coachPlan.endRace": "Vor dem Rennen: Fitness {fitness} · Ermüdung {fatigue}",
-  "coachPlan.run": "Annehmen und ausführen"
+  "coachPlan.run": "Annehmen und ausführen",
+  "coachPlan.racePlan": "Plan fürs Rennen",
+  "coachPlan.ignore": "Ignorieren",
+  "coachPlan.reason.fatigue": "Ermüdung {fatigue}"
 }

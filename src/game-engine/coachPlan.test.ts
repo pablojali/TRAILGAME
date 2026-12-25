@@ -148,6 +148,11 @@ describe('the coach weekly plan', () => {
     expect(keiko.reasons.length).toBeLessThanOrEqual(3)
   })
 
+  it('calls the runner fresh only under 30 Fatigue', () => {
+    expect(coachOption(withAthlete(newGame(), { fatigue: 49 }), 'load').reasons[0]).toEqual({ id: 'fatigue', fatigue: 49 })
+    expect(coachOption(withAthlete(newGame(), { fatigue: 29 }), 'load').reasons[0]).toEqual({ id: 'fatigue-low', fatigue: 29 })
+  })
+
   it('a planning coach keeps Fatigue under its cap where a free coach does not', () => {
     const tired = withAthlete(newGame(), { fatigue: 55 })
     const free = coachOption(tired, 'load').sessions

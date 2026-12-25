@@ -6,6 +6,7 @@ import { AD_RULES } from '../../game-engine/adReward'
 import type { AccountPack } from '../../game-engine/gameState'
 import { COIN_PACKS, type CoinPack, type ShopItem } from '../../game-engine/packs'
 import { backgroundImage } from '../../components/backdrop/backdrops'
+import { Premium, PremiumIcon } from '../../components/Coins'
 import { useI18n, type MessageKey } from '../../i18n/i18n'
 import styles from './PackShop.module.css'
 
@@ -82,7 +83,8 @@ export function PackShop() {
                 <span className={styles.tag}>{t(tag)}</span>
                 <ul className={styles.lines}>
                   {lines.map((line) => (
-                    <li key={line}>{t(line, vars)}</li>
+                    // The Premium Coins as the gem and the number (owner request, 25 December 2026).
+                    <li key={line}>{line === 'packs.supporter.premium' ? <Premium amount={SUPPORTER_PREMIUM_COINS} className={styles.gem} /> : t(line, vars)}</li>
                   ))}
                 </ul>
                 {!registered && !has ? null : has || included ? (
@@ -103,6 +105,7 @@ export function PackShop() {
                 <strong className={styles.name}>{t('packs.coins.title')}</strong>
                 <span className={styles.tag}>{t('packs.coins.again')}</span>
                 <span className={styles.amount} aria-hidden="true">
+                  <PremiumIcon className={styles.amountIcon} />
                   {COIN_PACKS[item].premiumCoins}
                 </span>
                 {registered && buyButton(item, price)}

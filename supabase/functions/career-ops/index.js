@@ -3291,7 +3291,8 @@ function parseGameState(value, now) {
         day: day.day,
         session: day.session,
         outcome: day.outcome && { ...day.outcome }
-      }))
+      })),
+      ...week.coachPlan === "load" || week.coachPlan === "pre-race" || week.coachPlan === "recovery" ? { coachPlan: week.coachPlan } : {}
     },
     fitnessDecayReference: typeof reference === "number" && Number.isFinite(reference) ? reference : now,
     previousDayActive,
@@ -3674,6 +3675,7 @@ function mergeClientFields(server, client, now) {
       const plan = planSession(merged, { week: server.week.number, dayIndex: index }, planned);
       if (plan.ok) merged = plan.value;
     }
+    if (client.week.coachPlan) merged = { ...merged, week: { ...merged.week, coachPlan: client.week.coachPlan } };
   }
   return parseGameState(JSON.parse(JSON.stringify(merged)), now) ?? server;
 }

@@ -46,6 +46,8 @@ export interface TrainingWeek {
   /** Index (0–6) of the only day that can be edited or executed. */
   currentDayIndex: number
   days: TrainingDay[]
+  /** The coach's plan the player accepted this week (coachPlan.ts). Missing: none. */
+  coachPlan?: 'load' | 'pre-race' | 'recovery'
 }
 
 export interface GameState {

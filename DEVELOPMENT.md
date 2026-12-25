@@ -331,6 +331,26 @@ Each session has:
 
 Fitness and fatigue are separate values. A hard session may increase fatigue immediately while its fitness benefit accumulates through recovery. Rest must have a meaningful role.
 
+**The coach's weekly plan** (owner brief, 25 December 2026; `src/game-engine/coachPlan.ts`):
+- At the start of a week the coach offers three plans for the days left:
+  - **Training load**: for a week without a race.
+  - **Recovery and pre-race activation**: lighter, with Friday's activation and Saturday's Rest.
+  - **Strong recovery**: mostly Rest.
+- The advised plan comes from deterministic rules:
+  - Strong recovery with Fatigue 60 or more, or after a hard race (30 Fatigue or more) with Fatigue 30 or more.
+  - Otherwise pre-race when Sunday's race is entered, otherwise training load.
+- Entering Sunday's race plans the days left again; nothing is caught up late in the week.
+- A plan is the existing sessions put on the existing days (`planSession`).
+  - Days done, forced Rest days and the race Sunday are never touched.
+  - The player accepts, changes any day, or ignores it.
+  - The accepted strategy is kept as `week.coachPlan`.
+- A better coach advises better, never more progress:
+  - Level 0: base plans, and Rest first when Fatigue is high.
+  - Level 1: adds its specialty on the quality day.
+  - Level 2: adds the race's profile (steep or technical) and plans Fatigue day by day (under a cap, about 30 on race morning).
+  - It explains more (1 + level reasons).
+  - Sessions keep their own XP, Fitness, Fatigue and attribute gains.
+
 ### Race simulation
 
 A race is represented as ordered segments. Each segment includes:

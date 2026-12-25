@@ -528,6 +528,7 @@ export function parseGameState(value: unknown, now: number): GameState | null {
         session: day.session,
         outcome: day.outcome && { ...day.outcome },
       })),
+      ...(week.coachPlan === 'load' || week.coachPlan === 'pre-race' || week.coachPlan === 'recovery' ? { coachPlan: week.coachPlan } : {}),
     },
     fitnessDecayReference: typeof reference === 'number' && Number.isFinite(reference) ? reference : now,
     previousDayActive,

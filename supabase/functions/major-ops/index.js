@@ -3045,7 +3045,8 @@ function parseGameState(value, now) {
         day: day.day,
         session: day.session,
         outcome: day.outcome && { ...day.outcome }
-      }))
+      })),
+      ...week.coachPlan === "load" || week.coachPlan === "pre-race" || week.coachPlan === "recovery" ? { coachPlan: week.coachPlan } : {}
     },
     fitnessDecayReference: typeof reference === "number" && Number.isFinite(reference) ? reference : now,
     previousDayActive,

@@ -4,9 +4,9 @@ import { getSessionFatigueDelta } from '../domain/training/recovery'
 import type { SessionType } from '../domain/training/sessions'
 import { activeCoach } from './coaches'
 import { DAYS_PER_WEEK, type FinishedRaceEntry, type GameState } from './gameState'
-import { getRaceWeek, getScheduledEntry, RACE_DAY_INDEX } from './raceSchedule'
+import { getRaceWeek, getScheduledEntry, isRaceDayToday, RACE_DAY_INDEX } from './raceSchedule'
 import { getRaceFatigue } from './races'
-import { planSession } from './training'
+import { completeCurrentDay, planSession, previewSession } from './training'
 
 /**
  * The coach's weekly plan (owner brief, 25 December 2026). At the start of a week the coach offers
@@ -219,4 +219,18 @@ export function applyCoachPlan(state: GameState, option: Pick<WeekOption, 'strat
     if (planned.ok) next = planned.value
   })
   return { ...next, week: { ...next.week, coachPlan: option.strategy } }
+}
+
+/**
+ * Fitness and Fatigue at the end of the days a plan covers (before a race Sunday, else after
+ * Sunday), as the sessions' own previews say: no Fitness decay, no worn-shoe draw.
+ */
+export function projectWeekEnd(state: GameState, option: Pick<WeekOption, 'strategy' | 'sessions'>): { fitness: number; fatigue: number } {
+  let next = applyCoachPlan(state, option)
+  const week = next.week.number
+  while (next.week.number === week && !isRaceDayToday(next)) {
+    const session = next.week.days[next.week.currentDayIndex]!.session
+    next = completeCurrentDay(next, previewSession(next, session), session !== 'rest', next.fitnessDecayReference).state
+  }
+  return { fitness: next.athlete.fitness, fatigue: next.athlete.fatigue }
 }

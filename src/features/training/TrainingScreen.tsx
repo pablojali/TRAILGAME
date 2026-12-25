@@ -30,6 +30,7 @@ import { RaceDayPanel } from '../races/RaceDayPanel'
 import { freeRestDays, isRecoveryRest, previewSession, type DayRef, type ExecutionResult, type TrainingError } from '../../game-engine/training'
 import { ordinal, raceTimeText } from '../races/raceText'
 import { CoachLink } from '../coach/CoachLink'
+import { CoachPlanCard } from './CoachPlanCard'
 import { SessionDropdown } from './SessionDropdown'
 import { SessionIcon } from './SessionIcon'
 import styles from './TrainingScreen.module.css'
@@ -66,6 +67,24 @@ const ERROR_MESSAGES: Record<TrainingError | ServerError, MessageKey> = {
  * accidental double tap from completing two days.
  */
 const COMPLETE_COOLDOWN_MS = 700
+
+/** Accept and run: time on each day, and how long its changes float (TrainingScreen.module.css). */
+const RUN_DAY_MS = 900
+const POP_MS = 1400
+
+const pause = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, Math.max(0, ms)))
+
+/** A day's changes floating over it: XP (gold), Fitness (green or red), Fatigue (orange or blue). */
+function DayPop({ outcome }: { outcome: DayOutcome }) {
+  if (outcome.injured) return <span className={`${styles.pop} ${styles.popInjured}`} aria-hidden="true">!</span>
+  return (
+    <span className={styles.pop} aria-hidden="true">
+      {outcome.xpGained > 0 && <span className={styles.popXp}>⚡{formatDelta(outcome.xpGained)}</span>}
+      <span className={outcome.fitnessChange < 0 ? styles.popDown : styles.popUp}>♥{formatDelta(outcome.fitnessChange)}</span>
+      <span className={outcome.fatigueChange > 0 ? styles.popTired : styles.popFresh}>{formatFatigueDelta(outcome.fatigueChange)}</span>
+    </span>
+  )
+}
 
 function effectsText(outcome: DayOutcome, t: Translate) {
   const gain = outcome.attributeGain
@@ -118,6 +137,12 @@ function withSession(state: GameState, index: number, session: SessionType): Gam
 
 export function TrainingScreen() {
   const { state, lastExecution, planSession, executeDay } = useCareer()
+  // Accept and run (owner request, 25 December 2026): the week plays day by day; each day done
+  // shows its XP, Fitness and Fatigue changes floating over it.
+  const [running, setRunning] = useState(false)
+  const [pops, setPops] = useState<Record<number, DayOutcome>>({})
+  const latest = useRef(lastExecution)
+  latest.current = lastExecution
   const { week } = state
   const [selected, setSelected] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -173,6 +198,7 @@ export function TrainingScreen() {
                   setSelected(index === week.currentDayIndex ? null : index)
                 }}
               >
+                {pops[index] && <DayPop outcome={pops[index]!} />}
                 <span className={styles.dayName}>{t(weekdayShortKey(day.day))}</span>
                 <SessionIcon session={raceName ? 'race' : day.session} size={22} />
                 <span className={styles.dayMark} aria-hidden="true">
@@ -184,12 +210,36 @@ export function TrainingScreen() {
         })}
       </ol>
 
+      {!running && (
+        <CoachPlanCard
+          running={running}
+          onRun={async (lastDay) => {
+            setSelected(null)
+            setError(null)
+            setRunning(true)
+            const { number, currentDayIndex } = week
+            for (let dayIndex = currentDayIndex; dayIndex <= lastDay; dayIndex++) {
+              if (await executeDay({ week: number, dayIndex })) break
+              await pause(0)
+              const done = latest.current
+              if (done && done.executed.week === number && done.executed.dayIndex === dayIndex) {
+                setPops((current) => ({ ...current, [dayIndex]: done.outcome }))
+              }
+              await pause(RUN_DAY_MS)
+            }
+            await pause(POP_MS - RUN_DAY_MS)
+            setPops({})
+            setRunning(false)
+          }}
+        />
+      )}
+
       <DayDetail
         state={state}
         index={selectedIndex}
         error={error}
         cooldown={cooldown}
-        busy={busy}
+        busy={busy || running}
         onPlan={(session) => {
           // Any day from today on can be planned (owner decision, 1 November 2026).
           const failure = planSession({ week: week.number, dayIndex: selectedIndex }, session)

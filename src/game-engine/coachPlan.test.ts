@@ -3,7 +3,7 @@ import { COACHES } from '../domain/coaches/coaches'
 import type { SessionType } from '../domain/training/sessions'
 import { parseGameState } from '../repositories/gameRepository'
 import { execute, newGame, T0, withAthlete, withEntry, withSession } from '../test/gameFixtures'
-import { applyCoachPlan, coachOption, coachWeekOptions, COACH_FATIGUE_HIGH } from './coachPlan'
+import { applyCoachPlan, coachOption, coachWeekOptions, COACH_FATIGUE_HIGH, projectWeekEnd } from './coachPlan'
 import { hireCoach } from './coaches'
 import type { FinishedRaceEntry, GameState, RaceResult } from './gameState'
 import { planSession, previewSession } from './training'
@@ -164,5 +164,21 @@ describe('the coach weekly plan', () => {
         expect(previewSession(coached, session)).toEqual(previewSession(base, session))
       }
     }
+  })
+})
+
+describe('the week end a plan leads to', () => {
+  it('projects Fitness and Fatigue as the sessions would leave them, stopping before a race', () => {
+    const state = newGame()
+    const option = coachOption(state, 'load')
+    let played = applyCoachPlan(state, option)
+    for (let i = 0; i < 7; i++) played = execute(played).state
+    const end = projectWeekEnd(state, option)
+    expect(end).toEqual({ fitness: played.athlete.fitness, fatigue: played.athlete.fatigue })
+    const recovery = projectWeekEnd(state, coachOption(state, 'recovery'))
+    expect(recovery.fatigue).toBeLessThan(end.fatigue)
+    const raced = withEntry(state, 'RACE-001').state
+    const beforeRace = projectWeekEnd(raced, coachOption(raced))
+    expect(beforeRace.fatigue).toBeGreaterThanOrEqual(0)
   })
 })

@@ -73,5 +73,10 @@
   "coachPlan.reason.sunday-fatigue": "Ermüdung am Sonntag: {fatigue}",
   "coachPlan.end": "Wochenende: Fitness {fitness} · Ermüdung {fatigue}",
   "coachPlan.endRace": "Vor dem Rennen: Fitness {fitness} · Ermüdung {fatigue}",
-  "coachPlan.run": "Annehmen und ausführen"
+  "coachPlan.run": "Annehmen und ausführen",
+  "coachPlan.running": "Woche läuft…",
+  "coachPlan.final": "Ende: Fitness {fitness} · Ermüdung {fatigue}",
+  "coachPlan.close": "Schließen",
+  "coachPlan.injured": "Verletzung",
+  "coachPlan.ran": "Woche erledigt"
 }

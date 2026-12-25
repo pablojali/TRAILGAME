@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
 import { RaceViewEngine } from './raceView'
-import type { Framing } from './projection'
 import type { RaceViewSource } from './types'
 import styles from './RaceDemo.module.css'
 
@@ -12,25 +11,19 @@ export function RaceView({
   source,
   onFps,
   label,
-  framing,
-  video,
-  density = 1,
+  eyeCycle,
 }: {
   source: RaceViewSource
   onFps?: (fps: number) => void
   label: string
-  framing?: Framing
-  /** A clip to play as the background instead of the drawn scene (URL), and how far to move it up or down. */
-  video?: { url: string | null; shift: number }
-  /** How dense the forest is: 1 as designed, more or fewer pines, bushes and grass. */
-  density?: number
+  /** Metres run before the trail's picture starts again (eyeTrail.ts). */
+  eyeCycle?: number
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const engineRef = useRef<RaceViewEngine | null>(null)
-  const framingRef = useRef(framing)
-  const videoRef = useRef(video)
   const sourceRef = useRef(source)
   const fpsRef = useRef(onFps)
+  const cycleRef = useRef(eyeCycle)
   useEffect(() => {
     sourceRef.current = source
     fpsRef.current = onFps
@@ -39,13 +32,13 @@ export function RaceView({
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
-    const engine = new RaceViewEngine(canvas, () => sourceRef.current(), { onFps: (fps) => fpsRef.current?.(fps), framing: framingRef.current })
+    const engine = new RaceViewEngine(canvas, () => sourceRef.current(), { onFps: (fps) => fpsRef.current?.(fps) })
     engineRef.current = engine
     const fit = () => engine.resize(canvas.clientWidth || 1, canvas.clientHeight || 1)
     fit()
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit)
     observer?.observe(canvas)
-    if (videoRef.current) engine.setBackgroundVideo(videoRef.current.url, videoRef.current.shift)
+    engine.setEyeCycle(cycleRef.current)
     engine.start()
     return () => {
       observer?.disconnect()
@@ -55,20 +48,9 @@ export function RaceView({
   }, [])
 
   useEffect(() => {
-    framingRef.current = framing
-    if (framing) engineRef.current?.setFraming(framing)
-  }, [framing])
-
-  useEffect(() => {
-    engineRef.current?.setDensity(density)
-  }, [density])
-
-  const videoUrl = video?.url ?? null
-  const videoShift = video?.shift ?? 0
-  useEffect(() => {
-    videoRef.current = { url: videoUrl, shift: videoShift }
-    engineRef.current?.setBackgroundVideo(videoUrl, videoShift)
-  }, [videoUrl, videoShift])
+    cycleRef.current = eyeCycle
+    engineRef.current?.setEyeCycle(eyeCycle)
+  }, [eyeCycle])
 
   return <canvas ref={canvasRef} className={styles.canvas} role="img" aria-label={label} />
 }

@@ -244,7 +244,16 @@ export function tiedBackground(item: CampItem, seen: Set<string> = new Set()): C
  */
 export function isDrawnOver(item: CampItem, background: CampItem): boolean {
   const tied = tiedBackground(item)
-  return !tied || backgroundLine(background).has(tied.id)
+  if (tied) return backgroundLine(background).has(tied.id)
+  // An object of a cabin's family (its posters, drawn for that cabin) that requires no background
+  // goes with that cabin's backgrounds only (owner report, 25 December 2026: the three posters,
+  // one per cabin, were all listed and drawn together).
+  if (item.family && item.kind !== 'background' && hasBackgroundFamily(item.scene, item.family)) return background.family === item.family
+  return true
+}
+
+function hasBackgroundFamily(scene: CampScene, family: string): boolean {
+  return CAMP_ITEMS.some((other) => other.scene === scene && other.kind === 'background' && other.family === family)
 }
 
 /** A background and the backgrounds it evolves from (those it requires, directly or through others). */

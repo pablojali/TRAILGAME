@@ -85,7 +85,6 @@ export function PackShop() {
                     <li key={line}>{t(line, vars)}</li>
                   ))}
                 </ul>
-                {price && <span className={styles.price}>{price}</span>}
                 {!registered && !has ? null : has || included ? (
                   <p className={styles.owned}>{t(has ? 'packs.owned' : 'packs.included')}</p>
                 ) : (
@@ -106,7 +105,6 @@ export function PackShop() {
                 <span className={styles.amount} aria-hidden="true">
                   {COIN_PACKS[item].premiumCoins}
                 </span>
-                {price && <span className={styles.price}>{price}</span>}
                 {registered && buyButton(item, price)}
               </article>
             </li>

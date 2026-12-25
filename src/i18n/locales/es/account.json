@@ -82,10 +82,10 @@
   "status.freedomHint": "El bonus de +{pct}% en carreras y el extra diario, sin vídeos.",
   "packs.title": "Packs",
   "packs.once": "Compra única",
-  "packs.special": "Compra única · Pack especial",
-  "packs.supporter.all": "Ads Freedom incluido",
+  "packs.special": "Pack especial",
+  "packs.supporter.all": "Ads Freedom",
   "packs.supporter.premium": "{count} Premium Coins",
-  "packs.supporter.badge": "La insignia Trail Supporter en tu perfil",
+  "packs.supporter.badge": "Insignia",
   "packs.buy": "Comprar {price}",
   "packs.buying": "Abriendo Google Play…",
   "packs.owned": "Comprado ✓",
@@ -94,10 +94,10 @@
   "packs.pending": "Google Play está esperando el pago. El pack llega en cuanto se pague.",
   "packs.error": "No se pudo completar la compra. Si se cobró, el pack llegará: inténtalo más tarde.",
   "packs.signIn": "Inicia sesión con Play Games o con un email (Ajustes › Cuenta) para comprar un pack: así es tuyo en cualquier móvil.",
-  "packs.freedom.all": "Todos los beneficios sin vídeos: +{pct}% en carreras NPC y el extra diario",
-  "packs.supporter.unique": "Accesorios y prendas únicas",
+  "packs.freedom.all": "Todo sin vídeos",
+  "packs.supporter.unique": "Prendas únicas",
   "packs.coins.title": "Premium Coins",
   "packs.coins.name": "{count} Premium Coins",
   "packs.coins.thanks": "¡Gracias! Ya tienes tus Premium Coins.",
-  "packs.coins.again": "Compra cuando quieras"
+  "packs.coins.again": "Repetible"
 }

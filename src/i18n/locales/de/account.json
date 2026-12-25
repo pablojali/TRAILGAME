@@ -82,10 +82,10 @@
   "status.freedomHint": "Der +{pct}%-Rennbonus und das tägliche Extra, ohne Videos.",
   "packs.title": "Pakete",
   "packs.once": "Einmalkauf",
-  "packs.special": "Einmalkauf · Sonderpaket",
-  "packs.supporter.all": "Ads Freedom inklusive",
+  "packs.special": "Spezialpaket",
+  "packs.supporter.all": "Ads Freedom",
   "packs.supporter.premium": "{count} Premium Coins",
-  "packs.supporter.badge": "Das Trail-Supporter-Abzeichen in deinem Profil",
+  "packs.supporter.badge": "Abzeichen",
   "packs.buy": "Kaufen {price}",
   "packs.buying": "Google Play wird geöffnet…",
   "packs.owned": "Gekauft ✓",
@@ -94,10 +94,10 @@
   "packs.pending": "Google Play wartet auf die Zahlung. Das Paket kommt, sobald sie eingeht.",
   "packs.error": "Der Kauf konnte nicht abgeschlossen werden. Wurde bezahlt, kommt das Paket: versuche es später erneut.",
   "packs.signIn": "Melde dich mit Play Games oder einer E-Mail an (Einstellungen › Konto), um ein Paket zu kaufen – so gehört es dir auf jedem Handy.",
-  "packs.freedom.all": "Alle Vorteile ohne Videos: +{pct}% in NPC-Rennen und das tägliche Extra",
-  "packs.supporter.unique": "Einzigartige Accessoires und Kleidung",
+  "packs.freedom.all": "Alles ohne Videos",
+  "packs.supporter.unique": "Einzigartige Kleidung",
   "packs.coins.title": "Premium Coins",
   "packs.coins.name": "{count} Premium Coins",
   "packs.coins.thanks": "Danke! Deine Premium Coins sind da.",
-  "packs.coins.again": "Beliebig oft kaufen"
+  "packs.coins.again": "Wiederholbar"
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Coins, Premium } from '../../components/Coins'
+import { PackShop } from '../../features/account/PackShop'
 import { COINS_PER_PREMIUM, MAX_EXCHANGE } from '../../domain/economy/premium'
 import { premiumOf, type ExchangeError } from '../../game-engine/camp'
 import { useI18n, type MessageKey } from '../../i18n/i18n'
@@ -11,7 +12,8 @@ import styles from './Wallet.module.css'
 /**
  * The balances in the top bar (owner request, 17 November 2026): coins with the Premium Coins
  * below. A tap opens the wallet, where coins are exchanged for Premium Coins (one way, at the rate
- * of src/data/economy.csv; server-decided).
+ * of src/data/economy.csv; server-decided), and, in the Play Store app, the shop: packs and Premium
+ * Coins (owner request, 25 December 2026).
  */
 export function WalletButton() {
   const { t } = useI18n()
@@ -81,6 +83,7 @@ function WalletDialog({ onClose }: { onClose(): void }) {
             {message.text}
           </p>
         )}
+        <PackShop />
       </section>
     </div>
   )

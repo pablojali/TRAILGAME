@@ -41,6 +41,8 @@
   border-radius: var(--radius-md);
   background: rgb(14 16 18 / 0.98);
   color: var(--text);
+  max-height: calc(100dvh - 2 * var(--space-4));
+  overflow-y: auto;
 }
 
 .head {

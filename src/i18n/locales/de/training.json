@@ -58,7 +58,7 @@
   "coachPlan.pre-race": "Vor dem Rennen",
   "coachPlan.recovery": "Erholung",
   "coachPlan.recommended": "Empfohlen",
-  "coachPlan.accept": "Plan annehmen",
+  "coachPlan.accept": "Annehmen",
   "coachPlan.accepted": "Plan: {plan} ✓",
   "coachPlan.change": "Ändern",
   "coachPlan.reason.fatigue-high": "Hohe Ermüdung ({fatigue})",
@@ -70,5 +70,8 @@
   "coachPlan.reason.specialty": "Fokus: {attribute}",
   "coachPlan.reason.climb": "Steiles Rennen",
   "coachPlan.reason.technical": "Technisches Rennen",
-  "coachPlan.reason.sunday-fatigue": "Ermüdung am Sonntag: {fatigue}"
+  "coachPlan.reason.sunday-fatigue": "Ermüdung am Sonntag: {fatigue}",
+  "coachPlan.end": "Wochenende: Fitness {fitness} · Ermüdung {fatigue}",
+  "coachPlan.endRace": "Vor dem Rennen: Fitness {fitness} · Ermüdung {fatigue}",
+  "coachPlan.run": "Annehmen und ausführen"
 }

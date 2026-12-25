@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useCareer } from '../../app/game/gameContext'
 import button from '../../components/Button.module.css'
 import { activeCoach } from '../../game-engine/coaches'
-import { coachWeekOptions, type CoachReason, type WeekStrategy } from '../../game-engine/coachPlan'
+import { coachWeekOptions, projectWeekEnd, type CoachReason, type WeekStrategy } from '../../game-engine/coachPlan'
+import { formatFatigue, formatStat } from '../../components/format'
 import { getRaceWeek, getScheduledEntry, RACE_DAY_INDEX } from '../../game-engine/raceSchedule'
 import { useI18n, type Translate } from '../../i18n/i18n'
 import { weekdayShortKey } from '../../i18n/labels'
@@ -32,12 +33,13 @@ function reasonText(t: Translate, reason: CoachReason): string {
  * the advised one marked, the week drawn, Accept. Any day can still be changed by hand.
  */
 export function CoachPlanCard() {
-  const { state, acceptCoachPlan } = useCareer()
+  const { state, acceptCoachPlan, executeDay } = useCareer()
   const { t } = useI18n()
   const options = coachWeekOptions(state)
   const advised = options.find((option) => option.recommended)!
   const [picked, setPicked] = useState<WeekStrategy | null>(null)
   const [open, setOpen] = useState(false)
+  const [running, setRunning] = useState(false)
   const option = options.find((o) => o.strategy === (picked ?? advised.strategy))!
   const days = state.week.days
   // Nothing left to plan (Saturday done, or only the race).
@@ -49,7 +51,14 @@ export function CoachPlanCard() {
   const portrait = coachPortrait(coach)
   const raceSunday = getScheduledEntry(state) !== undefined && getRaceWeek(state) === state.week.number
 
-  if (accepted && !open) {
+  const end = projectWeekEnd(state, option)
+  const accept = () => {
+    acceptCoachPlan(option)
+    setOpen(false)
+    setPicked(null)
+  }
+
+  if (accepted && !open && !running) {
     return (
       <div className={styles.done}>
         <span>{t('coachPlan.accepted', { plan: t(`coachPlan.${accepted.strategy}`) })}</span>
@@ -93,17 +102,32 @@ export function CoachPlanCard() {
         })}
       </ol>
       <p className={styles.reasons}>{option.reasons.map((r) => reasonText(t, r)).join(' · ')}</p>
-      <button
-        type="button"
-        className={`${button.button} ${button.primary} ${styles.accept}`}
-        onClick={() => {
-          acceptCoachPlan(option)
-          setOpen(false)
-          setPicked(null)
-        }}
-      >
-        {t('coachPlan.accept')}
-      </button>
+      <p className={styles.end}>
+        {t(raceSunday ? 'coachPlan.endRace' : 'coachPlan.end', { fitness: formatStat(end.fitness), fatigue: formatFatigue(end.fatigue) })}
+      </p>
+      <div className={styles.actions}>
+        <button type="button" className={`${button.button} ${button.secondary}`} disabled={running} onClick={accept}>
+          {t('coachPlan.accept')}
+        </button>
+        <button
+          type="button"
+          className={`${button.button} ${button.primary}`}
+          disabled={running}
+          onClick={async () => {
+            accept()
+            setRunning(true)
+            // Every day left, one by one (the server confirms each); stops before a race Sunday.
+            const { number, currentDayIndex } = state.week
+            const last = raceSunday ? RACE_DAY_INDEX - 1 : RACE_DAY_INDEX
+            for (let dayIndex = currentDayIndex; dayIndex <= last; dayIndex++) {
+              if (await executeDay({ week: number, dayIndex })) break
+            }
+            setRunning(false)
+          }}
+        >
+          {t('coachPlan.run')}
+        </button>
+      </div>
     </section>
   )
 }

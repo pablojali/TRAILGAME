@@ -70,5 +70,8 @@
   "coachPlan.reason.specialty": "Axe : {attribute}",
   "coachPlan.reason.climb": "Course avec dénivelé",
   "coachPlan.reason.technical": "Course technique",
-  "coachPlan.reason.sunday-fatigue": "Fatigue dimanche : {fatigue}"
+  "coachPlan.reason.sunday-fatigue": "Fatigue dimanche : {fatigue}",
+  "coachPlan.end": "Fin de semaine : Forme {fitness} · Fatigue {fatigue}",
+  "coachPlan.endRace": "Avant la course : Forme {fitness} · Fatigue {fatigue}",
+  "coachPlan.run": "Accepter et lancer"
 }

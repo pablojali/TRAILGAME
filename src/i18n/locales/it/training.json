@@ -58,7 +58,7 @@
   "coachPlan.pre-race": "Pre-gara",
   "coachPlan.recovery": "Recupero",
   "coachPlan.recommended": "Consigliato",
-  "coachPlan.accept": "Accetta piano",
+  "coachPlan.accept": "Accetta",
   "coachPlan.accepted": "Piano: {plan} ✓",
   "coachPlan.change": "Cambia",
   "coachPlan.reason.fatigue-high": "Fatica alta ({fatigue})",
@@ -70,5 +70,8 @@
   "coachPlan.reason.specialty": "Focus: {attribute}",
   "coachPlan.reason.climb": "Gara con dislivello",
   "coachPlan.reason.technical": "Gara tecnica",
-  "coachPlan.reason.sunday-fatigue": "Fatica domenica: {fatigue}"
+  "coachPlan.reason.sunday-fatigue": "Fatica domenica: {fatigue}",
+  "coachPlan.end": "Fine settimana: Forma {fitness} · Fatica {fatigue}",
+  "coachPlan.endRace": "Prima della gara: Forma {fitness} · Fatica {fatigue}",
+  "coachPlan.run": "Accetta ed esegui"
 }

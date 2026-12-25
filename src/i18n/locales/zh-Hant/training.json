@@ -57,7 +57,7 @@
   "coachPlan.pre-race": "賽前",
   "coachPlan.recovery": "恢復",
   "coachPlan.recommended": "推薦",
-  "coachPlan.accept": "採用計畫",
+  "coachPlan.accept": "採用",
   "coachPlan.accepted": "計畫：{plan} ✓",
   "coachPlan.change": "更改",
   "coachPlan.reason.fatigue-high": "疲勞偏高（{fatigue}）",
@@ -69,5 +69,8 @@
   "coachPlan.reason.specialty": "重點：{attribute}",
   "coachPlan.reason.climb": "爬升多的比賽",
   "coachPlan.reason.technical": "技術型比賽",
-  "coachPlan.reason.sunday-fatigue": "週日疲勞：{fatigue}"
+  "coachPlan.reason.sunday-fatigue": "週日疲勞：{fatigue}",
+  "coachPlan.end": "週末：體能 {fitness}・疲勞 {fatigue}",
+  "coachPlan.endRace": "賽前：體能 {fitness}・疲勞 {fatigue}",
+  "coachPlan.run": "採用並執行"
 }

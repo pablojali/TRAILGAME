@@ -57,7 +57,7 @@
   "coachPlan.pre-race": "レース前",
   "coachPlan.recovery": "回復",
   "coachPlan.recommended": "おすすめ",
-  "coachPlan.accept": "計画を採用",
+  "coachPlan.accept": "採用",
   "coachPlan.accepted": "計画：{plan} ✓",
   "coachPlan.change": "変更",
   "coachPlan.reason.fatigue-high": "疲労が高い（{fatigue}）",
@@ -69,5 +69,8 @@
   "coachPlan.reason.specialty": "重点：{attribute}",
   "coachPlan.reason.climb": "登りの多いレース",
   "coachPlan.reason.technical": "テクニカルなレース",
-  "coachPlan.reason.sunday-fatigue": "日曜の疲労：{fatigue}"
+  "coachPlan.reason.sunday-fatigue": "日曜の疲労：{fatigue}",
+  "coachPlan.end": "週末：フィットネス {fitness}・疲労 {fatigue}",
+  "coachPlan.endRace": "レース前：フィットネス {fitness}・疲労 {fatigue}",
+  "coachPlan.run": "採用して実行"
 }

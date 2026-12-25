@@ -58,7 +58,7 @@
   "coachPlan.pre-race": "Pre-race",
   "coachPlan.recovery": "Recovery",
   "coachPlan.recommended": "Recommended",
-  "coachPlan.accept": "Accept plan",
+  "coachPlan.accept": "Accept",
   "coachPlan.accepted": "Plan: {plan} ✓",
   "coachPlan.change": "Change",
   "coachPlan.reason.fatigue-high": "High fatigue ({fatigue})",
@@ -70,5 +70,8 @@
   "coachPlan.reason.specialty": "Focus: {attribute}",
   "coachPlan.reason.climb": "Steep race",
   "coachPlan.reason.technical": "Technical race",
-  "coachPlan.reason.sunday-fatigue": "Sunday fatigue: {fatigue}"
+  "coachPlan.reason.sunday-fatigue": "Sunday fatigue: {fatigue}",
+  "coachPlan.end": "Week end: Fitness {fitness} · Fatigue {fatigue}",
+  "coachPlan.endRace": "Before the race: Fitness {fitness} · Fatigue {fatigue}",
+  "coachPlan.run": "Accept and run"
 }

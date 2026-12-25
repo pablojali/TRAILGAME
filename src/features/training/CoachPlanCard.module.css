@@ -79,9 +79,6 @@
   color: var(--text-muted);
 }
 
-.accept {
-  align-self: stretch;
-}
 
 .done {
   display: flex;
@@ -99,4 +96,22 @@
   font: inherit;
   text-decoration: underline;
   cursor: pointer;
+}
+
+.end {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.actions button {
+  padding-inline: var(--space-2);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
 }

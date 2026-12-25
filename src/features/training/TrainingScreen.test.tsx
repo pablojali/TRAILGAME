@@ -390,7 +390,8 @@ describe('TrainingScreen — the coach weekly plan', () => {
     const radios = within(card).getAllByRole('radio')
     expect(radios.map((r) => r.textContent)).toEqual(['Load★', 'Pre-race', 'Recovery'])
     expect(radios[0]).toHaveAttribute('aria-checked', 'true')
-    await userEvent.click(within(card).getByRole('button', { name: 'Accept plan' }))
+    expect(within(card).getByText(/^Week end: Fitness [\d.]+ · Fatigue [\d.]+$/)).toBeInTheDocument()
+    await userEvent.click(within(card).getByRole('button', { name: 'Accept' }))
     expect(screen.getByText('Plan: Load ✓')).toBeInTheDocument()
     expect(strip()[2]!.getAttribute('aria-label')).toBe('Wednesday, Strength, planned')
     expect(readSave()!.state.week.coachPlan).toBe('load')
@@ -399,5 +400,21 @@ describe('TrainingScreen — the coach weekly plan', () => {
     await userEvent.click(strip()[2]!)
     await pick('Session for Wednesday', 'Rest')
     expect(screen.getByRole('region', { name: "Coach's plan" })).toBeInTheDocument()
+  })
+})
+
+describe('TrainingScreen — accept and run the week', () => {
+  beforeEach(() => {
+    seedCareer()
+  })
+
+  it('runs every day left of the plan, ending as the card said', async () => {
+    await renderApp('/training')
+    const card = screen.getByRole('region', { name: "Coach's plan" })
+    const end = within(card).getByText(/^Week end:/).textContent
+    await userEvent.click(within(card).getByRole('button', { name: 'Accept and run' }))
+    await waitFor(() => expect(readSave()!.state.week.number).toBe(2), { timeout: 5000 })
+    const { athlete } = readSave()!.state
+    expect(end).toContain(`Fatigue ${Math.round(athlete.fatigue)}`)
   })
 })

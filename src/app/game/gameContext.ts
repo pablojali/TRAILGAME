@@ -9,6 +9,7 @@ import { createContext, useContext } from 'react'
 import type { Appearance } from '../../domain/athlete/appearance'
 import type { AttributeId } from '../../domain/athlete/athlete'
 import type { SessionType } from '../../domain/training/sessions'
+import type { WeekOption } from '../../game-engine/coachPlan'
 import type { AppearanceError } from '../../game-engine/appearance'
 import type { AllocationError } from '../../game-engine/attributes'
 import type { BuyError, EquipError, RaceLockError } from '../../game-engine/equipment'
@@ -113,6 +114,8 @@ export interface GameContextValue {
   /** Deletes the current career and returns to runner creation. */
   resetCareer(): void
   planSession(ref: DayRef, session: SessionType): TrainingError | null
+  /** Puts the coach's plan on the days left of the week (coachPlan.ts). */
+  acceptCoachPlan(option: WeekOption): void
   /** Server-decided with Supabase: nothing is awarded unless the server confirms. */
   executeDay(ref: DayRef): Promise<TrainingError | ServerError | null>
   /**

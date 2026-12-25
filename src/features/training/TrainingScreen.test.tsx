@@ -378,3 +378,26 @@ describe('TrainingScreen — challenge completed', () => {
     expect(screen.queryByRole('dialog', { name: 'Challenge completed!' })).not.toBeInTheDocument()
   })
 })
+
+describe('TrainingScreen — the coach weekly plan', () => {
+  beforeEach(() => {
+    seedCareer()
+  })
+
+  it('offers three plans, the advised one marked; Accept fills the week, which stays editable', async () => {
+    await renderApp('/training')
+    const card = screen.getByRole('region', { name: "Coach's plan" })
+    const radios = within(card).getAllByRole('radio')
+    expect(radios.map((r) => r.textContent)).toEqual(['Load★', 'Pre-race', 'Recovery'])
+    expect(radios[0]).toHaveAttribute('aria-checked', 'true')
+    await userEvent.click(within(card).getByRole('button', { name: 'Accept plan' }))
+    expect(screen.getByText('Plan: Load ✓')).toBeInTheDocument()
+    expect(strip()[2]!.getAttribute('aria-label')).toBe('Wednesday, Strength, planned')
+    expect(readSave()!.state.week.coachPlan).toBe('load')
+
+    // Changing a day by hand leaves the plan; the coach offers it again.
+    await userEvent.click(strip()[2]!)
+    await pick('Session for Wednesday', 'Rest')
+    expect(screen.getByRole('region', { name: "Coach's plan" })).toBeInTheDocument()
+  })
+})

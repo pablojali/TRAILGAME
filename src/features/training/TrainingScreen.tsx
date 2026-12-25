@@ -30,6 +30,7 @@ import { RaceDayPanel } from '../races/RaceDayPanel'
 import { freeRestDays, isRecoveryRest, previewSession, type DayRef, type ExecutionResult, type TrainingError } from '../../game-engine/training'
 import { ordinal, raceTimeText } from '../races/raceText'
 import { CoachLink } from '../coach/CoachLink'
+import { CoachPlanCard } from './CoachPlanCard'
 import { SessionDropdown } from './SessionDropdown'
 import { SessionIcon } from './SessionIcon'
 import styles from './TrainingScreen.module.css'
@@ -183,6 +184,8 @@ export function TrainingScreen() {
           )
         })}
       </ol>
+
+      <CoachPlanCard />
 
       <DayDetail
         state={state}

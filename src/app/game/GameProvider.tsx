@@ -6,6 +6,7 @@ import { STARTING_PROFILE } from '../../domain/athlete/profiles'
 import type { SessionType } from '../../domain/training/sessions'
 import { allocateAttributePoint, type AllocationError } from '../../game-engine/attributes'
 import { applyFitnessDecay } from '../../game-engine/fitnessDecay'
+import { applyCoachPlan, type WeekOption } from '../../game-engine/coachPlan'
 import { createInitialGameState, type AthleteIdentity, type CoachProgress, type GameState } from '../../game-engine/gameState'
 import type { Appearance } from '../../domain/athlete/appearance'
 import { setAppearance } from '../../game-engine/appearance'
@@ -372,6 +373,14 @@ export function GameProvider({ children, repository, clock = Date.now, identity,
       if (!result.ok) return result.error
       commit({ kind: 'playing', state: result.value })
       return null
+    },
+    [commit, currentState],
+  )
+
+  const acceptCoachPlan = useCallback(
+    (option: WeekOption) => {
+      const state = currentState()
+      if (state) commit({ kind: 'playing', state: applyCoachPlan(state, option) })
     },
     [commit, currentState],
   )
@@ -923,6 +932,7 @@ export function GameProvider({ children, repository, clock = Date.now, identity,
       beginRestart,
       resetCareer,
       planSession,
+      acceptCoachPlan,
       executeDay,
       withdrawRace,
       watchRewardedAd,
@@ -962,6 +972,7 @@ export function GameProvider({ children, repository, clock = Date.now, identity,
       beginRestart,
       resetCareer,
       planSession,
+      acceptCoachPlan,
       executeDay,
       withdrawRace,
       watchRewardedAd,

@@ -1,10 +1,8 @@
-import { lookName } from '../../i18n/looks'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useCareer } from '../../app/game/gameContext'
 import button from '../../components/Button.module.css'
 import { formatDelta, formatStat, formatFatigue, formatFatigueDelta } from '../../components/format'
-import { appearanceUnlocks } from '../../domain/athlete/appearance'
 import { shoeInjuryRiskPct } from '../../game-engine/wear'
 import { INJURY_FATIGUE_THRESHOLD, INJURY_FITNESS_LOSS, INJURY_REST_DAYS } from '../../domain/training/injury'
 import { getRestFatigueDelta, getSessionFatigueDelta, RECOVERY_REST_FITNESS } from '../../domain/training/recovery'
@@ -23,13 +21,12 @@ import {
   type TrainingDay,
 } from '../../game-engine/gameState'
 import { getRace, type Race } from '../../domain/races/races'
-import { getRaceWeek, getScheduledEntry, RACE_DAY_INDEX } from '../../game-engine/raceSchedule'
+import { getRaceWeek, getScheduledEntry, isRaceDayToday, RACE_DAY_INDEX } from '../../game-engine/raceSchedule'
 import { getEntry } from '../../game-engine/races'
 import type { ServerError } from '../../repositories/supabase/careerOpsClient'
 import { RaceDayPanel } from '../races/RaceDayPanel'
 import { freeRestDays, isRecoveryRest, previewSession, type DayRef, type ExecutionResult, type TrainingError } from '../../game-engine/training'
 import { ordinal, raceTimeText } from '../races/raceText'
-import { CoachLink } from '../coach/CoachLink'
 import { CoachPlanCard } from './CoachPlanCard'
 import { SessionDropdown } from './SessionDropdown'
 import { SessionIcon } from './SessionIcon'
@@ -140,6 +137,12 @@ export function TrainingScreen() {
   // Accept and run (owner request, 25 December 2026): the week plays day by day; each day done
   // shows its XP, Fitness and Fatigue changes floating over it.
   const [running, setRunning] = useState(false)
+  // Two tabs under the title (owner request, 25 December 2026): the coach's plan and day by day.
+  // The week strip stays above both. Day by day opens first in the first week (the coach's tour
+  // shows the session and Complete), on race day and once this week's plan is accepted.
+  const [tab, setTab] = useState<'plan' | 'day'>(() =>
+    state.week.number === 1 || state.week.coachPlan || isRaceDayToday(state) ? 'day' : 'plan',
+  )
   const [pops, setPops] = useState<Record<number, DayOutcome>>({})
   const latest = useRef(lastExecution)
   latest.current = lastExecution
@@ -170,8 +173,24 @@ export function TrainingScreen() {
           {t('training.title')}
         </h1>
         <p className={styles.eyebrow}>{t('training.week', { week: week.number })}</p>
-        <CoachLink />
       </header>
+
+      <div className={styles.tabs} role="tablist" aria-label={t('training.tabs')}>
+        {(['plan', 'day'] as const).map((id) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            id={`training-tab-${id}`}
+            aria-selected={tab === id}
+            aria-controls="training-panel"
+            className={styles.tab}
+            onClick={() => setTab(id)}
+          >
+            {t(`training.tab.${id}`)}
+          </button>
+        ))}
+      </div>
 
       <ol className={styles.strip} aria-label={t('training.weekPlan', { week: week.number })} data-coach="week">
         {week.days.map((day, index) => {
@@ -195,10 +214,17 @@ export function TrainingScreen() {
                 })}${forced ? t('training.forcedRestTag') : ''}`}
                 onClick={() => {
                   setError(null)
+                  setTab('day')
                   setSelected(index === week.currentDayIndex ? null : index)
                 }}
               >
-                {pops[index] && <DayPop outcome={pops[index]!} />}
+                {pops[index] ? (
+                  <DayPop outcome={pops[index]!} />
+                ) : (
+                  !running &&
+                  lastExecution?.executed.dayIndex === index &&
+                  !lastExecution.injured && <DayPop key={`${lastExecution.executed.week}-${index}`} outcome={lastExecution.outcome} />
+                )}
                 <span className={styles.dayName}>{t(weekdayShortKey(day.day))}</span>
                 <SessionIcon session={raceName ? 'race' : day.session} size={22} />
                 <span className={styles.dayMark} aria-hidden="true">
@@ -210,55 +236,59 @@ export function TrainingScreen() {
         })}
       </ol>
 
-      {!running && (
-        <CoachPlanCard
-          running={running}
-          onRun={async (lastDay) => {
-            setSelected(null)
-            setError(null)
-            setRunning(true)
-            const { number, currentDayIndex } = week
-            for (let dayIndex = currentDayIndex; dayIndex <= lastDay; dayIndex++) {
-              if (await executeDay({ week: number, dayIndex })) break
-              await pause(0)
-              const done = latest.current
-              if (done && done.executed.week === number && done.executed.dayIndex === dayIndex) {
-                setPops((current) => ({ ...current, [dayIndex]: done.outcome }))
+      <div role="tabpanel" id="training-panel" aria-labelledby={`training-tab-${tab}`} className={styles.panel}>
+        {tab === 'plan' && !running && (
+          <CoachPlanCard
+            running={running}
+            onRun={async (lastDay) => {
+              setSelected(null)
+              setError(null)
+              setRunning(true)
+              const { number, currentDayIndex } = week
+              for (let dayIndex = currentDayIndex; dayIndex <= lastDay; dayIndex++) {
+                if (await executeDay({ week: number, dayIndex })) break
+                await pause(0)
+                const done = latest.current
+                if (done && done.executed.week === number && done.executed.dayIndex === dayIndex) {
+                  setPops((current) => ({ ...current, [dayIndex]: done.outcome }))
+                }
+                await pause(RUN_DAY_MS)
               }
-              await pause(RUN_DAY_MS)
-            }
-            await pause(POP_MS - RUN_DAY_MS)
-            setPops({})
-            setRunning(false)
-          }}
-        />
-      )}
+              await pause(POP_MS - RUN_DAY_MS)
+              setPops({})
+              setRunning(false)
+            }}
+          />
+        )}
 
-      <DayDetail
-        state={state}
-        index={selectedIndex}
-        error={error}
-        cooldown={cooldown}
-        busy={busy || running}
-        onPlan={(session) => {
-          // Any day from today on can be planned (owner decision, 1 November 2026).
-          const failure = planSession({ week: week.number, dayIndex: selectedIndex }, session)
-          setError(failure && t(ERROR_MESSAGES[failure]))
-        }}
-        onComplete={async () => {
-          if (cooldown || completing.current) return
-          completing.current = true
-          setBusy(true)
-          const failure = await executeDay(ref)
-          completing.current = false
-          setBusy(false)
-          setError(failure && t(ERROR_MESSAGES[failure]))
-          if (!failure) {
-            setSelected(null)
-            setCooldown(true)
-          }
-        }}
-      />
+        {tab === 'day' && (
+          <DayDetail
+            state={state}
+            index={selectedIndex}
+            error={error}
+            cooldown={cooldown}
+            busy={busy || running}
+            onPlan={(session) => {
+              // Any day from today on can be planned (owner decision, 1 November 2026).
+              const failure = planSession({ week: week.number, dayIndex: selectedIndex }, session)
+              setError(failure && t(ERROR_MESSAGES[failure]))
+            }}
+            onComplete={async () => {
+              if (cooldown || completing.current) return
+              completing.current = true
+              setBusy(true)
+              const failure = await executeDay(ref)
+              completing.current = false
+              setBusy(false)
+              setError(failure && t(ERROR_MESSAGES[failure]))
+              if (!failure) {
+                setSelected(null)
+                setCooldown(true)
+              }
+            }}
+          />
+        )}
+      </div>
 
       <div role="status" className={styles.feedbackRegion}>
         {lastExecution && <ExecutionFeedback result={lastExecution} />}
@@ -517,14 +547,16 @@ function TodayActions({ state, error, cooldown, busy, onPlan, onComplete }: Toda
 }
 
 function ExecutionFeedback({ result }: { result: ExecutionResult }) {
-  const { state, executed, outcome, levelBefore, levelAfter, weekCompleted, injured } = result
+  const { state, executed, outcome, weekCompleted, injured } = result
   const { t } = useI18n()
   const label = t(`session.${executed.session}`)
   const next = state.week.days[state.week.currentDayIndex]!
   const dayName = t(weekdayLongKey(executed.dayIndex + 1))
 
   return (
-    <div className={`${styles.feedback} ${injured ? styles.feedbackInjured : ''}`}>
+    // Only an injury is shown; a day done is the strip's floating changes, a level-up its dialog
+    // (owner request, 25 December 2026). Screen readers still hear the result.
+    <div className={injured ? `${styles.feedback} ${styles.feedbackInjured}` : styles.srOnly}>
       {injured ? (
         <>
           <p className={`${styles.feedbackTitle} ${styles.injuredText}`}>
@@ -542,15 +574,6 @@ function ExecutionFeedback({ result }: { result: ExecutionResult }) {
           <p>{effectsText(outcome, t)}</p>
         </>
       )}
-      {levelAfter > levelBefore && (
-        <p className={styles.levelUp}>
-          {t('training.levelUp', { level: levelAfter, points: result.attributePointsAwarded })}{' '}
-          <Link to="/attributes" className={styles.inlineLink}>
-            {t('training.allocate')}
-          </Link>
-          <UnlockNotice from={levelBefore} to={levelAfter} />
-        </p>
-      )}
       {/* The next day is highlighted in the week strip; the rollover is announced here. */}
       {weekCompleted && (
         <p className={styles.next}>
@@ -563,22 +586,5 @@ function ExecutionFeedback({ result }: { result: ExecutionResult }) {
         </p>
       )}
     </div>
-  )
-}
-
-/** New appearance options reached by a level-up, with a link to try them on. */
-function UnlockNotice({ from, to }: { from: number; to: number }) {
-  const { athlete } = useCareer().state
-  const { t, locale } = useI18n()
-  const unlocks = appearanceUnlocks(from, to, athlete.sex, athlete.appearance.skin)
-  if (unlocks.length === 0) return null
-  return (
-    <>
-      {' '}
-      {t('training.newLook', { looks: unlocks.map((look) => lookName(look, locale, t)).join(', ') })}{' '}
-      <Link to="/appearance" className={styles.inlineLink}>
-        {t('common.changeLook')}
-      </Link>
-    </>
   )
 }

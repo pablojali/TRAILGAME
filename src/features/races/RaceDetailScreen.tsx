@@ -23,6 +23,7 @@ import type { ServerError } from '../../repositories/supabase/careerOpsClient'
 import { CourseProfile } from './CourseProfile'
 import { courseMapping } from './profile'
 import { getRaceSegments } from '../../game-engine/raceEngine'
+import { CoachRaceNotice } from '../training/CoachPlanCard'
 import { RaceDayPanel } from './RaceDayPanel'
 import { Technicality } from './Technicality'
 import { bandLabel, courseText, feePaidText, ordinal, percentText, raceTimeText } from './raceText'
@@ -263,6 +264,7 @@ function EntryPanel({ race }: { race: Race }) {
           {/* Short (owner request, 25 December 2026). */}
           {t('races.enteredLine', { fee: feePaidText(entry.feePaid, t) })}
         </p>
+        {justEntered && <CoachRaceNotice />}
         <RaceDayPanel race={race} entryId={entry.id} />
       </section>
     )

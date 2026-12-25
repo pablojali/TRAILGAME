@@ -2,12 +2,13 @@ import { useState } from 'react'
 import { useCareer } from '../../app/game/gameContext'
 import button from '../../components/Button.module.css'
 import { activeCoach } from '../../game-engine/coaches'
-import { coachWeekOptions, projectWeekEnd, type CoachReason, type WeekStrategy } from '../../game-engine/coachPlan'
+import { coachOption, coachWeekOptions, projectWeekEnd, type CoachReason, type WeekOption, type WeekStrategy } from '../../game-engine/coachPlan'
 import { formatFatigue, formatStat } from '../../components/format'
 import { getRaceWeek, getScheduledEntry, RACE_DAY_INDEX } from '../../game-engine/raceSchedule'
 import { useI18n, type Translate } from '../../i18n/i18n'
 import { weekdayShortKey } from '../../i18n/labels'
 import { coachPortrait } from '../coach/coach'
+import { CoachLink } from '../coach/CoachLink'
 import { SessionIcon } from './SessionIcon'
 import styles from './CoachPlanCard.module.css'
 
@@ -15,6 +16,7 @@ function reasonText(t: Translate, reason: CoachReason): string {
   switch (reason.id) {
     case 'fatigue-high':
     case 'fatigue-low':
+    case 'fatigue':
     case 'sunday-fatigue':
       return t(`coachPlan.reason.${reason.id}`, { fatigue: reason.fatigue })
     case 'hard-race':
@@ -46,13 +48,23 @@ export function CoachPlanCard({ running, onRun }: {
   const [open, setOpen] = useState(false)
   const option = options.find((o) => o.strategy === (picked ?? advised.strategy))!
   const days = state.week.days
-  // Nothing left to plan (Saturday done, or only the race).
-  if (options.every((o) => o.sessions.every((s) => s === null))) return null
+  // The coach, next to the plan's title: opens the coaches (owner request, 25 December 2026).
+  const header = (
+    <header className={styles.header}>
+      <CoachLink compact />
+    </header>
+  )
+  // Nothing left to plan (Saturday done, or only the race): the coach only.
+  if (options.every((o) => o.sessions.every((s) => s === null))) {
+    return (
+      <section className={styles.card} aria-label={t('coachPlan.title')}>
+        {header}
+      </section>
+    )
+  }
 
   const matches = (o: typeof option) => o.sessions.every((s, i) => s === null || s === days[i]!.session)
   const accepted = options.find((o) => o.strategy === state.week.coachPlan && matches(o))
-  const coach = activeCoach(state)
-  const portrait = coachPortrait(coach)
   const raceSunday = getScheduledEntry(state) !== undefined && getRaceWeek(state) === state.week.number
 
   const end = projectWeekEnd(state, option)
@@ -64,21 +76,21 @@ export function CoachPlanCard({ running, onRun }: {
 
   if (accepted && !open && !running) {
     return (
-      <div className={styles.done}>
-        <span>{t('coachPlan.accepted', { plan: t(`coachPlan.${accepted.strategy}`) })}</span>
-        <button type="button" className={styles.link} onClick={() => setOpen(true)}>
-          {t('coachPlan.change')}
-        </button>
-      </div>
+      <section className={styles.card} aria-label={t('coachPlan.title')}>
+        {header}
+        <div className={styles.done}>
+          <span>{t('coachPlan.accepted', { plan: t(`coachPlan.${accepted.strategy}`) })}</span>
+          <button type="button" className={styles.link} onClick={() => setOpen(true)}>
+            {t('coachPlan.change')}
+          </button>
+        </div>
+      </section>
     )
   }
 
   return (
     <section className={styles.card} aria-label={t('coachPlan.title')}>
-      <header className={styles.header}>
-        {portrait && <img className={styles.portrait} src={portrait} alt="" />}
-        <strong>{t('coachPlan.title')}</strong>
-      </header>
+      {header}
       <div className={styles.options} role="radiogroup">
         {options.map((o) => (
           <button
@@ -94,17 +106,7 @@ export function CoachPlanCard({ running, onRun }: {
           </button>
         ))}
       </div>
-      <ol className={styles.week}>
-        {option.sessions.map((session, index) => {
-          const shown = session ?? (index === RACE_DAY_INDEX && raceSunday ? 'race' : days[index]!.session)
-          return (
-            <li key={index} className={session ? '' : styles.fixed}>
-              <span>{t(weekdayShortKey(index + 1))}</span>
-              <SessionIcon session={shown} size={18} />
-            </li>
-          )
-        })}
-      </ol>
+      <PlanWeek sessions={option.sessions} />
       <p className={styles.reasons}>{option.reasons.map((r) => reasonText(t, r)).join(' · ')}</p>
       <p className={styles.end}>
         {t(raceSunday ? 'coachPlan.endRace' : 'coachPlan.end', { fitness: formatStat(end.fitness), fatigue: formatFatigue(end.fatigue) })}
@@ -124,6 +126,67 @@ export function CoachPlanCard({ running, onRun }: {
           }}
         >
           {t('coachPlan.run')}
+        </button>
+      </div>
+    </section>
+  )
+}
+
+/** The seven days of a plan; days the coach does not plan (done, forced Rest, the race) dimmed. */
+function PlanWeek({ sessions }: { sessions: WeekOption['sessions'] }) {
+  const { state } = useCareer()
+  const { t } = useI18n()
+  const raceSunday = getScheduledEntry(state) !== undefined && getRaceWeek(state) === state.week.number
+  return (
+    <ol className={styles.week}>
+      {sessions.map((session, index) => {
+        const shown = session ?? (index === RACE_DAY_INDEX && raceSunday ? 'race' : state.week.days[index]!.session)
+        return (
+          <li key={index} className={session ? '' : styles.fixed}>
+            <span>{t(weekdayShortKey(index + 1))}</span>
+            <SessionIcon session={shown} size={18} />
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+/**
+ * Right after entering Sunday's race (owner brief, 25 December 2026): the coach plans the days left
+ * again. The player accepts it or ignores it (the week stays as it is).
+ */
+export function CoachRaceNotice() {
+  const { state, acceptCoachPlan } = useCareer()
+  const { t } = useI18n()
+  const [answered, setAnswered] = useState(false)
+  const option = coachOption(state)
+  if (answered || option.sessions.every((s) => s === null)) return null
+  const portrait = coachPortrait(activeCoach(state))
+  const end = projectWeekEnd(state, option)
+  return (
+    <section className={styles.card} aria-label={t('coachPlan.racePlan')}>
+      <header className={styles.header}>
+        {portrait && <img className={styles.portrait} src={portrait} alt="" />}
+        <strong>{t('coachPlan.racePlan')}</strong>
+      </header>
+      <PlanWeek sessions={option.sessions} />
+      <p className={styles.end}>
+        {t('coachPlan.endRace', { fitness: formatStat(end.fitness), fatigue: formatFatigue(end.fatigue) })}
+      </p>
+      <div className={styles.actions}>
+        <button type="button" className={`${button.button} ${button.secondary}`} onClick={() => setAnswered(true)}>
+          {t('coachPlan.ignore')}
+        </button>
+        <button
+          type="button"
+          className={`${button.button} ${button.primary}`}
+          onClick={() => {
+            acceptCoachPlan(option)
+            setAnswered(true)
+          }}
+        >
+          {t('coachPlan.accept')}
         </button>
       </div>
     </section>

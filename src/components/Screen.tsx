@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import { useNavigate } from 'react-router'
+import { useI18n } from '../i18n/i18n'
 import styles from './Screen.module.css'
 
 interface ScreenProps {
@@ -9,6 +11,8 @@ interface ScreenProps {
   showDescription?: boolean
   /** Shown at the right of the title, e.g. the coin balance. */
   aside?: ReactNode
+  /** A back arrow at the top left, to the screen the player came from (or `back` itself). */
+  back?: string
   children?: ReactNode
 }
 
@@ -17,11 +21,25 @@ interface ScreenProps {
  * screen fills the space between the top bar and the tab bar without scrolling the page; a long
  * list scrolls inside its own panel (`ScrollPanel`).
  */
-export function Screen({ title, eyebrow, description, showDescription = false, aside, children }: ScreenProps) {
+export function Screen({ title, eyebrow, description, showDescription = false, aside, back, children }: ScreenProps) {
+  const navigate = useNavigate()
+  const { t } = useI18n()
   return (
     <section className={styles.screen} aria-labelledby="screen-title">
       <title>{`${title} · Trail Running Manager`}</title>
       <header className={styles.header}>
+        {back && (
+          <button
+            type="button"
+            className={styles.back}
+            aria-label={t('common.back')}
+            onClick={() => (window.history.length > 1 ? navigate(-1) : navigate(back))}
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
+          </button>
+        )}
         <div className={styles.heading}>
           {eyebrow && <p className={styles.eyebrow}>{eyebrow}</p>}
           <h1 id="screen-title" className={styles.title}>

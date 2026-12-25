@@ -72,5 +72,11 @@
   "coachPlan.reason.sunday-fatigue": "日曜の疲労：{fatigue}",
   "coachPlan.end": "週末：フィットネス {fitness}・疲労 {fatigue}",
   "coachPlan.endRace": "レース前：フィットネス {fitness}・疲労 {fatigue}",
-  "coachPlan.run": "採用して実行"
+  "coachPlan.run": "採用して実行",
+  "coachPlan.racePlan": "レースに向けた計画",
+  "coachPlan.ignore": "無視",
+  "coachPlan.reason.fatigue": "疲労 {fatigue}",
+  "training.tab.plan": "コーチの計画",
+  "training.tab.day": "日ごと",
+  "training.tabs": "トレーニング"
 }

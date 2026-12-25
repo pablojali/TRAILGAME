@@ -116,3 +116,16 @@
   white-space: nowrap;
 }
 
+
+/* The coach (CoachLink) takes the rest of the line, its texts cut with an ellipsis. */
+.header > a {
+  min-width: 0;
+  margin-left: 0;
+}
+
+.header > a strong,
+.header > a span span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

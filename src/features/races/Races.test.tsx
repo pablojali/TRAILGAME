@@ -124,6 +124,34 @@ describe('Race Detail', () => {
     expect(readSave()!.state).toMatchObject({ coins: 25, raceEntries: [] })
   })
 
+  it('after entering, the coach offers the plan for the race: Accept puts it on the week, Ignore keeps it', async () => {
+    const user = userEvent.setup()
+    seedCareer(level2())
+    await renderApp('/races/RACE-001')
+    await user.click(screen.getByRole('button', { name: 'Enter race' }))
+    await settled()
+    const notice = screen.getByRole('region', { name: 'Plan for the race' })
+    expect(within(notice).getByText(/^Before the race: Fitness [\d.]+ · Fatigue \d+$/)).toBeInTheDocument()
+    await user.click(within(notice).getByRole('button', { name: 'Accept' }))
+    expect(screen.queryByRole('region', { name: 'Plan for the race' })).not.toBeInTheDocument()
+    const { week } = readSave()!.state
+    expect(week.coachPlan).toBe('pre-race')
+    expect(week.days.slice(0, 6).map((d) => d.session)).toEqual(['easy-run', 'intervals', 'rest', 'rest', 'easy-run', 'rest'])
+  })
+
+  it('the coach notice can be ignored: the week stays as it was', async () => {
+    const user = userEvent.setup()
+    seedCareer(level2())
+    await renderApp('/races/RACE-001')
+    const before = readSave()!.state.week.days.map((d) => d.session)
+    await user.click(screen.getByRole('button', { name: 'Enter race' }))
+    await settled()
+    await user.click(within(screen.getByRole('region', { name: 'Plan for the race' })).getByRole('button', { name: 'Ignore' }))
+    expect(screen.queryByRole('region', { name: 'Plan for the race' })).not.toBeInTheDocument()
+    expect(readSave()!.state.week.days.map((d) => d.session)).toEqual(before)
+    expect(readSave()!.state.week.coachPlan).toBeUndefined()
+  })
+
   it('enters in one tap (no confirmation), records it once and keeps it after a reload', async () => {
     const user = userEvent.setup()
     seedCareer(level2())

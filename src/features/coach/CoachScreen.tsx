@@ -46,6 +46,7 @@ export function CoachScreen() {
 
   return (
     <Screen
+      back="/training"
       eyebrow={t('coaches.eyebrow')}
       title={t('coaches.title')}
       description={t('coaches.description', { weeks: COACH_PERIOD_WEEKS })}

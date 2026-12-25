@@ -14,7 +14,22 @@
   gap: var(--space-3);
 }
 
+.back {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-right: calc(-1 * var(--space-2));
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
 .heading {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 2px;

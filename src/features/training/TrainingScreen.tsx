@@ -21,7 +21,7 @@ import {
   type TrainingDay,
 } from '../../game-engine/gameState'
 import { getRace, type Race } from '../../domain/races/races'
-import { getRaceWeek, getScheduledEntry, RACE_DAY_INDEX } from '../../game-engine/raceSchedule'
+import { getRaceWeek, getScheduledEntry, isRaceDayToday, RACE_DAY_INDEX } from '../../game-engine/raceSchedule'
 import { getEntry } from '../../game-engine/races'
 import type { ServerError } from '../../repositories/supabase/careerOpsClient'
 import { RaceDayPanel } from '../races/RaceDayPanel'
@@ -137,6 +137,12 @@ export function TrainingScreen() {
   // Accept and run (owner request, 25 December 2026): the week plays day by day; each day done
   // shows its XP, Fitness and Fatigue changes floating over it.
   const [running, setRunning] = useState(false)
+  // Two tabs under the title (owner request, 25 December 2026): the coach's plan and day by day.
+  // The week strip stays above both. Day by day opens first in the first week (the coach's tour
+  // shows the session and Complete), on race day and once this week's plan is accepted.
+  const [tab, setTab] = useState<'plan' | 'day'>(() =>
+    state.week.number === 1 || state.week.coachPlan || isRaceDayToday(state) ? 'day' : 'plan',
+  )
   const [pops, setPops] = useState<Record<number, DayOutcome>>({})
   const latest = useRef(lastExecution)
   latest.current = lastExecution
@@ -169,6 +175,23 @@ export function TrainingScreen() {
         <p className={styles.eyebrow}>{t('training.week', { week: week.number })}</p>
       </header>
 
+      <div className={styles.tabs} role="tablist" aria-label={t('training.tabs')}>
+        {(['plan', 'day'] as const).map((id) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            id={`training-tab-${id}`}
+            aria-selected={tab === id}
+            aria-controls="training-panel"
+            className={styles.tab}
+            onClick={() => setTab(id)}
+          >
+            {t(`training.tab.${id}`)}
+          </button>
+        ))}
+      </div>
+
       <ol className={styles.strip} aria-label={t('training.weekPlan', { week: week.number })} data-coach="week">
         {week.days.map((day, index) => {
           const dayStatus = getDayStatus(week, index)
@@ -191,6 +214,7 @@ export function TrainingScreen() {
                 })}${forced ? t('training.forcedRestTag') : ''}`}
                 onClick={() => {
                   setError(null)
+                  setTab('day')
                   setSelected(index === week.currentDayIndex ? null : index)
                 }}
               >
@@ -212,55 +236,59 @@ export function TrainingScreen() {
         })}
       </ol>
 
-      {!running && (
-        <CoachPlanCard
-          running={running}
-          onRun={async (lastDay) => {
-            setSelected(null)
-            setError(null)
-            setRunning(true)
-            const { number, currentDayIndex } = week
-            for (let dayIndex = currentDayIndex; dayIndex <= lastDay; dayIndex++) {
-              if (await executeDay({ week: number, dayIndex })) break
-              await pause(0)
-              const done = latest.current
-              if (done && done.executed.week === number && done.executed.dayIndex === dayIndex) {
-                setPops((current) => ({ ...current, [dayIndex]: done.outcome }))
+      <div role="tabpanel" id="training-panel" aria-labelledby={`training-tab-${tab}`} className={styles.panel}>
+        {tab === 'plan' && !running && (
+          <CoachPlanCard
+            running={running}
+            onRun={async (lastDay) => {
+              setSelected(null)
+              setError(null)
+              setRunning(true)
+              const { number, currentDayIndex } = week
+              for (let dayIndex = currentDayIndex; dayIndex <= lastDay; dayIndex++) {
+                if (await executeDay({ week: number, dayIndex })) break
+                await pause(0)
+                const done = latest.current
+                if (done && done.executed.week === number && done.executed.dayIndex === dayIndex) {
+                  setPops((current) => ({ ...current, [dayIndex]: done.outcome }))
+                }
+                await pause(RUN_DAY_MS)
               }
-              await pause(RUN_DAY_MS)
-            }
-            await pause(POP_MS - RUN_DAY_MS)
-            setPops({})
-            setRunning(false)
-          }}
-        />
-      )}
+              await pause(POP_MS - RUN_DAY_MS)
+              setPops({})
+              setRunning(false)
+            }}
+          />
+        )}
 
-      <DayDetail
-        state={state}
-        index={selectedIndex}
-        error={error}
-        cooldown={cooldown}
-        busy={busy || running}
-        onPlan={(session) => {
-          // Any day from today on can be planned (owner decision, 1 November 2026).
-          const failure = planSession({ week: week.number, dayIndex: selectedIndex }, session)
-          setError(failure && t(ERROR_MESSAGES[failure]))
-        }}
-        onComplete={async () => {
-          if (cooldown || completing.current) return
-          completing.current = true
-          setBusy(true)
-          const failure = await executeDay(ref)
-          completing.current = false
-          setBusy(false)
-          setError(failure && t(ERROR_MESSAGES[failure]))
-          if (!failure) {
-            setSelected(null)
-            setCooldown(true)
-          }
-        }}
-      />
+        {tab === 'day' && (
+          <DayDetail
+            state={state}
+            index={selectedIndex}
+            error={error}
+            cooldown={cooldown}
+            busy={busy || running}
+            onPlan={(session) => {
+              // Any day from today on can be planned (owner decision, 1 November 2026).
+              const failure = planSession({ week: week.number, dayIndex: selectedIndex }, session)
+              setError(failure && t(ERROR_MESSAGES[failure]))
+            }}
+            onComplete={async () => {
+              if (cooldown || completing.current) return
+              completing.current = true
+              setBusy(true)
+              const failure = await executeDay(ref)
+              completing.current = false
+              setBusy(false)
+              setError(failure && t(ERROR_MESSAGES[failure]))
+              if (!failure) {
+                setSelected(null)
+                setCooldown(true)
+              }
+            }}
+          />
+        )}
+      </div>
 
       <div role="status" className={styles.feedbackRegion}>
         {lastExecution && <ExecutionFeedback result={lastExecution} />}

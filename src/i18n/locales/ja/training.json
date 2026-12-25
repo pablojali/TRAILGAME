@@ -75,5 +75,8 @@
   "coachPlan.run": "採用して実行",
   "coachPlan.racePlan": "レースに向けた計画",
   "coachPlan.ignore": "無視",
-  "coachPlan.reason.fatigue": "疲労 {fatigue}"
+  "coachPlan.reason.fatigue": "疲労 {fatigue}",
+  "training.tab.plan": "コーチの計画",
+  "training.tab.day": "日ごと",
+  "training.tabs": "トレーニング"
 }

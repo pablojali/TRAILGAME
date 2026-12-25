@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { newGame, T0, withAthlete } from '../../test/gameFixtures'
+import { execute, newGame, T0, withAthlete } from '../../test/gameFixtures'
 import { readSave, renderApp, seedCareer } from '../../test/renderApp'
 
 const HOUR = 60 * 60 * 1000
@@ -19,6 +19,11 @@ async function pick(day: string, session: string) {
 }
 
 function detail() {
+  // Day by day is the second tab (owner request, 25 December 2026).
+  if (!document.getElementById('day-detail')) {
+    const tab = screen.queryByRole('tab', { name: 'Day by day' })
+    if (tab) fireEvent.click(tab)
+  }
   const section = document.getElementById('day-detail')
   if (!section) throw new Error('Day detail not rendered')
   return section
@@ -367,7 +372,7 @@ describe('TrainingScreen — challenge completed', () => {
       },
     })
     await renderApp('/training')
-    await user.click(screen.getByRole('button', { name: /^(Complete|Take rest day)/ }))
+    await user.click(within(detail()).getByRole('button', { name: /^(Complete|Take rest day)/ }))
     const dialog = await screen.findByRole('dialog', { name: 'Challenge completed!' })
     expect(dialog).toHaveTextContent('Dedicated · Level 1')
     expect(dialog).toHaveTextContent('You completed 4 training weeks.')
@@ -384,6 +389,7 @@ describe('TrainingScreen — the coach weekly plan', () => {
 
   it('offers three plans, the advised one marked; Accept fills the week, which stays editable', async () => {
     await renderApp('/training')
+    await userEvent.click(screen.getByRole('tab', { name: "Coach's plan" }))
     const card = screen.getByRole('region', { name: "Coach's plan" })
     const radios = within(card).getAllByRole('radio')
     expect(radios.map((r) => r.textContent)).toEqual(['Load★', 'Pre-race', 'Recovery'])
@@ -391,12 +397,14 @@ describe('TrainingScreen — the coach weekly plan', () => {
     expect(within(card).getByText(/^Week end: Fitness [\d.]+ · Fatigue [\d.]+$/)).toBeInTheDocument()
     await userEvent.click(within(card).getByRole('button', { name: 'Accept' }))
     expect(screen.getByText('Plan: Load ✓')).toBeInTheDocument()
+    expect(card).not.toHaveTextContent("Coach's plan")
     expect(strip()[2]!.getAttribute('aria-label')).toBe('Wednesday, Strength, planned')
     expect(readSave()!.state.week.coachPlan).toBe('load')
 
     // Changing a day by hand leaves the plan; the coach offers it again.
     await userEvent.click(strip()[2]!)
     await pick('Session for Wednesday', 'Rest')
+    await userEvent.click(screen.getByRole('tab', { name: "Coach's plan" }))
     expect(screen.getByRole('region', { name: "Coach's plan" })).toBeInTheDocument()
   })
 })
@@ -408,6 +416,7 @@ describe('TrainingScreen — accept and run the week', () => {
 
   it('runs every day left of the plan, ending as the card said', async () => {
     await renderApp('/training')
+    await userEvent.click(screen.getByRole('tab', { name: "Coach's plan" }))
     const card = screen.getByRole('region', { name: "Coach's plan" })
     const end = within(card).getByText(/^Week end:/).textContent
     await userEvent.click(within(card).getByRole('button', { name: 'Accept and run' }))
@@ -417,6 +426,18 @@ describe('TrainingScreen — accept and run the week', () => {
     const { athlete } = readSave()!.state
     expect(end).toContain(`Fatigue ${Math.round(athlete.fatigue)}`)
     await screen.findByRole('region', { name: "Coach's plan" }, { timeout: 4000 })
+  }, 20000)
+
+  it('opens on the plan from the second week, and a tap on a day goes to day by day', async () => {
+    let state = newGame()
+    for (let i = 0; i < 7; i++) state = execute(state).state
+    seedCareer(state)
+    await renderApp('/training')
+    expect(screen.getByRole('tab', { name: "Coach's plan" })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('region', { name: "Coach's plan" })).toBeInTheDocument()
+    await userEvent.click(strip()[2]!)
+    expect(screen.getByRole('tab', { name: 'Day by day' })).toHaveAttribute('aria-selected', 'true')
+    expect(document.getElementById('day-detail')).toHaveTextContent('Wednesday')
   }, 20000)
 })
 
@@ -428,6 +449,7 @@ describe('TrainingScreen — the coach in the plan', () => {
   it('shows the coach next to the plan; tapping it opens the coaches, and the arrow comes back', async () => {
     const user = userEvent.setup()
     await renderApp('/training')
+    await userEvent.click(screen.getByRole('tab', { name: "Coach's plan" }))
     const card = screen.getByRole('region', { name: "Coach's plan" })
     await user.click(within(card).getByRole('link', { name: /Chloé/ }))
     expect(screen.getByRole('heading', { level: 1, name: 'Coaches' })).toBeInTheDocument()

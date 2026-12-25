@@ -75,5 +75,8 @@
   "coachPlan.run": "採用並執行",
   "coachPlan.racePlan": "比賽計畫",
   "coachPlan.ignore": "忽略",
-  "coachPlan.reason.fatigue": "疲勞 {fatigue}"
+  "coachPlan.reason.fatigue": "疲勞 {fatigue}",
+  "training.tab.plan": "教練的計畫",
+  "training.tab.day": "每日",
+  "training.tabs": "訓練"
 }

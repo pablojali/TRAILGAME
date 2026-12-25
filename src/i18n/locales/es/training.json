@@ -76,5 +76,8 @@
   "coachPlan.run": "Aceptar y ejecutar",
   "coachPlan.racePlan": "Plan para la carrera",
   "coachPlan.ignore": "Ignorar",
-  "coachPlan.reason.fatigue": "Fatiga {fatigue}"
+  "coachPlan.reason.fatigue": "Fatiga {fatigue}",
+  "training.tab.plan": "Plan del entrenador",
+  "training.tab.day": "Día a día",
+  "training.tabs": "Entreno"
 }

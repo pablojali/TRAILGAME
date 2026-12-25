@@ -51,7 +51,6 @@ export function CoachPlanCard({ running, onRun }: {
   // The coach, next to the plan's title: opens the coaches (owner request, 25 December 2026).
   const header = (
     <header className={styles.header}>
-      <strong>{t('coachPlan.title')}</strong>
       <CoachLink compact />
     </header>
   )

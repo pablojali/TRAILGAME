@@ -98,5 +98,6 @@
   "packs.supporter.unique": "限定アクセサリーとウェア",
   "packs.coins.title": "Premium Coins",
   "packs.coins.name": "{count} Premium Coins",
-  "packs.coins.thanks": "ありがとう！Premium Coins を受け取りました。"
+  "packs.coins.thanks": "ありがとう！Premium Coins を受け取りました。",
+  "packs.coins.again": "何度でも購入可能"
 }

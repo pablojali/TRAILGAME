@@ -98,5 +98,6 @@
   "packs.supporter.unique": "獨特配件與服裝",
   "packs.coins.title": "Premium Coins",
   "packs.coins.name": "{count} Premium Coins",
-  "packs.coins.thanks": "謝謝！你的 Premium Coins 已到帳。"
+  "packs.coins.thanks": "謝謝！你的 Premium Coins 已到帳。",
+  "packs.coins.again": "可重複購買"
 }

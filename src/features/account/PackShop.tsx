@@ -5,6 +5,7 @@ import { SUPPORTER_PREMIUM_COINS } from '../../domain/economy/premium'
 import { AD_RULES } from '../../game-engine/adReward'
 import type { AccountPack } from '../../game-engine/gameState'
 import { COIN_PACKS, type CoinPack, type ShopItem } from '../../game-engine/packs'
+import { backgroundImage } from '../../components/backdrop/backdrops'
 import { useI18n, type MessageKey } from '../../i18n/i18n'
 import styles from './PackShop.module.css'
 
@@ -48,65 +49,70 @@ export function PackShop() {
   }
 
   const vars = { pct: AD_RULES.raceBonusPct, count: SUPPORTER_PREMIUM_COINS }
+  const background = backgroundImage('training')
+  const buyButton = (item: ShopItem, price: string | undefined) => (
+    <button
+      type="button"
+      className={`${button.button} ${button.primary} ${styles.buy}`}
+      aria-disabled={busy !== null || !price || undefined}
+      onClick={() => price && void buy(item)}
+    >
+      {busy === item ? t('packs.buying') : t('packs.buy', { price: price ?? '…' })}
+    </button>
+  )
   return (
-    <section className={styles.shop} aria-labelledby="packs-title">
+    <section
+      className={styles.shop}
+      aria-labelledby="packs-title"
+      style={background ? { backgroundImage: `linear-gradient(rgb(8 10 12 / 45%), rgb(8 10 12 / 75%)), url(${background})` } : undefined}
+    >
       <h3 id="packs-title" className={styles.title}>
         {t('packs.title')}
       </h3>
-      {PACKS.map(({ pack, name, tag, lines }) => {
-        const has = owned.includes(pack)
-        const included = pack === 'reward-freedom' && !has && owned.includes('trail-supporter')
-        const price = packShop.prices[pack]
-        return (
-          <article key={pack} className={`${styles.pack} ${styles[pack]}`} aria-label={t(name)}>
-            <header className={styles.head}>
-              <strong>{t(name)}</strong>
-              {price && <span className={styles.price}>{price}</span>}
-            </header>
-            <span className={styles.tag}>{t(tag)}</span>
-            <ul className={styles.lines}>
-              {lines.map((line) => (
-                <li key={line}>{t(line, vars)}</li>
-              ))}
-            </ul>
-            {!registered && !has ? null : has || included ? (
-              <p className={styles.owned}>{t(has ? 'packs.owned' : 'packs.included')}</p>
-            ) : (
-              <button
-                type="button"
-                className={`${button.button} ${button.primary}`}
-                aria-disabled={busy !== null || !price || undefined}
-                onClick={() => price && void buy(pack)}
-              >
-                {busy === pack ? t('packs.buying') : t('packs.buy', { price: price ?? '…' })}
-              </button>
-            )}
-          </article>
-        )
-      })}
-      <h3 className={styles.title}>{t('packs.coins.title')}</h3>
-      {COINS.map((item) => {
-        const price = packShop.prices[item]
-        const name = t('packs.coins.name', { count: COIN_PACKS[item].premiumCoins })
-        return (
-          <article key={item} className={`${styles.pack} ${styles.coins}`} aria-label={name}>
-            <header className={styles.head}>
-              <strong>{name}</strong>
-              {price && <span className={styles.price}>{price}</span>}
-            </header>
-            {registered && (
-              <button
-                type="button"
-                className={`${button.button} ${button.primary}`}
-                aria-disabled={busy !== null || !price || undefined}
-                onClick={() => price && void buy(item)}
-              >
-                {busy === item ? t('packs.buying') : t('packs.buy', { price: price ?? '…' })}
-              </button>
-            )}
-          </article>
-        )
-      })}
+      {/* Two columns by two rows, like the equipment shop (owner request, 25 December 2026). */}
+      <ul className={styles.grid}>
+        {PACKS.map(({ pack, name, tag, lines }) => {
+          const has = owned.includes(pack)
+          const included = pack === 'reward-freedom' && !has && owned.includes('trail-supporter')
+          const price = packShop.prices[pack]
+          return (
+            <li key={pack}>
+              <article className={`${styles.pack} ${styles[pack]}`} aria-label={t(name)}>
+                <strong className={styles.name}>{t(name)}</strong>
+                <span className={styles.tag}>{t(tag)}</span>
+                <ul className={styles.lines}>
+                  {lines.map((line) => (
+                    <li key={line}>{t(line, vars)}</li>
+                  ))}
+                </ul>
+                {price && <span className={styles.price}>{price}</span>}
+                {!registered && !has ? null : has || included ? (
+                  <p className={styles.owned}>{t(has ? 'packs.owned' : 'packs.included')}</p>
+                ) : (
+                  buyButton(pack, price)
+                )}
+              </article>
+            </li>
+          )
+        })}
+        {COINS.map((item) => {
+          const price = packShop.prices[item]
+          const name = t('packs.coins.name', { count: COIN_PACKS[item].premiumCoins })
+          return (
+            <li key={item}>
+              <article className={`${styles.pack} ${styles.coins}`} aria-label={name}>
+                <strong className={styles.name}>{t('packs.coins.title')}</strong>
+                <span className={styles.tag}>{t('packs.coins.again')}</span>
+                <span className={styles.amount} aria-hidden="true">
+                  {COIN_PACKS[item].premiumCoins}
+                </span>
+                {price && <span className={styles.price}>{price}</span>}
+                {registered && buyButton(item, price)}
+              </article>
+            </li>
+          )
+        })}
+      </ul>
       {!registered && <p className={styles.note}>{t('packs.signIn')}</p>}
       {message && (
         <p role="status" className={message.done ? styles.owned : styles.note}>

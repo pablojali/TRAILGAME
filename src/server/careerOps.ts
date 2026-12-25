@@ -10,7 +10,7 @@ import { buyCampItem, exchangePremium, setCampItemUsed, withExclusivePieces } fr
 import { EXCLUSIVE_IDS } from '../domain/basecamp/catalog'
 import type { Currency } from '../domain/basecamp/catalog'
 import { createInitialGameState, type AccountPack, type AccountStatus, type AthleteIdentity, type GameState } from '../game-engine/gameState'
-import { packOfProduct, withPackGifts } from '../game-engine/packs'
+import { coinsOfProduct, packOfProduct, purchaseTag, withCoinPurchase, withPackGifts } from '../game-engine/packs'
 import { accountTag, type PlayVerifier } from './googlePlay'
 import type { AidStop, Intensity } from '../domain/races/strategyConfig'
 import { enterRace, startRace, stepRace, withdrawFromRace } from '../game-engine/races'
@@ -71,6 +71,8 @@ export interface CareerOpsStore {
    * purchase token is another account's.
    */
   recordPurchase?(input: { userId: string; pack: AccountPack; productId: string; token: string; orderId: string | null }): Promise<'recorded' | 'mine' | 'other'>
+  /** Records a verified Premium Coin purchase for its account. `other`: another account's token. */
+  recordCoinPurchase?(input: { userId: string; productId: string; premiumCoins: number; token: string; orderId: string | null }): Promise<'recorded' | 'other'>
 }
 
 export interface CareerOpsDeps {
@@ -299,7 +301,9 @@ function withServerFacts(state: GameState, facts: ServerFacts): GameState {
   return withPackGifts(next)
 }
 
-type PurchaseCheck = { ok: true; acknowledge: boolean } | { ok: false; status: number; error: string }
+type PurchaseCheck =
+  | { ok: true; acknowledge: boolean; coins?: { tag: string; premiumCoins: number } }
+  | { ok: false; status: number; error: string }
 
 /**
  * A Google Play purchase made in the app: real, bought (not pending or cancelled), for this player
@@ -312,7 +316,9 @@ async function confirmPurchase(
   deps: CareerOpsDeps,
 ): Promise<PurchaseCheck> {
   const pack = packOfProduct(request.productId)
-  if (!deps.play || !deps.store.recordPurchase || !pack) return { ok: false, status: 503, error: 'purchases-off' }
+  const premiumCoins = coinsOfProduct(request.productId)
+  const recorder = pack ? deps.store.recordPurchase : deps.store.recordCoinPurchase
+  if (!deps.play || !recorder || (!pack && !premiumCoins)) return { ok: false, status: 503, error: 'purchases-off' }
   // Only a registered account buys (owner, 24 December 2026): a guest's pack would be lost with the phone.
   const account = await accountOf(deps, userId)
   if (account === undefined) return { ok: false, status: 503, error: 'server-error' }
@@ -322,9 +328,26 @@ async function confirmPurchase(
   if (bought.purchaseState === 2) return { ok: false, status: 422, error: 'purchase-pending' }
   if (bought.purchaseState !== 0) return { ok: false, status: 422, error: 'purchase-cancelled' }
   if (bought.obfuscatedExternalAccountId !== (await accountTag(userId))) return { ok: false, status: 403, error: 'purchase-other-account' }
-  const recorded = await deps.store.recordPurchase({ userId, pack, productId: request.productId, token: request.purchaseToken, orderId: bought.orderId ?? null })
+  const orderId = bought.orderId ?? null
+  if (premiumCoins) {
+    // Premium Coins (owner request, 25 December 2026): given once by the career, then consumed.
+    const recorded = await deps.store.recordCoinPurchase!({ userId, productId: request.productId, premiumCoins, token: request.purchaseToken, orderId })
+    if (recorded === 'other') return { ok: false, status: 403, error: 'purchase-other-account' }
+    return { ok: true, acknowledge: false, coins: { tag: await purchaseTag(request.purchaseToken), premiumCoins } }
+  }
+  const recorded = await deps.store.recordPurchase!({ userId, pack: pack!, productId: request.productId, token: request.purchaseToken, orderId })
   if (recorded === 'other') return { ok: false, status: 403, error: 'purchase-other-account' }
   return { ok: true, acknowledge: bought.acknowledgementState !== 1 }
+}
+
+/** Consumes a Premium Coin purchase once its coins are in the career; retried at the next check. */
+async function consumePurchase(deps: CareerOpsDeps, request: CareerOpRequest) {
+  if (request.action !== 'purchase' || !deps.play) return
+  try {
+    await deps.play.consume(request.productId, request.purchaseToken)
+  } catch (error) {
+    console.error('Google Play consume failed', error instanceof Error ? error.message : error)
+  }
 }
 
 /** Tells Google the pack was given. A failure is retried the next time the app checks its purchases. */
@@ -394,8 +417,9 @@ function compute(request: CareerOpRequest, career: GameState, now: number): Comp
       return { ok: true, state: started.state, result: { adId: request.operationId } }
     }
     case 'purchase':
-      // The pack and its gift came with the account status (confirmPurchase, withServerFacts).
-      return { ok: true, state: career, result: { pack: packOfProduct(request.productId) } }
+      // The pack and its gift came with the account status (confirmPurchase, withServerFacts); the
+      // Premium Coins of a coin pack were added before (withCoinPurchase).
+      return { ok: true, state: career, result: { pack: packOfProduct(request.productId), premiumCoins: coinsOfProduct(request.productId) } }
     case 'daily-claim': {
       const claimed = claimDailyReward(career, now)
       if (!claimed.ok) return { ok: false, error: claimed.error }
@@ -507,7 +531,7 @@ function validRequest(body: unknown): body is CareerOpRequest {
         typeof request.operationId === 'string' &&
         UUID.test(request.operationId) &&
         typeof request.productId === 'string' &&
-        packOfProduct(request.productId) !== null &&
+        (packOfProduct(request.productId) !== null || coinsOfProduct(request.productId) !== null) &&
         typeof request.purchaseToken === 'string' &&
         request.purchaseToken.length >= 8 &&
         request.purchaseToken.length <= 1024
@@ -591,7 +615,12 @@ export async function handleCareerOp(token: string | null, body: unknown, deps: 
 
   // Progression and economy operations: an operation id already used is answered from its record.
   const previous = await deps.store.operation(request.operationId)
-  if (previous) return replay(userId, previous, deps, now)
+  if (previous) {
+    // A coin purchase given before but not consumed (Google was down): consumed now, so it can be
+    // bought again.
+    if (request.action === 'purchase' && coinsOfProduct(request.productId) !== null) await consumePurchase(deps, request)
+    return replay(userId, previous, deps, now)
+  }
 
   // A pack (owner request, 24 December 2026): Google confirms the purchase and the profile gets
   // the pack before the career is read, so the career below has it.
@@ -607,7 +636,9 @@ export async function handleCareerOp(token: string | null, body: unknown, deps: 
     if (!server) return fail(409, 'cloud-unreadable')
     const client = request.baseVersion === record.version && request.snapshot !== undefined ? parseGameState(request.snapshot, now) : null
     const merged = client ? mergeClientFields(server, client, now) : server
-    const career = withServerFacts(withMajorRewards(applyFitnessDecay(merged, now).state, rewards), facts)
+    const withFacts = withServerFacts(withMajorRewards(applyFitnessDecay(merged, now).state, rewards), facts)
+    const coins = purchase?.ok ? purchase.coins : undefined
+    const career = coins ? withCoinPurchase(withFacts, coins.tag, coins.premiumCoins) : withFacts
     // Nothing waiting: nothing to save.
     if (
       request.action === 'claim' &&
@@ -639,7 +670,8 @@ export async function handleCareerOp(token: string | null, body: unknown, deps: 
     })
     if (committed.status === 'saved') {
       await markMajorRewards(deps, rewards)
-      if (purchase?.ok && purchase.acknowledge) await acknowledgePurchase(deps, request)
+      if (purchase?.ok && purchase.coins) await consumePurchase(deps, request)
+      else if (purchase?.ok && purchase.acknowledge) await acknowledgePurchase(deps, request)
       return { status: 200, body: { ok: true, state: computed.state, version: committed.version!, result: computed.result } }
     }
     if (committed.status === 'duplicate') return replay(userId, { userId, response: committed.response }, deps, now)

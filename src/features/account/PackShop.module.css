@@ -1,8 +1,14 @@
-/* The packs (owner design, 24 December 2026). */
+/* The shop (owner design, 24 December 2026): two columns by two rows like the equipment shop, over
+   the training image (owner request, 25 December 2026). */
 .shop {
   display: grid;
   gap: var(--space-3);
   margin-top: var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background-position: center;
+  background-size: cover;
 }
 
 .title {
@@ -10,45 +16,80 @@
   font-size: var(--font-size-md);
 }
 
-.pack {
+.grid {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grid > li {
+  display: flex;
+}
+
+.pack {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--space-2);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  background: rgb(0 0 0 / 25%);
+  border-radius: 12px;
+  background: rgb(10 12 14 / 62%);
+  backdrop-filter: blur(2px);
 }
 
 .trail-supporter {
-  border-color: rgb(255 154 60 / 55%);
+  border-color: rgb(255 154 60 / 65%);
 }
 
-.head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
+.coins {
+  border-color: rgb(126 224 138 / 40%);
 }
 
-.price {
-  color: #7ee08a;
-  font-size: 1.15em;
-  font-weight: 700;
+.name {
+  font-size: var(--font-size-sm);
+  line-height: 1.2;
 }
 
 .tag {
-  justify-self: start;
+  align-self: flex-start;
   padding: 0.15em 0.6em;
   border-radius: 999px;
   background: rgb(126 224 138 / 14%);
   color: #7ee08a;
-  font-size: var(--font-size-xs, 0.75rem);
+  font-size: 10px;
   font-weight: 700;
 }
 
 .lines {
+  display: grid;
+  gap: 2px;
   margin: 0;
-  padding-left: 1.2em;
+  padding-left: 1em;
+  font-size: var(--font-size-xs, 0.75rem);
+}
+
+.amount {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #b39dff;
+  font-size: 1.8em;
+  font-weight: 900;
+  line-height: 1;
+  text-align: center;
+}
+
+.buy {
+  width: 100%;
+  margin-top: auto;
+  min-height: 0;
+  padding: 6px var(--space-2);
+  font-size: var(--font-size-xs, 0.75rem);
 }
 
 .note {
@@ -60,5 +101,17 @@
 .owned {
   margin: 0;
   color: #7ee08a;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+/* The Premium Coin gem beside the numbers, which take its colour (owner request, 25 December 2026). */
+.amountIcon {
+  width: 0.9em;
+  height: 0.9em;
+}
+
+.gem {
+  color: #b39dff;
   font-weight: 700;
 }

@@ -14,7 +14,7 @@
   "races.inProgress": "比賽進行中。",
   "races.atStation": "你在第 {station} 補給站。",
   "races.continue": "繼續比賽",
-  "races.prepareInjury": "準備比賽——有受傷風險",
+  "races.prepareInjury": "準備 · 受傷風險",
   "races.prepare": "準備比賽",
   "races.error.offline": "無法連線到伺服器，因此未完成報名。請檢查連線後再試一次。",
   "races.error.server-error": "伺服器無法完成報名，因此未完成報名。請再試一次。",
@@ -44,9 +44,6 @@
   },
   "races.yourEntry": "你的報名",
   "races.entryConfirmed": "報名已確認",
-  "races.entryConfirmedNow": "報名已確認。",
-  "races.feePaid": "已付報名費：{fee}。",
-  "races.freeEntryLower": "免費報名",
   "races.enterThis": "報名這場比賽",
   "races.alreadyEntered": "你已經報名週日的 {name}。每週一場比賽。",
   "races.goToRace": "前往比賽",
@@ -67,5 +64,6 @@
   "races.map": "地圖",
   "races.mapLabel": "從上方俯瞰 {race}",
   "races.segmentList": "路段",
-  "races.segmentShort": "S{n}"
+  "races.segmentShort": "S{n}",
+  "races.enteredLine": "✓ 已報名 · {fee}"
 }

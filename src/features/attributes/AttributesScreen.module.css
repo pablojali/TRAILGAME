@@ -71,8 +71,13 @@
   font-variant-numeric: tabular-nums;
 }
 
-.add {
+.buttons {
   grid-area: add;
+  display: flex;
+  gap: var(--space-2);
+}
+
+.add {
   min-width: var(--touch-target);
   padding: 0 var(--space-4);
 }
@@ -80,4 +85,15 @@
 .back {
   flex: none;
   align-self: flex-start;
+}
+
+/* A value with planned points, not spent yet (tester report, 25 December 2026). */
+.planned {
+  color: var(--accent-secondary);
+}
+
+.confirmRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }

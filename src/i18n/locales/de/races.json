@@ -2,7 +2,7 @@
   "races.title": "Rennen",
   "races.description": "Wähle ein Rennen, um Strecke und Preise zu sehen. Die Anmeldung ist gratis; jedes Rennen öffnet 2 Level unter dem empfohlenen Level.",
   "races.difficulties": "Schwierigkeit der Rennen",
-  "races.free": "Gratis",
+  "races.free": "Kostenlos",
   "races.upToLevel": "Bis Lvl {level}",
   "races.entered": "Angemeldet",
   "races.course": "{km} km · {gain} Hm",
@@ -14,7 +14,7 @@
   "races.inProgress": "Rennen läuft.",
   "races.atStation": " Du bist an Verpflegungsstelle {station}.",
   "races.continue": "Rennen fortsetzen",
-  "races.prepareInjury": "Rennen vorbereiten — Verletzungsgefahr",
+  "races.prepareInjury": "Vorbereiten · Verletzungsgefahr",
   "races.prepare": "Rennen vorbereiten",
   "races.error.offline": "Der Server ist nicht erreichbar: Du wurdest nicht angemeldet. Prüfe deine Verbindung und versuche es erneut.",
   "races.error.server-error": "Der Server konnte die Anmeldung nicht abschließen: Du wurdest nicht angemeldet. Versuche es erneut.",
@@ -45,9 +45,6 @@
   },
   "races.yourEntry": "Deine Anmeldung",
   "races.entryConfirmed": "Anmeldung bestätigt",
-  "races.entryConfirmedNow": "Anmeldung bestätigt. ",
-  "races.feePaid": "Startgebühr bezahlt: {fee}.",
-  "races.freeEntryLower": "gratis",
   "races.enterThis": "Für dieses Rennen anmelden",
   "races.alreadyEntered": "Du bist am Sonntag schon für {name} angemeldet. Ein Rennen pro Woche.",
   "races.goToRace": "Zum Rennen",
@@ -68,5 +65,6 @@
   "races.map": "Karte",
   "races.mapLabel": "{race} von oben",
   "races.segmentList": "Abschnitte",
-  "races.segmentShort": "A{n}"
+  "races.segmentShort": "A{n}",
+  "races.enteredLine": "✓ Angemeldet · {fee}"
 }

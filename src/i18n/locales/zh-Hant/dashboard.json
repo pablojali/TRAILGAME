@@ -26,13 +26,12 @@
   "dashboard.noEquipment": "沒有裝備",
   "attributes.eyebrow": "運動員",
   "attributes.title": "能力值",
-  "attributes.description": "一次分配一點能力點數。每次升級可獲得 {count} 點。已分配的點數無法退回。",
+  "attributes.description": "用 +1 和 −1 分配點數，再確認。每次升級獲得 {count} 點。確認後的點數不會退回。",
   "attributes.toSpend": {
     "other": "點可分配"
   },
   "attributes.current": "目前能力值",
   "attributes.add": "為{attribute}加 1 點",
-  "attributes.increased": "{attribute}提升到 {value}。剩下 {points} 點。",
   "attributes.recovery": "恢復：每比起始值 {start} 多 {step} 點，休息就多恢復 {bonus} 疲勞。現在休息：疲勞 {delta}。",
   "attributes.back": "返回主頁",
   "attributes.error.offline": "無法連線到伺服器，點數沒有分配。請檢查連線後再試一次。",
@@ -70,5 +69,9 @@
   "dashboard.rewardCoins": "+{coins}",
   "dashboard.rewardXp": "+{xp} 經驗值",
   "dashboard.viewChallenges": "查看所有挑戰 ›",
-  "dashboard.allDone": "所有挑戰都已完成。"
+  "dashboard.allDone": "所有挑戰都已完成。",
+  "attributes.remove": "從{attribute}取回 1 個預定點數",
+  "attributes.confirm": "確認 ({count})",
+  "attributes.undo": "復原",
+  "attributes.confirmed": "已使用點數。剩餘 {points}。"
 }

@@ -26,13 +26,12 @@
   "dashboard.noEquipment": "装備なし",
   "attributes.eyebrow": "アスリート",
   "attributes.title": "能力値",
-  "attributes.description": "能力ポイントを 1 つずつ振り分けます。レベルアップごとに {count} ポイント獲得します。振り分けたポイントは戻せません。",
+  "attributes.description": "+1と−1でポイントを割り振り、確定してください。レベルアップごとに{count}ポイント獲得。確定したポイントは戻りません。",
   "attributes.toSpend": {
     "other": "ポイント振り分け可能"
   },
   "attributes.current": "現在の能力値",
   "attributes.add": "{attribute}に 1 ポイント追加",
-  "attributes.increased": "{attribute}が {value} に上がりました。残り {points}。",
   "attributes.recovery": "回復：最初の {start} から {step} ポイント増えるごとに、休養で回復する疲労が {bonus} 増えます。今休養すると：疲労 {delta}。",
   "attributes.back": "ホームに戻る",
   "attributes.error.offline": "サーバーに接続できなかったため、ポイントは振り分けられませんでした。接続を確認してもう一度お試しください。",
@@ -70,5 +69,9 @@
   "dashboard.rewardCoins": "+{coins}",
   "dashboard.rewardXp": "+{xp} XP",
   "dashboard.viewChallenges": "すべてのチャレンジを見る ›",
-  "dashboard.allDone": "すべてのチャレンジを達成しました。"
+  "dashboard.allDone": "すべてのチャレンジを達成しました。",
+  "attributes.remove": "{attribute}から予定ポイントを1つ戻す",
+  "attributes.confirm": "確定 ({count})",
+  "attributes.undo": "元に戻す",
+  "attributes.confirmed": "ポイントを使いました。残り{points}。"
 }

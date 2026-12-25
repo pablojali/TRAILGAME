@@ -14,7 +14,7 @@
   "races.inProgress": "Course en cours.",
   "races.atStation": " Tu es au ravitaillement {station}.",
   "races.continue": "Continuer la course",
-  "races.prepareInjury": "Préparer la course — risque de blessure",
+  "races.prepareInjury": "Préparer · risque de blessure",
   "races.prepare": "Préparer la course",
   "races.error.offline": "Impossible de joindre le serveur : tu n'es pas inscrit. Vérifie ta connexion et réessaie.",
   "races.error.server-error": "Le serveur n'a pas pu finaliser l'inscription : tu n'es pas inscrit. Réessaie.",
@@ -45,9 +45,6 @@
   },
   "races.yourEntry": "Ton inscription",
   "races.entryConfirmed": "Inscription confirmée",
-  "races.entryConfirmedNow": "Inscription confirmée. ",
-  "races.feePaid": "Inscription payée : {fee}.",
-  "races.freeEntryLower": "inscription gratuite",
   "races.enterThis": "S'inscrire à cette course",
   "races.alreadyEntered": "Tu es déjà inscrit à {name} dimanche. Une course par semaine.",
   "races.goToRace": "Aller à la course",
@@ -68,5 +65,6 @@
   "races.map": "Carte",
   "races.mapLabel": "{race} vue du dessus",
   "races.segmentList": "Tronçons",
-  "races.segmentShort": "T{n}"
+  "races.segmentShort": "T{n}",
+  "races.enteredLine": "✓ Inscrit · {fee}"
 }

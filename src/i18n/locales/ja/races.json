@@ -14,7 +14,7 @@
   "races.inProgress": "レース中。",
   "races.atStation": "エイド {station} にいます。",
   "races.continue": "レースを続ける",
-  "races.prepareInjury": "レースの準備 — ケガのリスク",
+  "races.prepareInjury": "準備 · ケガのリスク",
   "races.prepare": "レースの準備",
   "races.error.offline": "サーバーに接続できなかったため、エントリーされませんでした。接続を確認してもう一度お試しください。",
   "races.error.server-error": "サーバーでエントリーを完了できなかったため、エントリーされませんでした。もう一度お試しください。",
@@ -44,9 +44,6 @@
   },
   "races.yourEntry": "あなたのエントリー",
   "races.entryConfirmed": "エントリー確定",
-  "races.entryConfirmedNow": "エントリーが確定しました。",
-  "races.feePaid": "エントリー費を支払いました：{fee}。",
-  "races.freeEntryLower": "エントリー無料",
   "races.enterThis": "このレースにエントリー",
   "races.alreadyEntered": "日曜日の {name} にすでにエントリーしています。レースは週に 1 つです。",
   "races.goToRace": "レースへ",
@@ -67,5 +64,6 @@
   "races.map": "マップ",
   "races.mapLabel": "上から見た {race}",
   "races.segmentList": "区間",
-  "races.segmentShort": "S{n}"
+  "races.segmentShort": "S{n}",
+  "races.enteredLine": "✓ エントリー済み · {fee}"
 }

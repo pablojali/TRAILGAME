@@ -42,20 +42,27 @@ describe('AttributesScreen', () => {
     expect(readSave()!.state.athlete.attributes).toEqual(PROFILES.endurance.attributes)
   })
 
-  it('spends one point per click, gives feedback and persists', async () => {
+  it('plans points with +1 and −1, spends them only on Confirm, and persists (tester report, 25 December 2026)', async () => {
     seedCareer(withAthlete(newGame('climber'), { xp: 260 }))
     const user = userEvent.setup()
     const first = await renderApp('/attributes')
     expect(pointsLeft()).toBe('4')
 
     await add(user, 'Speed')
-    await waitFor(() => expect(value('Speed')).toBe('14.0'))
+    expect(value('Speed')).toBe('14.0')
     expect(pointsLeft()).toBe('3')
-    expect(screen.getByText('Speed increased to 14.0. 3 points left.')).toBeInTheDocument()
+    // Planned, not spent yet.
+    expect(readSave()!.state.athlete.spentAttributePoints).toBe(0)
+
+    // A point added by mistake is taken back.
+    await add(user, 'Endurance')
+    await user.click(screen.getByRole('button', { name: 'Take 1 planned point from Endurance' }))
+    expect(value('Endurance')).toBe(PROFILES.climber.attributes.endurance.toFixed(1))
 
     await add(user, 'Speed')
     await add(user, 'Recovery')
-    expect(await screen.findByText('Recovery increased to 15.0. 1 point left.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Confirm (3)' }))
+    expect(await screen.findByText('Points spent. 1 point left.')).toBeInTheDocument()
     expect(readSave()!.state.athlete).toMatchObject({
       spentAttributePoints: 3,
       attributes: { ...PROFILES.climber.attributes, speed: 15, recovery: 15 },
@@ -67,17 +74,31 @@ describe('AttributesScreen', () => {
     expect(value('Speed')).toBe('15.0')
   })
 
+  it('Undo drops every planned point', async () => {
+    seedCareer(withAthlete(newGame(), { xp: 100 }))
+    const user = userEvent.setup()
+    await renderApp('/attributes')
+    await add(user, 'Climbing')
+    await add(user, 'Speed')
+    expect(pointsLeft()).toBe('0')
+    await user.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(pointsLeft()).toBe('2')
+    expect(screen.queryByRole('button', { name: /^Confirm/ })).toBeNull()
+    expect(readSave()!.state.athlete.spentAttributePoints).toBe(0)
+  })
+
   it('disables every increase once the points run out', async () => {
     seedCareer(withAthlete(newGame(), { xp: 100 }))
     const user = userEvent.setup()
     await renderApp('/attributes')
     await add(user, 'Climbing')
     await add(user, 'Climbing')
-    await waitFor(() => expect(pointsLeft()).toBe('0'))
+    expect(pointsLeft()).toBe('0')
     expect(addButton('Climbing')).toHaveAttribute('aria-disabled', 'true')
     await add(user, 'Climbing')
     expect(value('Climbing')).toBe('18.0')
-    expect(readSave()!.state.athlete.spentAttributePoints).toBe(2)
+    await user.click(screen.getByRole('button', { name: 'Confirm (2)' }))
+    await waitFor(() => expect(readSave()!.state.athlete.spentAttributePoints).toBe(2))
   })
 
   it('never spends more points than available, even with rapid repeated clicks', async () => {
@@ -88,6 +109,9 @@ describe('AttributesScreen', () => {
     fireEvent.click(button)
     fireEvent.click(button)
     fireEvent.click(button)
+    const confirm = screen.getByRole('button', { name: 'Confirm (2)' })
+    fireEvent.click(confirm)
+    fireEvent.click(confirm)
     await waitFor(() =>
       expect(readSave()!.state.athlete).toMatchObject({
         spentAttributePoints: 2,

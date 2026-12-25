@@ -27,14 +27,13 @@
   "dashboard.noEquipment": "ohne Ausrüstung",
   "attributes.eyebrow": "Athlet",
   "attributes.title": "Attribute",
-  "attributes.description": "Verteile Attributpunkte einzeln. Du bekommst {count} Punkte bei jedem Levelaufstieg. Verteilte Punkte werden nicht erstattet.",
+  "attributes.description": "Verteile deine Punkte mit +1 und −1 und bestätige dann. Du erhältst {count} Punkte pro Levelaufstieg. Bestätigte Punkte werden nicht zurückgegeben.",
   "attributes.toSpend": {
     "one": "Punkt zu verteilen",
     "other": "Punkte zu verteilen"
   },
   "attributes.current": "Aktuelle Attribute",
   "attributes.add": "1 Punkt auf {attribute}",
-  "attributes.increased": "{attribute} steigt auf {value}. Noch {points}.",
   "attributes.recovery": "Erholung: Je {step} Punkte über deinen anfänglichen {start} baut ein Ruhetag {bonus} Ermüdung mehr ab. Ruhetag jetzt: Ermüdung {delta}.",
   "attributes.back": "Zurück zur Übersicht",
   "attributes.error.offline": "Der Server ist nicht erreichbar: Der Punkt wurde nicht verteilt. Prüfe deine Verbindung und versuche es erneut.",
@@ -74,5 +73,9 @@
   "dashboard.rewardCoins": "+{coins}",
   "dashboard.rewardXp": "+{xp} XP",
   "dashboard.viewChallenges": "Alle Herausforderungen ›",
-  "dashboard.allDone": "Alle Herausforderungen geschafft."
+  "dashboard.allDone": "Alle Herausforderungen geschafft.",
+  "attributes.remove": "1 geplanten Punkt von {attribute} abziehen",
+  "attributes.confirm": "Bestätigen ({count})",
+  "attributes.undo": "Rückgängig",
+  "attributes.confirmed": "Punkte vergeben. {points} übrig."
 }

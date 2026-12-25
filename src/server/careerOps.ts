@@ -227,6 +227,8 @@ export function mergeClientFields(server: GameState, client: GameState, now: num
       const plan = planSession(merged, { week: server.week.number, dayIndex: index }, planned)
       if (plan.ok) merged = plan.value
     }
+    // The coach's plan the player accepted (coachPlan.ts): only a label of this week's plan.
+    if (client.week.coachPlan) merged = { ...merged, week: { ...merged.week, coachPlan: client.week.coachPlan } }
   }
   return parseGameState(JSON.parse(JSON.stringify(merged)), now) ?? server
 }

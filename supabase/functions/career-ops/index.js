@@ -1652,9 +1652,30 @@ function getCurrentDay(week) {
 
 // src/game-engine/packs.ts
 var PLAY_PRODUCTS = {
-  "reward-freedom": "reward_freedom",
+  "reward-freedom": "ads_freedom",
   "trail-supporter": "trail_supporter"
 };
+var COIN_PACKS = {
+  "coins-50": { product: "premium_coins_50", premiumCoins: 50 },
+  "coins-100": { product: "premium_coins_100", premiumCoins: 100 }
+};
+function coinsOfProduct(productId) {
+  const found = Object.keys(COIN_PACKS).find((pack) => COIN_PACKS[pack].product === productId);
+  return found ? COIN_PACKS[found].premiumCoins : null;
+}
+var COIN_PURCHASES_KEPT = 50;
+function withCoinPurchase(state, tag, premiumCoins) {
+  if (state.coinPurchases?.includes(tag)) return state;
+  return {
+    ...state,
+    premiumCoins: (state.premiumCoins ?? 0) + premiumCoins,
+    coinPurchases: [...state.coinPurchases ?? [], tag].slice(-COIN_PURCHASES_KEPT)
+  };
+}
+async function purchaseTag(token) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
+}
 function packOfProduct(productId) {
   const found = Object.keys(PLAY_PRODUCTS).find((pack) => PLAY_PRODUCTS[pack] === productId);
   return found ?? null;
@@ -1722,6 +1743,13 @@ function createPlayVerifier(account, packageName, fetcher = fetch, now = Date.no
         body: "{}"
       });
       if (!response.ok) throw new Error(`Google Play acknowledge failed (${response.status})`);
+    },
+    async consume(productId, token) {
+      const response = await fetcher(`${url(productId, token)}:consume`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${await accessToken()}` }
+      });
+      if (!response.ok) throw new Error(`Google Play consume failed (${response.status})`);
     }
   };
 }
@@ -3304,6 +3332,10 @@ function parseGameState(value, now) {
     if (!ads) return null;
     parsed.ads = ads;
   }
+  if (Array.isArray(value.coinPurchases)) {
+    const tags = value.coinPurchases.filter((tag) => typeof tag === "string" && /^[0-9a-f]{32}$/.test(tag));
+    if (tags.length) parsed.coinPurchases = tags.slice(-50);
+  }
   if (Array.isArray(value.packGifts)) {
     const gifts = ACCOUNT_PACKS.filter((pack) => value.packGifts.includes(pack));
     if (gifts.length) parsed.packGifts = gifts;
@@ -3694,7 +3726,9 @@ function withServerFacts(state, facts) {
 }
 async function confirmPurchase(userId, request, deps) {
   const pack = packOfProduct(request.productId);
-  if (!deps.play || !deps.store.recordPurchase || !pack) return { ok: false, status: 503, error: "purchases-off" };
+  const premiumCoins = coinsOfProduct(request.productId);
+  const recorder = pack ? deps.store.recordPurchase : deps.store.recordCoinPurchase;
+  if (!deps.play || !recorder || !pack && !premiumCoins) return { ok: false, status: 503, error: "purchases-off" };
   const account = await accountOf(deps, userId);
   if (account === void 0) return { ok: false, status: 503, error: "server-error" };
   if (!account.registered) return { ok: false, status: 403, error: "purchase-needs-account" };
@@ -3703,9 +3737,23 @@ async function confirmPurchase(userId, request, deps) {
   if (bought.purchaseState === 2) return { ok: false, status: 422, error: "purchase-pending" };
   if (bought.purchaseState !== 0) return { ok: false, status: 422, error: "purchase-cancelled" };
   if (bought.obfuscatedExternalAccountId !== await accountTag(userId)) return { ok: false, status: 403, error: "purchase-other-account" };
-  const recorded = await deps.store.recordPurchase({ userId, pack, productId: request.productId, token: request.purchaseToken, orderId: bought.orderId ?? null });
+  const orderId = bought.orderId ?? null;
+  if (premiumCoins) {
+    const recorded2 = await deps.store.recordCoinPurchase({ userId, productId: request.productId, premiumCoins, token: request.purchaseToken, orderId });
+    if (recorded2 === "other") return { ok: false, status: 403, error: "purchase-other-account" };
+    return { ok: true, acknowledge: false, coins: { tag: await purchaseTag(request.purchaseToken), premiumCoins } };
+  }
+  const recorded = await deps.store.recordPurchase({ userId, pack, productId: request.productId, token: request.purchaseToken, orderId });
   if (recorded === "other") return { ok: false, status: 403, error: "purchase-other-account" };
   return { ok: true, acknowledge: bought.acknowledgementState !== 1 };
+}
+async function consumePurchase(deps, request) {
+  if (request.action !== "purchase" || !deps.play) return;
+  try {
+    await deps.play.consume(request.productId, request.purchaseToken);
+  } catch (error) {
+    console.error("Google Play consume failed", error instanceof Error ? error.message : error);
+  }
 }
 async function acknowledgePurchase(deps, request) {
   if (request.action !== "purchase" || !deps.play) return;
@@ -3762,7 +3810,7 @@ function compute(request, career, now) {
       return { ok: true, state: started.state, result: { adId: request.operationId } };
     }
     case "purchase":
-      return { ok: true, state: career, result: { pack: packOfProduct(request.productId) } };
+      return { ok: true, state: career, result: { pack: packOfProduct(request.productId), premiumCoins: coinsOfProduct(request.productId) } };
     case "daily-claim": {
       const claimed = claimDailyReward(career, now);
       if (!claimed.ok) return { ok: false, error: claimed.error };
@@ -3843,7 +3891,7 @@ function validRequest(body) {
     case "ad-start":
       return base && typeof request.operationId === "string" && UUID.test(request.operationId) && (request.raceEntryId === void 0 || typeof request.raceEntryId === "string" && request.raceEntryId.length <= 64) && (request.daily === void 0 || request.daily === true && request.raceEntryId === void 0);
     case "purchase":
-      return base && typeof request.operationId === "string" && UUID.test(request.operationId) && typeof request.productId === "string" && packOfProduct(request.productId) !== null && typeof request.purchaseToken === "string" && request.purchaseToken.length >= 8 && request.purchaseToken.length <= 1024;
+      return base && typeof request.operationId === "string" && UUID.test(request.operationId) && typeof request.productId === "string" && (packOfProduct(request.productId) !== null || coinsOfProduct(request.productId) !== null) && typeof request.purchaseToken === "string" && request.purchaseToken.length >= 8 && request.purchaseToken.length <= 1024;
     case "daily-claim":
       return base && typeof request.operationId === "string" && UUID.test(request.operationId);
     case "ad-claim":
@@ -3891,7 +3939,10 @@ async function handleCareerOp(token, body, deps) {
   if (request.action === "new-career") return newCareer(userId, request, deps, now);
   if (request.action === "save") return save(userId, request, deps, now);
   const previous = await deps.store.operation(request.operationId);
-  if (previous) return replay(userId, previous, deps, now);
+  if (previous) {
+    if (request.action === "purchase" && coinsOfProduct(request.productId) !== null) await consumePurchase(deps, request);
+    return replay(userId, previous, deps, now);
+  }
   const purchase = request.action === "purchase" ? await confirmPurchase(userId, request, deps) : null;
   if (purchase && !purchase.ok) return fail(purchase.status, purchase.error);
   const rewards = await pendingMajorRewards(deps, userId);
@@ -3903,7 +3954,9 @@ async function handleCareerOp(token, body, deps) {
     if (!server) return fail(409, "cloud-unreadable");
     const client = request.baseVersion === record.version && request.snapshot !== void 0 ? parseGameState(request.snapshot, now) : null;
     const merged = client ? mergeClientFields(server, client, now) : server;
-    const career = withServerFacts(withMajorRewards(applyFitnessDecay(merged, now).state, rewards), facts);
+    const withFacts = withServerFacts(withMajorRewards(applyFitnessDecay(merged, now).state, rewards), facts);
+    const coins = purchase?.ok ? purchase.coins : void 0;
+    const career = coins ? withCoinPurchase(withFacts, coins.tag, coins.premiumCoins) : withFacts;
     if (request.action === "claim" && career.raceEntries.length === server.raceEntries.length && (career.packGifts?.length ?? 0) === (server.packGifts?.length ?? 0)) {
       await markMajorRewards(deps, rewards);
       return { status: 200, body: { ok: true, state: career, version: record.version } };
@@ -3923,7 +3976,8 @@ async function handleCareerOp(token, body, deps) {
     });
     if (committed.status === "saved") {
       await markMajorRewards(deps, rewards);
-      if (purchase?.ok && purchase.acknowledge) await acknowledgePurchase(deps, request);
+      if (purchase?.ok && purchase.coins) await consumePurchase(deps, request);
+      else if (purchase?.ok && purchase.acknowledge) await acknowledgePurchase(deps, request);
       return { status: 200, body: { ok: true, state: computed.state, version: committed.version, result: computed.result } };
     }
     if (committed.status === "duplicate") return replay(userId, { userId, response: committed.response }, deps, now);
@@ -4070,6 +4124,17 @@ function createSupabaseCareerOpsStore(config2) {
       if (!response.ok) throw new Error(`Database write failed (${response.status}): ${await response.text()}`);
       const status = await response.json();
       if (status !== "recorded" && status !== "mine" && status !== "other") throw new Error("record_purchase answered nothing known");
+      return status;
+    },
+    async recordCoinPurchase({ userId, productId, premiumCoins, token, orderId }) {
+      const response = await fetch(`${config2.url}/rest/v1/rpc/record_coin_purchase`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ p_user: userId, p_product: productId, p_coins: premiumCoins, p_token: token, p_order: orderId })
+      });
+      if (!response.ok) throw new Error(`Database write failed (${response.status}): ${await response.text()}`);
+      const status = await response.json();
+      if (status !== "recorded" && status !== "other") throw new Error("record_coin_purchase answered nothing known");
       return status;
     },
     async markMajorRewards(ids) {

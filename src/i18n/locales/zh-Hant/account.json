@@ -75,7 +75,7 @@
   "status.regular": "Regular player",
   "status.founder": "Trail Founder",
   "status.supporter": "Trail Supporter",
-  "status.rewardFreedom": "Reward Freedom",
+  "status.rewardFreedom": "Ads Freedom",
   "status.regularHint": "免費遊玩。選擇觀看影片可獲得額外獎勵。",
   "status.founderHint": "你在測試期間註冊。免費且永久：謝謝你！",
   "status.supporterHint": "你支持這款遊戲：謝謝你！",
@@ -83,10 +83,7 @@
   "packs.title": "禮包",
   "packs.once": "單次購買",
   "packs.special": "單次購買 · 特別禮包",
-  "packs.freedom.race": "NPC 比賽 XP 與金幣 +{pct}%，無需影片",
-  "packs.freedom.daily": "每日獎勵的額外部分，無需影片",
-  "packs.freedom.videos": "未購買者仍可觀看影片。",
-  "packs.supporter.all": "包含 Reward Freedom 全部內容",
+  "packs.supporter.all": "包含 Ads Freedom",
   "packs.supporter.premium": "{count} Premium Coins",
   "packs.supporter.badge": "個人檔案上的 Trail Supporter 徽章",
   "packs.buy": "購買 {price}",
@@ -96,5 +93,10 @@
   "packs.thanks": "謝謝！你的禮包已啟用。",
   "packs.pending": "Google Play 正在等待付款，付款完成後即會發放禮包。",
   "packs.error": "無法完成購買。若已付款，禮包會送達：請稍後再試。",
-  "packs.signIn": "請以 Play Games 或電子郵件登入（設定 › 帳號）後購買禮包，換手機也能保留。"
+  "packs.signIn": "請以 Play Games 或電子郵件登入（設定 › 帳號）後購買禮包，換手機也能保留。",
+  "packs.freedom.all": "所有好處，免看影片：NPC 賽事 +{pct}% 與每日額外獎勵",
+  "packs.supporter.unique": "獨特配件與服裝",
+  "packs.coins.title": "Premium Coins",
+  "packs.coins.name": "{count} Premium Coins",
+  "packs.coins.thanks": "謝謝！你的 Premium Coins 已到帳。"
 }

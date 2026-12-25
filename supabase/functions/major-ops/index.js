@@ -3086,6 +3086,10 @@ function parseGameState(value, now) {
     if (!ads) return null;
     parsed.ads = ads;
   }
+  if (Array.isArray(value.coinPurchases)) {
+    const tags = value.coinPurchases.filter((tag) => typeof tag === "string" && /^[0-9a-f]{32}$/.test(tag));
+    if (tags.length) parsed.coinPurchases = tags.slice(-50);
+  }
   if (Array.isArray(value.packGifts)) {
     const gifts = ACCOUNT_PACKS.filter((pack) => value.packGifts.includes(pack));
     if (gifts.length) parsed.packGifts = gifts;
@@ -3740,6 +3744,17 @@ function createSupabaseCareerOpsStore(config2) {
       if (!response.ok) throw new Error(`Database write failed (${response.status}): ${await response.text()}`);
       const status = await response.json();
       if (status !== "recorded" && status !== "mine" && status !== "other") throw new Error("record_purchase answered nothing known");
+      return status;
+    },
+    async recordCoinPurchase({ userId, productId, premiumCoins, token, orderId }) {
+      const response = await fetch(`${config2.url}/rest/v1/rpc/record_coin_purchase`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ p_user: userId, p_product: productId, p_coins: premiumCoins, p_token: token, p_order: orderId })
+      });
+      if (!response.ok) throw new Error(`Database write failed (${response.status}): ${await response.text()}`);
+      const status = await response.json();
+      if (status !== "recorded" && status !== "other") throw new Error("record_coin_purchase answered nothing known");
       return status;
     },
     async markMajorRewards(ids) {

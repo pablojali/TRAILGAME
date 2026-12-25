@@ -133,6 +133,11 @@ export interface GameState {
    * December 2026). Server-owned. Missing: none.
    */
   packGifts?: AccountPack[]
+  /**
+   * Premium Coin purchases already given (owner request, 25 December 2026), by purchaseTag: each
+   * gives its coins once. Server-owned. Missing: none.
+   */
+  coinPurchases?: string[]
 }
 
 /** A pack bought with real money (owner request, 24 December 2026). */

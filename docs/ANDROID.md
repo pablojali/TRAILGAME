@@ -134,8 +134,14 @@ The packs are one-time purchases:
 
 | Pack | Price | Product id | What it gives |
 |---|---|---|---|
-| Reward Freedom | 1.99 € | `reward_freedom` | The NPC race +50% and the daily extra, without videos. |
-| Trail Supporter | 5.99 € | `trail_supporter` | Everything in Reward Freedom, 100 Premium Coins (economy.csv `supporter_premium_coins`) and the Trail Supporter status. |
+| Ads Freedom | 1.99 € | `ads_freedom` | All the benefits without videos: the NPC race +50% and the daily extra. |
+| Trail Supporter | 4.99 € | `trail_supporter` | Ads Freedom included, unique accessories and clothing (as the owner adds them), 100 Premium Coins (economy.csv `supporter_premium_coins`) and the Trail Supporter status. |
+| 50 Premium Coins | 0.99 € | `premium_coins_50` | Consumable: bought again and again (owner request, 25 December 2026). |
+| 100 Premium Coins | 1.50 € | `premium_coins_100` | Consumable. |
+
+Ads Freedom was first named Reward Freedom: its pack id in the code and the database stays
+`reward-freedom`. Premium Coin purchases are recorded in `play_purchases` (`premium_coins`), given
+once by the career (`coinPurchases`) and then consumed by the server, so they can be bought again.
 
 Where and how it works:
 - **Where:** only in the Google Play app, from shell 11 (`BillingPlugin.java`, Play Billing Library 8).
@@ -151,9 +157,11 @@ Where and how it works:
 
 ### Setting it up (owner)
 
-1. **Play Console › Monetize with Play › Products › In-app products:** create two one-time products and activate them.
-   - `reward_freedom`, price 1.99 €.
-   - `trail_supporter`, price 5.99 €.
+1. **Play Console › Monetize with Play › Products › In-app products:** create four one-time products and activate them (the two Premium Coin products are consumable: the server consumes each purchase).
+   - `ads_freedom`, price 1.99 €.
+   - `trail_supporter`, price 4.99 €.
+   - `premium_coins_50`, price 0.99 €.
+   - `premium_coins_100`, price 1.50 €.
    - Play needs the payments profile (merchant account) set up first.
 2. **Google Cloud (the project linked to Play Console) › IAM › Service accounts:** create a service account, for example `play-purchases`, and download a JSON key.
    - In Google Cloud's API Library, enable the **Google Play Android Developer API**.

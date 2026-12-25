@@ -75,7 +75,7 @@
   "status.regular": "Regular player",
   "status.founder": "Trail Founder",
   "status.supporter": "Trail Supporter",
-  "status.rewardFreedom": "Reward Freedom",
+  "status.rewardFreedom": "Ads Freedom",
   "status.regularHint": "無料でプレイ。任意の動画で追加報酬がもらえます。",
   "status.founderHint": "ベータ期間中に登録してくれました。無料・永久です。ありがとう！",
   "status.supporterHint": "ゲームを応援してくれてありがとう！",
@@ -83,10 +83,7 @@
   "packs.title": "パック",
   "packs.once": "買い切り",
   "packs.special": "買い切り・特別パック",
-  "packs.freedom.race": "NPCレースでXPとコイン+{pct}%（動画なし）",
-  "packs.freedom.daily": "デイリー報酬の追加分（動画なし）",
-  "packs.freedom.videos": "パックを買わない人は引き続き動画を利用できます。",
-  "packs.supporter.all": "Reward Freedomの内容すべて",
+  "packs.supporter.all": "Ads Freedom を含む",
   "packs.supporter.premium": "{count} Premium Coins",
   "packs.supporter.badge": "プロフィールにTrail Supporterバッジ",
   "packs.buy": "{price}で購入",
@@ -96,5 +93,10 @@
   "packs.thanks": "ありがとう！パックが有効になりました。",
   "packs.pending": "Google Playが支払いを待っています。支払いが完了するとパックが届きます。",
   "packs.error": "購入を完了できませんでした。支払い済みならパックは届きます。後でもう一度お試しください。",
-  "packs.signIn": "パックを購入するには Play Games かメールでログインしてください（設定 › アカウント）。どの端末でも使えます。"
+  "packs.signIn": "パックを購入するには Play Games かメールでログインしてください（設定 › アカウント）。どの端末でも使えます。",
+  "packs.freedom.all": "すべての特典を動画なしで：NPCレース+{pct}%とデイリー追加報酬",
+  "packs.supporter.unique": "限定アクセサリーとウェア",
+  "packs.coins.title": "Premium Coins",
+  "packs.coins.name": "{count} Premium Coins",
+  "packs.coins.thanks": "ありがとう！Premium Coins を受け取りました。"
 }

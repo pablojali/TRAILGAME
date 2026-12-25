@@ -410,7 +410,7 @@ Each player has one or more statuses:
 - **Regular player:** free, with ads and everything else in the game.
 - **Trail Founder:** accounts registered (Play Games or email, not an anonymous guest) during the
   beta, free and for good (owner, 24 December 2026).
-- **Trail Supporter:** bought in the app (5.99 €).
+- **Trail Supporter:** bought in the app (4.99 €).
 
 How it works:
 - The statuses live on the database's profile (`20261224100000_account_status.sql`).
@@ -420,7 +420,7 @@ How it works:
   - The owner closes the window in Trail Studio (Analysis › Account statuses) when the game launches.
 - `profiles.packs` holds the packs bought:
   - `reward-freedom` (1.99 €);
-  - `trail-supporter`, which includes Reward Freedom.
+  - `trail-supporter`, which includes Ads Freedom.
   - Only a registered account can buy a pack (a guest's would be lost with the phone): the server
     answers `purchase-needs-account`, and the shop asks a guest to sign in first.
   - Only the service role writes packs: `record_purchase` (`20261224120000_play_purchases.sql`), once
@@ -430,10 +430,13 @@ How it works:
 - Every career op copies the profile's status into `GameState.account`.
   - The client's copy is never taken.
   - If the profile cannot be read, the career keeps the status it was saved with.
-- **Reward Freedom** gives the ad bonuses without the ads:
+- **Ads Freedom** (pack id `reward-freedom`, its first name) gives the ad bonuses without the ads:
   - the NPC race +50% is added at the finish (`adBonus.freedom`);
   - the daily video extra is added when the daily reward is collected (`reward.freedom`).
 - The statuses show in Settings (Account status) and on a runner's card in the chat (Founder and Supporter only).
+- **Premium Coins** (owner request, 25 December 2026): 50 for 0.99 € and 100 for 1.50 €, consumable
+  Google Play products. Each purchase is recorded once (`record_coin_purchase`), its coins given once
+  by the career (`coinPurchases`), then consumed by the server.
 
 ---
 

@@ -63,5 +63,5 @@
   "result.adBonus.noVideo": "Nessun bonus: il video non è stato visto fino alla fine. Riprova tra poco.",
   "result.adBonus.coins": "Monete",
   "result.adBonus.xp": "XP",
-  "result.adBonus.freedom": "Reward Freedom: +{coins} monete · +{xp} XP aggiunti"
+  "result.adBonus.freedom": "Ads Freedom: +{coins} monete · +{xp} XP aggiunti"
 }

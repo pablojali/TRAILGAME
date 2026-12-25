@@ -25,6 +25,8 @@ export interface PlayVerifier {
   /** Google's purchase, or null when Google does not know it. */
   purchase(productId: string, token: string): Promise<PlayPurchase | null>
   acknowledge(productId: string, token: string): Promise<void>
+  /** Consumes a Premium Coin purchase, so it can be bought again (owner request, 25 December 2026). */
+  consume(productId: string, token: string): Promise<void>
 }
 
 export interface ServiceAccount {
@@ -96,6 +98,13 @@ export function createPlayVerifier(
         body: '{}',
       })
       if (!response.ok) throw new Error(`Google Play acknowledge failed (${response.status})`)
+    },
+    async consume(productId, token) {
+      const response = await fetcher(`${url(productId, token)}:consume`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${await accessToken()}` },
+      })
+      if (!response.ok) throw new Error(`Google Play consume failed (${response.status})`)
     },
   }
 }

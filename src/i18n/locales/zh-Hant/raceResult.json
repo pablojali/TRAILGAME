@@ -63,5 +63,5 @@
   "result.adBonus.noVideo": "沒有獎勵：影片沒有播放到最後。請稍後再試。",
   "result.adBonus.coins": "金幣",
   "result.adBonus.xp": "經驗值",
-  "result.adBonus.freedom": "Reward Freedom：已加入 +{coins} 金幣 · +{xp} XP"
+  "result.adBonus.freedom": "Ads Freedom：已加入 +{coins} 金幣 · +{xp} XP"
 }

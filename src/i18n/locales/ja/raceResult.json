@@ -63,5 +63,5 @@
   "result.adBonus.noVideo": "ボーナスなし：動画が最後まで再生されませんでした。少ししてからもう一度お試しください。",
   "result.adBonus.coins": "コイン",
   "result.adBonus.xp": "XP",
-  "result.adBonus.freedom": "Reward Freedom：+{coins}コイン・+{xp} XP 追加"
+  "result.adBonus.freedom": "Ads Freedom：+{coins}コイン・+{xp} XP 追加"
 }

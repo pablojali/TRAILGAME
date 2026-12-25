@@ -18,6 +18,7 @@ function world(state: GameState = newGame(), registered = true) {
   let record: CareerRecord = { version: 1, schemaVersion: SCHEMA_VERSION, state: JSON.parse(JSON.stringify(state)) }
   const packs = new Set<AccountPack>()
   const owners = new Map<string, string>()
+  const coinTokens = new Map<string, string>()
   const store: CareerOpsStore = {
     load: async () => structuredClone(record),
     operation: async () => null,
@@ -30,21 +31,29 @@ function world(state: GameState = newGame(), registered = true) {
       packs.add(pack)
       return 'recorded'
     },
+    async recordCoinPurchase({ userId, token }) {
+      const owner = coinTokens.get(token)
+      if (owner && owner !== userId) return 'other'
+      coinTokens.set(token, userId)
+      return 'recorded'
+    },
     async commit({ state: next }) {
       record = { version: record.version + 1, schemaVersion: SCHEMA_VERSION, state: JSON.parse(JSON.stringify(next)) }
       return { status: 'saved', version: record.version, response: {} }
     },
   }
-  return { store, packs, owners, state: () => record.state as GameState }
+  return { store, packs, owners, coinTokens, state: () => record.state as GameState }
 }
 
 async function google(over: Partial<PlayPurchase> = {}, user = 'ana') {
   const acknowledged: string[] = []
+  const consumed: string[] = []
   const play: PlayVerifier = {
     purchase: async (_product, token) => (token === 'unknown-token' ? null : { purchaseState: 0, acknowledgementState: 0, obfuscatedExternalAccountId: await accountTag(user), orderId: 'GPA.1', ...over }),
     acknowledge: async (_product, token) => void acknowledged.push(token),
+    consume: async (_product, token) => void consumed.push(token),
   }
-  return { play, acknowledged }
+  return { play, acknowledged, consumed }
 }
 
 const buy = (n: number, productId = 'trail_supporter', purchaseToken = 'token-0001') => ({ action: 'purchase', operationId: op(n), baseVersion: 1, productId, purchaseToken })
@@ -66,10 +75,10 @@ describe('Google Play packs on the server', () => {
     expect(w.state().packGifts).toEqual(['trail-supporter'])
   })
 
-  it('gives Reward Freedom without Premium Coins, and does not acknowledge twice', async () => {
+  it('gives Ads Freedom without Premium Coins, and does not acknowledge twice', async () => {
     const w = world()
     const { play, acknowledged } = await google({ acknowledgementState: 1 })
-    expect((await handleCareerOp('t', buy(4, 'reward_freedom'), deps(w.store, play))).body).toMatchObject({ ok: true, result: { pack: 'reward-freedom' } })
+    expect((await handleCareerOp('t', buy(4, 'ads_freedom'), deps(w.store, play))).body).toMatchObject({ ok: true, result: { pack: 'reward-freedom' } })
     expect(w.state().account).toEqual({ packs: ['reward-freedom'], registered: true })
     expect(w.state().premiumCoins).toBeUndefined()
     expect(acknowledged).toEqual([])
@@ -87,6 +96,29 @@ describe('Google Play packs on the server', () => {
     expect(await refused(buy(10, 'gold_pack'), (await google()).play)).toMatchObject({ ok: false, error: 'bad-request' })
     expect(w.packs.size).toBe(0)
     expect(w.state().premiumCoins).toBeUndefined()
+  })
+
+  it('sells Premium Coins again and again (owner request, 25 December 2026): each purchase gives its coins once, then is consumed', async () => {
+    const w = world()
+    const { play, consumed, acknowledged } = await google()
+    const body = (await handleCareerOp('t', buy(20, 'premium_coins_50', 'coin-token-1'), deps(w.store, play))).body
+    expect(body).toMatchObject({ ok: true, result: { pack: null, premiumCoins: 50 } })
+    expect(w.state().premiumCoins).toBe(50)
+    expect(w.state().account?.packs).toBeUndefined()
+    expect(consumed).toEqual(['coin-token-1'])
+    expect(acknowledged).toEqual([])
+    // The same purchase sent again (another operation): no more coins.
+    await handleCareerOp('t', buy(21, 'premium_coins_50', 'coin-token-1'), deps(w.store, play))
+    expect(w.state().premiumCoins).toBe(50)
+    // A new purchase of the bigger pack.
+    await handleCareerOp('t', buy(22, 'premium_coins_100', 'coin-token-2'), deps(w.store, play))
+    expect(w.state().premiumCoins).toBe(150)
+    expect(w.state().coinPurchases).toHaveLength(2)
+    // Another account cannot use the token.
+    const bo = await google({}, 'bo')
+    expect((await handleCareerOp('t', buy(23, 'premium_coins_100', 'coin-token-2'), deps(w.store, bo.play, 'bo'))).body).toMatchObject({ ok: false, error: 'purchase-other-account' })
+    expect(w.state().premiumCoins).toBe(150)
+    expect(w.coinTokens.get('coin-token-2')).toBe('ana')
   })
 
   it('refuses a guest (owner, 24 December 2026): only a registered account buys', async () => {

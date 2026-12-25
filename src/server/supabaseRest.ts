@@ -120,6 +120,18 @@ export function createSupabaseCareerOpsStore(config: ServerConfig): CareerOpsSto
       return status
     },
 
+    async recordCoinPurchase({ userId, productId, premiumCoins, token, orderId }) {
+      const response = await fetch(`${config.url}/rest/v1/rpc/record_coin_purchase`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ p_user: userId, p_product: productId, p_coins: premiumCoins, p_token: token, p_order: orderId }),
+      })
+      if (!response.ok) throw new Error(`Database write failed (${response.status}): ${await response.text()}`)
+      const status = (await response.json()) as unknown
+      if (status !== 'recorded' && status !== 'other') throw new Error('record_coin_purchase answered nothing known')
+      return status
+    },
+
     async markMajorRewards(ids) {
       const list = ids.map((id) => encodeURIComponent(id)).join(',')
       const response = await fetch(`${config.url}/rest/v1/major_rewards?id=in.(${list})&claimed_at=is.null`, {

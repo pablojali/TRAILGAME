@@ -75,7 +75,7 @@
   "status.regular": "Regular player",
   "status.founder": "Trail Founder",
   "status.supporter": "Trail Supporter",
-  "status.rewardFreedom": "Reward Freedom",
+  "status.rewardFreedom": "Ads Freedom",
   "status.regularHint": "Free to play. Optional videos give extra rewards.",
   "status.founderHint": "You signed up during the beta. Free and permanent: thank you!",
   "status.supporterHint": "You support the game: thank you!",
@@ -83,10 +83,7 @@
   "packs.title": "Packs",
   "packs.once": "One-time purchase",
   "packs.special": "One-time purchase · Special pack",
-  "packs.freedom.race": "+{pct}% XP and coins in NPC races, no video",
-  "packs.freedom.daily": "The daily reward's extra, no video",
-  "packs.freedom.videos": "Videos stay available for everyone else.",
-  "packs.supporter.all": "Everything in Reward Freedom",
+  "packs.supporter.all": "Ads Freedom included",
   "packs.supporter.premium": "{count} Premium Coins",
   "packs.supporter.badge": "The Trail Supporter badge on your profile",
   "packs.buy": "Buy {price}",
@@ -96,5 +93,10 @@
   "packs.thanks": "Thank you! Your pack is active.",
   "packs.pending": "Google Play is waiting for the payment. The pack comes as soon as it is paid.",
   "packs.error": "The purchase could not be completed. If you were charged, the pack will come: try again later.",
-  "packs.signIn": "Sign in with Play Games or an email (Settings › Account) to buy a pack, so it stays yours on any phone."
+  "packs.signIn": "Sign in with Play Games or an email (Settings › Account) to buy a pack, so it stays yours on any phone.",
+  "packs.freedom.all": "All the benefits, without videos: +{pct}% in NPC races and the daily extra",
+  "packs.supporter.unique": "Unique accessories and clothing",
+  "packs.coins.title": "Premium Coins",
+  "packs.coins.name": "{count} Premium Coins",
+  "packs.coins.thanks": "Thank you! Your Premium Coins are in."
 }

@@ -20,3 +20,15 @@ reset role;
 select pg_temp.expect((select packs = '{reward-freedom,trail-supporter}' from public.profiles where id = '00000000-0000-0000-0000-0000000000d1'), 'both packs, once each');
 select pg_temp.expect((select packs = '{}' from public.profiles where id = '00000000-0000-0000-0000-0000000000d2'), 'the other account got nothing');
 select pg_temp.expect((select count(*) = 2 from public.play_purchases), 'two purchases kept');
+
+-- Premium Coin packs (20261225090000_coin_purchases.sql).
+select pg_temp.act_as('00000000-0000-0000-0000-0000000000d1');
+select pg_temp.expect_error($$ select public.record_coin_purchase('00000000-0000-0000-0000-0000000000d1', 'premium_coins_small', 50, 'coin-1', null) $$, 'a player cannot record a coin purchase');
+select pg_temp.act_as('service');
+select pg_temp.expect(public.record_coin_purchase('00000000-0000-0000-0000-0000000000d1', 'premium_coins_small', 50, 'coin-1', 'GPA.2') = 'recorded', 'a coin purchase is recorded');
+select pg_temp.expect(public.record_coin_purchase('00000000-0000-0000-0000-0000000000d1', 'premium_coins_small', 50, 'coin-1', 'GPA.2') = 'recorded', 'again: still this player''s (the career gives the coins once)');
+select pg_temp.expect(public.record_coin_purchase('00000000-0000-0000-0000-0000000000d2', 'premium_coins_small', 50, 'coin-1', 'GPA.2') = 'other', 'another account cannot use it');
+select pg_temp.expect_error($$ select public.record_coin_purchase('00000000-0000-0000-0000-0000000000d1', 'premium_coins_small', 0, 'coin-2', null) $$, 'no coins is refused');
+reset role;
+select pg_temp.expect((select count(*) = 1 from public.play_purchases where premium_coins = 50), 'one coin purchase kept');
+select pg_temp.expect((select packs = '{reward-freedom,trail-supporter}' from public.profiles where id = '00000000-0000-0000-0000-0000000000d1'), 'coins change no pack');

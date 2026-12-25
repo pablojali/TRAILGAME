@@ -75,7 +75,7 @@
   "status.regular": "Regular player",
   "status.founder": "Trail Founder",
   "status.supporter": "Trail Supporter",
-  "status.rewardFreedom": "Reward Freedom",
+  "status.rewardFreedom": "Ads Freedom",
   "status.regularHint": "Kostenlos. Optionale Videos geben Extra-Belohnungen.",
   "status.founderHint": "Du hast dich in der Beta registriert. Kostenlos und dauerhaft: danke!",
   "status.supporterHint": "Du unterstützt das Spiel: danke!",
@@ -83,10 +83,7 @@
   "packs.title": "Pakete",
   "packs.once": "Einmalkauf",
   "packs.special": "Einmalkauf · Sonderpaket",
-  "packs.freedom.race": "+{pct}% XP und Münzen in NPC-Rennen, ohne Video",
-  "packs.freedom.daily": "Das Extra der Tagesbelohnung, ohne Video",
-  "packs.freedom.videos": "Für alle anderen bleiben die Videos verfügbar.",
-  "packs.supporter.all": "Alles aus Reward Freedom",
+  "packs.supporter.all": "Ads Freedom inklusive",
   "packs.supporter.premium": "{count} Premium Coins",
   "packs.supporter.badge": "Das Trail-Supporter-Abzeichen in deinem Profil",
   "packs.buy": "Kaufen {price}",
@@ -96,5 +93,10 @@
   "packs.thanks": "Danke! Dein Paket ist aktiv.",
   "packs.pending": "Google Play wartet auf die Zahlung. Das Paket kommt, sobald sie eingeht.",
   "packs.error": "Der Kauf konnte nicht abgeschlossen werden. Wurde bezahlt, kommt das Paket: versuche es später erneut.",
-  "packs.signIn": "Melde dich mit Play Games oder einer E-Mail an (Einstellungen › Konto), um ein Paket zu kaufen – so gehört es dir auf jedem Handy."
+  "packs.signIn": "Melde dich mit Play Games oder einer E-Mail an (Einstellungen › Konto), um ein Paket zu kaufen – so gehört es dir auf jedem Handy.",
+  "packs.freedom.all": "Alle Vorteile ohne Videos: +{pct}% in NPC-Rennen und das tägliche Extra",
+  "packs.supporter.unique": "Einzigartige Accessoires und Kleidung",
+  "packs.coins.title": "Premium Coins",
+  "packs.coins.name": "{count} Premium Coins",
+  "packs.coins.thanks": "Danke! Deine Premium Coins sind da."
 }

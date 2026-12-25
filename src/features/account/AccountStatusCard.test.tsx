@@ -12,17 +12,17 @@ describe('account status', () => {
     seedCareer(newGame())
     await renderApp('/settings')
     expect(within(card()).getByText('Regular player')).toBeInTheDocument()
-    expect(within(card()).queryByText('Reward Freedom')).toBeNull()
+    expect(within(card()).queryByText('Ads Freedom')).toBeNull()
   })
 
-  it('shows a Trail Founder who is also a Trail Supporter, with Reward Freedom', async () => {
+  it('shows a Trail Founder who is also a Trail Supporter, with Ads Freedom', async () => {
     seedCareer({ ...newGame(), account: { founder: true, packs: ['trail-supporter'] } })
     await renderApp('/settings')
     const status = within(card())
     expect(status.getByText('Trail Supporter')).toBeInTheDocument()
     expect(status.getByText('Trail Founder')).toBeInTheDocument()
     expect(status.queryByText('Regular player')).toBeNull()
-    expect(status.getByText('Reward Freedom')).toBeInTheDocument()
+    expect(status.getByText('Ads Freedom')).toBeInTheDocument()
     expect(status.getByText(/You signed up during the beta/)).toBeInTheDocument()
   })
 

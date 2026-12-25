@@ -73,10 +73,5 @@
   "coachPlan.reason.sunday-fatigue": "Fatica domenica: {fatigue}",
   "coachPlan.end": "Fine settimana: Forma {fitness} · Fatica {fatigue}",
   "coachPlan.endRace": "Prima della gara: Forma {fitness} · Fatica {fatigue}",
-  "coachPlan.run": "Accetta ed esegui",
-  "coachPlan.running": "Settimana in corso…",
-  "coachPlan.final": "Fine: Forma {fitness} · Fatica {fatigue}",
-  "coachPlan.close": "Chiudi",
-  "coachPlan.injured": "Infortunio",
-  "coachPlan.ran": "Settimana completata"
+  "coachPlan.run": "Accetta ed esegui"
 }

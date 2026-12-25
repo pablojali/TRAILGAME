@@ -335,3 +335,76 @@
     padding: var(--space-2) var(--space-3);
   }
 }
+
+/* Accept and run: a day's changes float up over it, then fade (RUN_DAY_MS, POP_MS in TrainingScreen). */
+.day {
+  position: relative;
+}
+
+.pop {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2px 4px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, #000 70%, transparent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: day-pop 1.4s ease-out forwards;
+}
+
+.popXp {
+  color: #ffd24a;
+}
+
+.popUp {
+  color: #6fdc8c;
+}
+
+.popDown,
+.popInjured {
+  color: #ff6b5b;
+}
+
+.popTired {
+  color: #ff9a3c;
+}
+
+.popFresh {
+  color: #7cc7ff;
+}
+
+.popInjured {
+  font-size: 1rem;
+}
+
+@keyframes day-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 12px) scale(0.8);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pop {
+    animation: none;
+  }
+}

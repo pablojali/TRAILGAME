@@ -413,19 +413,11 @@ describe('TrainingScreen — accept and run the week', () => {
     const card = screen.getByRole('region', { name: "Coach's plan" })
     const end = within(card).getByText(/^Week end:/).textContent
     await userEvent.click(within(card).getByRole('button', { name: 'Accept and run' }))
-    // Day by day: each day's XP, Fitness and Fatigue, then the week's end.
-    const log = await screen.findByText('Running the week…')
-    const region = log.closest('section')!
-    await within(region).findByText(/^Done: /, {}, { timeout: 8000 })
-    expect(within(region).getByText('Week done')).toBeInTheDocument()
-    const rows = within(region).getAllByRole('listitem')
-    expect(rows).toHaveLength(7)
-    expect(rows[0]!.textContent).toMatch(/^MonXP \+9 · Fitness \+0\.5 · Fatigue \+5$/)
-    expect(readSave()!.state.week.number).toBe(2)
+    // Day by day, the days done get their checkmark and the card comes back for the new week.
+    await waitFor(() => expect(strip()[0]!.getAttribute('aria-label')).toMatch(/completed$/), { timeout: 4000 })
+    await waitFor(() => expect(readSave()!.state.week.number).toBe(2), { timeout: 12000 })
     const { athlete } = readSave()!.state
     expect(end).toContain(`Fatigue ${Math.round(athlete.fatigue)}`)
-    expect(within(region).getByText(/^Done: /).textContent).toContain(`Fatigue ${Math.round(athlete.fatigue)}`)
-    await userEvent.click(within(region).getByRole('button', { name: 'Close' }))
-    expect(screen.queryByText('Week done')).toBeNull()
-  }, 15000)
+    await screen.findByRole('region', { name: "Coach's plan" }, { timeout: 4000 })
+  }, 20000)
 })

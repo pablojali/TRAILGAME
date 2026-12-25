@@ -73,10 +73,5 @@
   "coachPlan.reason.sunday-fatigue": "Sunday fatigue: {fatigue}",
   "coachPlan.end": "Week end: Fitness {fitness} · Fatigue {fatigue}",
   "coachPlan.endRace": "Before the race: Fitness {fitness} · Fatigue {fatigue}",
-  "coachPlan.run": "Accept and run",
-  "coachPlan.running": "Running the week…",
-  "coachPlan.final": "Done: Fitness {fitness} · Fatigue {fatigue}",
-  "coachPlan.close": "Close",
-  "coachPlan.injured": "Injured",
-  "coachPlan.ran": "Week done"
+  "coachPlan.run": "Accept and run"
 }

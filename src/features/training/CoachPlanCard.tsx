@@ -1,19 +1,15 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { useCareer } from '../../app/game/gameContext'
 import button from '../../components/Button.module.css'
 import { activeCoach } from '../../game-engine/coaches'
 import { coachWeekOptions, projectWeekEnd, type CoachReason, type WeekStrategy } from '../../game-engine/coachPlan'
-import { formatDelta, formatFatigue, formatFatigueDelta, formatStat } from '../../components/format'
-import type { ExecutionResult } from '../../game-engine/training'
+import { formatFatigue, formatStat } from '../../components/format'
 import { getRaceWeek, getScheduledEntry, RACE_DAY_INDEX } from '../../game-engine/raceSchedule'
 import { useI18n, type Translate } from '../../i18n/i18n'
 import { weekdayShortKey } from '../../i18n/labels'
 import { coachPortrait } from '../coach/coach'
 import { SessionIcon } from './SessionIcon'
 import styles from './CoachPlanCard.module.css'
-
-/** Pause between two days of Accept and run. */
-const DAY_PAUSE_MS = 600
 
 function reasonText(t: Translate, reason: CoachReason): string {
   switch (reason.id) {
@@ -36,51 +32,20 @@ function reasonText(t: Translate, reason: CoachReason): string {
  * The coach's weekly plan on the Training screen (owner brief, 25 December 2026): three plans,
  * the advised one marked, the week drawn, Accept. Any day can still be changed by hand.
  */
-export function CoachPlanCard() {
-  const { state, acceptCoachPlan, executeDay, lastExecution } = useCareer()
+export function CoachPlanCard({ running, onRun }: {
+  /** Accept and run is playing the week (TrainingScreen). */
+  running: boolean
+  /** Accept and run: the plan is accepted, then the screen runs the days left. */
+  onRun(lastDay: number): void
+}) {
+  const { state, acceptCoachPlan } = useCareer()
   const { t } = useI18n()
   const options = coachWeekOptions(state)
   const advised = options.find((option) => option.recommended)!
   const [picked, setPicked] = useState<WeekStrategy | null>(null)
   const [open, setOpen] = useState(false)
-  const [running, setRunning] = useState(false)
-  // Each day run by Accept and run, shown as it happens (owner request, 25 December 2026).
-  const [log, setLog] = useState<ExecutionResult[] | null>(null)
-  const latest = useRef(lastExecution)
-  latest.current = lastExecution
   const option = options.find((o) => o.strategy === (picked ?? advised.strategy))!
   const days = state.week.days
-  if (log) {
-    return (
-      <section className={styles.card} aria-label={t('coachPlan.title')}>
-        <strong>{t(running ? 'coachPlan.running' : 'coachPlan.ran')}</strong>
-        <ol className={styles.log}>
-          {log.map((day) => (
-            <li key={`${day.executed.week}-${day.executed.dayIndex}`}>
-              <span>{t(weekdayShortKey(day.executed.dayIndex + 1))}</span>
-              <SessionIcon session={day.executed.session} size={16} />
-              <span>
-                {day.outcome.injured
-                  ? t('coachPlan.injured')
-                  : `${t('stat.xp')} ${formatDelta(day.outcome.xpGained)} · ${t('stat.fitness')} ${formatDelta(day.outcome.fitnessChange)} · ${t('stat.fatigue')} ${formatFatigueDelta(day.outcome.fatigueChange)}`}
-              </span>
-            </li>
-          ))}
-        </ol>
-        {!running && (
-          <>
-            <p className={styles.end}>
-              {t('coachPlan.final', { fitness: formatStat(state.athlete.fitness), fatigue: formatFatigue(state.athlete.fatigue) })}
-            </p>
-            <button type="button" className={`${button.button} ${button.secondary}`} onClick={() => setLog(null)}>
-              {t('coachPlan.close')}
-            </button>
-          </>
-        )}
-      </section>
-    )
-  }
-
   // Nothing left to plan (Saturday done, or only the race).
   if (options.every((o) => o.sessions.every((s) => s === null))) return null
 
@@ -152,25 +117,10 @@ export function CoachPlanCard() {
           type="button"
           className={`${button.button} ${button.primary}`}
           disabled={running}
-          onClick={async () => {
+          onClick={() => {
             accept()
-            setRunning(true)
-            // Every day left, one by one (the server confirms each); stops before a race Sunday.
-            const { number, currentDayIndex } = state.week
-            const last = raceSunday ? RACE_DAY_INDEX - 1 : RACE_DAY_INDEX
-            const done: ExecutionResult[] = []
-            setLog(done)
-            for (let dayIndex = currentDayIndex; dayIndex <= last; dayIndex++) {
-              if (await executeDay({ week: number, dayIndex })) break
-              // A short pause, so the week is seen moving day by day.
-              await new Promise((resolve) => window.setTimeout(resolve, DAY_PAUSE_MS))
-              const result = latest.current
-              if (result && result.executed.week === number && result.executed.dayIndex === dayIndex) {
-                done.push(result)
-                setLog([...done])
-              }
-            }
-            setRunning(false)
+            // Stops before a race Sunday: the race is the player's.
+            onRun(raceSunday ? RACE_DAY_INDEX - 1 : RACE_DAY_INDEX)
           }}
         >
           {t('coachPlan.run')}

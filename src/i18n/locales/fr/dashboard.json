@@ -27,18 +27,18 @@
   "dashboard.noEquipment": "sans équipement",
   "attributes.eyebrow": "Athlète",
   "attributes.title": "Attributs",
-  "attributes.description": "Répartis tes points avec +1 et −1, puis confirme. Tu gagnes {count} points à chaque niveau. Les points confirmés ne sont pas rendus.",
+  "attributes.description": "{count} points par niveau. Confirme pour les dépenser.",
   "attributes.toSpend": {
     "one": "point à dépenser",
     "other": "points à dépenser"
   },
   "attributes.current": "Attributs actuels",
   "attributes.add": "Ajouter 1 point à {attribute}",
-  "attributes.recovery": "Récupération : tous les {step} points au-dessus de tes {start} de départ, le repos récupère {bonus} de fatigue en plus. Repos maintenant : fatigue {delta}.",
+  "attributes.recovery": "Repos : fatigue {delta} (+{bonus} tous les {step} de Récupération).",
   "attributes.back": "Retour à l'accueil",
   "attributes.error.offline": "Impossible de joindre le serveur : le point n'a pas été dépensé. Vérifie ta connexion et réessaie.",
   "attributes.error.server-error": "Le serveur n'a pas pu dépenser le point. Réessaie.",
-  "attributes.error.no-points": "Il ne te reste aucun point d'attribut à dépenser.",
+  "attributes.error.no-points": "Plus de points.",
   "attributes.error.unknown-attribute": "Cet attribut n'existe pas.",
   "attributes.error.stale-request": "Les attributs ont changé. Vérifie les valeurs et réessaie.",
   "levelUp.title": "Niveau supérieur !",
@@ -77,5 +77,5 @@
   "attributes.remove": "Retirer 1 point prévu de {attribute}",
   "attributes.confirm": "Confirmer ({count})",
   "attributes.undo": "Annuler",
-  "attributes.confirmed": "Points dépensés. Il reste {points}."
+  "attributes.confirmed": "C'est fait. Il reste {points}."
 }

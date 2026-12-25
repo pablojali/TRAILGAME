@@ -26,17 +26,17 @@
   "dashboard.noEquipment": "装備なし",
   "attributes.eyebrow": "アスリート",
   "attributes.title": "能力値",
-  "attributes.description": "+1と−1でポイントを割り振り、確定してください。レベルアップごとに{count}ポイント獲得。確定したポイントは戻りません。",
+  "attributes.description": "レベルごとに{count}ポイント。確定して使います。",
   "attributes.toSpend": {
     "other": "ポイント振り分け可能"
   },
   "attributes.current": "現在の能力値",
   "attributes.add": "{attribute}に 1 ポイント追加",
-  "attributes.recovery": "回復：最初の {start} から {step} ポイント増えるごとに、休養で回復する疲労が {bonus} 増えます。今休養すると：疲労 {delta}。",
+  "attributes.recovery": "休養：疲労 {delta}（回復{step}ごとに+{bonus}）。",
   "attributes.back": "ホームに戻る",
   "attributes.error.offline": "サーバーに接続できなかったため、ポイントは振り分けられませんでした。接続を確認してもう一度お試しください。",
   "attributes.error.server-error": "サーバーでポイントを振り分けられませんでした。もう一度お試しください。",
-  "attributes.error.no-points": "振り分けられる能力ポイントが残っていません。",
+  "attributes.error.no-points": "ポイントがありません。",
   "attributes.error.unknown-attribute": "その能力値は存在しません。",
   "attributes.error.stale-request": "能力値が変わりました。値を確認してもう一度お試しください。",
   "levelUp.title": "レベルアップ！",
@@ -73,5 +73,5 @@
   "attributes.remove": "{attribute}から予定ポイントを1つ戻す",
   "attributes.confirm": "確定 ({count})",
   "attributes.undo": "元に戻す",
-  "attributes.confirmed": "ポイントを使いました。残り{points}。"
+  "attributes.confirmed": "完了。残り{points}。"
 }

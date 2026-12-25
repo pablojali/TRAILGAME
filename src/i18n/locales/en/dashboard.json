@@ -27,18 +27,18 @@
   "dashboard.noEquipment": "no equipment",
   "attributes.eyebrow": "Athlete",
   "attributes.title": "Attributes",
-  "attributes.description": "Plan your attribute points with +1 and −1, then confirm. You earn {count} points each level up. Confirmed points are not given back.",
+  "attributes.description": "{count} points per level. Confirm to spend them.",
   "attributes.toSpend": {
     "one": "point to spend",
     "other": "points to spend"
   },
   "attributes.current": "Current attributes",
   "attributes.add": "Add 1 point to {attribute}",
-  "attributes.recovery": "Recovery: every {step} points above your starting {start} make Rest recover {bonus} more Fatigue. Rest now: Fatigue {delta}.",
+  "attributes.recovery": "Rest: Fatigue {delta} (+{bonus} every {step} Recovery).",
   "attributes.back": "Back to Dashboard",
   "attributes.error.offline": "Could not reach the server, so the point was not spent. Check your connection and try again.",
   "attributes.error.server-error": "The server could not spend the point. Try again.",
-  "attributes.error.no-points": "No attribute points left to spend.",
+  "attributes.error.no-points": "No points left.",
   "attributes.error.unknown-attribute": "That attribute does not exist.",
   "attributes.error.stale-request": "The attributes changed. Check the values and try again.",
   "levelUp.title": "Level up!",
@@ -77,5 +77,5 @@
   "attributes.remove": "Take 1 planned point from {attribute}",
   "attributes.confirm": "Confirm ({count})",
   "attributes.undo": "Undo",
-  "attributes.confirmed": "Points spent. {points} left."
+  "attributes.confirmed": "Done. {points} left."
 }

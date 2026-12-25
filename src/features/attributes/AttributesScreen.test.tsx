@@ -38,7 +38,7 @@ describe('AttributesScreen', () => {
       expect(addButton(label)).toHaveAttribute('aria-disabled', 'true')
     }
     await add(user, 'Speed')
-    expect(screen.getByText('No attribute points left to spend.')).toBeInTheDocument()
+    expect(screen.getByText('No points left.')).toBeInTheDocument()
     expect(readSave()!.state.athlete.attributes).toEqual(PROFILES.endurance.attributes)
   })
 
@@ -62,7 +62,7 @@ describe('AttributesScreen', () => {
     await add(user, 'Speed')
     await add(user, 'Recovery')
     await user.click(screen.getByRole('button', { name: 'Confirm (3)' }))
-    expect(await screen.findByText('Points spent. 1 point left.')).toBeInTheDocument()
+    expect(await screen.findByText('Done. 1 point left.')).toBeInTheDocument()
     expect(readSave()!.state.athlete).toMatchObject({
       spentAttributePoints: 3,
       attributes: { ...PROFILES.climber.attributes, speed: 15, recovery: 15 },

@@ -26,17 +26,17 @@
   "dashboard.noEquipment": "沒有裝備",
   "attributes.eyebrow": "運動員",
   "attributes.title": "能力值",
-  "attributes.description": "用 +1 和 −1 分配點數，再確認。每次升級獲得 {count} 點。確認後的點數不會退回。",
+  "attributes.description": "每級 {count} 點。確認後使用。",
   "attributes.toSpend": {
     "other": "點可分配"
   },
   "attributes.current": "目前能力值",
   "attributes.add": "為{attribute}加 1 點",
-  "attributes.recovery": "恢復：每比起始值 {start} 多 {step} 點，休息就多恢復 {bonus} 疲勞。現在休息：疲勞 {delta}。",
+  "attributes.recovery": "休息：疲勞 {delta}（每 {step} 點恢復 +{bonus}）。",
   "attributes.back": "返回主頁",
   "attributes.error.offline": "無法連線到伺服器，點數沒有分配。請檢查連線後再試一次。",
   "attributes.error.server-error": "伺服器無法分配點數。請再試一次。",
-  "attributes.error.no-points": "沒有剩餘的能力點數可分配。",
+  "attributes.error.no-points": "沒有剩餘點數。",
   "attributes.error.unknown-attribute": "這個能力值不存在。",
   "attributes.error.stale-request": "能力值已經改變。請檢查數值後再試一次。",
   "levelUp.title": "升級了！",
@@ -73,5 +73,5 @@
   "attributes.remove": "從{attribute}取回 1 個預定點數",
   "attributes.confirm": "確認 ({count})",
   "attributes.undo": "復原",
-  "attributes.confirmed": "已使用點數。剩餘 {points}。"
+  "attributes.confirmed": "完成。剩餘 {points}。"
 }

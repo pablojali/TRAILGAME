@@ -27,18 +27,18 @@
   "dashboard.noEquipment": "ohne Ausrüstung",
   "attributes.eyebrow": "Athlet",
   "attributes.title": "Attribute",
-  "attributes.description": "Verteile deine Punkte mit +1 und −1 und bestätige dann. Du erhältst {count} Punkte pro Levelaufstieg. Bestätigte Punkte werden nicht zurückgegeben.",
+  "attributes.description": "{count} Punkte pro Level. Bestätige, um sie zu vergeben.",
   "attributes.toSpend": {
     "one": "Punkt zu verteilen",
     "other": "Punkte zu verteilen"
   },
   "attributes.current": "Aktuelle Attribute",
   "attributes.add": "1 Punkt auf {attribute}",
-  "attributes.recovery": "Erholung: Je {step} Punkte über deinen anfänglichen {start} baut ein Ruhetag {bonus} Ermüdung mehr ab. Ruhetag jetzt: Ermüdung {delta}.",
+  "attributes.recovery": "Ruhe: Ermüdung {delta} (+{bonus} je {step} Erholung).",
   "attributes.back": "Zurück zur Übersicht",
   "attributes.error.offline": "Der Server ist nicht erreichbar: Der Punkt wurde nicht verteilt. Prüfe deine Verbindung und versuche es erneut.",
   "attributes.error.server-error": "Der Server konnte den Punkt nicht verteilen. Versuche es erneut.",
-  "attributes.error.no-points": "Keine Attributpunkte mehr zu verteilen.",
+  "attributes.error.no-points": "Keine Punkte übrig.",
   "attributes.error.unknown-attribute": "Dieses Attribut gibt es nicht.",
   "attributes.error.stale-request": "Die Attribute haben sich geändert. Prüfe die Werte und versuche es erneut.",
   "levelUp.title": "Level aufgestiegen!",
@@ -77,5 +77,5 @@
   "attributes.remove": "1 geplanten Punkt von {attribute} abziehen",
   "attributes.confirm": "Bestätigen ({count})",
   "attributes.undo": "Rückgängig",
-  "attributes.confirmed": "Punkte vergeben. {points} übrig."
+  "attributes.confirmed": "Erledigt. {points} übrig."
 }

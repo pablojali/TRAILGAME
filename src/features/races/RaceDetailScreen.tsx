@@ -260,8 +260,8 @@ function EntryPanel({ race }: { race: Race }) {
           {t('races.entryConfirmed')}
         </h2>
         <p role="status" className={styles.entryTitle}>
-          {justEntered ? t('races.entryConfirmedNow') : ''}
-          {t('races.feePaid', { fee: feePaidText(entry.feePaid, t) })}
+          {/* Short (owner request, 25 December 2026). */}
+          {t('races.enteredLine', { fee: feePaidText(entry.feePaid, t) })}
         </p>
         <RaceDayPanel race={race} entryId={entry.id} />
       </section>

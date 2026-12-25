@@ -27,14 +27,13 @@
   "dashboard.noEquipment": "no equipment",
   "attributes.eyebrow": "Athlete",
   "attributes.title": "Attributes",
-  "attributes.description": "Spend attribute points one at a time. You earn {count} points each time you level up. Spent points cannot be refunded.",
+  "attributes.description": "Plan your attribute points with +1 and −1, then confirm. You earn {count} points each level up. Confirmed points are not given back.",
   "attributes.toSpend": {
     "one": "point to spend",
     "other": "points to spend"
   },
   "attributes.current": "Current attributes",
   "attributes.add": "Add 1 point to {attribute}",
-  "attributes.increased": "{attribute} increased to {value}. {points} left.",
   "attributes.recovery": "Recovery: every {step} points above your starting {start} make Rest recover {bonus} more Fatigue. Rest now: Fatigue {delta}.",
   "attributes.back": "Back to Dashboard",
   "attributes.error.offline": "Could not reach the server, so the point was not spent. Check your connection and try again.",
@@ -74,5 +73,9 @@
   "dashboard.rewardCoins": "+{coins}",
   "dashboard.rewardXp": "+{xp} XP",
   "dashboard.viewChallenges": "View all challenges ›",
-  "dashboard.allDone": "Every challenge completed."
+  "dashboard.allDone": "Every challenge completed.",
+  "attributes.remove": "Take 1 planned point from {attribute}",
+  "attributes.confirm": "Confirm ({count})",
+  "attributes.undo": "Undo",
+  "attributes.confirmed": "Points spent. {points} left."
 }

@@ -7,7 +7,7 @@ export function courseText(race: Race, t: Translate, locale: Locale): string {
 
 /** What an entry cost: free since 1 November 2026, the fee for older entries. */
 export function feePaidText(feePaid: number, t: Translate): string {
-  return feePaid === 0 ? t('races.freeEntryLower') : t('common.coins', { count: feePaid })
+  return feePaid === 0 ? t('races.free') : t('common.coins', { count: feePaid })
 }
 
 /** A prize band's positions: "1st", "4th–10th", "11th+". */

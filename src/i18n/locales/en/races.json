@@ -14,7 +14,7 @@
   "races.inProgress": "Race in progress.",
   "races.atStation": " You are at aid station {station}.",
   "races.continue": "Continue race",
-  "races.prepareInjury": "Prepare race — injury risk",
+  "races.prepareInjury": "Prepare · injury risk",
   "races.prepare": "Prepare race",
   "races.error.offline": "Could not reach the server, so you were not entered. Check your connection and try again.",
   "races.error.server-error": "The server could not complete the entry, so you were not entered. Try again.",
@@ -45,9 +45,6 @@
   },
   "races.yourEntry": "Your entry",
   "races.entryConfirmed": "Race entry confirmed",
-  "races.entryConfirmedNow": "Entry confirmed. ",
-  "races.feePaid": "Entry fee paid: {fee}.",
-  "races.freeEntryLower": "free entry",
   "races.enterThis": "Enter this race",
   "races.alreadyEntered": "You are already entered in {name} on Sunday. One race per week.",
   "races.goToRace": "Go to race",
@@ -68,5 +65,6 @@
   "races.map": "Map",
   "races.mapLabel": "{race} seen from above",
   "races.segmentList": "Segments",
-  "races.segmentShort": "S{n}"
+  "races.segmentShort": "S{n}",
+  "races.enteredLine": "✓ Entered · {fee}"
 }

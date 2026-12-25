@@ -27,14 +27,13 @@
   "dashboard.noEquipment": "sin equipo",
   "attributes.eyebrow": "Atleta",
   "attributes.title": "Atributos",
-  "attributes.description": "Gasta los puntos de atributo de uno en uno. Ganas {count} puntos cada vez que subes de nivel. Los puntos gastados no se devuelven.",
+  "attributes.description": "Reparte tus puntos con +1 y −1 y luego confirma. Ganas {count} puntos cada vez que subes de nivel. Los puntos confirmados no se devuelven.",
   "attributes.toSpend": {
     "one": "punto por gastar",
     "other": "puntos por gastar"
   },
   "attributes.current": "Atributos actuales",
   "attributes.add": "Sumar 1 punto a {attribute}",
-  "attributes.increased": "{attribute} sube a {value}. Quedan {points}.",
   "attributes.recovery": "Recuperación: cada {step} puntos por encima de tus {start} iniciales, el descanso recupera {bonus} de fatiga más. Descanso ahora: fatiga {delta}.",
   "attributes.back": "Volver al inicio",
   "attributes.error.offline": "No se pudo conectar con el servidor: el punto no se gastó. Revisa tu conexión y vuelve a intentarlo.",
@@ -74,5 +73,9 @@
   "dashboard.rewardCoins": "+{coins}",
   "dashboard.rewardXp": "+{xp} XP",
   "dashboard.viewChallenges": "Ver todos los desafíos ›",
-  "dashboard.allDone": "Todos los desafíos completados."
+  "dashboard.allDone": "Todos los desafíos completados.",
+  "attributes.remove": "Quitar 1 punto previsto de {attribute}",
+  "attributes.confirm": "Confirmar ({count})",
+  "attributes.undo": "Deshacer",
+  "attributes.confirmed": "Puntos gastados. Quedan {points}."
 }

@@ -27,14 +27,13 @@
   "dashboard.noEquipment": "sans équipement",
   "attributes.eyebrow": "Athlète",
   "attributes.title": "Attributs",
-  "attributes.description": "Dépense les points d'attribut un par un. Tu gagnes {count} points à chaque niveau. Les points dépensés ne sont pas remboursés.",
+  "attributes.description": "Répartis tes points avec +1 et −1, puis confirme. Tu gagnes {count} points à chaque niveau. Les points confirmés ne sont pas rendus.",
   "attributes.toSpend": {
     "one": "point à dépenser",
     "other": "points à dépenser"
   },
   "attributes.current": "Attributs actuels",
   "attributes.add": "Ajouter 1 point à {attribute}",
-  "attributes.increased": "{attribute} passe à {value}. Il reste {points}.",
   "attributes.recovery": "Récupération : tous les {step} points au-dessus de tes {start} de départ, le repos récupère {bonus} de fatigue en plus. Repos maintenant : fatigue {delta}.",
   "attributes.back": "Retour à l'accueil",
   "attributes.error.offline": "Impossible de joindre le serveur : le point n'a pas été dépensé. Vérifie ta connexion et réessaie.",
@@ -74,5 +73,9 @@
   "dashboard.rewardCoins": "+{coins}",
   "dashboard.rewardXp": "+{xp} XP",
   "dashboard.viewChallenges": "Voir tous les défis ›",
-  "dashboard.allDone": "Tous les défis sont terminés."
+  "dashboard.allDone": "Tous les défis sont terminés.",
+  "attributes.remove": "Retirer 1 point prévu de {attribute}",
+  "attributes.confirm": "Confirmer ({count})",
+  "attributes.undo": "Annuler",
+  "attributes.confirmed": "Points dépensés. Il reste {points}."
 }

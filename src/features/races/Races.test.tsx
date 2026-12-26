@@ -345,7 +345,7 @@ describe('Race day and results', () => {
     expect(screen.getByRole('button', { name: /^Take energy gel/ })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: /^No cereal bar/ })).toHaveAttribute('aria-disabled', 'true')
     await user.click(screen.getByRole('button', { name: 'Hard' }))
-    expect(screen.getByText(/^9% faster, 60% more fatigue/)).toBeInTheDocument()
+    expect(screen.getByText('+9% speed · +60% fatigue')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Start race' }))
     // Segment 1 followed live as in the Majors (owner request, 30 November 2026): no top 5 (owner,
     // 22 December 2026), the player between the runners ahead and behind.

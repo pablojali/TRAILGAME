@@ -1517,3 +1517,52 @@
   font-weight: 600;
   white-space: nowrap;
 }
+
+/* The durability left of each item worn (owner request, 26 December 2026), as in Equipment. */
+.wornWear {
+  position: relative;
+  display: block;
+  align-self: stretch;
+  height: 16px;
+  margin-top: 2px;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  background: rgb(255 255 255 / 0.08);
+}
+
+.wornWearFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: rgb(105 219 124 / 0.55);
+}
+
+.wornWearMid {
+  background: rgb(240 170 60 / 0.6);
+}
+
+.wornWearLow {
+  background: rgb(230 80 60 / 0.65);
+}
+
+.wornWearText {
+  position: relative;
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+}
+
+/* Change equipment: a button of its own colour, not the orange of Start race. */
+.gearButton {
+  align-self: flex-start;
+  border-color: var(--color-forest-300);
+  background: var(--brand);
+  color: #fff;
+  text-decoration: none;
+}
+
+.gearButton:hover {
+  background: var(--brand-strong);
+}

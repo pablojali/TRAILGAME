@@ -36,7 +36,8 @@ import { SegmentTracker } from '../majors/LiveTracker'
 import majorStyles from '../majors/Majors.module.css'
 import type { ServerError } from '../../repositories/supabase/careerOpsClient'
 import { INTENSITY_IDS, intensityHint, intensityKey, intensityOptions, STOP_IDS, stopKey, stopDuration } from './raceStrategyText'
-import type { RaceGearError } from '../../game-engine/wear'
+import { usedOf, type RaceGearError } from '../../game-engine/wear'
+import { wearStatus } from '../../domain/equipment/wear'
 import { aidAdvice, roughDelta, segmentDemand, segmentKind } from './aidStation'
 import { activeCoach } from '../../game-engine/coaches'
 import { coachLabel, coachPortrait } from '../coach/coach'
@@ -471,6 +472,20 @@ function formatKm(metres: number, locale: string): string {
   return (Math.round(metres / 100) / 10).toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 }
 
+/** The durability left of an item that wears (owner request, 26 December 2026), as in Equipment. */
+function WornWear({ itemId, name }: { itemId: string; name: string }) {
+  const { state } = useCareer()
+  const wear = wearStatus(itemId, usedOf(state, itemId))
+  if (!wear) return null
+  const tone = wear.durabilityPct <= 15 ? styles.wornWearLow : wear.durabilityPct <= 40 ? styles.wornWearMid : ''
+  return (
+    <span className={styles.wornWear} role="meter" aria-valuenow={wear.durabilityPct} aria-valuemin={0} aria-valuemax={100} aria-label={name}>
+      <span className={`${styles.wornWearFill} ${tone}`} style={{ width: `${wear.durabilityPct}%` }} />
+      <span className={styles.wornWearText}>{wear.durabilityPct}%</span>
+    </span>
+  )
+}
+
 /** The pictures of the equipment worn, each with its name and level; opens Equipment. */
 function WornEquipment() {
   const { state } = useCareer()
@@ -487,13 +502,14 @@ function WornEquipment() {
               </span>
               <span className={styles.wornName}>{itemLabel(item, locale)}</span>
               {item.level !== undefined && <span className={styles.wornLevel}>{t('common.lvl', { level: item.level })}</span>}
+              <WornWear itemId={item.id} name={itemLabel(item, locale)} />
             </li>
           ))}
         </ul>
       ) : (
         <p className={styles.tileNote}>{t('raceRun.nothingEquipped')}</p>
       )}
-      <Link to="/equipment" className={styles.tileNote}>
+      <Link to="/equipment" className={`${button.button} ${styles.gearButton}`}>
         {t('raceRun.changeEquipment')}
       </Link>
     </div>

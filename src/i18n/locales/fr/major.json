@@ -69,8 +69,6 @@
   "major.live.tracker.title": "En direct · point {n} sur {total}",
   "major.live.tracker.km": "km {km}",
   "major.live.tracker.leader": "En tête",
-  "major.live.tracker.behind": "à {n} points",
-  "major.live.tracker.behindOne": "à 1 point",
   "major.live.auto": "auto",
   "major.live.you": "toi",
   "major.live.result": "Tu as terminé {position} sur {field} en {time}.",

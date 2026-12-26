@@ -69,8 +69,6 @@
   "major.live.tracker.title": "即時 · 第 {n} 檢查點，共 {total} 個",
   "major.live.tracker.km": "{km} 公里",
   "major.live.tracker.leader": "領先者",
-  "major.live.tracker.behind": "落後 {n} 個檢查點",
-  "major.live.tracker.behindOne": "落後 1 個檢查點",
   "major.live.auto": "自動",
   "major.live.you": "你",
   "major.live.result": "你以 {time} 完賽，{field} 人中{position}。",

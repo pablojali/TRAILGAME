@@ -99,19 +99,21 @@ export function SegmentTracker({
   const marks = [0, ...shares.map((c) => c.distanceShare)]
 
   // Live gaps to the runners just ahead and just behind the player (owner request, 15 November 2026).
-  const between = (front: (typeof rows)[number], back: (typeof rows)[number]) => {
-    if (front.checkpoint === back.checkpoint && front.passedAtS !== null && back.passedAtS !== null) return durationText(back.passedAtS - front.passedAtS)
-    const points = front.checkpoint - back.checkpoint
-    return points === 1 ? t('major.live.tracker.behindOne') : t('major.live.tracker.behind', { n: points })
+  // Always a time (owner request, 26 December 2026): when the runner behind passes (or will pass)
+  // the last checkpoint the one ahead passed, minus when the one ahead passed it.
+  const passAt = (slot: number, checkpoint: number) => {
+    const r = bySlot.get(slot)!
+    const share = checkpoint === 0 ? 0 : shares[checkpoint - 1]!.timeShare
+    return r.departS + share * Math.max(1, r.arriveS - r.departS)
   }
+  const between = (front: (typeof rows)[number], back: (typeof rows)[number]) =>
+    durationText(Math.max(0, Math.round(passAt(back.slot, front.checkpoint) - passAt(front.slot, front.checkpoint))))
   const ahead = mine && mine.position > 1 ? rows[mine.position - 2] : undefined
   const behind = mine ? rows[mine.position] : undefined
 
   const gap = (row: (typeof rows)[number]) => {
     if (row.slot === leader.slot) return t('major.live.tracker.leader')
-    if (row.checkpoint === leader.checkpoint && row.passedAtS !== null && leader.passedAtS !== null) return `+${durationText(row.passedAtS - leader.passedAtS)}`
-    const behind = leader.checkpoint - row.checkpoint
-    return behind === 1 ? t('major.live.tracker.behindOne') : t('major.live.tracker.behind', { n: behind })
+    return `+${between(leader, row)}`
   }
 
   return (

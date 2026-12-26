@@ -1,4 +1,4 @@
-import { itemLabel } from '../../i18n/equipmentText'
+import { itemEffect, itemLabel } from '../../i18n/equipmentText'
 import { useI18n, type MessageKey, type Translate } from '../../i18n/i18n'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
@@ -7,7 +7,7 @@ import button from '../../components/Button.module.css'
 import { formatFatigue } from '../../components/format'
 import { Screen } from '../../components/Screen'
 import { Chips, Tabs } from '../../components/Tabs'
-import { getEquipmentItem, getRaceEffect } from '../../domain/equipment/items'
+import { getEquipmentItem, getRaceEffect, type EquipmentItem } from '../../domain/equipment/items'
 import { ItemArt } from '../equipment/EquipmentScreen'
 import { getRace, type Race } from '../../domain/races/races'
 import type { AidStop, Intensity } from '../../domain/races/strategyConfig'
@@ -486,32 +486,72 @@ function WornWear({ itemId, name }: { itemId: string; name: string }) {
   )
 }
 
-/** The pictures of the equipment worn, each with its name and level; opens Equipment. */
+/**
+ * The pictures of the equipment worn, each with its name, level and wear. A tap opens the item's
+ * card, with Change equipment there (owner request, 26 December 2026).
+ */
 function WornEquipment() {
   const { state } = useCareer()
   const worn = state.equipment.map((id) => getEquipmentItem(id)).filter((item) => item !== undefined)
   const { t, locale } = useI18n()
+  const [open, setOpen] = useState<string | null>(null)
+  const item = worn.find((i) => i.id === open)
   return (
     <div className={styles.prepPanel}>
       {worn.length ? (
         <ul className={styles.wornGrid} aria-label={t('raceRun.equipmentWorn')}>
           {worn.map((item) => (
-            <li key={item.id} className={styles.wornItem}>
-              <span className={styles.wornArt}>
-                <ItemArt item={item} />
-              </span>
-              <span className={styles.wornName}>{itemLabel(item, locale)}</span>
-              {item.level !== undefined && <span className={styles.wornLevel}>{t('common.lvl', { level: item.level })}</span>}
-              <WornWear itemId={item.id} name={itemLabel(item, locale)} />
+            <li key={item.id}>
+              <button type="button" className={styles.wornItem} onClick={() => setOpen(item.id)}>
+                <span className={styles.wornArt}>
+                  <ItemArt item={item} />
+                </span>
+                <span className={styles.wornName}>{itemLabel(item, locale)}</span>
+                {item.level !== undefined && <span className={styles.wornLevel}>{t('common.lvl', { level: item.level })}</span>}
+                <WornWear itemId={item.id} name={itemLabel(item, locale)} />
+              </button>
             </li>
           ))}
         </ul>
       ) : (
-        <p className={styles.tileNote}>{t('raceRun.nothingEquipped')}</p>
+        <>
+          <p className={styles.tileNote}>{t('raceRun.nothingEquipped')}</p>
+          <Link to="/equipment" className={`${button.button} ${styles.gearButton}`}>
+            {t('raceRun.changeEquipment')}
+          </Link>
+        </>
       )}
-      <Link to="/equipment" className={`${button.button} ${styles.gearButton}`}>
-        {t('raceRun.changeEquipment')}
-      </Link>
+      {item && <WornItemCard item={item} onClose={() => setOpen(null)} />}
+    </div>
+  )
+}
+
+/** One item worn, as a card over the screen: picture, level, what it does, wear, Change equipment. */
+function WornItemCard({ item, onClose }: { item: EquipmentItem; onClose(): void }) {
+  const { t, locale } = useI18n()
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+  const effect = itemEffect(item, locale, t)
+  return (
+    <div className={styles.itemBack} role="presentation" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <section className={styles.itemCard} role="dialog" aria-modal="true" aria-label={itemLabel(item, locale)}>
+        <button type="button" className={styles.itemClose} aria-label={t('chat.close')} onClick={onClose}>
+          ×
+        </button>
+        <span className={styles.itemArt}>
+          <ItemArt item={item} />
+        </span>
+        <strong className={styles.itemName}>{itemLabel(item, locale)}</strong>
+        {item.level !== undefined && <span className={styles.wornLevelInline}>{t('common.lvl', { level: item.level })}</span>}
+        {effect && <p className={styles.itemEffect}>{effect}</p>}
+        <WornWear itemId={item.id} name={itemLabel(item, locale)} />
+        <Link to="/equipment" className={`${button.button} ${styles.gearButton} ${styles.itemButton}`}>
+          {t('raceRun.changeEquipment')}
+        </Link>
+      </section>
     </div>
   )
 }

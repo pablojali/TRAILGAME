@@ -63,5 +63,18 @@
   "result.adBonus.noVideo": "No bonus: the video did not play to the end. Try again in a moment.",
   "result.adBonus.coins": "Coins",
   "result.adBonus.xp": "XP",
-  "result.adBonus.freedom": "Ads Freedom: +{coins} coins · +{xp} XP added"
+  "result.adBonus.freedom": "Ads Freedom: +{coins} coins · +{xp} XP added",
+  "debrief.title": "{name}'s debrief",
+  "debrief.start.fresh": "You started fresh: Fatigue {fatigue}.",
+  "debrief.start.ok": "You started at Fatigue {fatigue}, normal.",
+  "debrief.start.tired": "You started tired: Fatigue {fatigue}. It cost you places.",
+  "debrief.flow.gained": "You moved up: {from} to {to}.",
+  "debrief.flow.lost": "You lost places: {from} to {to}.",
+  "debrief.flow.steady": "An even race, around {to}.",
+  "debrief.factor.slowed": "What slowed you most: {factor} (+{time}).",
+  "debrief.factor.helped": "Your strength: {factor} (−{time}).",
+  "debrief.factor.dayForm": "day form",
+  "debrief.tip.rest": "Come to the next one better rested.",
+  "debrief.tip.pace": "Start easier.",
+  "debrief.tip.push": "You were fresh: you can push harder."
 }

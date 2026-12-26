@@ -63,5 +63,18 @@
   "result.adBonus.noVideo": "Pas de bonus : la vidéo n’a pas été vue jusqu’au bout. Réessaie dans un instant.",
   "result.adBonus.coins": "Pièces",
   "result.adBonus.xp": "XP",
-  "result.adBonus.freedom": "Ads Freedom : +{coins} pièces · +{xp} XP ajoutés"
+  "result.adBonus.freedom": "Ads Freedom : +{coins} pièces · +{xp} XP ajoutés",
+  "debrief.title": "Le bilan de {name}",
+  "debrief.start.fresh": "Départ avec une fatigue de {fatigue} : basse, idéal.",
+  "debrief.start.ok": "Départ avec une fatigue de {fatigue} : normale.",
+  "debrief.start.tired": "Départ avec une fatigue de {fatigue} : élevée. Ça t'a coûté des places.",
+  "debrief.flow.gained": "Tu es remonté : de {from} à {to}.",
+  "debrief.flow.lost": "Tu as perdu des places : de {from} à {to}.",
+  "debrief.flow.steady": "Course régulière, autour de la {to} place.",
+  "debrief.factor.slowed": "Ce qui t'a le plus freiné : {factor} (+{time}).",
+  "debrief.factor.helped": "Ton point fort : {factor} (−{time}).",
+  "debrief.factor.dayForm": "la forme du jour",
+  "debrief.tip.rest": "Arrive avec moins de fatigue à la prochaine.",
+  "debrief.tip.pace": "Pars plus doucement.",
+  "debrief.tip.push": "Avec peu de fatigue, tu peux pousser plus."
 }

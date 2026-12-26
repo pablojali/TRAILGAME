@@ -141,6 +141,17 @@ export const RACE_STRATEGY = {
     { levels: 0, rivalIndex: 14 },
     { levels: -2, rivalIndex: 21 },
   ],
+  /**
+   * The back of the field, from the last anchor to the last finisher (owner decision, 26 December
+   * 2026): gaps that grow as the cube of the rank, so the first places behind the anchor are close
+   * and day form and Fatigue still move the player a few places there. 1 was the straight line.
+   */
+  tailCurve: 3,
+  /**
+   * The Fatigue the field's typical runners race with (owner decision, 26 December 2026: 50, as
+   * players rarely race below about 45). It was the simulation's reference Fatigue, 20.
+   */
+  fieldFatigue: 50,
 } as const
 
 /** Winner's and last finisher's running pace (minutes per effort-km) for a race of `effortKm`. */

@@ -347,7 +347,10 @@ function buildRaceField(race: Race, front: TypicalPlan): RaceField {
     const j = anchors.findIndex(([index]) => index >= i)
     const [i1, t1] = anchors[j]!
     const [i0, t0] = anchors[Math.max(0, j - 1)]!
-    finish.push(Math.round(i1 === i0 ? t1 : t0 + ((i - i0) / (i1 - i0)) * (t1 - t0)))
+    // The back of the field (after the last level anchor) bunches near the anchor: `tailCurve`.
+    const along = i1 === i0 ? 1 : (i - i0) / (i1 - i0)
+    const shaped = j === anchors.length - 1 ? Math.pow(along, C.tailCurve) : along
+    finish.push(Math.round(i1 === i0 ? t1 : t0 + shaped * (t1 - t0)))
   }
 
   // Splits: each rival's running time over the segments like the typical runner's.
@@ -538,7 +541,7 @@ export function typicalRunner(level: number, category: RaceCategory): RaceRunner
     // From 25 + the training bonus at level 1 to Fitness 90 at level 30 (owner decisions, 29 October
     // and 4 November 2026).
     fitness: Math.min(90, 25 + fitnessBonus + ((65 - fitnessBonus) * (level - 1)) / 29),
-    fatigue: SIM.referenceFatigue,
+    fatigue: C.fieldFatigue,
   }
   const equipment: string[] = []
   if (C.typicalGear) {

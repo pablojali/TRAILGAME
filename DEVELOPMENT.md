@@ -1104,6 +1104,12 @@ Owner: strategy must not be complicated; it should move a few places, not take a
   into race time for rivals and runner alike. Within a level, strategy, gel and bar, Fitness,
   Fatigue and equipment decide. The one-shot model (`raceSeconds`, `simulateRace`, results.md)
   is unchanged. Redeploy `career-ops`.
+- **Field Fatigue and the back of the field** (owner decision, 26 December 2026;
+  `RACE_STRATEGY.fieldFatigue`, `tailCurve`): the typical runners race with Fatigue 50 (it was
+  the simulation's reference, 20), in solo races and as Major NPCs, so a player at about 50
+  places like the typical runner of their level. Behind 22nd, the gaps to the last finisher grow
+  as the cube of the rank instead of a straight line, so day form and Fatigue still move the
+  player a few places there. The winner and last paces are unchanged.
 - **Race list:** the race's picture fills its card (`assets/ui/races/RACE-001..003.jpg`, owner
   pictures); no recommended level, no elevation profile; a locked race shows "Lvl N" (its opening
   level) instead of "From Lv N".

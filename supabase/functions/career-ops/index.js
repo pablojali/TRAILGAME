@@ -2168,7 +2168,18 @@ var RACE_STRATEGY = {
     { levels: 2, rivalIndex: 1 },
     { levels: 0, rivalIndex: 14 },
     { levels: -2, rivalIndex: 21 }
-  ]
+  ],
+  /**
+   * The back of the field, from the last anchor to the last finisher (owner decision, 26 December
+   * 2026): gaps that grow as the cube of the rank, so the first places behind the anchor are close
+   * and day form and Fatigue still move the player a few places there. 1 was the straight line.
+   */
+  tailCurve: 3,
+  /**
+   * The Fatigue the field's typical runners race with (owner decision, 26 December 2026: 50, as
+   * players rarely race below about 45). It was the simulation's reference Fatigue, 20.
+   */
+  fieldFatigue: 50
 };
 function racePaces(effortKm2) {
   const rows = RACE_STRATEGY.paces;
@@ -2414,7 +2425,9 @@ function buildRaceField(race, front) {
     const j = anchors.findIndex(([index]) => index >= i);
     const [i1, t1] = anchors[j];
     const [i0, t0] = anchors[Math.max(0, j - 1)];
-    finish.push(Math.round(i1 === i0 ? t1 : t0 + (i - i0) / (i1 - i0) * (t1 - t0)));
+    const along = i1 === i0 ? 1 : (i - i0) / (i1 - i0);
+    const shaped = j === anchors.length - 1 ? Math.pow(along, RACE_STRATEGY.tailCurve) : along;
+    finish.push(Math.round(i1 === i0 ? t1 : t0 + shaped * (t1 - t0)));
   }
   const reference = typicalRunner(R, race.category);
   const runner = prepareRunner(reference);
@@ -2507,7 +2520,7 @@ function typicalRunner(level, category) {
     // From 25 + the training bonus at level 1 to Fitness 90 at level 30 (owner decisions, 29 October
     // and 4 November 2026).
     fitness: Math.min(90, 25 + fitnessBonus + (65 - fitnessBonus) * (level - 1) / 29),
-    fatigue: RACE_SIMULATION.referenceFatigue
+    fatigue: RACE_STRATEGY.fieldFatigue
   };
   const equipment = [];
   if (RACE_STRATEGY.typicalGear) {

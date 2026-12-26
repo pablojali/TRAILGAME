@@ -282,6 +282,9 @@ describe('Race day and results', () => {
     // Reopening the result never awards again.
     await renderApp('/races/results/entry-1')
     expect(screen.getByRole('heading', { level: 1, name: `${ordinal(result.position)} of 30` })).toBeInTheDocument()
+    // The coach's debrief: the start Fatigue first (owner request, 26 December 2026).
+    const debrief = screen.getByRole('region', { name: /debrief$/ })
+    expect(within(debrief).getAllByRole('listitem')[0]).toHaveTextContent(/^You started (fresh|at|tired)/)
     expect(readSave()!.state).toEqual(save)
   })
 

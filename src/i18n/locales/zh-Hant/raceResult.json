@@ -63,5 +63,18 @@
   "result.adBonus.noVideo": "沒有獎勵：影片沒有播放到最後。請稍後再試。",
   "result.adBonus.coins": "金幣",
   "result.adBonus.xp": "經驗值",
-  "result.adBonus.freedom": "Ads Freedom：已加入 +{coins} 金幣 · +{xp} XP"
+  "result.adBonus.freedom": "Ads Freedom：已加入 +{coins} 金幣 · +{xp} XP",
+  "debrief.title": "{name}的賽後分析",
+  "debrief.start.fresh": "以疲勞 {fatigue} 的好狀態出發。",
+  "debrief.start.ok": "以疲勞 {fatigue} 出發，正常。",
+  "debrief.start.tired": "以疲勞 {fatigue} 疲憊出發，因此掉了名次。",
+  "debrief.flow.gained": "你追上來了：{from} → {to}。",
+  "debrief.flow.lost": "你掉了名次：{from} → {to}。",
+  "debrief.flow.steady": "穩定的比賽，大約在{to}。",
+  "debrief.factor.slowed": "最拖慢你的：{factor}（+{time}）。",
+  "debrief.factor.helped": "你的強項：{factor}（−{time}）。",
+  "debrief.factor.dayForm": "當天狀態",
+  "debrief.tip.rest": "下一場要更充分休息。",
+  "debrief.tip.pace": "開頭放慢一點。",
+  "debrief.tip.push": "你很有精神：可以再拼一點。"
 }

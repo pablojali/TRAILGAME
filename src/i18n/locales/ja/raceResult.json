@@ -63,5 +63,18 @@
   "result.adBonus.noVideo": "ボーナスなし：動画が最後まで再生されませんでした。少ししてからもう一度お試しください。",
   "result.adBonus.coins": "コイン",
   "result.adBonus.xp": "XP",
-  "result.adBonus.freedom": "Ads Freedom：+{coins}コイン・+{xp} XP 追加"
+  "result.adBonus.freedom": "Ads Freedom：+{coins}コイン・+{xp} XP 追加",
+  "debrief.title": "{name}の振り返り",
+  "debrief.start.fresh": "疲労 {fatigue} の元気な状態でスタート。",
+  "debrief.start.ok": "疲労 {fatigue} でスタート。普通です。",
+  "debrief.start.tired": "疲労 {fatigue} の疲れた状態でスタート。順位を落としました。",
+  "debrief.flow.gained": "追い上げました：{from} → {to}。",
+  "debrief.flow.lost": "順位を落としました：{from} → {to}。",
+  "debrief.flow.steady": "安定したレース。{to}前後でした。",
+  "debrief.factor.slowed": "一番の足かせ：{factor}（+{time}）。",
+  "debrief.factor.helped": "あなたの強み：{factor}（−{time}）。",
+  "debrief.factor.dayForm": "当日の調子",
+  "debrief.tip.rest": "次はもっと休んでから臨もう。",
+  "debrief.tip.pace": "序盤は抑えて入ろう。",
+  "debrief.tip.push": "元気だったので、もっと攻められます。"
 }

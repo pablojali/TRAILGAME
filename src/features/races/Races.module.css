@@ -1649,3 +1649,44 @@
 .itemButton {
   align-self: stretch;
 }
+
+/* The coach's word after a race (owner request, 26 December 2026). */
+.debrief {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.debriefHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.debriefPortrait {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top;
+  background: var(--surface-raised);
+}
+
+.debriefLines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+}
+
+.debriefTip {
+  color: var(--accent);
+  font-weight: 700;
+}

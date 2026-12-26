@@ -63,5 +63,18 @@
   "result.adBonus.noVideo": "Kein Bonus: Das Video wurde nicht bis zum Ende angesehen. Versuche es gleich noch einmal.",
   "result.adBonus.coins": "Münzen",
   "result.adBonus.xp": "XP",
-  "result.adBonus.freedom": "Ads Freedom: +{coins} Münzen · +{xp} XP gutgeschrieben"
+  "result.adBonus.freedom": "Ads Freedom: +{coins} Münzen · +{xp} XP gutgeschrieben",
+  "debrief.title": "{name}s Analyse",
+  "debrief.start.fresh": "Du bist frisch gestartet: Ermüdung {fatigue}.",
+  "debrief.start.ok": "Du bist mit Ermüdung {fatigue} gestartet, normal.",
+  "debrief.start.tired": "Du bist müde gestartet: Ermüdung {fatigue}. Das hat Plätze gekostet.",
+  "debrief.flow.gained": "Du hast aufgeholt: von {from} auf {to}.",
+  "debrief.flow.lost": "Du hast Plätze verloren: von {from} auf {to}.",
+  "debrief.flow.steady": "Ein gleichmäßiges Rennen, um Platz {to}.",
+  "debrief.factor.slowed": "Was dich am meisten gebremst hat: {factor} (+{time}).",
+  "debrief.factor.helped": "Deine Stärke: {factor} (−{time}).",
+  "debrief.factor.dayForm": "die Tagesform",
+  "debrief.tip.rest": "Komm ausgeruhter zum nächsten Rennen.",
+  "debrief.tip.pace": "Lauf ruhiger los.",
+  "debrief.tip.push": "Du warst frisch: du kannst mehr Gas geben."
 }

@@ -63,5 +63,18 @@
   "result.adBonus.noVideo": "Nessun bonus: il video non è stato visto fino alla fine. Riprova tra poco.",
   "result.adBonus.coins": "Monete",
   "result.adBonus.xp": "XP",
-  "result.adBonus.freedom": "Ads Freedom: +{coins} monete · +{xp} XP aggiunti"
+  "result.adBonus.freedom": "Ads Freedom: +{coins} monete · +{xp} XP aggiunti",
+  "debrief.title": "L'analisi di {name}",
+  "debrief.start.fresh": "Partenza con fatica {fatigue}: bassa, ideale.",
+  "debrief.start.ok": "Partenza con fatica {fatigue}: normale.",
+  "debrief.start.tired": "Partenza con fatica {fatigue}: alta. Ti è costata posizioni.",
+  "debrief.flow.gained": "Hai rimontato: da {from} a {to}.",
+  "debrief.flow.lost": "Hai perso posizioni: da {from} a {to}.",
+  "debrief.flow.steady": "Gara regolare, intorno al {to} posto.",
+  "debrief.factor.slowed": "Cosa ti ha frenato di più: {factor} (+{time}).",
+  "debrief.factor.helped": "Il tuo punto forte: {factor} (−{time}).",
+  "debrief.factor.dayForm": "la forma del giorno",
+  "debrief.tip.rest": "Arriva con meno fatica alla prossima.",
+  "debrief.tip.pace": "Parti più piano.",
+  "debrief.tip.push": "Con poca fatica puoi spingere di più."
 }

@@ -21,6 +21,10 @@ import { formatChange, intensityKey, stopKey } from './raceStrategyText'
 import { bandLabel, durationText, ordinal, raceTimeText } from './raceText'
 import { kmText as wearKm } from '../wear/wearText'
 import { RaceAdBonus } from './RaceAdBonus'
+import { coachDebrief, type DebriefLine } from './coachDebrief'
+import { activeCoach } from '../../game-engine/coaches'
+import { coachName, coachPortrait } from '../coach/coach'
+import type { Translate } from '../../i18n/i18n'
 import styles from './Races.module.css'
 
 /**
@@ -104,6 +108,7 @@ function Result({ race, entry }: { race: Race; entry: FinishedRaceEntry }) {
         onChange={(next) => setParams(next === 'result' ? {} : { tab: next }, { replace: true, state: location.state })}
       >
         {tab === 'result' && <RaceAdBonus entry={entry} />}
+        {tab === 'result' && <CoachDebrief result={result} />}
         {tab === 'result' && (
           // Tiles that fit the screen (owner request, 1 November 2026): no explanations.
           <dl className={styles.tiles} aria-label={t('result.result')}>
@@ -302,5 +307,55 @@ function Standings({ race, entry, name }: { race: Race; entry: FinishedRaceEntry
       </ScrollPanel>
       <p className={styles.standingsNote}>{t('result.prizesNote')}</p>
     </>
+  )
+}
+
+function debriefText(line: DebriefLine, t: Translate, locale: string): string {
+  switch (line.id) {
+    case 'start':
+      return t(`debrief.start.${line.band}`, { fatigue: line.fatigue })
+    case 'flow':
+      return t(`debrief.flow.${line.trend}`, { from: ordinal(line.from, locale), to: ordinal(line.to, locale) })
+    case 'factor': {
+      const factor =
+        line.factor === 'fitness'
+          ? t('stat.fitness')
+          : line.factor === 'day-form'
+            ? t('debrief.factor.dayForm')
+            : line.factor === 'equipment'
+              ? t('nav.equipment')
+              : line.factor === 'fatigue'
+                ? t('stat.fatigue')
+                : t(`attr.${line.factor}`)
+      const time = durationText(Math.abs(line.effectS))
+      return t(line.effectS > 0 ? 'debrief.factor.slowed' : 'debrief.factor.helped', { factor, time })
+    }
+    case 'tip':
+      return t(`debrief.tip.${line.tip}`)
+  }
+}
+
+/** The coach's word on the race (owner request, 26 December 2026): a few short lines. */
+function CoachDebrief({ result }: { result: RaceResult }) {
+  const { state } = useCareer()
+  const { t, locale } = useI18n()
+  const coach = activeCoach(state)
+  const portrait = coachPortrait(coach)
+  const lines = coachDebrief(result)
+  const title = t('debrief.title', { name: coachName(t, coach) })
+  return (
+    <section className={styles.debrief} aria-label={title}>
+      <header className={styles.debriefHead}>
+        {portrait && <img className={styles.debriefPortrait} src={portrait} alt="" />}
+        <strong>{title}</strong>
+      </header>
+      <ul className={styles.debriefLines}>
+        {lines.map((line) => (
+          <li key={line.id} className={line.id === 'tip' ? styles.debriefTip : undefined}>
+            {debriefText(line, t, locale)}
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }

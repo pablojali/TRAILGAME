@@ -1,13 +1,11 @@
 import { useState } from 'react'
 import { useCareer } from '../../app/game/gameContext'
 import button from '../../components/Button.module.css'
-import { activeCoach } from '../../game-engine/coaches'
-import { coachOption, coachWeekOptions, projectWeekEnd, type CoachReason, type WeekOption, type WeekStrategy } from '../../game-engine/coachPlan'
+import { coachWeekOptions, projectWeekEnd, type CoachReason, type WeekOption, type WeekStrategy } from '../../game-engine/coachPlan'
 import { formatFatigue, formatStat } from '../../components/format'
 import { getRaceWeek, getScheduledEntry, RACE_DAY_INDEX } from '../../game-engine/raceSchedule'
 import { useI18n, type Translate } from '../../i18n/i18n'
 import { weekdayShortKey } from '../../i18n/labels'
-import { coachPortrait } from '../coach/coach'
 import { CoachLink } from '../coach/CoachLink'
 import { SessionIcon } from './SessionIcon'
 import styles from './CoachPlanCard.module.css'
@@ -74,14 +72,33 @@ export function CoachPlanCard({ running, onRun }: {
     setPicked(null)
   }
 
-  if (accepted && !open && !running) {
+  // Accepted (owner request, 26 December 2026): the week, where it ends, and Run the week.
+  if (accepted && !open) {
+    const acceptedEnd = projectWeekEnd(state, accepted)
     return (
       <section className={styles.card} aria-label={t('coachPlan.title')}>
         {header}
         <div className={styles.done}>
           <span>{t('coachPlan.accepted', { plan: t(`coachPlan.${accepted.strategy}`) })}</span>
-          <button type="button" className={styles.link} onClick={() => setOpen(true)}>
+          <button type="button" className={styles.link} disabled={running} onClick={() => setOpen(true)}>
             {t('coachPlan.change')}
+          </button>
+        </div>
+        <PlanWeek sessions={accepted.sessions} />
+        <p className={styles.end}>
+          {t(raceSunday ? 'coachPlan.endRace' : 'coachPlan.end', {
+            fitness: formatStat(acceptedEnd.fitness),
+            fatigue: formatFatigue(acceptedEnd.fatigue),
+          })}
+        </p>
+        <div className={styles.actions}>
+          <button
+            type="button"
+            className={`${button.button} ${button.primary}`}
+            disabled={running}
+            onClick={() => onRun(raceSunday ? RACE_DAY_INDEX - 1 : RACE_DAY_INDEX)}
+          >
+            {t('coachPlan.runWeek')}
           </button>
         </div>
       </section>
@@ -149,46 +166,5 @@ function PlanWeek({ sessions }: { sessions: WeekOption['sessions'] }) {
         )
       })}
     </ol>
-  )
-}
-
-/**
- * Right after entering Sunday's race (owner brief, 25 December 2026): the coach plans the days left
- * again. The player accepts it or ignores it (the week stays as it is).
- */
-export function CoachRaceNotice() {
-  const { state, acceptCoachPlan } = useCareer()
-  const { t } = useI18n()
-  const [answered, setAnswered] = useState(false)
-  const option = coachOption(state)
-  if (answered || option.sessions.every((s) => s === null)) return null
-  const portrait = coachPortrait(activeCoach(state))
-  const end = projectWeekEnd(state, option)
-  return (
-    <section className={styles.card} aria-label={t('coachPlan.racePlan')}>
-      <header className={styles.header}>
-        {portrait && <img className={styles.portrait} src={portrait} alt="" />}
-        <strong>{t('coachPlan.racePlan')}</strong>
-      </header>
-      <PlanWeek sessions={option.sessions} />
-      <p className={styles.end}>
-        {t('coachPlan.endRace', { fitness: formatStat(end.fitness), fatigue: formatFatigue(end.fatigue) })}
-      </p>
-      <div className={styles.actions}>
-        <button type="button" className={`${button.button} ${button.secondary}`} onClick={() => setAnswered(true)}>
-          {t('coachPlan.ignore')}
-        </button>
-        <button
-          type="button"
-          className={`${button.button} ${button.primary}`}
-          onClick={() => {
-            acceptCoachPlan(option)
-            setAnswered(true)
-          }}
-        >
-          {t('coachPlan.accept')}
-        </button>
-      </div>
-    </section>
   )
 }

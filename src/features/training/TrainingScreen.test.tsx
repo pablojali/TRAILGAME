@@ -398,6 +398,9 @@ describe('TrainingScreen — the coach weekly plan', () => {
     await userEvent.click(within(card).getByRole('button', { name: 'Accept' }))
     expect(screen.getByText('Plan: Load ✓')).toBeInTheDocument()
     expect(card).not.toHaveTextContent("Coach's plan")
+    // Accepted: the week's end and Run the week stay (owner request, 26 December 2026).
+    expect(within(card).getByText(/^Week end: Fitness [\d.]+ · Fatigue [\d.]+$/)).toBeInTheDocument()
+    expect(within(card).getByRole('button', { name: 'Run the week' })).toBeEnabled()
     expect(strip()[2]!.getAttribute('aria-label')).toBe('Wednesday, Strength, planned')
     expect(readSave()!.state.week.coachPlan).toBe('load')
 

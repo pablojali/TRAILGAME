@@ -65,6 +65,17 @@ describe('Equipment with wear', () => {
 })
 
 describe('Races with wear', () => {
+  it('shows the durability left of each item on the race preparation, and Change equipment as a button', async () => {
+    const user = userEvent.setup()
+    seedCareer(onSunday(withEntry(shod(0.7), 'RACE-001', 0).state))
+    await renderApp('/races/run/entry-1')
+    await user.click(screen.getByRole('tab', { name: 'Equipment' }))
+    const meter = screen.getByRole('meter')
+    expect(meter).toHaveAttribute('aria-valuenow', '30')
+    expect(meter).toHaveTextContent('30%')
+    expect(screen.getByRole('link', { name: 'Change equipment ›' })).toHaveAttribute('href', '/equipment')
+  })
+
   it('blocks the entry with no shoes on, says why and links to Equipment', async () => {
     seedCareer({ ...newGame(), equipment: [] })
     await renderApp('/races/RACE-001')

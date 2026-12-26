@@ -74,10 +74,9 @@
   "coachPlan.end": "Week end: Fitness {fitness} · Fatigue {fatigue}",
   "coachPlan.endRace": "Before the race: Fitness {fitness} · Fatigue {fatigue}",
   "coachPlan.run": "Accept and run",
-  "coachPlan.racePlan": "Plan for the race",
-  "coachPlan.ignore": "Ignore",
   "coachPlan.reason.fatigue": "Fatigue {fatigue}",
   "training.tab.plan": "Coach's plan",
   "training.tab.day": "Day by day",
-  "training.tabs": "Training"
+  "training.tabs": "Training",
+  "coachPlan.runWeek": "Run the week"
 }

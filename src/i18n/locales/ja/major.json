@@ -69,8 +69,6 @@
   "major.live.tracker.title": "ライブ · チェックポイント {n} / {total}",
   "major.live.tracker.km": "{km} km",
   "major.live.tracker.leader": "トップ",
-  "major.live.tracker.behind": "{n} チェックポイント後ろ",
-  "major.live.tracker.behindOne": "1 チェックポイント後ろ",
   "major.live.auto": "自動",
   "major.live.you": "あなた",
   "major.live.result": "{field} 人中 {position}、タイム {time} でフィニッシュしました。",

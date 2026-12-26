@@ -69,8 +69,6 @@
   "major.live.tracker.title": "Live · Punkt {n} von {total}",
   "major.live.tracker.km": "km {km}",
   "major.live.tracker.leader": "Führung",
-  "major.live.tracker.behind": "{n} Punkte zurück",
-  "major.live.tracker.behindOne": "1 Punkt zurück",
   "major.live.auto": "auto",
   "major.live.you": "du",
   "major.live.result": "Du bist {position} von {field} in {time} ins Ziel gekommen.",

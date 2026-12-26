@@ -69,8 +69,6 @@
   "major.live.tracker.title": "Live · checkpoint {n} of {total}",
   "major.live.tracker.km": "km {km}",
   "major.live.tracker.leader": "Leader",
-  "major.live.tracker.behind": "{n} checkpoints back",
-  "major.live.tracker.behindOne": "1 checkpoint back",
   "major.live.auto": "auto",
   "major.live.you": "you",
   "major.live.result": "You finished {position} of {field} in {time}.",

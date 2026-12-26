@@ -1318,6 +1318,11 @@
 
 .wornItem {
   position: relative;
+  width: 100%;
+  height: 100%;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1565,4 +1570,82 @@
 
 .gearButton:hover {
   background: var(--brand-strong);
+}
+
+/* An item worn, opened from race preparation (owner request, 26 December 2026). */
+.itemBack {
+  position: fixed;
+  inset: 0;
+  z-index: 41;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background: rgb(0 0 0 / 0.7);
+  backdrop-filter: blur(3px);
+}
+
+.itemCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: min(300px, 100%);
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-lg);
+  background: var(--color-charcoal-900);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.6);
+  text-align: center;
+}
+
+.itemClose {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-raised);
+  color: var(--text);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.itemArt {
+  display: block;
+  width: 9rem;
+  height: 9rem;
+}
+
+.itemArt img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.itemName {
+  font-size: var(--font-size-lg);
+}
+
+.wornLevelInline {
+  padding: 0 6px;
+  border: 1px solid var(--accent-secondary);
+  border-radius: var(--radius-sm);
+  color: var(--accent-secondary);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.itemEffect {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.itemButton {
+  align-self: stretch;
 }

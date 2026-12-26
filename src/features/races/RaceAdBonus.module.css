@@ -4,9 +4,11 @@
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-4);
-  border: 1px solid var(--border);
+  /* Stands out in green (owner request, 26 December 2026). */
+  border: 2px solid var(--brand-text);
   border-radius: var(--radius-lg);
-  background: var(--surface);
+  background: linear-gradient(rgb(111 191 142 / 0.2), rgb(111 191 142 / 0.06)), var(--surface);
+  box-shadow: 0 0 18px rgb(111 191 142 / 0.35);
   text-align: center;
 }
 
